@@ -36,14 +36,14 @@ Deno.serve(async (req) => {
       const body = new URLSearchParams({ to, text: String(sms.text), from: Deno.env.get("SMS_FROM") || "Physio" });
       const r = await fetch("https://gateway.seven.io/api/sms", {
         method: "POST",
-        headers: { "X-Api-Key": Deno.env.get("SEVEN_API_KEY")!, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+        headers: { "X-Api-Key": (Deno.env.get("SEVEN_API_KEY") || Deno.env.get("PhysioPro-Seven.io"))!, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
         body,
       });
       const t = await r.text();
       out.sms = { ok: r.ok, response: t.slice(0, 300) };
     }
 
-    if (event && event.start && event.end) {
+    if (event && event.start && event.end && Deno.env.get("GOOGLE_REFRESH_TOKEN")) {
       const tok = await googleToken();
       const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events", {
         method: "POST",
