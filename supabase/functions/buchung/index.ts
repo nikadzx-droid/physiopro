@@ -9,8 +9,13 @@ const json = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
 // ── Einstellungen ──
-const OPEN = { start: 7 * 60, end: 19 * 60 };   // 07:00–19:00
-const DAYS = [1, 2, 3, 4, 5];                   // Mo–Fr (0 = So)
+// Sprechzeiten je Wochentag (0 = So, 1 = Mo … 6 = Sa), in Minuten ab Mitternacht
+const HOURS: Record<number, [number, number]> = {
+  1: [17 * 60, 19 * 60], 2: [17 * 60, 19 * 60], 3: [17 * 60, 19 * 60], // Mo–Mi 17–19
+  4: [9 * 60, 10 * 60],                                                 // Do 9–10
+  5: [17 * 60, 19 * 60],                                                // Fr 17–19
+  6: [9 * 60, 12 * 60],                                                 // Sa 9–12
+};
 const STEP = 20;                                // Raster in Minuten
 const LEAD_MIN = 120;                           // frühestens in 2 Stunden
 const HORIZON = 60;                             // Tage im Voraus
@@ -77,9 +82,10 @@ const free = (busy: Busy, d: string, s: number, dur: number) =>
 function slotsFor(busy: Busy, from: string, to: string, dur: number) {
   const now = berlinNow(), out: Record<string, string[]> = {};
   for (let d = from; d <= to; d = addDays(d, 1)) {
-    if (!DAYS.includes(dow(d)) || d < now.date) continue;
+    const oh = HOURS[dow(d)];
+    if (!oh || d < now.date) continue;
     const list: string[] = [];
-    for (let s = OPEN.start; s + dur <= OPEN.end; s += STEP) {
+    for (let s = oh[0]; s + dur <= oh[1]; s += STEP) {
       if (d === now.date && s < now.min + LEAD_MIN) continue;
       if (free(busy, d, s, dur)) list.push(fmt(s));
     }
