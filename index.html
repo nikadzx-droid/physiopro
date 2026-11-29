@@ -1143,6 +1143,7 @@ tr:hover td { background: #fafbfc; }
             <button class="btn btn-ghost btn-sm" onclick="dwNav(-1)">‹</button>
             <button class="btn btn-ghost btn-sm" onclick="dwToday()">Heute</button>
             <button class="btn btn-ghost btn-sm" onclick="dwNav(1)">›</button>
+            <button class="btn btn-ghost btn-sm" onclick="abwOpen()" title="Abwesenheit eintragen">🚫 Abwesenheit</button>
             <button class="btn btn-primary btn-sm" onclick="dwNew(event)">+ Termin</button>
           </div>
         </div>
@@ -6012,7 +6013,7 @@ function renderDashWeek(){
       var top = (it.s - startM) * DW_PX, h = Math.max(it.dur * DW_PX - 2, 14);
       var w = 100 / it.n, l = it.lane * w;
       var cc = dwColors(t, st);
-      html += '<div class="dw-ev ' + st + '" data-idx="' + it.idx + '" style="' + cc + 'top:' + top + 'px;height:' + h + 'px;left:calc(' + l + '% + 1px);width:calc(' + w + '% - 3px);" title="' + dwEsc((t.uhrzeit || '') + ' ' + (t.patient || '') + (t.art ? ' – ' + t.art : '')) + '">'
+      html += '<div class="dw-ev ' + st + (t.online ? ' online' : '') + '" data-idx="' + it.idx + '" style="' + cc + 'top:' + top + 'px;height:' + h + 'px;left:calc(' + l + '% + 1px);width:calc(' + w + '% - 3px);" title="' + dwEsc((t.uhrzeit || '') + ' ' + (t.patient || '') + (t.art ? ' – ' + t.art : '')) + '">'
         + '<b>' + dwEsc(t.uhrzeit) + '</b> ' + (st === 'abgeschlossen' ? '✓ ' : '') + (t.hausbesuch ? '🏠 ' : '') + dwEsc(t.patient)
         + (h >= 38 && t.art ? '<div class="dw-art">' + dwEsc(t.art) + '</div>' : '') + '</div>';
     });
@@ -6135,7 +6136,7 @@ function pmTerminToggle(){
 (function () {
   var SUPABASE_URL = 'https://unqodusmfnioetpcexab.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8';
-  var SYNC_KEYS = ['patienten','termine','rechnungen','uebungen','protokolle','rezepte_fotos','honorar_liste','praxis','preise_vorlage'];
+  var SYNC_KEYS = ['patienten','termine','abwesenheit','rechnungen','uebungen','protokolle','rezepte_fotos','honorar_liste','praxis','preise_vorlage'];
   if (!SUPABASE_URL || SUPABASE_URL.indexOf('__') === 0 || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.indexOf('__') === 0) return;
 
   var LS = window.localStorage;
@@ -6311,4 +6312,111 @@ function pmTerminToggle(){
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 </script>
+<style>
+.dw-abw{position:absolute;left:0;right:0;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(100,116,139,.22) 0 6px,rgba(100,116,139,.10) 6px 12px);border-top:1px solid rgba(100,116,139,.35);border-bottom:1px solid rgba(100,116,139,.35);font-size:.62rem;color:#475569;padding:1px 3px;overflow:hidden;z-index:0;}
+#abw-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:3000;display:none;align-items:center;justify-content:center;padding:12px;}
+#abw-overlay.show{display:flex;}
+#abw-box{background:var(--card,#fff);color:inherit;border-radius:14px;max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3);}
+#abw-box label{display:block;font-size:.78rem;margin:8px 0 3px;opacity:.8;}
+#abw-box input[type=date],#abw-box input[type=time],#abw-box input[type=text]{width:100%;box-sizing:border-box;}
+.abw-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(148,163,184,.3);font-size:.85rem;}
+#online-toast{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:3500;background:#16a34a;color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:.9rem;cursor:pointer;max-width:92vw;display:none;}
+.dw-ev.online{border-left-color:#16a34a!important;}
+</style>
+<div id="abw-overlay"><div id="abw-box">
+ <h3 style="margin:0 0 6px;">🚫 Abwesenheit</h3>
+ <div style="font-size:.8rem;opacity:.75;">In dieser Zeit sind keine Online-Buchungen möglich.</div>
+ <label>Von</label><input type="date" id="abw-von">
+ <label>Bis (einschließlich)</label><input type="date" id="abw-bis">
+ <label><input type="checkbox" id="abw-ganz" checked onchange="abwToggle()"> Ganztägig</label>
+ <div id="abw-times" style="display:none;gap:8px;"><div style="flex:1"><label>Von Uhr</label><input type="time" id="abw-start" value="12:00"></div><div style="flex:1"><label>Bis Uhr</label><input type="time" id="abw-ende" value="14:00"></div></div>
+ <label>Grund (optional)</label><input type="text" id="abw-grund" placeholder="z. B. Urlaub, Fortbildung">
+ <div style="display:flex;gap:8px;margin-top:14px;"><button class="btn btn-primary" onclick="abwSave()">Speichern</button><button class="btn btn-ghost" onclick="abwClose()">Schließen</button></div>
+ <div id="abw-list" style="margin-top:14px;"></div>
+</div></div>
+<div id="online-toast"></div>
+<script>
+var abwesenheit = DB.get('abwesenheit'); if (!Array.isArray(abwesenheit)) abwesenheit = [];
+function abwToggle(){ document.getElementById('abw-times').style.display = document.getElementById('abw-ganz').checked ? 'none' : 'flex'; }
+function abwOpen(){
+  var d = dwKey(new Date()); document.getElementById('abw-von').value = d; document.getElementById('abw-bis').value = d;
+  document.getElementById('abw-grund').value = ''; abwRenderList(); document.getElementById('abw-overlay').classList.add('show');
+}
+function abwClose(){ document.getElementById('abw-overlay').classList.remove('show'); }
+function abwFmt(k){ var p = k.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
+function abwRenderList(){
+  var h = '', today = dwKey(new Date());
+  var list = abwesenheit.map(function(a, i){ return { a: a, i: i }; }).filter(function(x){ return x.a.bis >= today; }).sort(function(x, y){ return x.a.von < y.a.von ? -1 : 1; });
+  list.forEach(function(x){ var a = x.a;
+    h += '<div class="abw-row"><span>' + abwFmt(a.von) + (a.bis !== a.von ? ' – ' + abwFmt(a.bis) : '') + ' · ' + (a.ganztag ? 'ganztägig' : a.start + '–' + a.ende) + (a.grund ? ' · ' + dwEsc(a.grund) : '') + '</span><button class="btn btn-ghost btn-sm" onclick="abwDel(' + x.i + ')">🗑</button></div>'; });
+  document.getElementById('abw-list').innerHTML = h || '<div style="font-size:.8rem;opacity:.6;">Keine geplanten Abwesenheiten.</div>';
+}
+function abwSave(){
+  var von = document.getElementById('abw-von').value, bis = document.getElementById('abw-bis').value || von, g = document.getElementById('abw-ganz').checked;
+  var st = document.getElementById('abw-start').value, en = document.getElementById('abw-ende').value;
+  if (!von) { alert('Bitte ein Datum wählen.'); return; }
+  if (bis < von) { alert('„Bis“ liegt vor „Von“.'); return; }
+  if (!g && (!st || !en || en <= st)) { alert('Bitte gültige Uhrzeiten angeben.'); return; }
+  abwesenheit.push({ id: Date.now(), von: von, bis: bis, ganztag: g, start: g ? '00:00' : st, ende: g ? '24:00' : en, grund: document.getElementById('abw-grund').value.trim() });
+  DB.set('abwesenheit', abwesenheit); abwRenderList(); try { renderDashWeek(); } catch (e) {}
+}
+function abwDel(i){ if (!confirm('Abwesenheit löschen?')) return; abwesenheit.splice(i, 1); DB.set('abwesenheit', abwesenheit); abwRenderList(); try { renderDashWeek(); } catch (e) {} }
+(function(){
+  var rd = renderDashWeek;
+  renderDashWeek = function(){
+    var r = rd.apply(this, arguments);
+    try {
+      abwesenheit = DB.get('abwesenheit'); if (!Array.isArray(abwesenheit)) abwesenheit = [];
+      document.querySelectorAll('#dw-grid .dw-col').forEach(function(col){
+        var day = col.getAttribute('data-day'), sm = parseInt(col.getAttribute('data-start'), 10), H = col.clientHeight;
+        abwesenheit.forEach(function(a){
+          if (day < a.von || day > a.bis) return;
+          var p1 = a.start.split(':'), p2 = a.ende.split(':');
+          var s = parseInt(p1[0], 10) * 60 + parseInt(p1[1], 10), e = parseInt(p2[0], 10) * 60 + parseInt(p2[1], 10);
+          var top = Math.max(0, (s - sm) * DW_PX), bot = Math.min(H, (e - sm) * DW_PX);
+          if (bot <= top) return;
+          var d = document.createElement('div'); d.className = 'dw-abw'; d.style.top = top + 'px'; d.style.height = (bot - top) + 'px';
+          d.textContent = '🚫 ' + (a.grund || 'Abwesend'); col.insertBefore(d, col.firstChild);
+        });
+      });
+    } catch (e) { console.warn(e); }
+    return r;
+  };
+})();
+// ── Online-Buchungen aus der Cloud übernehmen ──
+var onlineBusy = false;
+function onlineToast(txt, date){
+  var t = document.getElementById('online-toast'); t.textContent = '🔔 ' + txt; t.style.display = 'block';
+  t.onclick = function(){ t.style.display = 'none'; if (date) { var d = new Date(date + 'T00:00:00'); dashStart = (typeof dwSpan === 'function' && dwSpan() === 7) ? dwMonday(d) : d; try { showPage('dashboard'); renderDashWeek(); } catch (e) {} } };
+  setTimeout(function(){ t.style.display = 'none'; }, 15000);
+  try { if (window.Notification && Notification.permission === 'granted') new Notification('Neue Online-Buchung', { body: txt }); } catch (e) {}
+}
+function onlineImport(){
+  var sb = window.PhysioSB; if (!sb || onlineBusy) return; onlineBusy = true;
+  sb.auth.getSession().then(function(r){
+    if (!r.data || !r.data.session) { onlineBusy = false; return; }
+    return sb.from('buchungen').select('*').eq('imported', false).order('created_at').then(function(q){
+      if (q.error || !q.data || !q.data.length) { onlineBusy = false; return; }
+      termine = DB.get('termine');
+      var done = [], last = '';
+      q.data.forEach(function(b){
+        termine.push({ patient: b.name, datum: b.datum, uhrzeit: b.zeit, dauer: String(b.dauer), art: b.art || 'Krankengymnastik', status: 'geplant', hausbesuch: false, online: true,
+          notizen: 'Online-Buchung · Tel: ' + b.telefon + (b.email ? ' · ' + b.email : '') + (b.notiz ? ' · ' + b.notiz : ''), id: Date.now() + Math.floor(Math.random() * 1000) });
+        done.push(b.id); last = 'Neue Online-Buchung: ' + b.name + ', ' + abwFmt(b.datum) + ' ' + b.zeit;
+      });
+      DB.set('termine', termine);
+      var firstDate = q.data[0].datum;
+      return sb.from('buchungen').update({ imported: true }).in('id', done).then(function(u){
+        if (u.error) { termine = termine.slice(0, termine.length - done.length); DB.set('termine', termine); throw u.error; }
+        try { updateDashboard(); updateStats(); renderDashWeek(); } catch (e) {}
+        onlineToast(done.length > 1 ? done.length + ' neue Online-Buchungen' : last.replace('Neue Online-Buchung: ', 'Online-Buchung: '), firstDate);
+        onlineBusy = false;
+      });
+    });
+  }).catch(function(e){ console.warn('online', e); onlineBusy = false; });
+}
+setInterval(onlineImport, 60000);
+setTimeout(onlineImport, 4000); setTimeout(onlineImport, 12000);
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') onlineImport(); });
+</script>
 </body></html>

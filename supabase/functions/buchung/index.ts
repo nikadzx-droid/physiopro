@@ -1,0 +1,137 @@
+// Öffentliche Online-Buchung (verify_jwt = false). Aktionen: "slots" und "book".
+// Secrets: SEVEN_API_KEY (oder PhysioPro-Seven.io), SMS_FROM (optional), OWNER_PHONE (deine Handynummer für den SMS-Alarm)
+// Automatisch vorhanden: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+const json = (b: unknown, s = 200) =>
+  new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+
+// ── Einstellungen ──
+const OPEN = { start: 7 * 60, end: 19 * 60 };   // 07:00–19:00
+const DAYS = [1, 2, 3, 4, 5];                   // Mo–Fr (0 = So)
+const STEP = 20;                                // Raster in Minuten
+const LEAD_MIN = 120;                           // frühestens in 2 Stunden
+const HORIZON = 60;                             // Tage im Voraus
+const ARTEN: Record<string, number> = {
+  "Krankengymnastik": 40, "Manuelle Therapie": 40, "Massage": 20, "Erstbehandlung": 60, "Folgebehandlung": 40,
+};
+
+const SB = Deno.env.get("SUPABASE_URL")!, KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
+async function rest(path: string, init: RequestInit = {}) {
+  const r = await fetch(SB + "/rest/v1/" + path, { ...init, headers: { ...H, ...(init.headers || {}) } });
+  const t = await r.text();
+  if (!r.ok) throw new Error("DB " + r.status + ": " + t.slice(0, 200));
+  return t ? JSON.parse(t) : null;
+}
+const berlinNow = () => {
+  const p = new Date().toLocaleString("sv-SE", { timeZone: "Europe/Berlin" }); // "2026-11-29 18:27:00"
+  return { date: p.slice(0, 10), min: parseInt(p.slice(11, 13)) * 60 + parseInt(p.slice(14, 16)) };
+};
+const toMin = (t: string) => { const [h, m] = t.split(":"); return parseInt(h) * 60 + (parseInt(m) || 0); };
+const fmt = (m: number) => ("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + (m % 60)).slice(-2);
+const addDays = (d: string, n: number) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const dow = (d: string) => new Date(d + "T12:00:00Z").getUTCDay();
+
+async function owner(): Promise<string> {
+  const e = Deno.env.get("OWNER_USER_ID"); if (e) return e;
+  const r = await rest("kv?select=user_id&key=eq.termine&limit=1");
+  if (!r || !r[0]) throw new Error("Kein Praxis-Konto gefunden");
+  return r[0].user_id;
+}
+
+type Busy = Record<string, [number, number][]>;
+async function loadBusy(uid: string, from: string, to: string): Promise<Busy> {
+  const busy: Busy = {}; const add = (d: string, s: number, e: number) => { (busy[d] ||= []).push([s, e]); };
+  const kv = await rest(`kv?select=key,value&user_id=eq.${uid}&key=in.(termine,abwesenheit)`);
+  for (const row of kv || []) {
+    if (row.key === "termine" && Array.isArray(row.value)) {
+      for (const t of row.value) {
+        if (!t || !t.datum || t.status === "abgesagt" || t.datum < from || t.datum > to) continue;
+        const s = toMin(t.uhrzeit || "0:0"); if (isNaN(s)) continue;
+        add(t.datum, s, s + Math.max(parseInt(t.dauer) || 30, 15));
+      }
+    }
+    if (row.key === "abwesenheit" && Array.isArray(row.value)) {
+      for (const a of row.value) {
+        if (!a || !a.von) continue;
+        for (let d = a.von < from ? from : a.von; d <= (a.bis || a.von) && d <= to; d = addDays(d, 1)) add(d, toMin(a.start || "0:00"), toMin(a.ende || "24:00"));
+      }
+    }
+  }
+  const pend = await rest(`buchungen?select=datum,zeit,dauer&user_id=eq.${uid}&imported=eq.false&datum=gte.${from}&datum=lte.${to}`);
+  for (const b of pend || []) { const s = toMin(b.zeit); add(b.datum, s, s + b.dauer); }
+  return busy;
+}
+const free = (busy: Busy, d: string, s: number, dur: number) =>
+  !(busy[d] || []).some(([a, b]) => s < b && s + dur > a);
+
+function slotsFor(busy: Busy, from: string, to: string, dur: number) {
+  const now = berlinNow(), out: Record<string, string[]> = {};
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    if (!DAYS.includes(dow(d)) || d < now.date) continue;
+    const list: string[] = [];
+    for (let s = OPEN.start; s + dur <= OPEN.end; s += STEP) {
+      if (d === now.date && s < now.min + LEAD_MIN) continue;
+      if (free(busy, d, s, dur)) list.push(fmt(s));
+    }
+    if (list.length) out[d] = list;
+  }
+  return out;
+}
+
+async function sms(to: string, text: string) {
+  const key = Deno.env.get("SEVEN_API_KEY") || Deno.env.get("PhysioPro-Seven.io"); if (!key) return;
+  const num = to.replace(/[^\d]/g, ""); if (num.length < 8) return;
+  await fetch("https://gateway.seven.io/api/sms", {
+    method: "POST",
+    headers: { "X-Api-Key": key, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+    body: new URLSearchParams({ to: num, text, from: Deno.env.get("SMS_FROM") || "PhysioNika" }),
+  }).catch(() => {});
+}
+const deDate = (d: string) => d.slice(8) + "." + d.slice(5, 7) + "." + d.slice(0, 4);
+const clean = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n);
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    const body = await req.json().catch(() => ({}));
+    const uid = await owner(), now = berlinNow();
+    const from = now.date, to = addDays(now.date, HORIZON);
+
+    if (body.action === "slots") {
+      const dur = ARTEN[body.art] ?? 40;
+      return json({ arten: ARTEN, dauer: dur, slots: slotsFor(await loadBusy(uid, from, to), from, to, dur) });
+    }
+
+    if (body.action === "book") {
+      if (body.website) return json({ ok: true }); // Honeypot
+      const art = clean(body.art, 40), dur = ARTEN[art]; if (!dur) return json({ error: "Behandlung ungültig" }, 400);
+      const name = clean(body.name, 80), tel = clean(body.telefon, 30), mail = clean(body.email, 120), notiz = clean(body.notiz, 300);
+      const datum = clean(body.datum, 10), zeit = clean(body.zeit, 5);
+      if (name.length < 3) return json({ error: "Bitte Namen angeben" }, 400);
+      if (tel.replace(/\D/g, "").length < 8) return json({ error: "Bitte gültige Telefonnummer angeben" }, 400);
+      if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return json({ error: "E-Mail ungültig" }, 400);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || !/^\d{2}:\d{2}$/.test(zeit) || datum > to) return json({ error: "Termin ungültig" }, 400);
+      // Missbrauchsschutz
+      const day = await rest(`buchungen?select=telefon&user_id=eq.${uid}&created_at=gte.${new Date(Date.now() - 864e5).toISOString()}`);
+      if ((day || []).length >= 30 || (day || []).filter((x: { telefon: string }) => x.telefon === tel).length >= 3)
+        return json({ error: "Zu viele Anfragen. Bitte rufen Sie uns an." }, 429);
+      const busy = await loadBusy(uid, datum, datum);
+      const ok = slotsFor(busy, datum, datum, dur)[datum]?.includes(zeit);
+      if (!ok) return json({ error: "Dieser Termin ist leider nicht mehr frei. Bitte einen anderen wählen." }, 409);
+      try {
+        await rest("buchungen", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ user_id: uid, datum, zeit, dauer: dur, art, name, telefon: tel, email: mail || null, notiz: notiz || null }) });
+      } catch { return json({ error: "Dieser Termin ist leider nicht mehr frei." }, 409); }
+      const ownerTel = Deno.env.get("OWNER_PHONE");
+      if (ownerTel) await sms(ownerTel, `Neue Online-Buchung: ${name}, ${deDate(datum)} ${zeit}, ${art}. Tel ${tel}`);
+      await sms(tel, `Ihr Termin ist bestätigt: ${deDate(datum)} um ${zeit} Uhr (${art}). Zum Absagen bitte rechtzeitig anrufen. PhysioNika`);
+      return json({ ok: true });
+    }
+    return json({ error: "Unbekannte Aktion" }, 400);
+  } catch (e) {
+    return json({ error: "Serverfehler" }, 500);
+  }
+});
