@@ -106,6 +106,49 @@ async function sms(to: string, text: string) {
 const deDate = (d: string) => d.slice(8) + "." + d.slice(5, 7) + "." + d.slice(0, 4);
 const clean = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n);
 
+
+// ── Benachrichtigung an die Praxis: Google Kalender + E-Mail (über dasselbe Google-Konto wie notify-termin) ──
+async function googleToken(): Promise<string | null> {
+  if (!Deno.env.get("GOOGLE_REFRESH_TOKEN")) return null;
+  const r = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: Deno.env.get("GOOGLE_CLIENT_ID")!, client_secret: Deno.env.get("GOOGLE_CLIENT_SECRET")!,
+      refresh_token: Deno.env.get("GOOGLE_REFRESH_TOKEN")!, grant_type: "refresh_token",
+    }),
+  });
+  const j = await r.json();
+  return j.access_token || null;
+}
+const addMin = (t: string, m: number) => fmt(toMin(t) + m);
+async function notifyOwner(b: { name: string; tel: string; mail: string; notiz: string; datum: string; zeit: string; dur: number; art: string; haus: boolean; adr: string }) {
+  const tok = await googleToken().catch(() => null);
+  if (!tok) return;
+  const auth = { Authorization: "Bearer " + tok, "Content-Type": "application/json" };
+  const title = `Online-Buchung: ${b.name} (${b.art}${b.haus ? ", Hausbesuch" : ""})`;
+  const details = `Tel: ${b.tel}${b.mail ? "\nE-Mail: " + b.mail : ""}${b.haus ? "\nAdresse: " + b.adr : ""}${b.notiz ? "\nAnmerkung: " + b.notiz : ""}`;
+  await Promise.allSettled([
+    fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events", {
+      method: "POST", headers: auth,
+      body: JSON.stringify({
+        summary: title, location: b.haus ? b.adr : undefined, description: details,
+        start: { dateTime: `${b.datum}T${b.zeit}:00`, timeZone: "Europe/Berlin" },
+        end: { dateTime: `${b.datum}T${addMin(b.zeit, b.dur)}:00`, timeZone: "Europe/Berlin" },
+        reminders: { useDefault: false, overrides: [{ method: "popup", minutes: 30 }] },
+      }),
+    }),
+    (async () => { // E-Mail an dich selbst (klappt nur, wenn das Google-Token Gmail-Senden erlaubt)
+      const me = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/profile", { headers: auth }).then((r) => r.json());
+      if (!me.emailAddress) return;
+      const subj = "=?UTF-8?B?" + btoa(unescape(encodeURIComponent("Neue Online-Buchung: " + b.name + ", " + deDate(b.datum) + " " + b.zeit))) + "?=";
+      const raw = `To: ${me.emailAddress}\r\nSubject: ${subj}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${title}\r\n${deDate(b.datum)} um ${b.zeit} Uhr\r\n\r\n${details}\r\n`;
+      const enc = btoa(unescape(encodeURIComponent(raw))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: auth, body: JSON.stringify({ raw: enc }) });
+    })(),
+  ]);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -138,6 +181,7 @@ Deno.serve(async (req) => {
       try {
         await rest("buchungen", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ user_id: uid, datum, zeit, dauer: dur, art: APP_ART[art], name, telefon: tel, email: mail || null, notiz: notiz || null, hausbesuch: haus, adresse: haus ? adr : null }) });
       } catch { return json({ error: "Dieser Termin ist leider nicht mehr frei." }, 409); }
+      await notifyOwner({ name, tel, mail, notiz, datum, zeit, dur, art, haus, adr });
       const ownerTel = Deno.env.get("OWNER_PHONE");
       if (ownerTel) await sms(ownerTel, `Neue Online-Buchung: ${name}, ${deDate(datum)} ${zeit}, ${art}${haus ? " (HAUSBESUCH " + adr + ")" : ""}. Tel ${tel}`);
       await sms(tel, `Ihr Termin ist bestätigt: ${deDate(datum)} um ${zeit} Uhr (${art}${haus ? ", Hausbesuch" : ""}). Zum Absagen bitte rechtzeitig anrufen. PhysioNika`);
