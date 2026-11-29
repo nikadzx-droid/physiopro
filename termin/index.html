@@ -31,7 +31,7 @@ label{font-size:.82rem;color:#475569;display:block;margin-bottom:3px}
 </main>
 <script>
 var URL_ = 'https://unqodusmfnioetpcexab.supabase.co/functions/v1/buchung', KEY = 'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8';
-var st = { art: 'Krankengymnastik', datum: null, zeit: null, data: null };
+var st = { art: 'Krankengymnastik (KG)', haus: false, datum: null, zeit: null, data: null };
 var WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
 function api(b){ return fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify(b) }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || 'Fehler'); return j; }); }); }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -42,7 +42,8 @@ function load(){
 }
 function render(){
   var j = st.data, h = '';
-  h += '<div class="card"><h2>1. Behandlung</h2><div class="chips">' + Object.keys(j.arten).map(function(a){ return '<button class="chip' + (a === st.art ? ' on' : '') + '" data-art="' + esc(a) + '">' + esc(a) + '</button>'; }).join('') + '</div><div class="small" style="margin-top:8px">Dauer ca. ' + j.dauer + ' Minuten</div></div>';
+  h += '<div class="card"><h2>1. Leistung</h2><div class="chips">' + Object.keys(j.arten).map(function(a){ return '<button class="chip' + (a === st.art ? ' on' : '') + '" data-art="' + esc(a) + '">' + esc(a) + '</button>'; }).join('') + '</div><div class="small" style="margin-top:8px">Dauer ca. ' + j.dauer + ' Minuten</div>'
+    + '<div class="chips" style="margin-top:12px"><button class="chip' + (!st.haus ? ' on' : '') + '" data-haus="0">In der Praxis</button><button class="chip' + (st.haus ? ' on' : '') + '" data-haus="1">🏠 Hausbesuch</button></div></div>';
   var ds = Object.keys(j.slots);
   if (!ds.length) { h += '<div class="card">Aktuell sind keine freien Termine online verfügbar. Bitte rufen Sie uns an.</div>'; document.getElementById('app').innerHTML = h; bind(); return; }
   h += '<div class="card"><h2>2. Tag</h2><div class="days">' + ds.map(function(d){ var dt = new Date(d + 'T12:00:00'); return '<button class="chip day' + (d === st.datum ? ' on' : '') + '" data-d="' + d + '"><small>' + WD[dt.getDay()] + '</small><b>' + dt.getDate() + '.</b><small>' + (dt.getMonth() + 1) + '.</small></button>'; }).join('') + '</div></div>';
@@ -50,6 +51,7 @@ function render(){
   if (st.zeit) {
     h += '<div class="card"><h2>4. Ihre Angaben</h2><div id="err"></div>'
       + '<label>Vor- und Nachname *</label><input id="f-name" autocomplete="name">'
+      + (st.haus ? '<label>Adresse für den Hausbesuch * (Straße, Hausnr., PLZ, Ort)</label><input id="f-adr" autocomplete="street-address">' : '')
       + '<label>Handynummer * (für die Bestätigung per SMS)</label><input id="f-tel" type="tel" autocomplete="tel">'
       + '<label>E-Mail (optional)</label><input id="f-mail" type="email" autocomplete="email">'
       + '<label>Anmerkung (optional)</label><textarea id="f-notiz" rows="2"></textarea>'
@@ -61,6 +63,7 @@ function render(){
 }
 function bind(){
   document.querySelectorAll('[data-art]').forEach(function(b){ b.onclick = function(){ st.art = b.getAttribute('data-art'); st.zeit = null; load(); }; });
+  document.querySelectorAll('[data-haus]').forEach(function(b){ b.onclick = function(){ st.haus = b.getAttribute('data-haus') === '1'; render(); }; });
   document.querySelectorAll('[data-d]').forEach(function(b){ b.onclick = function(){ st.datum = b.getAttribute('data-d'); st.zeit = null; render(); }; });
   document.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ st.zeit = b.getAttribute('data-t'); render(); var g = document.getElementById('f-name'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' }); }; });
   var go = document.getElementById('go'); if (go) go.onclick = book;
@@ -69,9 +72,10 @@ function book(){
   var v = function(i){ return document.getElementById(i).value.trim(); }, e = document.getElementById('err');
   if (v('f-name').length < 3 || v('f-tel').replace(/\D/g, '').length < 8) { e.innerHTML = '<div class="msg err">Bitte Name und gültige Handynummer angeben.</div>'; return; }
   if (!document.getElementById('f-dsgvo').checked) { e.innerHTML = '<div class="msg err">Bitte stimmen Sie der Datenverarbeitung zu.</div>'; return; }
+  if (st.haus && v('f-adr').length < 8) { e.innerHTML = '<div class="msg err">Bitte die Adresse für den Hausbesuch angeben.</div>'; return; }
   var go = document.getElementById('go'); go.disabled = true; go.textContent = 'Wird gebucht …';
-  api({ action: 'book', art: st.art, datum: st.datum, zeit: st.zeit, name: v('f-name'), telefon: v('f-tel'), email: v('f-mail'), notiz: v('f-notiz'), website: v('f-web') })
-    .then(function(){ document.getElementById('app').innerHTML = '<div class="card okc"><div class="big">✅</div><h2>Termin gebucht!</h2><p>' + esc(st.art) + '<br><b>' + fmtD(st.datum) + ' um ' + st.zeit + ' Uhr</b></p><p class="small">Sie erhalten eine Bestätigung per SMS. Zum Absagen rufen Sie uns bitte rechtzeitig an.</p></div>'; })
+  api({ action: 'book', art: st.art, datum: st.datum, zeit: st.zeit, name: v('f-name'), telefon: v('f-tel'), email: v('f-mail'), notiz: v('f-notiz'), hausbesuch: st.haus, adresse: st.haus ? v('f-adr') : '', website: v('f-web') })
+    .then(function(){ document.getElementById('app').innerHTML = '<div class="card okc"><div class="big">✅</div><h2>Termin gebucht!</h2><p>' + esc(st.art) + (st.haus ? ' · Hausbesuch' : '') + '<br><b>' + fmtD(st.datum) + ' um ' + st.zeit + ' Uhr</b></p><p class="small">Sie erhalten eine Bestätigung per SMS. Zum Absagen rufen Sie uns bitte rechtzeitig an.</p></div>'; })
     .catch(function(err){ e.innerHTML = '<div class="msg err">' + esc(err.message) + '</div>'; go.disabled = false; go.textContent = 'Verbindlich buchen'; if (/nicht mehr frei/.test(err.message)) { st.zeit = null; load(); } });
 }
 load();

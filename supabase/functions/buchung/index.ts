@@ -15,7 +15,13 @@ const STEP = 20;                                // Raster in Minuten
 const LEAD_MIN = 120;                           // frühestens in 2 Stunden
 const HORIZON = 60;                             // Tage im Voraus
 const ARTEN: Record<string, number> = {
-  "Krankengymnastik": 40, "Manuelle Therapie": 40, "Massage": 20, "Erstbehandlung": 60, "Folgebehandlung": 40,
+  "Krankengymnastik (KG)": 40, "Krankengymnastik am Gerät (KGG)": 40, "Klassische Massage": 20,
+  "Wärmetherapie": 20, "Elektrotherapie (TENS/EMS/Ultraschall)": 20,
+};
+// Name in der App (für Farbe/Auswertung)
+const APP_ART: Record<string, string> = {
+  "Krankengymnastik (KG)": "Krankengymnastik", "Krankengymnastik am Gerät (KGG)": "KGG", "Klassische Massage": "Massage",
+  "Wärmetherapie": "Wärmetherapie", "Elektrotherapie (TENS/EMS/Ultraschall)": "Elektrotherapie",
 };
 
 const SB = Deno.env.get("SUPABASE_URL")!, KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -108,7 +114,8 @@ Deno.serve(async (req) => {
 
     if (body.action === "book") {
       if (body.website) return json({ ok: true }); // Honeypot
-      const art = clean(body.art, 40), dur = ARTEN[art]; if (!dur) return json({ error: "Behandlung ungültig" }, 400);
+      const art = clean(body.art, 60), dur = ARTEN[art]; const haus = body.hausbesuch === true, adr = clean(body.adresse, 160);
+      if (haus && adr.length < 8) return json({ error: "Bitte Adresse für den Hausbesuch angeben" }, 400); if (!dur) return json({ error: "Behandlung ungültig" }, 400);
       const name = clean(body.name, 80), tel = clean(body.telefon, 30), mail = clean(body.email, 120), notiz = clean(body.notiz, 300);
       const datum = clean(body.datum, 10), zeit = clean(body.zeit, 5);
       if (name.length < 3) return json({ error: "Bitte Namen angeben" }, 400);
@@ -123,11 +130,11 @@ Deno.serve(async (req) => {
       const ok = slotsFor(busy, datum, datum, dur)[datum]?.includes(zeit);
       if (!ok) return json({ error: "Dieser Termin ist leider nicht mehr frei. Bitte einen anderen wählen." }, 409);
       try {
-        await rest("buchungen", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ user_id: uid, datum, zeit, dauer: dur, art, name, telefon: tel, email: mail || null, notiz: notiz || null }) });
+        await rest("buchungen", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ user_id: uid, datum, zeit, dauer: dur, art: APP_ART[art], name, telefon: tel, email: mail || null, notiz: notiz || null, hausbesuch: haus, adresse: haus ? adr : null }) });
       } catch { return json({ error: "Dieser Termin ist leider nicht mehr frei." }, 409); }
       const ownerTel = Deno.env.get("OWNER_PHONE");
-      if (ownerTel) await sms(ownerTel, `Neue Online-Buchung: ${name}, ${deDate(datum)} ${zeit}, ${art}. Tel ${tel}`);
-      await sms(tel, `Ihr Termin ist bestätigt: ${deDate(datum)} um ${zeit} Uhr (${art}). Zum Absagen bitte rechtzeitig anrufen. PhysioNika`);
+      if (ownerTel) await sms(ownerTel, `Neue Online-Buchung: ${name}, ${deDate(datum)} ${zeit}, ${art}${haus ? " (HAUSBESUCH " + adr + ")" : ""}. Tel ${tel}`);
+      await sms(tel, `Ihr Termin ist bestätigt: ${deDate(datum)} um ${zeit} Uhr (${art}${haus ? ", Hausbesuch" : ""}). Zum Absagen bitte rechtzeitig anrufen. PhysioNika`);
       return json({ ok: true });
     }
     return json({ error: "Unbekannte Aktion" }, 400);

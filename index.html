@@ -6400,8 +6400,8 @@ function onlineImport(){
       termine = DB.get('termine');
       var done = [], last = '';
       q.data.forEach(function(b){
-        termine.push({ patient: b.name, datum: b.datum, uhrzeit: b.zeit, dauer: String(b.dauer), art: b.art || 'Krankengymnastik', status: 'geplant', hausbesuch: false, online: true,
-          notizen: 'Online-Buchung · Tel: ' + b.telefon + (b.email ? ' · ' + b.email : '') + (b.notiz ? ' · ' + b.notiz : ''), id: Date.now() + Math.floor(Math.random() * 1000) });
+        termine.push({ patient: b.name, datum: b.datum, uhrzeit: b.zeit, dauer: String(b.dauer), art: b.art || 'Krankengymnastik', status: 'geplant', hausbesuch: !!b.hausbesuch, online: true,
+          notizen: 'Online-Buchung · Tel: ' + b.telefon + (b.adresse ? ' · Adresse: ' + b.adresse : '') + (b.email ? ' · ' + b.email : '') + (b.notiz ? ' · ' + b.notiz : ''), id: Date.now() + Math.floor(Math.random() * 1000) });
         done.push(b.id); last = 'Neue Online-Buchung: ' + b.name + ', ' + abwFmt(b.datum) + ' ' + b.zeit;
       });
       DB.set('termine', termine);
