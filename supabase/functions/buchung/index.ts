@@ -133,6 +133,6 @@ Deno.serve(async (req) => {
     return json({ error: "Unbekannte Aktion" }, 400);
   } catch (e) {
     console.error("buchung", e);
-    return json({ error: "Serverfehler", detail: String((e as Error).message || e).slice(0, 200) }, 500);
+    return json({ error: "Serverfehler" }, 500);
   }
 });
