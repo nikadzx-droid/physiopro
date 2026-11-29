@@ -921,6 +921,28 @@ tr:hover td { background: #fafbfc; }
 [data-theme] .physionika-document tbody tr:hover{background:transparent!important;}
 @media(max-width:600px){.price-row{grid-template-columns:1fr 1fr 36px;}.price-row>div:first-child{grid-column:1/-1;}#preise-preview{padding:16px;}.physionika-brand-name{font-size:23px;}}
 
+
+.dw-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px;}
+.dw-title{font-weight:700;color:var(--navy);font-size:.95rem;}
+.dw-nav{display:flex;gap:6px;align-items:center;}
+.dw-scroll{max-height:640px;overflow:auto;position:relative;}
+.dw-head,.dw-body{display:grid;}
+.dw-head{position:sticky;top:0;z-index:4;background:var(--white);border-bottom:1px solid var(--border-strong);}
+.dw-dh{padding:6px 2px;text-align:center;font-size:.74rem;color:var(--muted);border-left:1px solid var(--border);}
+.dw-dh b{display:block;font-size:.98rem;color:var(--text);width:28px;height:28px;line-height:28px;margin:1px auto 0;border-radius:50%;}
+.dw-dh.today b{color:#fff;background:var(--primary);}
+.dw-times{position:relative;}
+.dw-time{position:absolute;right:6px;font-size:.68rem;color:var(--muted);transform:translateY(-50%);}
+.dw-time:first-child{transform:none;}
+.dw-col{position:relative;border-left:1px solid var(--border);cursor:pointer;background-image:repeating-linear-gradient(to bottom,var(--border) 0,var(--border) 1px,transparent 1px,transparent 84px),repeating-linear-gradient(to bottom,transparent 0,transparent 41px,rgba(148,163,184,.28) 41px,rgba(148,163,184,.28) 42px,transparent 42px,transparent 84px);}
+.dw-col.we{background-color:rgba(148,163,184,.08);}
+.dw-col:hover{background-color:rgba(0,97,239,.04);}
+.dw-ev{position:absolute;overflow:hidden;border-radius:6px;padding:2px 5px;font-size:.72rem;line-height:1.25;cursor:pointer;box-sizing:border-box;border-left:3px solid #2563eb;background:#dbeafe;color:#1e3a8a;z-index:2;}
+.dw-ev:hover{filter:brightness(.96);box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:3;}
+.dw-ev.abgeschlossen{background:#dcfce7;border-left-color:#16a34a;color:#14532d;}
+.dw-ev.abgesagt{background:#f1f5f9;border-left-color:#94a3b8;color:#64748b;text-decoration:line-through;}
+.dw-art{font-size:.66rem;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dw-now{position:absolute;left:0;right:0;height:2px;background:#ef4444;z-index:3;pointer-events:none;}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -989,7 +1011,22 @@ tr:hover td { background: #fafbfc; }
   <div class="content">
 
     <!-- ═══ DASHBOARD ═══ -->
-    <div class="page active" id="page-dashboard">
+    <div class="page active" id="page-dashboard">
+
+      <!-- WOCHENKALENDER -->
+      <div class="card" id="dash-week" style="margin-bottom:20px;padding:0;overflow:hidden;">
+        <div class="dw-bar">
+          <div class="dw-title" id="dw-title">Termine</div>
+          <div class="dw-nav">
+            <button class="btn btn-ghost btn-sm" onclick="dwNav(-1)">‹</button>
+            <button class="btn btn-ghost btn-sm" onclick="dwToday()">Heute</button>
+            <button class="btn btn-ghost btn-sm" onclick="dwNav(1)">›</button>
+            <button class="btn btn-primary btn-sm" onclick="dwNew(event)">+ Termin</button>
+          </div>
+        </div>
+        <div class="dw-scroll" id="dw-scroll"><div id="dw-grid"></div></div>
+      </div>
+
 
       <!-- STAT CARDS -->
       <div class="stats-grid" style="margin-bottom:24px;">
@@ -2112,7 +2149,9 @@ tr:hover td { background: #fafbfc; }
       <div><label>Geburtsdatum</label><input type="date" id="pm-geb"></div>
       <div><label>Geschlecht</label><select id="pm-geschlecht"><option>–</option><option>männlich</option><option>weiblich</option><option>divers</option></select></div>
       <div><label>Telefon Patient</label><input type="text" id="pm-telefon"></div>
-      <div><label>Therapeut/in</label><input type="text" id="pm-therapeut"></div>
+      <div><label>Therapeut/in</label><input type="text" id="pm-therapeut"></div>
+      <div><label>Behandlungsart</label><select id="pm-art"><option>Krankengymnastik</option><option>Manuelle Therapie</option><option>Massage</option><option>Lymphdrainage (MLD)</option><option>KG am Gerät (KGG)</option><option>Elektrotherapie</option><option>Wärmetherapie</option><option>Sonstiges</option></select></div>
+      <div><label>Ort der Behandlung</label><label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-weight:500;margin-top:8px;"><input type="checkbox" id="pm-haus" style="width:auto;"> 🏠 Hausbesuch</label></div>
       <div class="full"><label>Straße + Nr.</label><input type="text" id="pm-strasse" placeholder="Musterstraße 1 / Zimmer 12"></div>
       <div><label>PLZ</label><input type="text" id="pm-plz" placeholder="47800"></div>
       <div><label>Ort / Einrichtung</label><input type="text" id="pm-ort" placeholder="Krefeld / Altenheim St. Josef"></div>
@@ -2122,6 +2161,17 @@ tr:hover td { background: #fafbfc; }
       <div class="full"><label>Hauptdiagnose</label><input type="text" id="pm-diagnose" placeholder="z.B. M54.5 LWS-Syndrom"></div>
       <div class="full"><label>Notizen / Besonderheiten</label><textarea id="pm-notizen" placeholder="Allergien, Kontraindikationen, Zimmernummer…"></textarea></div>
     </div>
+    <div id="pm-termin-block" style="margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:10px;">
+      <label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-weight:700;"><input type="checkbox" id="pm-termin-on" style="width:auto;" onchange="pmTerminToggle()"> Gleich einen Termin vergeben</label>
+      <div id="pm-termin-fields" style="display:none;margin-top:10px;">
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div><label>Datum</label><input type="date" id="pm-termin-datum"></div>
+          <div><label>Uhrzeit</label><input type="time" id="pm-termin-zeit" value="09:00" step="300"></div>
+          <div><label>Dauer</label><select id="pm-termin-dauer"><option value="15">15 Min</option><option value="20">20 Min</option><option value="30">30 Min</option><option value="45" selected>45 Min</option><option value="60">60 Min</option><option value="90">90 Min</option></select></div>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-weight:500;"><input type="checkbox" id="pm-termin-notify" checked style="width:auto;"> Patient benachrichtigen (SMS + Google Kalender)</label>
+      </div>
+    </div>
     <div class="btn-row" style="margin-top:14px;">
       <button class="btn btn-primary" onclick="savePatient()">Speichern</button>
       <button class="btn btn-outline" onclick="closePatientModal()">Abbrechen</button>
@@ -2255,7 +2305,7 @@ tr:hover td { background: #fafbfc; }
   </div>
   <div style="margin-bottom:7px;">
     <label>Patient</label>
-    <input type="text" id="qm-patient" placeholder="Name eingeben…" list="qm-patient-list">
+    <input type="text" id="qm-patient" placeholder="Name eingeben…" list="qm-patient-list" onchange="qmPatientChanged()">
     <datalist id="qm-patient-list"></datalist>
   </div>
   <div style="margin-bottom:7px;">
@@ -2282,6 +2332,10 @@ tr:hover td { background: #fafbfc; }
     <label>Status</label>
     <select id="qm-status"><option value="geplant">Geplant</option><option value="abgeschlossen">Abgeschlossen</option><option value="abgesagt">Abgesagt</option></select>
   </div>
+  <div style="margin-bottom:10px;display:flex;flex-direction:column;gap:6px;font-size:0.8rem;">
+    <label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-weight:500;"><input type="checkbox" id="qm-haus" style="width:auto;"> 🏠 Hausbesuch</label>
+    <label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-weight:500;"><input type="checkbox" id="qm-notify" checked style="width:auto;"> Patient benachrichtigen (SMS + Kalender)</label>
+  </div>
   <div class="btn-row" style="margin-bottom:8px;">
     <button class="btn btn-primary btn-sm" id="qm-save-btn" style="flex:1;" onclick="saveQuickTermin()">Speichern</button>
     <button class="btn btn-ghost btn-sm" onclick="toggleSerie()">Serie</button>
@@ -2715,21 +2769,28 @@ function openEditTermin(idx) {
 
 function closeQuickModal() { document.getElementById('quick-modal').classList.remove('show'); editTerminIdx=null; }
 
-function saveQuickTermin() {
-  const patient=document.getElementById('qm-patient').value.trim();
-  if(!patient){alert('Patient eingeben.');return;}
-  const t={
-    patient, datum:document.getElementById('qm-datum').value,
-    uhrzeit:(document.getElementById('qm-time-h').value||'09')+':'+(document.getElementById('qm-time-m').value||'00'),
-    dauer:document.getElementById('qm-dauer').value,
-    art:document.getElementById('qm-art').value,
-    status:document.getElementById('qm-status').value,
-    notizen:'', id:editTerminIdx!==null?termine[editTerminIdx].id:Date.now()
-  };
-  if(editTerminIdx!==null) { termine[editTerminIdx]=t; }
-  else { termine.push(t); }
-  DB.set('termine',termine); closeQuickModal(); updateDashboard(); updateStats(); if(t.status==='geplant') offerPatientMessage([t]);
-}
+function saveQuickTermin() {
+  const patient=document.getElementById('qm-patient').value.trim();
+  if(!patient){alert('Patient eingeben.');return;}
+  const hausEl=document.getElementById('qm-haus'), notEl=document.getElementById('qm-notify');
+  const haus=!!(hausEl&&hausEl.checked), notify=!notEl||notEl.checked;
+  const old=(editTerminIdx!==null)?termine[editTerminIdx]:null;
+  const t={
+    patient, datum:document.getElementById('qm-datum').value,
+    uhrzeit:(document.getElementById('qm-time-h').value||'09')+':'+(document.getElementById('qm-time-m').value||'00'),
+    dauer:document.getElementById('qm-dauer').value,
+    art:document.getElementById('qm-art').value,
+    status:document.getElementById('qm-status').value,
+    hausbesuch:haus,
+    notizen:old?(old.notizen||''):'', id:old?old.id:Date.now()
+  };
+  if(old&&old.behandlungen) t.behandlungen=old.behandlungen;
+  if(old) { termine[editTerminIdx]=t; }
+  else { termine.push(t); }
+  DB.set('termine',termine); closeQuickModal(); updateDashboard(); updateStats();
+  try{renderCalendar();}catch(e){}
+  if(t.status==='geplant' && notify) offerPatientMessage([t]);
+}
 
 function deleteEditTermin() {
   if(editTerminIdx===null) return;
@@ -3384,7 +3445,7 @@ function offerPatientMessage(list) {
   var anrede = pat && pat.vorname ? 'Guten Tag ' + pat.vorname + ',' : 'Guten Tag,';
   var sorted = list.slice().sort(function(a, b) { return (a.datum + a.uhrzeit).localeCompare(b.datum + b.uhrzeit); });
   var termineTxt = sorted.length === 1
-    ? 'Ihr Termin ist am ' + msgDateLabel(sorted[0].datum) + ' um ' + sorted[0].uhrzeit + ' Uhr.'
+    ? 'Ihr Termin ist am ' + msgDateLabel(sorted[0].datum) + ' um ' + sorted[0].uhrzeit + ' Uhr' + (sorted[0].hausbesuch ? ' (Hausbesuch)' : '') + '.'
     : 'Ihre Termine:\n' + sorted.map(function(t) { return '- ' + msgDateLabel(t.datum) + ', ' + t.uhrzeit + ' Uhr'; }).join('\n');
   var text = anrede + '\n' + termineTxt
     + '\nBitte sagen Sie den Termin bei Verhinderung mindestens 24 Stunden vorher ab.'
@@ -3416,7 +3477,7 @@ function autoNotify(list) {
     var end = e.getFullYear() + '-' + pad(e.getMonth() + 1) + '-' + pad(e.getDate()) + 'T' + pad(e.getHours()) + ':' + pad(e.getMinutes()) + ':00';
     return window.PhysioSB.functions.invoke('notify-termin', { body: {
       sms: (i === 0 && num) ? { to: num, text: text } : undefined,
-      event: { summary: 'Termin ' + t.patient + (t.art ? ' – ' + t.art : ''), location: adr, description: 'Patient: ' + t.patient + (adr ? '\nAdresse: ' + adr : '') + '\nUhrzeit: ' + t.uhrzeit + ' Uhr', start: t.datum + 'T' + t.uhrzeit + ':00', end: end }
+      event: { summary: 'Termin ' + t.patient + (t.art ? ' – ' + t.art : '') + (t.hausbesuch ? ' (Hausbesuch)' : ''), location: (t.hausbesuch ? adr : ''), description: 'Patient: ' + t.patient + (adr ? '\nAdresse: ' + adr : '') + '\nUhrzeit: ' + t.uhrzeit + ' Uhr', start: t.datum + 'T' + t.uhrzeit + ':00', end: end }
     } });
   });
   if (stEl) stEl.textContent = 'Wird gesendet …';
@@ -4595,7 +4656,10 @@ function openEditPatient(i) {
   document.getElementById('pm-nachname').value = p.nachname||'';
   document.getElementById('pm-geb').value = p.geb||'';
   document.getElementById('pm-geschlecht').value = p.geschlecht||'–';
-  document.getElementById('pm-telefon').value = p.telefon||'';
+  document.getElementById('pm-telefon').value = p.telefon||'';
+  document.getElementById('pm-art').value = p.art || 'Krankengymnastik';
+  document.getElementById('pm-haus').checked = !!p.hausbesuch;
+  document.getElementById('pm-termin-block').style.display = 'none';
   document.getElementById('pm-therapeut').value = p.therapeut||'';
   document.getElementById('pm-strasse').value = p.strasse||'';
   document.getElementById('pm-plz').value = p.plz||'';
@@ -4611,8 +4675,11 @@ function openEditPatient(i) {
 // ═══ SAVE PATIENT – updated ═══
 function savePatient() {
   var vorname = document.getElementById('pm-vorname').value.trim();
-  if (!vorname) { alert('Vorname eingeben.'); return; }
-  var idx = parseInt(document.getElementById('pm-edit-idx').value);
+  if (!vorname) { alert('Vorname eingeben.'); return; }
+  var idx = parseInt(document.getElementById('pm-edit-idx').value);
+  var _tOn = idx < 0 && document.getElementById('pm-termin-on').checked;
+  if (_tOn && !document.getElementById('pm-termin-datum').value) { alert('Datum für den Termin eingeben.'); return; }
+  if (_tOn && document.getElementById('pm-termin-notify').checked && !document.getElementById('pm-telefon').value.trim()) { alert('Für die Benachrichtigung bitte eine Telefonnummer eintragen.'); return; }
   var existing = idx >= 0 ? patienten[idx] : {};
   var p = {
     vorname: vorname,
@@ -4627,17 +4694,25 @@ function savePatient() {
     betreuer: document.getElementById('pm-betreuer').value.trim(),
     betreuerTel: document.getElementById('pm-betreuer-tel').value.trim(),
     arzt: document.getElementById('pm-arzt').value.trim(),
-    diagnose: document.getElementById('pm-diagnose').value,
-    notizen: document.getElementById('pm-notizen').value,
+    diagnose: document.getElementById('pm-diagnose').value,
+    art: document.getElementById('pm-art').value,
+    hausbesuch: document.getElementById('pm-haus').checked,
+    notizen: document.getElementById('pm-notizen').value,
     rezepte: existing.rezepte || [],
     uebungen: existing.uebungen || [],
     id: existing.id || Date.now()
   };
   if (idx >= 0) { patienten[idx] = p; } else { patienten.push(p); }
   DB.set('patienten', patienten);
-  document.getElementById('patient-modal-overlay').classList.remove('show');
-  renderPatienten(); updateDashboard();
-}
+  document.getElementById('patient-modal-overlay').classList.remove('show');
+  renderPatienten(); updateDashboard();
+  if (_tOn) {
+    var _t = { patient: (p.vorname + ' ' + p.nachname).trim(), datum: document.getElementById('pm-termin-datum').value, uhrzeit: document.getElementById('pm-termin-zeit').value || '09:00', dauer: document.getElementById('pm-termin-dauer').value || '45', art: p.art || 'Krankengymnastik', hausbesuch: !!p.hausbesuch, status: 'geplant', notizen: '', id: Date.now() };
+    termine.push(_t); DB.set('termine', termine);
+    try { renderCalendar(); } catch (e) {}
+    if (document.getElementById('pm-termin-notify').checked) offerPatientMessage([_t]);
+  }
+}
 
 // Reset patient modal on open
 function openPatientModal() {
@@ -4647,9 +4722,18 @@ function openPatientModal() {
    'pm-ort','pm-betreuer','pm-betreuer-tel','pm-arzt','pm-diagnose','pm-notizen'].forEach(function(id){
     var el = document.getElementById(id); if(el) el.value='';
   });
-  document.getElementById('pm-geschlecht').value = '–';
-  document.getElementById('pm-geb').value = '';
-  document.getElementById('patient-modal-overlay').classList.add('show');
+  document.getElementById('pm-geschlecht').value = '–';
+  document.getElementById('pm-geb').value = '';
+  document.getElementById('pm-art').value = 'Krankengymnastik';
+  document.getElementById('pm-haus').checked = false;
+  document.getElementById('pm-termin-block').style.display = 'block';
+  document.getElementById('pm-termin-on').checked = false;
+  document.getElementById('pm-termin-fields').style.display = 'none';
+  document.getElementById('pm-termin-datum').value = new Date().toISOString().split('T')[0];
+  document.getElementById('pm-termin-zeit').value = '09:00';
+  document.getElementById('pm-termin-dauer').value = '45';
+  document.getElementById('pm-termin-notify').checked = true;
+  document.getElementById('patient-modal-overlay').classList.add('show');
 }
 
 // ═══ TODAY'S APPOINTMENTS ═══
@@ -5796,6 +5880,132 @@ window.addEventListener('load',()=>{
   updateVas(document.getElementById('p-vas'));
   initUebungen();renderROM();renderMFT();updateDashboard();renderPatienten();
 });
+
+// ═══ DASHBOARD-WOCHENKALENDER (Doctolib-Stil) ═══
+var dashStart = null, dwScrolled = false, dwLastSpan = 0;
+var DW_PX = 1.4;
+function dwEsc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function dwSpan(){ return window.innerWidth < 760 ? 3 : 7; }
+function dwKey(d){ return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
+function dwMonday(d){ var x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+function dwNav(dir){ var n = dwSpan(); if (!dashStart) renderDashWeek(); dashStart.setDate(dashStart.getDate() + dir * n); renderDashWeek(); }
+function dwToday(){ dashStart = null; dwScrolled = false; renderDashWeek(); }
+function dwNew(ev){
+  var now = new Date(); var h = Math.min(19, Math.max(8, now.getHours() + 1));
+  openQuickModal(dwKey(now), ('0'+h).slice(-2) + ':00', ev);
+}
+function dwLayout(items){
+  items.sort(function(a,b){ return a.s - b.s || a.e - b.e; });
+  var cur = null, clusters = [];
+  items.forEach(function(it){
+    if (!cur || it.s >= cur.end) { cur = { end: it.e, items: [] }; clusters.push(cur); }
+    cur.items.push(it); cur.end = Math.max(cur.end, it.e);
+  });
+  clusters.forEach(function(c){
+    var lanes = [];
+    c.items.forEach(function(it){ var l = 0; while (lanes[l] !== undefined && lanes[l] > it.s) l++; lanes[l] = it.e; it.lane = l; });
+    c.items.forEach(function(it){ it.n = lanes.length; });
+  });
+}
+function renderDashWeek(){
+  var host = document.getElementById('dw-grid'); if (!host) return;
+  var n = dwSpan(); dwLastSpan = n;
+  if (!dashStart) { var t0 = new Date(); t0.setHours(0,0,0,0); dashStart = (n === 7) ? dwMonday(t0) : t0; }
+  var days = []; for (var i = 0; i < n; i++) { var d = new Date(dashStart); d.setDate(d.getDate() + i); days.push(d); }
+  var keys = days.map(dwKey), byDay = {};
+  keys.forEach(function(k){ byDay[k] = []; });
+  var minM = 7 * 60, maxM = 20 * 60;
+  termine.forEach(function(t, idx){
+    if (!t || !byDay[t.datum]) return;
+    var p = (t.uhrzeit || '').split(':'); var s = parseInt(p[0], 10) * 60 + (parseInt(p[1], 10) || 0);
+    if (isNaN(s)) return;
+    var dur = Math.max(parseInt(t.dauer, 10) || 30, 15);
+    byDay[t.datum].push({ t: t, idx: idx, s: s, e: s + dur, dur: dur });
+    minM = Math.min(minM, Math.floor(s / 60) * 60); maxM = Math.max(maxM, Math.ceil((s + dur) / 60) * 60);
+  });
+  var startM = minM, endM = Math.min(maxM, 24 * 60), H = (endM - startM) * DW_PX;
+  var wd = ['Mo','Di','Mi','Do','Fr','Sa','So'], mon = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  var a = days[0], b = days[n - 1];
+  var title = (a.getMonth() === b.getMonth())
+    ? a.getDate() + '. – ' + b.getDate() + '. ' + mon[a.getMonth()] + ' ' + b.getFullYear()
+    : a.getDate() + '. ' + mon[a.getMonth()] + ' – ' + b.getDate() + '. ' + mon[b.getMonth()] + ' ' + b.getFullYear();
+  var te = document.getElementById('dw-title'); if (te) te.textContent = title;
+  var todayKey = dwKey(new Date()), cols = '44px repeat(' + n + ', minmax(0,1fr))';
+  var html = '<div class="dw-head" style="grid-template-columns:' + cols + ';"><div></div>';
+  days.forEach(function(d, i){
+    var wdi = (d.getDay() + 6) % 7;
+    html += '<div class="dw-dh' + (keys[i] === todayKey ? ' today' : '') + '">' + wd[wdi] + '<b>' + d.getDate() + '</b></div>';
+  });
+  html += '</div><div class="dw-body" style="grid-template-columns:' + cols + ';height:' + H + 'px;">';
+  html += '<div class="dw-times">';
+  for (var m = startM; m < endM; m += 60) html += '<div class="dw-time" style="top:' + ((m - startM) * DW_PX) + 'px;">' + ('0' + (m / 60)).slice(-2) + ':00</div>';
+  html += '</div>';
+  var now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
+  days.forEach(function(d, i){
+    var k = keys[i], wdi = (d.getDay() + 6) % 7;
+    var items = byDay[k]; dwLayout(items);
+    html += '<div class="dw-col' + (wdi >= 5 ? ' we' : '') + '" data-day="' + k + '" data-start="' + startM + '">';
+    items.forEach(function(it){
+      var t = it.t, st = t.status || 'geplant';
+      var top = (it.s - startM) * DW_PX, h = Math.max(it.dur * DW_PX - 2, 18);
+      var w = 100 / it.n, l = it.lane * w;
+      html += '<div class="dw-ev ' + st + '" data-idx="' + it.idx + '" style="top:' + top + 'px;height:' + h + 'px;left:calc(' + l + '% + 1px);width:calc(' + w + '% - 3px);" title="' + dwEsc((t.uhrzeit || '') + ' ' + (t.patient || '') + (t.art ? ' – ' + t.art : '')) + '">'
+        + '<b>' + dwEsc(t.uhrzeit) + '</b> ' + (t.hausbesuch ? '🏠 ' : '') + dwEsc(t.patient)
+        + (h >= 38 && t.art ? '<div class="dw-art">' + dwEsc(t.art) + '</div>' : '') + '</div>';
+    });
+    if (k === todayKey && nowM >= startM && nowM <= endM) html += '<div class="dw-now" style="top:' + ((nowM - startM) * DW_PX) + 'px;"></div>';
+    html += '</div>';
+  });
+  html += '</div>';
+  host.innerHTML = html;
+  host.querySelectorAll('.dw-col').forEach(function(col){
+    col.addEventListener('click', function(e){
+      if (e.target.closest && e.target.closest('.dw-ev')) return;
+      var r = col.getBoundingClientRect(), m = parseInt(col.getAttribute('data-start'), 10) + (e.clientY - r.top) / DW_PX;
+      m = Math.max(0, Math.round(m / 15) * 15);
+      var time = ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2);
+      openQuickModal(col.getAttribute('data-day'), time, { currentTarget: { getBoundingClientRect: function(){ return { bottom: e.clientY, left: e.clientX }; } } });
+    });
+  });
+  host.querySelectorAll('.dw-ev').forEach(function(el){
+    el.addEventListener('click', function(e){ e.stopPropagation(); openEditTermin(parseInt(el.getAttribute('data-idx'), 10)); });
+  });
+  if (!dwScrolled) {
+    var sc = document.getElementById('dw-scroll');
+    if (sc) { var target = (nowM >= startM && nowM <= endM ? nowM : 8 * 60) - startM - 60; sc.scrollTop = Math.max(0, target * DW_PX); dwScrolled = true; }
+  }
+}
+(function(){
+  var rc = renderCalendar;
+  renderCalendar = function(){ var r = rc.apply(this, arguments); try { renderDashWeek(); } catch (e) {} return r; };
+  var ud = updateDashboard;
+  updateDashboard = function(){ var r = ud.apply(this, arguments); try { renderDashWeek(); } catch (e) {} return r; };
+  var oq = openQuickModal;
+  openQuickModal = function(d, t, e){ var r = oq.apply(this, arguments); qmExtras(null); return r; };
+  var oe = openEditTermin;
+  openEditTermin = function(i){ var r = oe.apply(this, arguments); qmExtras(termine[i]); return r; };
+  window.addEventListener('resize', function(){ if (dwSpan() !== dwLastSpan) { dashStart = null; renderDashWeek(); } });
+  setInterval(function(){ try { renderDashWeek(); } catch (e) {} }, 300000);
+  document.addEventListener('DOMContentLoaded', function(){ try { renderDashWeek(); } catch (e) {} });
+  try { renderDashWeek(); } catch (e) {}
+})();
+function qmExtras(t){
+  var h = document.getElementById('qm-haus'), n = document.getElementById('qm-notify');
+  if (h) h.checked = !!(t && t.hausbesuch);
+  if (n) n.checked = !t;
+}
+function qmPatientChanged(){
+  var i = msgPatientByName(document.getElementById('qm-patient').value);
+  if (i < 0) return;
+  var p = patienten[i], art = document.getElementById('qm-art'), h = document.getElementById('qm-haus');
+  if (art && !art.value && p.art) art.value = p.art;
+  if (h && p.hausbesuch) h.checked = true;
+}
+function pmTerminToggle(){
+  var on = document.getElementById('pm-termin-on').checked;
+  document.getElementById('pm-termin-fields').style.display = on ? 'block' : 'none';
+}
+
 </script>
 
 
