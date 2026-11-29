@@ -3510,16 +3510,32 @@ function renderUebungen(){
       </div>
     </div>`).join('');
 }
-function previewUebungFoto(input) {
-  const file = input.files[0]; if(!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    document.getElementById('um-foto-img').src = e.target.result;
-    document.getElementById('um-foto-preview').style.display = 'block';
-    document.getElementById('um-foto-url').value = '';
-  };
-  reader.readAsDataURL(file);
-}
+function shrinkImage(dataUrl, maxSide, quality, cb) {
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const sc = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * sc)); c.height = Math.max(1, Math.round(img.height * sc));
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/jpeg', quality));
+    } catch (e) { cb(dataUrl); }
+  };
+  img.onerror = () => cb(dataUrl);
+  img.src = dataUrl;
+}
+function previewUebungFoto(input) {
+  const file = input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    shrinkImage(e.target.result, 1000, 0.8, small => {
+      document.getElementById('um-foto-img').src = small;
+      document.getElementById('um-foto-preview').style.display = 'block';
+      document.getElementById('um-foto-url').value = '';
+    });
+  };
+  reader.readAsDataURL(file);
+}
 function previewUebungFotoUrl(url) {
   if(!url) { document.getElementById('um-foto-preview').style.display='none'; return; }
   document.getElementById('um-foto-img').src = url;
@@ -3574,7 +3590,8 @@ function saveUebung(){
   const editIdx = parseInt(document.getElementById('um-edit-idx').value);
   if (editIdx >= 0) { u.id = uebungen[editIdx].id; uebungen[editIdx] = u; }
   else { uebungen.push(u); }
-  DB.set('uebungen',uebungen);
+  try { DB.set('uebungen',uebungen); }
+  catch(err) { alert('Speichern nicht möglich: Der Speicher dieses Geräts ist voll. Bitte ein kleineres Foto wählen oder alte Fotos löschen.'); if (editIdx < 0) uebungen.pop(); return; }
   document.getElementById('uebung-modal-overlay').classList.remove('show');
   renderUebungen(); clearUebungFoto();
 }
