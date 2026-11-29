@@ -2087,7 +2087,7 @@ tr:hover td { background: #fafbfc; }
         <div class="grid-3" style="margin-bottom:8px;">
           <div><label>Datum</label><input type="date" id="pm-termin-datum"></div>
           <div><label>Uhrzeit</label><input type="time" id="pm-termin-zeit" value="09:00" step="300"></div>
-          <div><label>Dauer</label><select id="pm-termin-dauer"><option value="15">15 Min</option><option value="20">20 Min</option><option value="30">30 Min</option><option value="45" selected>45 Min</option><option value="60">60 Min</option><option value="90">90 Min</option></select></div>
+          <div><label>Dauer</label><select id="pm-termin-dauer"><option value="20">20 Min</option><option value="40" selected>40 Min</option><option value="60">60 Min</option><option value="120">120 Min</option></select></div>
         </div>
         <label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-weight:500;"><input type="checkbox" id="pm-termin-notify" checked style="width:auto;"> Patient benachrichtigen (SMS + Google Kalender)</label>
       </div>
@@ -2235,7 +2235,7 @@ tr:hover td { background: #fafbfc; }
   <div class="grid-2" style="margin-bottom:7px;">
     <div><label>Uhrzeit</label><div style="display:flex;gap:4px;align-items:center;"><select id="qm-time-h" style="width:62px;"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option selected="">09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option></select><span style="font-weight:700;color:var(--muted);">:</span><select id="qm-time-m" style="width:62px;"><option selected="">00</option><option>05</option><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option></select></div></div>
     <div><label>Dauer</label>
-      <select id="qm-dauer"><option value="10">10 Min</option><option value="15">15 Min</option><option value="20">20 Min</option><option value="25">25 Min</option><option value="30">30 Min</option><option value="35">35 Min</option><option value="40">40 Min</option><option value="45" selected>45 Min</option><option value="50">50 Min</option><option value="55">55 Min</option><option value="60">60 Min</option><option value="75">75 Min</option><option value="90">90 Min</option><option value="105">105 Min</option><option value="120">120 Min</option></select>
+      <select id="qm-dauer"><option value="20">20 Min</option><option value="40" selected>40 Min</option><option value="60">60 Min</option><option value="120">120 Min</option></select>
     </div>
   </div>
   <div style="margin-bottom:7px;">
@@ -2645,7 +2645,7 @@ function openQuickModal(dateStr, timeStr, event) {
   document.getElementById('qm-patient').value='';
   document.getElementById('qm-art').value='';
   document.getElementById('qm-datum').value=dateStr;
-  document.getElementById('qm-status').value='geplant';
+  document.getElementById('qm-status').value='geplant';document.getElementById('qm-dauer').value='40';
   document.getElementById('qm-delete-btn').style.display='none';
   document.getElementById('qm-serie-section').style.display='none';
   document.getElementById('qm-save-btn').textContent='Speichern';
@@ -2666,7 +2666,7 @@ function openEditTermin(idx) {
   document.getElementById('quick-modal-title').textContent=`Termin bearbeiten`;
   document.getElementById('qm-patient').value=t.patient;
   (function(){var ts=t.uhrzeit||'09:00';var pts=ts.split(':');var hh=document.getElementById('qm-time-h');var mm=document.getElementById('qm-time-m');if(hh)hh.value=pts[0]||'09';if(mm){var mn=pts[1]||'00';var rv=String(Math.round(parseInt(mn)/5)*5).padStart(2,'0');mm.value=['00','05','10','15','20','25','30','35','40','45','50','55'].indexOf(rv)>=0?rv:'00';}})();
-  document.getElementById('qm-dauer').value=t.dauer||45;
+  document.getElementById('qm-dauer').value=t.dauer||40;
   document.getElementById('qm-art').value=t.art||'';
   document.getElementById('qm-datum').value=t.datum;
   document.getElementById('qm-status').value=t.status||'geplant';
@@ -4645,7 +4645,7 @@ function openPatientModal() {
   document.getElementById('pm-termin-fields').style.display = 'none';
   document.getElementById('pm-termin-datum').value = new Date().toISOString().split('T')[0];
   document.getElementById('pm-termin-zeit').value = '09:00';
-  document.getElementById('pm-termin-dauer').value = '45';
+  document.getElementById('pm-termin-dauer').value = '40';
   document.getElementById('pm-termin-notify').checked = true;
   document.getElementById('patient-modal-overlay').classList.add('show');
 }
@@ -6052,7 +6052,7 @@ function renderDashWeek(){
   var oq2 = openQuickModal; openQuickModal = function(){ var r = oq2.apply(this, arguments); sync(); return r; };
   var oe2 = openEditTermin; openEditTermin = function(i){
     var t = termine[i];
-    if (t) { var d = document.getElementById('qm-dauer'), v = String(parseInt(t.dauer, 10) || 45); if (d && !Array.prototype.some.call(d.options, function(o){ return o.value === v; })) { var o = document.createElement('option'); o.value = v; o.textContent = v + ' Min'; d.appendChild(o); } }
+    if (t) { var d = document.getElementById('qm-dauer'), v = String(parseInt(t.dauer, 10) || 40); if (d && !Array.prototype.some.call(d.options, function(o){ return o.value === v; })) { var o = document.createElement('option'); o.value = v; o.textContent = v + ' Min'; d.appendChild(o); } }
     var r = oe2.apply(this, arguments); sync(); return r; };
   var cq = closeQuickModal; closeQuickModal = function(){ var r = cq.apply(this, arguments); sync(); return r; };
   if (typeof toggleDropdown === 'function') { var td = toggleDropdown; toggleDropdown = function(){ try { closeQuickModal(); } catch (e) {} return td.apply(this, arguments); }; }
