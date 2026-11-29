@@ -63,7 +63,8 @@ function load(){
 }
 function render(){
   var j = st.data, h = '';
-  h += '<div class="card"><h2><i>1</i>Leistung wählen</h2><div class="opts">' + Object.keys(j.arten).map(function(a){ return '<button class="opt' + (a === st.art ? ' on' : '') + '" data-art="' + esc(a) + '"><span class="ic">' + (ICON[a] || '✨') + '</span><span><b>' + esc(a) + '</b><small>ca. ' + j.arten[a] + ' Minuten</small></span></button>'; }).join('') + '</div><div class="seg"><button class="' + (!st.haus ? 'on' : '') + '" data-haus="0">🏥 In der Praxis</button><button class="' + (st.haus ? 'on' : '') + '" data-haus="1">🏠 Hausbesuch</button></div></div>';
+  h += '<div class="card"><h2><i>1</i>Leistung wählen</h2><div class="opts">' + Object.keys(j.arten).map(function(a){ return '<button class="opt' + (a === st.art ? ' on' : '') + '" data-art="' + esc(a) + '"><span class="ic">' + (ICON[a] || '✨') + '</span><span><b>' + esc(a) + '</b><small>ca. ' + j.arten[a] + ' Minuten</small></span></button>'; }).join('') + '</div><div class="seg"><button class="' + (!st.haus ? 'on' : '') + '" data-haus="0">🏥 In der Praxis</button><button class="' + (st.haus ? 'on' : '') + '" data-haus="1">🏠 Hausbesuch</button></div>'
+    + (st.haus ? '<div class="small" style="margin-top:10px">Wir kommen zu Ihnen nach Hause. Bitte geben Sie unten Ihre Adresse an.</div>' : '<div class="small" style="margin-top:10px">📍 <b>Physiostudio</b> · Theaterplatz 4, 47798 Krefeld</div>') + '</div>';
   var ds = Object.keys(j.slots);
   if (!ds.length) { h += '<div class="card">Aktuell sind keine freien Termine online verfügbar. Bitte rufen Sie uns an.</div>'; document.getElementById('app').innerHTML = h; bind(); return; }
   h += '<div class="card"><h2><i>2</i>Tag wählen</h2><div class="days">' + ds.map(function(d){ var dt = new Date(d + 'T12:00:00'); return '<button class="day' + (d === st.datum ? ' on' : '') + '" data-d="' + d + '"><small>' + WD[dt.getDay()] + '</small><b>' + dt.getDate() + '</b><small>' + MON[dt.getMonth()] + '</small></button>'; }).join('') + '</div></div>';
@@ -71,7 +72,7 @@ function render(){
   if (st.zeit) {
     h += '<div class="card"><h2><i>4</i>Ihre Angaben</h2><div class="sum">' + (ICON[st.art] || '✨') + ' <b>' + esc(st.art) + '</b>' + (st.haus ? ' · 🏠 Hausbesuch' : ' · 🏥 Praxis') + '<br>📅 ' + fmtD(st.datum) + ' um <b>' + st.zeit + ' Uhr</b></div><div id="err"></div>'
       + '<label>Vor- und Nachname *</label><input id="f-name" autocomplete="name">'
-      + (st.haus ? '<label>Adresse für den Hausbesuch * (Straße, Hausnr., PLZ, Ort)</label><input id="f-adr" autocomplete="street-address">' : '')
+      + (st.haus ? '<label>Straße und Hausnummer für den Hausbesuch *</label><input id="f-str" autocomplete="address-line1"><div style="display:grid;grid-template-columns:110px 1fr;gap:10px"><div><label>PLZ *</label><input id="f-plz" inputmode="numeric" maxlength="5" autocomplete="postal-code"></div><div><label>Ort *</label><input id="f-ort" autocomplete="address-level2"></div></div>' : '')
       + '<label>Handynummer * (für die Bestätigung per SMS)</label><input id="f-tel" type="tel" autocomplete="tel">'
       + '<label>E-Mail (optional)</label><input id="f-mail" type="email" autocomplete="email">'
       + '<label>Anmerkung (optional)</label><textarea id="f-notiz" rows="2"></textarea>'
@@ -92,10 +93,14 @@ function book(){
   var v = function(i){ return document.getElementById(i).value.trim(); }, e = document.getElementById('err');
   if (v('f-name').length < 3 || v('f-tel').replace(/\D/g, '').length < 8) { e.innerHTML = '<div class="msg err">Bitte Name und gültige Handynummer angeben.</div>'; return; }
   if (!document.getElementById('f-dsgvo').checked) { e.innerHTML = '<div class="msg err">Bitte stimmen Sie der Datenverarbeitung zu.</div>'; return; }
-  if (st.haus && v('f-adr').length < 8) { e.innerHTML = '<div class="msg err">Bitte die Adresse für den Hausbesuch angeben.</div>'; return; }
+  var adr = '';
+  if (st.haus) {
+    if (v('f-str').length < 3 || !/^\d{5}$/.test(v('f-plz')) || v('f-ort').length < 2) { e.innerHTML = '<div class="msg err">Bitte Straße, Hausnummer, PLZ (5 Ziffern) und Ort für den Hausbesuch angeben.</div>'; return; }
+    adr = v('f-str') + ', ' + v('f-plz') + ' ' + v('f-ort');
+  }
   var go = document.getElementById('go'); go.disabled = true; go.textContent = 'Wird gebucht …';
-  api({ action: 'book', art: st.art, datum: st.datum, zeit: st.zeit, name: v('f-name'), telefon: v('f-tel'), email: v('f-mail'), notiz: v('f-notiz'), hausbesuch: st.haus, adresse: st.haus ? v('f-adr') : '', website: v('f-web') })
-    .then(function(){ document.getElementById('app').innerHTML = '<div class="card okc"><div class="big">✅</div><h2>Termin gebucht!</h2><p>' + esc(st.art) + (st.haus ? ' · Hausbesuch' : '') + '<br><b>' + fmtD(st.datum) + ' um ' + st.zeit + ' Uhr</b></p><p class="small">Sie erhalten eine Bestätigung per SMS. Zum Absagen rufen Sie uns bitte rechtzeitig an.</p></div>'; })
+  api({ action: 'book', art: st.art, datum: st.datum, zeit: st.zeit, name: v('f-name'), telefon: v('f-tel'), email: v('f-mail'), notiz: v('f-notiz'), hausbesuch: st.haus, adresse: adr, website: v('f-web') })
+    .then(function(){ document.getElementById('app').innerHTML = '<div class="card okc"><div class="big">✅</div><h2>Termin gebucht!</h2><p>' + esc(st.art) + (st.haus ? ' · Hausbesuch' : '') + '<br><b>' + fmtD(st.datum) + ' um ' + st.zeit + ' Uhr</b></p><p>' + (st.haus ? '🏠 Hausbesuch bei Ihnen:<br><b>' + esc(adr) + '</b>' : '📍 <b>Physiostudio</b><br>Theaterplatz 4, 47798 Krefeld') + '</p><p class="small">Sie erhalten eine Bestätigung per SMS. Zum Absagen rufen Sie uns bitte rechtzeitig an.</p></div>'; })
     .catch(function(err){ e.innerHTML = '<div class="msg err">' + esc(err.message) + '</div>'; go.disabled = false; go.textContent = 'Verbindlich buchen'; if (/nicht mehr frei/.test(err.message)) { st.zeit = null; load(); } });
 }
 load();

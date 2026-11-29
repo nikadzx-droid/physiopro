@@ -164,7 +164,7 @@ Deno.serve(async (req) => {
     if (body.action === "book") {
       if (body.website) return json({ ok: true }); // Honeypot
       const art = clean(body.art, 60), dur = ARTEN[art]; const haus = body.hausbesuch === true, adr = clean(body.adresse, 160);
-      if (haus && adr.length < 8) return json({ error: "Bitte Adresse für den Hausbesuch angeben" }, 400); if (!dur) return json({ error: "Behandlung ungültig" }, 400);
+      if (haus && !/^.{3,},\s*\d{5}\s+.{2,}$/.test(adr)) return json({ error: "Bitte Adresse für den Hausbesuch angeben" }, 400); if (!dur) return json({ error: "Behandlung ungültig" }, 400);
       const name = clean(body.name, 80), tel = clean(body.telefon, 30), mail = clean(body.email, 120), notiz = clean(body.notiz, 300);
       const datum = clean(body.datum, 10), zeit = clean(body.zeit, 5);
       if (name.length < 3) return json({ error: "Bitte Namen angeben" }, 400);
@@ -184,7 +184,7 @@ Deno.serve(async (req) => {
       await notifyOwner({ name, tel, mail, notiz, datum, zeit, dur, art, haus, adr });
       const ownerTel = Deno.env.get("OWNER_PHONE");
       if (ownerTel) await sms(ownerTel, `Neue Online-Buchung: ${name}, ${deDate(datum)} ${zeit}, ${art}${haus ? " (HAUSBESUCH " + adr + ")" : ""}. Tel ${tel}`);
-      await sms(tel, `Ihr Termin ist bestätigt: ${deDate(datum)} um ${zeit} Uhr (${art}${haus ? ", Hausbesuch" : ""}). Zum Absagen bitte rechtzeitig anrufen. PhysioNika`);
+      await sms(tel, `Ihr Termin ist bestätigt: ${deDate(datum)} um ${zeit} Uhr (${art}). ${haus ? "Hausbesuch: " + adr : "Physiostudio, Theaterplatz 4, 47798 Krefeld"}. Zum Absagen bitte rechtzeitig anrufen. PhysioNika`);
       return json({ ok: true });
     }
     return json({ error: "Unbekannte Aktion" }, 400);
