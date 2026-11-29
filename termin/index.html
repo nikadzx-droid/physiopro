@@ -51,7 +51,7 @@ footer{text-align:center;font-size:.76rem;color:var(--mut);padding:6px 14px 24px
 <footer>Fragen? Rufen Sie uns gerne an.</footer>
 <script>
 var URL_ = 'https://unqodusmfnioetpcexab.supabase.co/functions/v1/buchung', KEY = 'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8';
-var st = { art: 'Krankengymnastik (KG)', haus: false, datum: null, zeit: null, data: null };
+var st = { art: 'Krankengymnastik (KG)', haus: false, vers: null, datum: null, zeit: null, data: null };
 var WD = ['So','Mo','Di','Mi','Do','Fr','Sa'], MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 var ICON = { 'Krankengymnastik (KG)': '🧘', 'Krankengymnastik am Gerät (KGG)': '🏋️', 'Klassische Massage': '💆', 'Wärmetherapie': '🔥', 'Elektrotherapie (TENS/EMS/Ultraschall)': '⚡' };
 function api(b){ return fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify(b) }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || 'Fehler'); return j; }); }); }
@@ -63,6 +63,9 @@ function load(){
 }
 function render(){
   var j = st.data, h = '';
+  h += '<div class="card"><h2><i>0</i>Versicherung</h2><div class="seg"><button class="' + (st.vers === 'gesetzlich' ? 'on' : '') + '" data-vers="gesetzlich">Gesetzlich versichert</button><button class="' + (st.vers === 'privat' ? 'on' : '') + '" data-vers="privat">Privat / Selbstzahler</button></div>'
+    + (st.vers === 'gesetzlich' ? '<div class="msg err" style="margin:12px 0 0">Online-Termine sind derzeit nur für Privatversicherte und Selbstzahler möglich. Bitte rufen Sie uns an, wir finden gern einen Termin für Sie.</div>' : (st.vers ? '' : '<div class="small" style="margin-top:10px">Bitte wählen Sie zuerst Ihre Versicherungsart.</div>')) + '</div>';
+  if (st.vers !== 'privat') { document.getElementById('app').innerHTML = h; bind(); return; }
   h += '<div class="card"><h2><i>1</i>Leistung wählen</h2><div class="opts">' + Object.keys(j.arten).map(function(a){ return '<button class="opt' + (a === st.art ? ' on' : '') + '" data-art="' + esc(a) + '"><span class="ic">' + (ICON[a] || '✨') + '</span><span><b>' + esc(a) + '</b><small>ca. ' + j.arten[a] + ' Minuten</small></span></button>'; }).join('') + '</div><div class="seg"><button class="' + (!st.haus ? 'on' : '') + '" data-haus="0">🏥 In der Praxis</button><button class="' + (st.haus ? 'on' : '') + '" data-haus="1">🏠 Hausbesuch</button></div>'
     + (st.haus ? '<div class="small" style="margin-top:10px">Wir kommen zu Ihnen nach Hause. Bitte geben Sie unten Ihre Adresse an.</div>' : '<div class="small" style="margin-top:10px">📍 <b>Physiostudio</b> · Theaterplatz 4, 47798 Krefeld</div>') + '</div>';
   var ds = Object.keys(j.slots);
@@ -84,6 +87,7 @@ function render(){
 }
 function bind(){
   document.querySelectorAll('[data-art]').forEach(function(b){ b.onclick = function(){ st.art = b.getAttribute('data-art'); st.zeit = null; load(); }; });
+  document.querySelectorAll('[data-vers]').forEach(function(b){ b.onclick = function(){ st.vers = b.getAttribute('data-vers'); st.zeit = null; render(); }; });
   document.querySelectorAll('[data-haus]').forEach(function(b){ b.onclick = function(){ st.haus = b.getAttribute('data-haus') === '1'; render(); }; });
   document.querySelectorAll('[data-d]').forEach(function(b){ b.onclick = function(){ st.datum = b.getAttribute('data-d'); st.zeit = null; render(); }; });
   document.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ st.zeit = b.getAttribute('data-t'); render(); var g = document.getElementById('f-name'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' }); }; });
@@ -99,7 +103,7 @@ function book(){
     adr = v('f-str') + ', ' + v('f-plz') + ' ' + v('f-ort');
   }
   var go = document.getElementById('go'); go.disabled = true; go.textContent = 'Wird gebucht …';
-  api({ action: 'book', art: st.art, datum: st.datum, zeit: st.zeit, name: v('f-name'), telefon: v('f-tel'), email: v('f-mail'), notiz: v('f-notiz'), hausbesuch: st.haus, adresse: adr, website: v('f-web') })
+  api({ action: 'book', art: st.art, datum: st.datum, zeit: st.zeit, name: v('f-name'), telefon: v('f-tel'), email: v('f-mail'), notiz: v('f-notiz'), versicherung: st.vers, hausbesuch: st.haus, adresse: adr, website: v('f-web') })
     .then(function(){ document.getElementById('app').innerHTML = '<div class="card okc"><div class="big">✅</div><h2>Termin gebucht!</h2><p>' + esc(st.art) + (st.haus ? ' · Hausbesuch' : '') + '<br><b>' + fmtD(st.datum) + ' um ' + st.zeit + ' Uhr</b></p><p>' + (st.haus ? '🏠 Hausbesuch bei Ihnen:<br><b>' + esc(adr) + '</b>' : '📍 <b>Physiostudio</b><br>Theaterplatz 4, 47798 Krefeld') + '</p><p class="small">Sie erhalten eine Bestätigung per SMS. Zum Absagen rufen Sie uns bitte rechtzeitig an.</p></div>'; })
     .catch(function(err){ e.innerHTML = '<div class="msg err">' + esc(err.message) + '</div>'; go.disabled = false; go.textContent = 'Verbindlich buchen'; if (/nicht mehr frei/.test(err.message)) { st.zeit = null; load(); } });
 }

@@ -163,6 +163,7 @@ Deno.serve(async (req) => {
 
     if (body.action === "book") {
       if (body.website) return json({ ok: true }); // Honeypot
+      if (body.versicherung !== "privat") return json({ error: "Online-Termine sind nur für Privatversicherte und Selbstzahler möglich. Bitte rufen Sie uns an." }, 400);
       const art = clean(body.art, 60), dur = ARTEN[art]; const haus = body.hausbesuch === true, adr = clean(body.adresse, 160);
       if (haus && !/^.{3,},\s*\d{5}\s+.{2,}$/.test(adr)) return json({ error: "Bitte Adresse für den Hausbesuch angeben" }, 400); if (!dur) return json({ error: "Behandlung ungültig" }, 400);
       const name = clean(body.name, 80), tel = clean(body.telefon, 30), mail = clean(body.email, 120), notiz = clean(body.notiz, 300);
