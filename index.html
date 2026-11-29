@@ -5981,9 +5981,9 @@ function renderDashWeek(){
   (function(){
     var sc = document.getElementById('dw-scroll'); if (!sc) return;
     var mob = window.innerWidth <= 760, topAbs = sc.getBoundingClientRect().top + window.scrollY;
-    var avail = window.innerHeight - topAbs - 58 - (mob ? 108 : 52);
+    var avail = window.innerHeight - topAbs - 58 - (mob ? 108 : 68);
     var px = avail / Math.max(60, endM - startM);
-    DW_PX = Math.max(mob ? 0.5 : 0.9, Math.min(1.6, px));
+    DW_PX = Math.max(0.5, Math.min(1.6, px));
   })();
   var H = (endM - startM) * DW_PX;
   var wd = ['Mo','Di','Mi','Do','Fr','Sa','So'], mon = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
