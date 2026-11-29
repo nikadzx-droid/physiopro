@@ -680,7 +680,8 @@ tr:hover td { background: #fafbfc; }
 }
 .quick-modal.show { display: block; }
 @media(max-width:760px){
-  html,body{overflow-x:hidden;max-width:100%;}
+  html,body{overflow-x:hidden;max-width:100%;-webkit-tap-highlight-color:transparent;}
+  .cal-day:hover{background:var(--white);border-color:var(--border);}
   /* Vollbild-Fenster */
   .modal-overlay{align-items:stretch!important;background:var(--white)!important;backdrop-filter:none!important;padding:0!important;}
   .modal-overlay .modal{width:100%!important;max-width:none!important;height:100%;max-height:none!important;border-radius:0!important;margin:0!important;padding:0 16px 0!important;box-shadow:none!important;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-sizing:border-box;animation:none;}
@@ -1028,7 +1029,8 @@ tr:hover td { background: #fafbfc; }
 .dw-time:first-child{transform:none;}
 .dw-col{position:relative;border-left:1px solid var(--border);cursor:pointer;background-image:linear-gradient(to bottom,var(--border) 0,var(--border) 1px,transparent 1px),linear-gradient(to bottom,transparent 0,transparent calc(33.333% - 1px),rgba(148,163,184,.28) calc(33.333% - 1px),rgba(148,163,184,.28) 33.333%,transparent 33.333%,transparent calc(66.666% - 1px),rgba(148,163,184,.28) calc(66.666% - 1px),rgba(148,163,184,.28) 66.666%,transparent 66.666%);background-size:100% var(--hpx,84px);background-repeat:repeat-y;}
 .dw-col.we{background-color:rgba(148,163,184,.08);}
-.dw-col:hover{background-color:rgba(0,97,239,.04);}
+@media (hover:hover){.dw-col:hover{background-color:rgba(0,97,239,.04);}}
+.dw-col,.dw-ev,.dw-grid,#dw-grid *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
 .dw-ev{position:absolute;overflow:hidden;border-radius:6px;padding:2px 5px;font-size:.72rem;line-height:1.25;cursor:pointer;box-sizing:border-box;border-left:3px solid #2563eb;background:#dbeafe;color:#1e3a8a;z-index:2;}
 
 .art-pick{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--white);color:inherit;border-radius:8px;padding:8px 10px;font-size:.85rem;cursor:pointer;text-align:left;}
@@ -1048,7 +1050,7 @@ tr:hover td { background: #fafbfc; }
 .art-chip.on{color:#fff;font-weight:600;}
 .dw-legend{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 4px 0;font-size:.7rem;color:var(--muted);}
 .dw-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;}
-.dw-ev:hover{filter:brightness(.96);box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:3;}
+@media (hover:hover){.dw-ev:hover{filter:brightness(.96);box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:3;}}
 .dw-ev.abgeschlossen{background:#dcfce7;border-left-color:#16a34a;color:#14532d;}
 .dw-ev.abgesagt{background:#f1f5f9;border-left-color:#94a3b8;color:#64748b;text-decoration:line-through;}
 .dw-art{font-size:.66rem;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
