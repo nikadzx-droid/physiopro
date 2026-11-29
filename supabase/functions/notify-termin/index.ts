@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     if (sms && sms.to && sms.text) {
       const to = String(sms.to).replace(/[^\d]/g, "");
       if (to.length < 8 || String(sms.text).length > 600) throw new Error("SMS: ungültige Daten");
-      const body = new URLSearchParams({ to, text: String(sms.text), from: Deno.env.get("SMS_FROM") || "Physio" });
+      const body = new URLSearchParams({ to, text: String(sms.text), from: Deno.env.get("SMS_FROM") || "PhysioNika" });
       const r = await fetch("https://gateway.seven.io/api/sms", {
         method: "POST",
         headers: { "X-Api-Key": (Deno.env.get("SEVEN_API_KEY") || Deno.env.get("PhysioPro-Seven.io"))!, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
