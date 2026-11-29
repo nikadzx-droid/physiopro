@@ -2236,9 +2236,11 @@ tr:hover td { background: #fafbfc; }
     <label>Nachricht</label>
     <textarea id="msg-text" rows="7" style="width:100%;margin-bottom:6px;"></textarea>
     <div style="display:none;font-size:0.72rem;color:var(--muted);margin-bottom:6px;" id="msg-gcal-hint">Google Kalender: Die Beschreibung enthält nur die Nummer im Format +49…, damit Zapier sie direkt als Empfänger nutzen kann.</div>
+    <label id="msg-auto-wrap" style="display:none;font-size:0.78rem;margin-bottom:8px;"><input type="checkbox" id="msg-auto-always" onchange="localStorage.setItem('physio_auto_notify',this.checked?'1':'0')"> Künftig automatisch beim Speichern (SMS + Google Kalender)</label>
+    <div id="msg-auto-status" style="font-size:0.78rem;margin-bottom:8px;"></div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:12px;">Nur mit Einwilligung des Patienten senden. Keine Diagnosen oder Gesundheitsdaten in die Nachricht schreiben.</div>
     <div class="btn-row">
-      <button class="btn btn-primary" onclick="sendMsg('wa')">WhatsApp</button>
+      <button class="btn btn-primary" id="msg-auto-btn" style="display:none;" onclick="autoNotify()">Senden + Kalender</button><button class="btn btn-primary" onclick="sendMsg('wa')">WhatsApp</button>
       <button class="btn btn-outline" onclick="sendMsg('sms')">SMS</button><button class="btn btn-outline" id="msg-gcal-btn" style="display:none;" onclick="openInGoogleCalendar()">Google Kalender</button>
       <button class="btn btn-outline" id="msg-copy-btn" onclick="copyMsgText()">Text kopieren</button>
       <button class="btn btn-ghost" onclick="closeMsgModal()">Überspringen</button>
@@ -3389,12 +3391,43 @@ function offerPatientMessage(list) {
     + '\nViele Grüße' + (prx.name ? '\n' + prx.name : '') + (prx.telefon ? '\nTel.: ' + prx.telefon : '');
   msgCtx = { patientIdx: idx, list: sorted, calIdx: 0 };
   document.getElementById('msg-gcal-btn').textContent = sorted.length > 1 ? 'Google Kalender (1/' + sorted.length + ')' : 'Google Kalender';
+  var _ab = document.getElementById('msg-auto-btn'), _aw = document.getElementById('msg-auto-wrap');
+  if (_ab) _ab.style.display = window.PhysioSB ? '' : 'none'; if (_aw) _aw.style.display = window.PhysioSB ? '' : 'none';
+  var _ac = document.getElementById('msg-auto-always'); if (_ac) _ac.checked = localStorage.getItem('physio_auto_notify') === '1';
+  var _as = document.getElementById('msg-auto-status'); if (_as) _as.textContent = '';
   document.getElementById('msg-patient-info').textContent = list[0].patient + (idx < 0 ? ' (nicht in der Patientenliste – Nummer bitte eintragen)' : '');
   document.getElementById('msg-phone').value = pat ? (pat.telefon || '') : '';
   document.getElementById('msg-text').value = text;
   var _fb = document.getElementById('msg-fallback'); if (_fb) _fb.style.display = 'none';
-  document.getElementById('msg-modal-overlay').classList.add('show');
+  document.getElementById('msg-modal-overlay').classList.add('show');
+  if (window.PhysioSB && localStorage.getItem('physio_auto_notify') === '1' && document.getElementById('msg-phone').value) autoNotify(sorted);
 }
+function autoNotify(list) {
+  var L = (list && list.length) ? list : (msgCtx && msgCtx.list) || [];
+  if (!window.PhysioSB || !L.length) return;
+  var stEl = document.getElementById('msg-auto-status');
+  var num = msgNormalizePhone(document.getElementById('msg-phone').value);
+  var text = document.getElementById('msg-text').value;
+  var pat = msgCtx && msgCtx.patientIdx >= 0 ? patienten[msgCtx.patientIdx] : null;
+  var adr = pat ? [pat.strasse || '', ((pat.plz || '') + ' ' + (pat.ort || '')).trim()].filter(Boolean).join(', ') : '';
+  var pad = function (n) { return ('0' + n).slice(-2); };
+  var calls = L.map(function (t, i) {
+    var e = new Date(t.datum + 'T' + t.uhrzeit + ':00'); e.setMinutes(e.getMinutes() + (parseInt(t.dauer) || 45));
+    var end = e.getFullYear() + '-' + pad(e.getMonth() + 1) + '-' + pad(e.getDate()) + 'T' + pad(e.getHours()) + ':' + pad(e.getMinutes()) + ':00';
+    return window.PhysioSB.functions.invoke('notify-termin', { body: {
+      sms: (i === 0 && num) ? { to: num, text: text } : undefined,
+      event: { summary: 'Termin ' + t.patient + (t.art ? ' – ' + t.art : ''), location: adr, description: 'Patient: ' + t.patient + (adr ? '\nAdresse: ' + adr : '') + '\nUhrzeit: ' + t.uhrzeit + ' Uhr', start: t.datum + 'T' + t.uhrzeit + ':00', end: end }
+    } });
+  });
+  if (stEl) stEl.textContent = 'Wird gesendet …';
+  return Promise.all(calls).then(function (rs) {
+    var errs = rs.filter(function (r) { return r.error || (r.data && r.data.error); });
+    var sms = rs[0] && rs[0].data && rs[0].data.sms;
+    var msg = errs.length ? '⚠ Fehler: ' + (errs[0].error ? errs[0].error.message : errs[0].data.error)
+      : (sms ? (sms.ok ? '✓ SMS gesendet. ' : '⚠ SMS fehlgeschlagen. ') : 'Keine Nummer – keine SMS. ') + '✓ Kalender eingetragen.';
+    if (stEl) stEl.textContent = msg;
+  });
+}
 function closeMsgModal(e) {
   if (!e || e.target === document.getElementById('msg-modal-overlay')) document.getElementById('msg-modal-overlay').classList.remove('show');
 }
@@ -5932,7 +5965,8 @@ window.addEventListener('load',()=>{
   var s = document.createElement('script');
   s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
   s.onload = function () {
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+    window.PhysioSB = sb;
     sb.auth.getSession().then(function (r) { if (r.data && r.data.session) begin(r.data.session); else showLogin(); });
     sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') showLogin(); });
   };
