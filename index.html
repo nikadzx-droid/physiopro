@@ -938,6 +938,13 @@ tr:hover td { background: #fafbfc; }
 .dw-col.we{background-color:rgba(148,163,184,.08);}
 .dw-col:hover{background-color:rgba(0,97,239,.04);}
 .dw-ev{position:absolute;overflow:hidden;border-radius:6px;padding:2px 5px;font-size:.72rem;line-height:1.25;cursor:pointer;box-sizing:border-box;border-left:3px solid #2563eb;background:#dbeafe;color:#1e3a8a;z-index:2;}
+
+.art-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;}
+.art-chip{border:1.5px solid var(--border);background:var(--white);color:inherit;border-radius:999px;padding:4px 10px;font-size:.74rem;cursor:pointer;line-height:1.2;}
+.art-chip:hover{filter:brightness(.95);}
+.art-chip.on{color:#fff;font-weight:600;}
+.dw-legend{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 4px 0;font-size:.7rem;color:var(--muted);}
+.dw-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;}
 .dw-ev:hover{filter:brightness(.96);box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:3;}
 .dw-ev.abgeschlossen{background:#dcfce7;border-left-color:#16a34a;color:#14532d;}
 .dw-ev.abgesagt{background:#f1f5f9;border-left-color:#94a3b8;color:#64748b;text-decoration:line-through;}
@@ -1024,7 +1031,7 @@ tr:hover td { background: #fafbfc; }
             <button class="btn btn-primary btn-sm" onclick="dwNew(event)">+ Termin</button>
           </div>
         </div>
-        <div class="dw-scroll" id="dw-scroll"><div id="dw-grid"></div></div>
+        <div class="dw-scroll" id="dw-scroll"><div id="dw-grid"></div></div><div class="dw-legend" id="dw-legend"></div>
       </div>
 
 
@@ -2150,7 +2157,7 @@ tr:hover td { background: #fafbfc; }
       <div><label>Geschlecht</label><select id="pm-geschlecht"><option>–</option><option>männlich</option><option>weiblich</option><option>divers</option></select></div>
       <div><label>Telefon Patient</label><input type="text" id="pm-telefon"></div>
       <div><label>Therapeut/in</label><input type="text" id="pm-therapeut"></div>
-      <div><label>Behandlungsart</label><select id="pm-art"><option>Krankengymnastik</option><option>Manuelle Therapie</option><option>Massage</option><option>Lymphdrainage (MLD)</option><option>KG am Gerät (KGG)</option><option>Elektrotherapie</option><option>Wärmetherapie</option><option>Sonstiges</option></select></div>
+      <div><label>Behandlungsart</label><input type="hidden" id="pm-art"><div class="art-chips" data-for="pm-art"></div></div>
       <div><label>Ort der Behandlung</label><label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-weight:500;margin-top:8px;"><input type="checkbox" id="pm-haus" style="width:auto;"> 🏠 Hausbesuch</label></div>
       <div class="full"><label>Straße + Nr.</label><input type="text" id="pm-strasse" placeholder="Musterstraße 1 / Zimmer 12"></div>
       <div><label>PLZ</label><input type="text" id="pm-plz" placeholder="47800"></div>
@@ -2320,13 +2327,7 @@ tr:hover td { background: #fafbfc; }
   </div>
   <div style="margin-bottom:7px;">
     <label>Behandlungsart</label>
-    <input type="text" id="qm-art" placeholder="z.B. Manuelle Therapie…" list="qm-art-list">
-    <datalist id="qm-art-list">
-      <option>Erstbehandlung</option><option>Folgebehandlung</option>
-      <option>Krankengymnastik</option><option>Manuelle Therapie</option>
-      <option>KGG</option><option>MLD</option><option>Hausbesuch</option>
-      <option>Elektrotherapie</option><option>Ultraschall</option><option>Massage</option>
-    </datalist>
+    <input type="hidden" id="qm-art"><div class="art-chips" data-for="qm-art"></div>
   </div>
   <div style="margin-bottom:10px;">
     <label>Status</label>
@@ -5884,6 +5885,63 @@ window.addEventListener('load',()=>{
 // ═══ DASHBOARD-WOCHENKALENDER (Doctolib-Stil) ═══
 var dashStart = null, dwScrolled = false, dwLastSpan = 0;
 var DW_PX = 1.4;
+
+var ART_LIST = ['Krankengymnastik','Manuelle Therapie','Massage','MLD','KGG','Elektrotherapie','Ultraschall','Erstbehandlung','Folgebehandlung','Wärmetherapie','Kinesiotaping','Sonstiges'];
+var HAUS_COLOR = '#dc2626';
+function artColor(art){
+  var a = String(art || '').toLowerCase();
+  if (/hausbesuch/.test(a)) return HAUS_COLOR;
+  if (/manuell/.test(a)) return '#7c3aed';
+  if (/krankengymn|^kg$/.test(a)) return '#2563eb';
+  if (/massage/.test(a)) return '#16a34a';
+  if (/mld|lymph/.test(a)) return '#d97706';
+  if (/kgg|gerät/.test(a)) return '#0d9488';
+  if (/elektro/.test(a)) return '#db2777';
+  if (/ultraschall/.test(a)) return '#0891b2';
+  if (/erst/.test(a)) return '#4f46e5';
+  if (/folge/.test(a)) return '#0369a1';
+  if (/wärme/.test(a)) return '#a16207';
+  if (/kinesio|tape/.test(a)) return '#c026d3';
+  if (!a) return '#64748b';
+  var h = 0; for (var i = 0; i < a.length; i++) h = (h * 31 + a.charCodeAt(i)) % 360;
+  return 'hsl(' + h + ',60%,42%)';
+}
+function dwColors(t, st){
+  if (st === 'abgesagt') return '';
+  var c = t.hausbesuch ? HAUS_COLOR : artColor(t.art);
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  var txt = 'color-mix(in srgb,' + c + ' ' + (dark ? '35%,#fff' : '55%,#000') + ')';
+  var bg = 'color-mix(in srgb,' + c + ' ' + (dark ? '30%' : '16%') + ',' + (dark ? '#1e2235' : '#fff') + ')';
+  return 'background:' + bg + ';border-left-color:' + c + ';color:' + txt + ';' + (st === 'abgeschlossen' ? 'opacity:.8;' : '');
+}
+function artChipsRender(wrap){
+  var inp = document.getElementById(wrap.getAttribute('data-for')); if (!inp) return;
+  var cur = inp.value || '', list = ART_LIST.slice();
+  if (cur && list.indexOf(cur) < 0) list.unshift(cur);
+  wrap.innerHTML = list.map(function(a){
+    var on = a === cur, c = artColor(a);
+    return '<button type="button" class="art-chip' + (on ? ' on' : '') + '" data-a="' + dwEsc(a) + '" style="' + (on ? 'background:' + c + ';border-color:' + c : 'border-color:' + c) + '">' + dwEsc(a) + '</button>';
+  }).join('');
+}
+function artChipsInit(){
+  document.querySelectorAll('.art-chips').forEach(function(wrap){
+    var inp = document.getElementById(wrap.getAttribute('data-for')); if (!inp || inp._chips) return;
+    inp._chips = true;
+    var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    Object.defineProperty(inp, 'value', { get: function(){ return d.get.call(this); }, set: function(v){ d.set.call(this, v); artChipsRender(wrap); }, configurable: true });
+    wrap.addEventListener('click', function(e){
+      var b = e.target.closest('.art-chip'); if (!b) return;
+      inp.value = (inp.value === b.getAttribute('data-a')) ? '' : b.getAttribute('data-a');
+    });
+    artChipsRender(wrap);
+  });
+}
+function dwLegend(){
+  var el = document.getElementById('dw-legend'); if (!el) return;
+  var items = ['Krankengymnastik','Manuelle Therapie','Massage','MLD','KGG','Elektrotherapie'];
+  el.innerHTML = '<span><i style="background:' + HAUS_COLOR + '"></i>Hausbesuch</span>' + items.map(function(a){ return '<span><i style="background:' + artColor(a) + '"></i>' + a + '</span>'; }).join('') + '<span><i style="background:#94a3b8"></i>abgesagt</span>';
+}
+setTimeout(function(){artChipsInit();dwLegend();},0);
 function dwEsc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function dwSpan(){ return window.innerWidth < 760 ? 3 : 7; }
 function dwKey(d){ return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
@@ -5949,8 +6007,9 @@ function renderDashWeek(){
       var t = it.t, st = t.status || 'geplant';
       var top = (it.s - startM) * DW_PX, h = Math.max(it.dur * DW_PX - 2, 18);
       var w = 100 / it.n, l = it.lane * w;
-      html += '<div class="dw-ev ' + st + '" data-idx="' + it.idx + '" style="top:' + top + 'px;height:' + h + 'px;left:calc(' + l + '% + 1px);width:calc(' + w + '% - 3px);" title="' + dwEsc((t.uhrzeit || '') + ' ' + (t.patient || '') + (t.art ? ' – ' + t.art : '')) + '">'
-        + '<b>' + dwEsc(t.uhrzeit) + '</b> ' + (t.hausbesuch ? '🏠 ' : '') + dwEsc(t.patient)
+      var cc = dwColors(t, st);
+      html += '<div class="dw-ev ' + st + '" data-idx="' + it.idx + '" style="' + cc + 'top:' + top + 'px;height:' + h + 'px;left:calc(' + l + '% + 1px);width:calc(' + w + '% - 3px);" title="' + dwEsc((t.uhrzeit || '') + ' ' + (t.patient || '') + (t.art ? ' – ' + t.art : '')) + '">'
+        + '<b>' + dwEsc(t.uhrzeit) + '</b> ' + (st === 'abgeschlossen' ? '✓ ' : '') + (t.hausbesuch ? '🏠 ' : '') + dwEsc(t.patient)
         + (h >= 38 && t.art ? '<div class="dw-art">' + dwEsc(t.art) + '</div>' : '') + '</div>';
     });
     if (k === todayKey && nowM >= startM && nowM <= endM) html += '<div class="dw-now" style="top:' + ((nowM - startM) * DW_PX) + 'px;"></div>';
