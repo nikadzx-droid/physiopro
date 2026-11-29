@@ -697,6 +697,7 @@ tr:hover td { background: #fafbfc; }
   .dropdown.show .dropdown-item svg{width:20px;height:20px;}
   .dropdown.show .dropdown-section{padding:16px 4px 6px;font-size:.72rem;}
 }
+@media(max-width:760px){#sync-badge{padding:3px 8px!important;font-size:12px!important;opacity:.75;left:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;}#sync-badge .sy-t{display:none;}#sync-badge.sy-warn .sy-t{display:inline;}}
 .dd-head{display:none;}
 #qm-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:999;}
 
@@ -6067,10 +6068,11 @@ function pmTerminToggle(){
 
   // ── Status-Anzeige ──
   var badge = document.createElement('div');
-  badge.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:9998;background:#fff;border:1px solid #d0d7e2;border-radius:16px;padding:4px 10px;font:600 11px system-ui,sans-serif;color:#475569;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12);display:none;';
+  badge.id = 'sync-badge';
+  badge.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:90;background:#fff;border:1px solid #d0d7e2;border-radius:16px;padding:4px 10px;font:600 11px system-ui,sans-serif;color:#475569;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12);display:none;';
   badge.onclick = badgeMenu;
   document.body.appendChild(badge);
-  function status(txt, color) { badge.style.display = 'block'; badge.textContent = txt; badge.style.color = color || '#475569'; }
+  function status(txt, color) { badge.style.display = 'block'; var ic = txt.charAt(0), rest = txt.slice(1); badge.innerHTML = '<span>' + ic + '</span><span class="sy-t">' + rest + '</span>'; badge.classList.toggle('sy-warn', ic === '\u26a0'); badge.style.color = color || '#475569'; }
 
   var banner = document.createElement('div');
   banner.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9998;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;padding:8px 14px;font:600 13px system-ui,sans-serif;color:#92400e;display:none;';
