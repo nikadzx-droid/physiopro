@@ -319,6 +319,12 @@ body { font-family: 'Inter', sans-serif; background: var(--silver); color: var(-
   padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
   position: sticky; top: 0; z-index: 50; height: 56px;
 }
+.topbtns{display:flex;gap:5px;flex:1;min-width:0;overflow-x:auto;padding:0 14px;scrollbar-width:none;align-items:center;}
+.topbtns::-webkit-scrollbar{display:none;}
+.topbtn{flex:none;border:1px solid var(--border);background:var(--white);color:inherit;border-radius:999px;padding:6px 11px;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;}
+.topbtn:hover{border-color:var(--primary);color:var(--primary);}
+.topbtn.on{background:var(--primary);border-color:var(--primary);color:#fff;}
+@media(max-width:760px){.topbtns{display:none;}}
 .topbar-left { display: flex; align-items: center; gap: 12px; }
 .topbar-left h2 { font-size: 1rem; font-weight: 600; color: var(--navy); }
 .topbar-left p { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
@@ -934,7 +940,7 @@ tr:hover td { background: #fafbfc; }
 .dw-times{position:relative;}
 .dw-time{position:absolute;right:6px;font-size:.68rem;color:var(--muted);transform:translateY(-50%);}
 .dw-time:first-child{transform:none;}
-.dw-col{position:relative;border-left:1px solid var(--border);cursor:pointer;background-image:repeating-linear-gradient(to bottom,var(--border) 0,var(--border) 1px,transparent 1px,transparent 84px),repeating-linear-gradient(to bottom,transparent 0,transparent 41px,rgba(148,163,184,.28) 41px,rgba(148,163,184,.28) 42px,transparent 42px,transparent 84px);}
+.dw-col{position:relative;border-left:1px solid var(--border);cursor:pointer;background-image:repeating-linear-gradient(to bottom,var(--border) 0,var(--border) 1px,transparent 1px,transparent 84px),repeating-linear-gradient(to bottom,transparent 0,transparent 27px,rgba(148,163,184,.28) 27px,rgba(148,163,184,.28) 28px,transparent 28px,transparent 55px,rgba(148,163,184,.28) 55px,rgba(148,163,184,.28) 56px,transparent 56px,transparent 84px);}
 .dw-col.we{background-color:rgba(148,163,184,.08);}
 .dw-col:hover{background-color:rgba(0,97,239,.04);}
 .dw-ev{position:absolute;overflow:hidden;border-radius:6px;padding:2px 5px;font-size:.72rem;line-height:1.25;cursor:pointer;box-sizing:border-box;border-left:3px solid #2563eb;background:#dbeafe;color:#1e3a8a;z-index:2;}
@@ -981,6 +987,8 @@ tr:hover td { background: #fafbfc; }
       </div>
     </div>
 
+    <nav class="topbtns" id="topbtns"><button type="button" class="topbtn" data-page="dashboard" onclick="showPage('dashboard')">Kalender</button><button type="button" class="topbtn" data-page="patienten" onclick="showPage('patienten')">Patienten</button><button type="button" class="topbtn" data-page="protokoll" onclick="showPage('protokoll')">Protokoll</button><button type="button" class="topbtn" data-page="rechnungen" onclick="showPage('rechnungen')">Rechnungen</button><button type="button" class="topbtn" data-page="rverwaltung" onclick="showPage('rverwaltung')">Verwaltung</button><button type="button" class="topbtn" data-page="uebungen" onclick="showPage('uebungen')">Übungen</button><button type="button" class="topbtn" data-page="rezepte" onclick="showPage('rezepte')">Rezepte</button><button type="button" class="topbtn" data-page="honorar" onclick="showPage('honorar')">Honorar</button><button type="button" class="topbtn" data-page="dsgvo" onclick="showPage('dsgvo')">DSGVO</button><button type="button" class="topbtn" data-page="adressetiketten" onclick="showPage('adressetiketten')">Etiketten</button></nav>
+
     <div class="topbar-right">
       <div id="topbar-actions"></div>
       <button id="theme-toggle-btn" onclick="toggleTheme()" title="Dunkelmodus" style="background:none;border:1px solid var(--border);border-radius:7px;padding:6px 10px;cursor:pointer;display:flex;align-items:center;gap:5px;font-size:0.78rem;color:var(--text);font-family:Inter,sans-serif;transition:all 0.15s;">
@@ -1069,53 +1077,7 @@ tr:hover td { background: #fafbfc; }
 
       <!-- NAV ICONS GRID -->
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;" id="dash-nav-grid">
-
-        <div onclick="showPage('patienten')" class="dash-nav-card">
-          <div class="dash-nav-icon" style="background:linear-gradient(135deg,#dbeafe,#eff6ff);color:#1d4ed8;">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          </div>
-          <div class="dash-nav-label">Patienten</div>
-        </div>
-
-
-<div onclick="showPage('uebungen')" class="dash-nav-card">
-          <div class="dash-nav-icon" style="background:linear-gradient(135deg,#f5f3ff,#ede9fe);color:#7c3aed;">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
-          </div>
-          <div class="dash-nav-label">Übungen</div>
-        </div>
-
-
-        <div onclick="showPage('rezepte')" class="dash-nav-card">
-          <div class="dash-nav-icon" style="background:linear-gradient(135deg,#fce7f3,#fdf2f8);color:#db2777;">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-          </div>
-          <div class="dash-nav-label">Rezepte</div>
-        </div>
-
-        <div onclick="showPage('honorar')" class="dash-nav-card">
-          <div class="dash-nav-icon" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);color:#ea580c;">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          </div>
-          <div class="dash-nav-label">Honorar</div>
-        </div>
-
-        <div onclick="showPage('dsgvo')" class="dash-nav-card">
-          <div class="dash-nav-icon" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);color:#16a34a;">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          </div>
-          <div class="dash-nav-label">DSGVO</div>
-        </div>
-
-
-
-        <button type="button" onclick="showPage('adressetiketten')" class="dash-nav-card" style="font-family:inherit;color:inherit;">
-          <div class="dash-nav-icon" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);color:#0061ef;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7L22 6"/></svg></div>
-          <div class="dash-nav-label">Adressetiketten</div>
-        </button>
-
-        <!-- Google row separator -->
-        <div style="grid-column:1/-1;height:1px;background:var(--border);margin:4px 0;"></div>
+
         <div style="grid-column:1/-1;font-size:0.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:-6px;">Google & Externe</div>
 
         <div onclick="window.open('https://calendar.google.com/calendar/u/0/r','_blank')" class="dash-nav-card">
@@ -5953,7 +5915,7 @@ function dwDragStart(e, el){
     var col = colAt(ev.clientX, ev.clientY); if (!col) return null;
     var r = col.getBoundingClientRect();
     var m = parseInt(col.getAttribute('data-start'), 10) + (ev.clientY - grab - r.top) / DW_PX;
-    m = Math.max(0, Math.min(24 * 60 - 15, Math.round(m / 15) * 15));
+    m = Math.max(0, Math.min(24 * 60 - 20, Math.round(m / 20) * 20));
     return { col: col, m: m, day: col.getAttribute('data-day') };
   }
   function move(ev){
@@ -6061,7 +6023,7 @@ function renderDashWeek(){
     col.addEventListener('click', function(e){
       if (e.target.closest && e.target.closest('.dw-ev')) return;
       var r = col.getBoundingClientRect(), m = parseInt(col.getAttribute('data-start'), 10) + (e.clientY - r.top) / DW_PX;
-      m = Math.max(0, Math.round(m / 15) * 15);
+      m = Math.max(0, Math.round(m / 20) * 20);
       var time = ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2);
       openQuickModal(col.getAttribute('data-day'), time, { currentTarget: { getBoundingClientRect: function(){ return { bottom: e.clientY, left: e.clientX }; } } });
     });
@@ -6075,6 +6037,11 @@ function renderDashWeek(){
     if (sc) { var target = (nowM >= startM && nowM <= endM ? nowM : 8 * 60) - startM - 60; sc.scrollTop = Math.max(0, target * DW_PX); dwScrolled = true; }
   }
 }
+(function(){
+  var sp = showPage;
+  showPage = function(id){ var r = sp.apply(this, arguments); try { document.querySelectorAll('.topbtn').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-page') === id || (id === 'kalender' && b.getAttribute('data-page') === 'dashboard')); }); } catch (e) {} return r; };
+  try { document.querySelectorAll('.topbtn').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-page') === 'dashboard'); }); } catch (e) {}
+})();
 (function(){
   var rc = renderCalendar;
   renderCalendar = function(){ var r = rc.apply(this, arguments); try { renderDashWeek(); } catch (e) {} return r; };
