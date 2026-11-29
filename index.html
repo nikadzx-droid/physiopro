@@ -733,7 +733,9 @@ tr:hover td { background: #fafbfc; }
   .calendar-nav{gap:6px;}
   .calendar-nav .btn{padding:8px 10px;}
   .stats-grid{grid-template-columns:1fr 1fr!important;}
-  .dw-scroll{max-height:58vh;max-height:58dvh;}
+  .dw-legend{display:none!important;}
+  .dw-ev{font-size:.62rem;line-height:1.15;padding:1px 3px;border-radius:4px;white-space:nowrap;text-overflow:ellipsis;}
+  .dw-ev .dw-art{font-size:.56rem;}
   .address-label,.address-label *{max-width:100%;box-sizing:border-box;}
   /* Menü als Vollbild */
   .dropdown.show{position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;max-height:none!important;height:100%;border-radius:0!important;border:none!important;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:2000!important;padding:0 16px calc(24px + env(safe-area-inset-bottom))!important;box-sizing:border-box;background:var(--white);animation:none;}
@@ -1015,7 +1017,7 @@ tr:hover td { background: #fafbfc; }
 .dw-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px;}
 .dw-title{font-weight:700;color:var(--navy);font-size:.95rem;}
 .dw-nav{display:flex;gap:6px;align-items:center;}
-.dw-scroll{max-height:640px;overflow:auto;position:relative;}
+.dw-scroll{max-height:none;overflow:visible;position:relative;}
 .dw-head,.dw-body{display:grid;}
 .dw-head{position:sticky;top:0;z-index:4;background:var(--white);border-bottom:1px solid var(--border-strong);}
 .dw-dh{padding:6px 2px;text-align:center;font-size:.74rem;color:var(--muted);border-left:1px solid var(--border);}
@@ -1024,7 +1026,7 @@ tr:hover td { background: #fafbfc; }
 .dw-times{position:relative;}
 .dw-time{position:absolute;right:6px;font-size:.68rem;color:var(--muted);transform:translateY(-50%);}
 .dw-time:first-child{transform:none;}
-.dw-col{position:relative;border-left:1px solid var(--border);cursor:pointer;background-image:repeating-linear-gradient(to bottom,var(--border) 0,var(--border) 1px,transparent 1px,transparent 84px),repeating-linear-gradient(to bottom,transparent 0,transparent 27px,rgba(148,163,184,.28) 27px,rgba(148,163,184,.28) 28px,transparent 28px,transparent 55px,rgba(148,163,184,.28) 55px,rgba(148,163,184,.28) 56px,transparent 56px,transparent 84px);}
+.dw-col{position:relative;border-left:1px solid var(--border);cursor:pointer;background-image:linear-gradient(to bottom,var(--border) 0,var(--border) 1px,transparent 1px),linear-gradient(to bottom,transparent 0,transparent calc(33.333% - 1px),rgba(148,163,184,.28) calc(33.333% - 1px),rgba(148,163,184,.28) 33.333%,transparent 33.333%,transparent calc(66.666% - 1px),rgba(148,163,184,.28) calc(66.666% - 1px),rgba(148,163,184,.28) 66.666%,transparent 66.666%);background-size:100% var(--hpx,84px);background-repeat:repeat-y;}
 .dw-col.we{background-color:rgba(148,163,184,.08);}
 .dw-col:hover{background-color:rgba(0,97,239,.04);}
 .dw-ev{position:absolute;overflow:hidden;border-radius:6px;padding:2px 5px;font-size:.72rem;line-height:1.25;cursor:pointer;box-sizing:border-box;border-left:3px solid #2563eb;background:#dbeafe;color:#1e3a8a;z-index:2;}
@@ -1051,6 +1053,7 @@ tr:hover td { background: #fafbfc; }
 .dw-ev.abgesagt{background:#f1f5f9;border-left-color:#94a3b8;color:#64748b;text-decoration:line-through;}
 .dw-art{font-size:.66rem;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .dw-now{position:absolute;left:0;right:0;height:2px;background:#ef4444;z-index:3;pointer-events:none;}
+.stats-grid{display:none!important;}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -5963,7 +5966,7 @@ function renderDashWeek(){
   var days = []; for (var i = 0; i < n; i++) { var d = new Date(dashStart); d.setDate(d.getDate() + i); days.push(d); }
   var keys = days.map(dwKey), byDay = {};
   keys.forEach(function(k){ byDay[k] = []; });
-  var minM = 7 * 60, maxM = 20 * 60;
+  var minM = 7 * 60, maxM = 19 * 60;
   termine.forEach(function(t, idx){
     if (!t || !byDay[t.datum]) return;
     var p = (t.uhrzeit || '').split(':'); var s = parseInt(p[0], 10) * 60 + (parseInt(p[1], 10) || 0);
@@ -5972,7 +5975,15 @@ function renderDashWeek(){
     byDay[t.datum].push({ t: t, idx: idx, s: s, e: s + dur, dur: dur });
     minM = Math.min(minM, Math.floor(s / 60) * 60); maxM = Math.max(maxM, Math.ceil((s + dur) / 60) * 60);
   });
-  var startM = minM, endM = Math.min(maxM, 24 * 60), H = (endM - startM) * DW_PX;
+  var startM = minM, endM = Math.min(maxM, 24 * 60);
+  (function(){
+    var sc = document.getElementById('dw-scroll'); if (!sc) return;
+    var mob = window.innerWidth <= 760, topAbs = sc.getBoundingClientRect().top + window.scrollY;
+    var avail = window.innerHeight - topAbs - 58 - (mob ? 108 : 52);
+    var px = avail / Math.max(60, endM - startM);
+    DW_PX = Math.max(mob ? 0.5 : 0.9, Math.min(1.6, px));
+  })();
+  var H = (endM - startM) * DW_PX;
   var wd = ['Mo','Di','Mi','Do','Fr','Sa','So'], mon = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
   var a = days[0], b = days[n - 1];
   var title = (a.getMonth() === b.getMonth())
@@ -5985,7 +5996,7 @@ function renderDashWeek(){
     var wdi = (d.getDay() + 6) % 7;
     html += '<div class="dw-dh' + (keys[i] === todayKey ? ' today' : '') + '">' + wd[wdi] + '<b>' + d.getDate() + '</b></div>';
   });
-  html += '</div><div class="dw-body" style="grid-template-columns:' + cols + ';height:' + H + 'px;">';
+  html += '</div><div class="dw-body" style="grid-template-columns:' + cols + ';height:' + H + 'px;--hpx:' + (60 * DW_PX) + 'px;">';
   html += '<div class="dw-times">';
   for (var m = startM; m < endM; m += 60) html += '<div class="dw-time" style="top:' + ((m - startM) * DW_PX) + 'px;">' + ('0' + (m / 60)).slice(-2) + ':00</div>';
   html += '</div>';
@@ -5996,7 +6007,7 @@ function renderDashWeek(){
     html += '<div class="dw-col' + (wdi >= 5 ? ' we' : '') + '" data-day="' + k + '" data-start="' + startM + '">';
     items.forEach(function(it){
       var t = it.t, st = t.status || 'geplant';
-      var top = (it.s - startM) * DW_PX, h = Math.max(it.dur * DW_PX - 2, 18);
+      var top = (it.s - startM) * DW_PX, h = Math.max(it.dur * DW_PX - 2, 14);
       var w = 100 / it.n, l = it.lane * w;
       var cc = dwColors(t, st);
       html += '<div class="dw-ev ' + st + '" data-idx="' + it.idx + '" style="' + cc + 'top:' + top + 'px;height:' + h + 'px;left:calc(' + l + '% + 1px);width:calc(' + w + '% - 3px);" title="' + dwEsc((t.uhrzeit || '') + ' ' + (t.patient || '') + (t.art ? ' – ' + t.art : '')) + '">'
@@ -6093,7 +6104,7 @@ function renderDashWeek(){
   openQuickModal = function(d, t, e){ var r = oq.apply(this, arguments); qmExtras(null); return r; };
   var oe = openEditTermin;
   openEditTermin = function(i){ var r = oe.apply(this, arguments); qmExtras(termine[i]); return r; };
-  window.addEventListener('resize', function(){ if (dwSpan() !== dwLastSpan) { dashStart = null; renderDashWeek(); } });
+  var _rz; window.addEventListener('resize', function(){ if (dwSpan() !== dwLastSpan) { dashStart = null; } clearTimeout(_rz); _rz = setTimeout(function(){ try { renderDashWeek(); } catch (e) {} }, 150); });
   setInterval(function(){ try { renderDashWeek(); } catch (e) {} }, 300000);
   document.addEventListener('DOMContentLoaded', function(){ try { renderDashWeek(); } catch (e) {} });
   try { renderDashWeek(); } catch (e) {}
