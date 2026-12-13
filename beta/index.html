@@ -1239,6 +1239,21 @@ select{padding-right:30px}
 [data-theme="dark"] #page-rverwaltung .card>div[style*="repeat(3,1fr)"]>div{background:#1a2a24 !important;border-color:#2E4A3F !important}
 .rom-table-wrap,.mft-grid{max-width:100%}
 @media (max-width:760px){.rom-table{display:block;overflow-x:auto;max-width:100%}}
+
+/* ── Einfacher: weniger Knöpfe, weniger Text ── */
+.topbtn:not([data-page="start"]):not([data-page="dashboard"]):not([data-page="patienten"]),.topsep{display:none !important}
+.topbtns{flex:0 1 auto}
+.topbar{justify-content:flex-start;gap:16px}
+.topbar-right{margin-left:auto}
+#theme-toggle-btn,.topbar-right>.btn-outline{display:none !important}
+.menu-btn{display:flex !important;width:auto;padding:0 14px;gap:8px;font-weight:800;font-size:.85rem;font-family:inherit}
+.menu-btn::after{content:"Mehr"}
+@media (max-width:760px){.menu-btn{display:none !important}}
+#page-subtitle,.topbar-left p{display:none !important}
+.address-hint,.card-header>span[style*="muted"],.card>p[style*="var(--muted)"]{display:none !important}
+#loop-bnav button{flex:1}
+.rom-table{min-width:0 !important}
+[data-theme="dark"] .dcal-col-header .today,[data-theme="dark"] [class*="today"] b{color:#06140E}
 </style>
 
 </head>
@@ -1275,6 +1290,7 @@ select{padding-right:30px}
         <div class="dropdown" id="main-dropdown">
           <div class="dd-head"><strong>Menü</strong><button type="button" onclick="closeDropdown()" aria-label="Schließen">✕</button></div>
           <div class="dropdown-section">Navigation</div>
+          <button class="dropdown-item" onclick="showPage('start');closeDropdown()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Start</button>
           <button class="dropdown-item" onclick="showPage(&#39;dashboard&#39;);closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>Dashboard</button>
           <button class="dropdown-item" onclick="showPage(&#39;patienten&#39;);closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>Patienten</button>
           <button class="dropdown-item" onclick="showPage(&#39;kalender&#39;);closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Kalender / Termine</button>
@@ -1318,7 +1334,9 @@ select{padding-right:30px}
           <button class="dropdown-item" onclick="openPraxisModal();closeDropdown()">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"></path></svg>
             Meine Praxisdaten
-          </button>
+          </button>
+          <button class="dropdown-item" onclick="toggleTheme();closeDropdown()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Hell / Dunkel umschalten</button>
+          <button class="dropdown-item" onclick="openBackupModal();closeDropdown()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Backup</button>
         </div>
       </div>
     </div>
@@ -6647,7 +6665,6 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
   <button type="button" data-page="start" onclick="showPage('start')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Start</button>
   <button type="button" data-page="dashboard" onclick="showPage('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Kalender</button>
   <button type="button" data-page="patienten" onclick="showPage('patienten')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/></svg>Patienten</button>
-  <button type="button" data-page="rechnungen" onclick="showPage('rechnungen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Rechnungen</button>
   <button type="button" data-page="mehr" onclick="event.stopPropagation();toggleDropdown()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Mehr</button>
 </nav>
 <script>
