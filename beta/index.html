@@ -1063,7 +1063,7 @@ tr:hover td { background: #fafbfc; }
 <style id="loop-theme">
 /* ═══ LooPPhysio-Design (grün, rund, freundlich) ═══ */
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
-:root{
+:root:not([data-theme="dark"]){
   --primary:#157A52;--primary-dark:#0F5C3D;--primary-light:#E3F4EC;--primary-faint:#F0F8F4;
   --navy:#10231C;--text:#10231C;--muted:#5B6B64;--silver:#F4F7F5;--border:#E1E8E4;--border-strong:#C5D2CB;
   --teal:#157A52;--teal-faint:#E3F4EC;--green:#1F9D6B;--green-dark:#157A52;--green-faint:#E3F4EC;
@@ -1071,7 +1071,8 @@ tr:hover td { background: #fafbfc; }
   --blue-faint:#E8EEF9;--radius:16px;--radius-lg:20px;
   --shadow:0 2px 10px rgba(16,35,28,.06);--shadow-md:0 6px 20px rgba(16,35,28,.10);--shadow-lg:0 12px 34px rgba(16,35,28,.14);
 }
-[data-theme="dark"]{--primary:#4FD69C;--primary-dark:#3EC48B;--primary-light:#173A2C;--primary-faint:#12261E;--green:#4FD69C;--teal:#4FD69C}
+:root{--radius:16px;--radius-lg:20px}
+[data-theme="dark"]{--primary:#4FD69C;--muted:#9AA8A1;--shadow:0 2px 10px rgba(0,0,0,.35);--primary-dark:#3EC48B;--primary-light:#173A2C;--primary-faint:#12261E;--green:#4FD69C;--teal:#4FD69C}
 [data-theme="dark"] .btn-primary,[data-theme="dark"] .topbtn.on,[data-theme="dark"] .tab-btn.active{color:#06140E !important}
 body,button,input,select,textarea,.btn,.dropdown-item,.topbtn,#theme-toggle-btn{font-family:'Nunito',system-ui,sans-serif !important}
 body{background:var(--silver);color:var(--text)}
@@ -1214,6 +1215,30 @@ tr:hover td{background:#F7FAF8}
   #patienten-table td:last-child>div,#rechnungen-table td:last-child>div{display:flex;flex-wrap:wrap;gap:6px}
   #patienten-table .btn-xs,#rechnungen-table .btn-xs{padding:7px 12px;font-size:.8rem;border-radius:10px}
 }
+
+/* ── Korrekturen ── */
+label{color:var(--muted)}
+#qm-time-h,#qm-time-m,#tm-uhrzeit-h,#tm-uhrzeit-m{width:74px !important;padding:8px 4px 8px 10px;font-size:1rem}
+select{padding-right:30px}
+.modal{overflow-x:hidden}
+.modal-header{flex-wrap:wrap;gap:10px}
+.modal-header>div{flex-wrap:wrap}
+.modal .table-wrap,.modal table{max-width:100%}
+.modal table{display:block;overflow-x:auto}
+#page-rverwaltung .card>div[style*="repeat(3,1fr)"]{grid-template-columns:repeat(auto-fit,minmax(150px,1fr)) !important}
+#page-rverwaltung [id^="rv-"]{word-break:break-word}
+[data-theme="dark"] .topbar-left h2,[data-theme="dark"] .dw-title,[data-theme="dark"] .st-hello h1,[data-theme="dark"] .st-h h3,[data-theme="dark"] .st-item .n,[data-theme="dark"] .st-item .t{color:#E8EEEA !important}
+[data-theme="dark"] .st-qa button{color:#E8EEEA}
+[data-theme="dark"] .btn-dark{background:#2a3048}
+@media (max-width:760px){
+  .modal{padding:20px 16px}
+  #page-rverwaltung .card>div[style*="repeat(3,1fr)"]>div{padding:12px !important}
+  #rv-total,#rv-bezahlt,#rv-offen{font-size:1.25rem !important}
+  #rv-table-body td{max-width:none !important;white-space:normal !important;overflow:visible !important}
+}
+[data-theme="dark"] #page-rverwaltung .card>div[style*="repeat(3,1fr)"]>div{background:#1a2a24 !important;border-color:#2E4A3F !important}
+.rom-table-wrap,.mft-grid{max-width:100%}
+@media (max-width:760px){.rom-table{display:block;overflow-x:auto;max-width:100%}}
 </style>
 
 </head>
