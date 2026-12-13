@@ -1254,6 +1254,28 @@ select{padding-right:30px}
 #loop-bnav button{flex:1}
 .rom-table{min-width:0 !important}
 [data-theme="dark"] .dcal-col-header .today,[data-theme="dark"] [class*="today"] b{color:#06140E}
+
+/* ── Patienten-App in der Akte ── */
+.pta{background:var(--primary-faint);border-radius:18px;padding:14px 16px;margin:4px 0 16px;display:flex;flex-direction:column;gap:10px}
+.pta-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:1rem}
+.pta-mu{font-size:.85rem;color:var(--muted)}
+.pta-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pta-row input,.pta-row textarea{flex:1;min-width:160px}
+.pta textarea{resize:vertical;min-height:44px}
+.pta-chat{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;background:var(--white);border-radius:14px;padding:10px}
+.pta-b{max-width:82%;padding:8px 12px;border-radius:14px;font-size:.9rem;white-space:pre-wrap;word-wrap:break-word}
+.pta-b small{display:block;font-size:.68rem;opacity:.7;text-align:right}
+.pta-b.me{align-self:flex-end;background:var(--primary);color:#fff}
+.pta-b.them{align-self:flex-start;background:var(--silver)}
+.pta-link{background:none;border:none;color:var(--muted);font-weight:700;font-size:.8rem;align-self:flex-start;cursor:pointer;text-decoration:underline}
+[data-theme="dark"] .pta{background:#1a2a24}
+[data-theme="dark"] .pta-b.me{color:#06140E}
+.st-msg{background:var(--white);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);border:none;text-align:left;display:flex;gap:12px;align-items:center;cursor:pointer;width:100%;font:inherit;color:inherit}
+.st-msg i{width:40px;height:40px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;flex-shrink:0}
+.st-msg b{display:block;color:var(--navy)}
+.st-msg span{font-size:.85rem;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-theme="dark"] .st-msg{background:#1e2438}
+[data-theme="dark"] .st-msg b{color:#E8EEEA}
 </style>
 
 </head>
@@ -1336,6 +1358,7 @@ select{padding-right:30px}
             Meine Praxisdaten
           </button>
           <button class="dropdown-item" onclick="toggleTheme();closeDropdown()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Hell / Dunkel umschalten</button>
+          <button class="dropdown-item" onclick="ptEnablePush();closeDropdown()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>Benachrichtigungen einschalten</button>
           <button class="dropdown-item" onclick="openBackupModal();closeDropdown()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Backup</button>
         </div>
       </div>
@@ -2083,7 +2106,8 @@ select{padding-right:30px}
     <div style="margin-bottom:16px;">
       <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--muted);margin-bottom:8px;">Zugewiesene Übungen</div>
       <div id="pd-uebungen"></div>
-    </div>
+    </div>
+    <div id="pd-app" class="pta"></div>
     <!-- Rechnungen -->
     <div style="margin-bottom:8px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
@@ -4698,7 +4722,7 @@ function renderPatientDetail() {
   var uebungen_p = p.uebungen || [];
   var uebHtml = uebungen_p.length
     ? '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + uebungen_p.map(function(u) {
-        return '<span style="background:var(--primary-light);color:var(--primary);border-radius:20px;padding:3px 10px;font-size:0.75rem;font-weight:600;">' + u + '</span>';
+        return '<span style="background:var(--primary-light);color:var(--primary);border-radius:20px;padding:3px 10px;font-size:0.75rem;font-weight:600;">' + String((u && u.name) || u).replace(/[&<>"]/g,'') + '</span>';
       }).join('') + '</div>'
     : '<div style="font-size:0.82rem;color:var(--muted);">Noch keine Übungen zugewiesen</div>';
   document.getElementById('pd-uebungen').innerHTML = uebHtml;
@@ -6739,6 +6763,10 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
       (today.length ? today.map(function(x){ return item(x, nowM, true); }).join('') : '<div class="st-none">Heute keine Termine.</div>');
     var tomHtml = tomorrow.length ? tomorrow.slice(0, 6).map(function(x){ return item(x, nowM, false); }).join('') : '<div class="st-none">Morgen keine Termine.</div>';
 
+    var un = window.ptUnread || [];
+    var msgHtml = un.length ? '<div class="st-h"><h3>Neue Nachrichten</h3></div><div class="st-list">' + un.map(function(m){
+      return '<button type="button" class="st-msg" data-key="' + esc(m.key) + '" onclick="ptOpenByKey(this.getAttribute(\'data-key\'))"><i>' + esc((m.name||'?').charAt(0)) + '</i><div style="min-width:0;flex:1"><b>' + esc(m.name) + '</b><span>' + esc(m.body) + '</span></div></button>';
+    }).join('') + '</div>' : '';
     root.innerHTML =
       '<div class="st-hello"><div><small>' + esc(praxis.name || 'PhysioPro') + '</small><h1>' + hello + ', Nika</h1></div></div>' +
       '<div class="st-col">' +
@@ -6754,7 +6782,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
           '<button type="button" onclick="showPage(\'uebungen\')">' + I.ueb + 'Übungen</button>' +
         '</div>' +
       '</div>' +
-      '<div class="st-col">' +
+      '<div class="st-col">' + msgHtml +
         '<div class="st-h"><h3>Heute</h3><button type="button" onclick="showPage(\'dashboard\')">Kalender öffnen</button></div>' +
         '<div class="st-list">' + todayHtml + '</div>' +
         '<div class="st-h"><h3>Morgen</h3></div>' +
@@ -6785,4 +6813,5 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 })();
 </script>
 
+<script src="pt-physio.js"></script>
 </body></html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Push-Schlüssel erzeugen – PhysioPro</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:24px;color:#10231C;background:#F4F7F5}
+h1{font-size:1.4rem}button{background:#157A52;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:1rem;cursor:pointer}
+label{display:block;font-weight:700;margin:16px 0 6px}textarea{width:100%;box-sizing:border-box;border:1px solid #C5D2CB;border-radius:10px;padding:10px;font-family:monospace;font-size:.85rem}
+p{line-height:1.5}.warn{background:#FFE8D1;border-radius:10px;padding:10px 14px}</style></head>
+<body>
+<h1>Push-Schlüssel für die Patienten-App</h1>
+<p>Erzeugt ein Schlüsselpaar <b>nur hier auf deinem Gerät</b> (nichts wird gesendet oder gespeichert). Trage beide Werte danach in Supabase unter <b>Edge Functions › Secrets</b> ein.</p>
+<button id="go">Schlüssel erzeugen</button>
+<label for="pub">VAPID_PUBLIC_KEY</label><textarea id="pub" rows="3" readonly></textarea>
+<label for="priv">VAPID_PRIVATE_KEY</label><textarea id="priv" rows="2" readonly></textarea>
+<p class="warn">Den privaten Schlüssel niemandem schicken und nirgends sonst speichern. Wenn du die Seite neu lädst, entstehen neue Schlüssel – nimm immer beide aus derselben Erzeugung.</p>
+<script>
+function b64u(buf){var s='',a=new Uint8Array(buf);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+document.getElementById('go').onclick=function(){
+  crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']).then(function(k){
+    return Promise.all([crypto.subtle.exportKey('raw',k.publicKey),crypto.subtle.exportKey('jwk',k.privateKey)]);
+  }).then(function(r){document.getElementById('pub').value=b64u(r[0]);document.getElementById('priv').value=r[1].d;})
+  .catch(function(e){alert('Fehler: '+e.message);});
+};
+</script>
+</body></html>
