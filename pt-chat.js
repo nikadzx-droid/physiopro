@@ -16,6 +16,7 @@
   css.textContent =
     '#ppc-bub{position:fixed;right:22px;bottom:22px;z-index:9000;width:60px;height:60px;border-radius:50%;border:0;background:#13315C;color:#fff;display:none;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(11,37,69,.35);cursor:pointer;transition:transform .15s}' +
     '#ppc-bub:hover{transform:scale(1.06)}#ppc-bub.on{display:flex}' +
+    'body:has(#main-dropdown.show) #ppc-bub,body:has(.modal-overlay.show) #ppc-bub{display:none!important}' +
     '#ppc-bub .n{position:absolute;top:-3px;right:-3px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#E5484D;color:#fff;font:800 12px/22px Nunito,system-ui,sans-serif;border:2px solid #fff;display:none}' +
     '#ppc{position:fixed;right:22px;bottom:94px;z-index:9001;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 130px));background:var(--white,#fff);color:var(--text,#0B2545);border-radius:22px;box-shadow:0 20px 50px rgba(11,37,69,.3);display:none;flex-direction:column;overflow:hidden;font-family:Nunito,system-ui,sans-serif;border:1px solid var(--border,#e2e8f0)}' +
     '#ppc.show{display:flex}' +
