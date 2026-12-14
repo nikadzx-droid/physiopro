@@ -7,7 +7,7 @@
   var LANGS = ['de', 'en', 'es', 'uk', 'ru', 'tr', 'pl'];
 
   var app = document.getElementById('app');
-  var signed = [], sgs = null, signKasse = '', sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
+  var lastView = null, signed = [], sgs = null, signKasse = '', sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
   var VIDEO_BASE = 'https://meet.ffmuc.net/';
   var bk = null, incoming = null, seenCall = {};
   var links = [], tinfo = {}, disc = { q: '', all: null, list: null, geo: null, busy: false, msg: '' }, tprof = null, consent = null;
@@ -547,37 +547,71 @@
     else if (a === 'fin') { var af = sgs && sgs.after; sgClose(); render(); if (af) af(); }
   });
 
+  function mascot(mood) {
+    // Eigene Figur „Physi“: freundlicher Tropfen mit Stirnband
+    var arms = mood === 'party' ? '<path d="M18 52 L6 34" stroke="#1D3A6B" stroke-width="6" stroke-linecap="round"/><path d="M82 52 L94 34" stroke="#1D3A6B" stroke-width="6" stroke-linecap="round"/>'
+      : '<path d="M18 60 L8 70" stroke="#1D3A6B" stroke-width="6" stroke-linecap="round"/><path d="M82 56 L94 44" stroke="#1D3A6B" stroke-width="6" stroke-linecap="round"/>';
+    var mouth = mood === 'party' ? '<path d="M38 62 Q50 76 62 62 Z" fill="#fff"/>' : mood === 'sleepy' ? '<path d="M42 66 Q50 70 58 66" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>' : '<path d="M40 63 Q50 72 60 63" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
+    return '<svg class="physi ' + (mood || '') + '" viewBox="0 0 100 100" width="84" height="84" aria-hidden="true">' + arms +
+      '<path d="M50 10 C74 10 86 32 86 56 C86 78 70 92 50 92 C30 92 14 78 14 56 C14 32 26 10 50 10 Z" fill="url(#pg)"/>' +
+      '<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B74D0"/><stop offset="1" stop-color="#1D3A6B"/></linearGradient></defs>' +
+      '<path d="M17 38 Q50 26 83 38 L83 46 Q50 34 17 46 Z" fill="#F28C28"/><circle cx="84" cy="42" r="5" fill="#F28C28"/>' +
+      '<circle cx="38" cy="52" r="6.5" fill="#fff"/><circle cx="62" cy="52" r="6.5" fill="#fff"/><circle cx="39.5" cy="53" r="3.2" fill="#0B2545"/><circle cx="63.5" cy="53" r="3.2" fill="#0B2545"/>' +
+      '<circle cx="30" cy="64" r="4" fill="#FF9EB0" opacity=".7"/><circle cx="70" cy="64" r="4" fill="#FF9EB0" opacity=".7"/>' + mouth + '</svg>';
+  }
+  function badgeList(s, xp, n, total) {
+    var days = {}; logs.forEach(function (l) { days[l.day] = 1; }); var dCount = Object.keys(days).length;
+    return [
+      ['🌱', t('bFirst'), logs.length >= 1], ['🔥', t('bS3'), s >= 3], ['🏆', t('bS7'), s >= 7],
+      ['⚡', t('b100'), xp >= 100], ['⭐', t('bLv3'), xp >= 200], ['💪', t('b10d'), dCount >= 10], ['🎯', t('bAll'), total > 0 && n >= total]
+    ];
+  }
   function homeView() {
     var n = items.filter(function (x) { return doneToday(x.id); }).length, s = streak(), xp = xpTotal(), lv = levelOf(xp);
     var pct = items.length ? Math.round(n / items.length * 100) : 0, ti = tinfo[link.physio_id] || {};
     var days = {}; logs.forEach(function (l) { days[l.day] = 1; });
     var now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
     var wk = '', wd = t('days'), wkDone = 0;
-    for (var i = 0; i < 7; i++) { var d = new Date(mon); d.setDate(mon.getDate() + i); var on = days[dkey(d)]; if (on) wkDone++; wk += '<span class="wd' + (on ? ' on' : '') + (dkey(d) === today() ? ' td' : '') + '">' + esc(wd[i]) + '</span>'; }
-    var h = '<div class="wrap"><div class="top">' + avatar(ti, 46) +
-      '<div style="flex:1;min-width:0"><h1 style="font-size:1.35rem">' + esc(t('hello')) + ', ' + esc(first()) + '</h1>' + (ti.name ? '<div class="mu" style="font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(ti.name) + '</div>' : '') + '</div>' +
-      '<button class="icon-btn" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + icon('gear', 22) + '</button></div>' +
-      '<div class="stats3"><span class="st3" style="color:#C2410C">' + icon('flame', 22) + '<b>' + s + '</b></span><span class="st3" style="color:#B45309">' + icon('bolt', 22) + '<b>' + xp + '</b><small>' + esc(t('xpT')) + '</small></span>' +
-      '<span class="st3" style="color:var(--g)">' + icon('shield', 22) + '<b>' + lv + '</b><small>' + esc(t('levelT')) + '</small></span></div>';
-    if (!items.length) return h + '<div class="card empty">' + icon('dumb', 36) + '<p style="margin-top:10px">' + esc(t('emptyPlan')) + '</p></div></div>';
+    for (var i = 0; i < 7; i++) { var d = new Date(mon); d.setDate(mon.getDate() + i); var on = days[dkey(d)]; if (on) wkDone++; wk += '<span class="wd' + (on ? ' on' : '') + (dkey(d) === today() ? ' td' : '') + '">' + (on ? '🔥' : esc(wd[i])) + '</span>'; }
+    var hr = now.getHours(), greet = hr < 11 ? t('gm') : hr < 18 ? t('gd') : t('ge'), emo = hr < 11 ? '☀️' : hr < 18 ? '👋' : '🌙';
+    var doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5), mot = t('mot' + (1 + doy % 4));
+    var left = items.length - n, mood = !items.length ? 'happy' : left === 0 ? 'party' : n === 0 && hr >= 20 ? 'sleepy' : 'happy';
+    var say = !items.length ? t('mEmpty') : left === 0 ? t('mDone') : n === 0 ? t('mStart') : t('mLeft').replace('{n}', left);
+    var h = '<div class="hhero"><span class="blob b1"></span><span class="blob b2"></span><div class="hhero-in">' +
+      '<div class="hrow">' + avatar(ti, 44) + '<div style="flex:1;min-width:0"><small>' + esc(t('yourPhysio')) + '</small><b>' + esc(ti.name || 'PhysioPro') + '</b></div>' +
+      '<button class="icon-btn glass" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + icon('gear', 22) + '</button></div>' +
+      '<h1>' + esc(greet) + ', ' + esc(first()) + ' ' + emo + '</h1><p>' + esc(mot) + '</p>' +
+      '<div class="hstats"><span><i>🔥</i><b>' + s + '</b><small>' + esc(t('streakT')) + '</small></span><span><i>⚡</i><b>' + xp + '</b><small>' + esc(t('xpT')) + '</small></span><span><i>🏅</i><b>' + lv + '</b><small>' + esc(t('levelT')) + '</small></span></div>' +
+      '</div></div><div class="wrap hwrap">';
     var pd = pendingDocs();
     if (pd.length) h += '<button class="card sgcard" data-a="signdocs"><span class="sgic">' + icon('pen', 26) + '</span><span style="flex:1;text-align:left"><b>' + esc(t('docsT').replace('{n}', pd.length)) + '</b><small>' + esc(t('docsSub')) + '</small></span><span class="sgbtn">' + esc(t('docGo')) + '</span></button>';
-    h += '<div class="card goal"><div class="ringw">' + ring(pct, 92) + '<b>' + n + '/' + items.length + '</b></div><div style="flex:1;min-width:0"><h2>' + esc(pct >= 100 ? t('goalDone') : t('dailyGoal')) + '</h2>' +
+    h += '<div class="card mcard' + (left === 0 && items.length ? ' won' : '') + '">' + mascot(mood) + '<div class="bubble">' + esc(say) + '</div></div>';
+    if (!items.length) return h + '<div class="card empty">' + icon('dumb', 36) + '<p style="margin-top:10px">' + esc(t('emptyPlan')) + '</p></div></div>';
+    h += '<div class="card goal2"><div class="ringw">' + ring(pct, 96) + '<b>' + n + '/' + items.length + '</b></div><div style="flex:1;min-width:0"><h2>' + esc(pct >= 100 ? t('goalDone') : t('dailyGoal')) + '</h2>' +
       '<div class="lvbar"><i style="width:' + (xp % 100) + '%"></i></div><div class="mu" style="font-size:.78rem;font-weight:800">' + esc(t('levelT')) + ' ' + lv + ' · ' + (xp % 100) + '/100 ' + esc(t('xpT')) + '</div>' +
       '<div class="wkrow">' + wk + '</div><div class="mu" style="font-size:.78rem;font-weight:800">' + esc(t('weekGoal')) + ' · ' + Math.min(wkDone, 5) + '/5</div></div></div>';
+    var nx = (appts || []).filter(function (a) { return a.datum >= today(); })[0];
+    if (nx) {
+      var nd = new Date(nx.datum + 'T12:00:00');
+      h += '<button class="card ncard" data-a="nav" data-v="appts"><span class="ncal"><small>' + esc(nd.toLocaleDateString(lang, { month: 'short' })) + '</small><b>' + nd.getDate() + '</b></span><span style="flex:1;text-align:left"><small>' + esc(t('nextAppt')) + '</small><b>' + esc(nd.toLocaleDateString(lang, { weekday: 'long' })) + ', ' + esc(String(nx.zeit || '').slice(0, 5)) + '</b></span><span class="ar">›</span></button>';
+    }
     if (note) h += '<div class="note"><b>' + esc(t('noteFrom')) + ':</b> ' + esc(note) + '</div>';
-    h += '<h2 style="margin-top:4px">' + esc(t('pathT')) + '</h2><div class="plist">';
-    var nextIdx = -1;
+    h += '<h2 class="sec">' + esc(t('pathT')) + ' <span>' + n + '/' + items.length + '</span></h2><div class="plist fun">';
+    var nextIdx = -1, cols = ['#E6F0FF', '#FFF1E3', '#E8F7EE', '#F3EBFF', '#FFEAF0', '#E3F6F6'];
     items.forEach(function (x, i) { if (nextIdx < 0 && !doneToday(x.id)) nextIdx = i; });
     h += items.map(function (x, i) {
-      var on = doneToday(x.id), nx = i === nextIdx;
-      return '<button class="prow' + (on ? ' done' : nx ? ' next' : '') + '" data-a="open" data-id="' + esc(x.id) + '">' +
-        '<span class="pnum">' + (i + 1) + '</span>' +
-        '<span class="pimg">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="">' : icon('dumb', 28)) + '</span>' +
-        '<span class="ptx"><b>' + esc(x.name) + '</b><small>' + esc(x.sets || '') + '</small></span>' +
-        (on ? '<span class="pst ok">' + icon('check', 18) + '</span>' : nx ? '<span class="pst go">' + esc(t('start')) + '</span>' : '<span class="pst ar">›</span>') + '</button>';
+      var on = doneToday(x.id), nx2 = i === nextIdx;
+      return '<button class="prow' + (on ? ' done' : nx2 ? ' next' : '') + '" data-a="open" data-id="' + esc(x.id) + '">' +
+        '<span class="pimg" style="background:' + cols[i % cols.length] + '">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="">' : icon('dumb', 28)) + (on ? '<i class="pdone">' + icon('check', 16) + '</i>' : '') + '</span>' +
+        '<span class="ptx"><b>' + esc(x.name) + '</b><small>' + esc(x.sets || '') + ' · +10 ' + esc(t('xpT')) + '</small></span>' +
+        (on ? '<span class="pst ok">' + icon('check', 18) + '</span>' : nx2 ? '<span class="pst go">' + esc(t('start')) + ' ›</span>' : '<span class="pst ar">›</span>') + '</button>';
     }).join('') + '</div>';
-    return h;
+    var bl = badgeList(s, xp, n, items.length), got = bl.filter(function (b) { return b[2]; }).length;
+    h += '<h2 class="sec">' + esc(t('badgesT')) + ' <span>' + got + '/' + bl.length + '</span></h2><div class="badges">' + bl.map(function (b) {
+      return '<div class="badge' + (b[2] ? ' on' : '') + '"><span>' + b[0] + '</span><small>' + esc(b[1]) + '</small></div>';
+    }).join('') + '</div>';
+    h += '<div class="card tip"><span>💡</span><div><b>' + esc(t('tipT')) + '</b><p>' + esc(t('tip' + (1 + doy % 5))) + '</p></div></div>';
+    return h + '</div>';
   }
   function exView() {
     var x = items.filter(function (i) { return i.id === exId; })[0];
@@ -678,8 +712,10 @@
     }
     try { if (/^(home|appts|progress|chat)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
     var keepDraft = document.getElementById('cmsg'); var draft = keepDraft ? keepDraft.value : '';
+    var enter = view !== lastView; lastView = view;
     var body = view === 'progress' ? progressView() : view === 'chat' ? chatView() : view === 'ex' ? exView() : view === 'appts' ? apptsView() : view === 'book' && bk ? bookView() : homeView();
     app.innerHTML = body + navHtml() + overlays();
+    if (enter) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); setTimeout(function () { app.classList.remove('enter'); }, 900); }
     var ta = document.getElementById('cmsg'); if (ta && draft) ta.value = draft;
     if (view === 'chat' && window.PP_MEDIA) PP_MEDIA.hydrate(sb, app);
   }
