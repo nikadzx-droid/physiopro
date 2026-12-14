@@ -3,6 +3,8 @@ window.LP_I18N = {
   de: {
     roleT: "Willkommen bei PhysioPro",
     roleSub: "Physiotherapie einfach gemacht – Übungen, Termine und Chat in einer App.",
+    gkvSec: "Behandeln auch gesetzlich Versicherte:",
+    privSec: "Nur privat / als Selbstzahler – du zahlst die Behandlung selbst:",
     reviewApptQ: "Alles geschafft! Zeit für einen Termin, um über dein Training zu sprechen?",
     reviewApptBtn: "Termin zur Besprechung buchen",
     tipBtn: "Trinkgeld",
@@ -203,6 +205,8 @@ window.LP_I18N = {
   en: {
     roleT: "Welcome to PhysioPro",
     roleSub: "Physiotherapy made easy – exercises, appointments and chat in one app.",
+    gkvSec: "Also treat statutory (GKV) patients:",
+    privSec: "Private / self-pay only – you pay for the treatment yourself:",
     reviewApptQ: "All done! Time for an appointment to talk about your training?",
     reviewApptBtn: "Book a review appointment",
     tipBtn: "Tip",
@@ -403,6 +407,8 @@ window.LP_I18N = {
   es: {
     roleT: "Bienvenido a PhysioPro",
     roleSub: "Fisioterapia fácil: ejercicios, citas y chat en una sola app.",
+    gkvSec: "Atienden también seguro público (GKV):",
+    privSec: "Solo privado / pago propio – pagas tú el tratamiento:",
     reviewApptQ: "¡Todo hecho! ¿Hacemos una cita para hablar de tu entrenamiento?",
     reviewApptBtn: "Reservar cita de seguimiento",
     tipBtn: "Propina",
@@ -603,6 +609,8 @@ window.LP_I18N = {
   tr: {
     roleT: "PhysioPro'ya hoş geldin",
     roleSub: "Kolay fizyoterapi: egzersizler, randevular ve sohbet tek uygulamada.",
+    gkvSec: "Yasal sigortalılara da bakanlar:",
+    privSec: "Sadece özel / kendi ödeme – tedaviyi kendin ödersin:",
     reviewApptQ: "Hepsi tamam! Antrenmanını konuşmak için bir randevu alalım mı?",
     reviewApptBtn: "Değerlendirme randevusu al",
     tipBtn: "Bahşiş",
@@ -803,6 +811,8 @@ window.LP_I18N = {
   uk: {
     roleT: "Ласкаво просимо до PhysioPro",
     roleSub: "Фізіотерапія просто: вправи, записи й чат в одному застосунку.",
+    gkvSec: "Також приймають з державним страхуванням:",
+    privSec: "Лише приватно / самооплата – ви оплачуєте лікування самі:",
     reviewApptQ: "Усе виконано! Запишемося, щоб обговорити тренування?",
     reviewApptBtn: "Записатися на обговорення",
     tipBtn: "Чайові",
@@ -1003,6 +1013,8 @@ window.LP_I18N = {
   ru: {
     roleT: "Добро пожаловать в PhysioPro",
     roleSub: "Физиотерапия — просто: упражнения, записи и чат в одном приложении.",
+    gkvSec: "Также принимают с гос. страховкой:",
+    privSec: "Только частно / самооплата – вы оплачиваете лечение сами:",
     reviewApptQ: "Всё сделано! Запишемся, чтобы обсудить тренировки?",
     reviewApptBtn: "Записаться на обсуждение",
     tipBtn: "Чаевые",
@@ -1203,6 +1215,8 @@ window.LP_I18N = {
   pl: {
     roleT: "Witaj w PhysioPro",
     roleSub: "Fizjoterapia w prosty sposób – ćwiczenia, wizyty i czat w jednej aplikacji.",
+    gkvSec: "Przyjmują też ubezpieczonych ustawowo:",
+    privSec: "Tylko prywatnie / samodzielna płatność – płacisz za leczenie sam/a:",
     reviewApptQ: "Wszystko zrobione! Umówmy wizytę, by omówić trening?",
     reviewApptBtn: "Umów wizytę kontrolną",
     tipBtn: "Napiwek",

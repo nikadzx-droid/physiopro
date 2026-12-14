@@ -470,15 +470,16 @@
     if (disc.msg) h += '<p class="msg">' + esc(disc.msg) + '</p>';
     if (disc.busy) return h + '<p class="mu" style="font-weight:800">' + esc(t('searching')) + '</p></div>';
     if (!disc.list) return h + '</div>';
-    var gk = kasse() === 'gkv', shown = gk ? disc.list.filter(function (x) { return x.gkv; }) : disc.list;
-    if (gk) h += '<p class="mu" style="font-weight:800;margin:0 0 10px">' + esc(t('gkvOnly')) + '</p>';
-    if (!shown.length) return h + '<div class="card empty">' + esc(t('noResults')) + '</div></div>';
-    h += shown.map(function (x) {
-      var mp = minPrice(x);
+    var gk = kasse() === 'gkv', shown = gk ? disc.list.filter(function (x) { return x.gkv; }) : disc.list, others = gk ? disc.list.filter(function (x) { return !x.gkv; }) : [];
+    var card = function (x) {
       return '<button class="tcard" data-a="tprof" data-id="' + esc(x.id) + '">' + avatar(x, 68) + '<span class="tci"><b>' + esc(x.name) + '</b><small>' + esc(x.title) + '</small>' +
         '<small class="mu">' + icon('pin', 13) + ' ' + esc(x.city || '') + (x.dist != null ? ' · ' + (x.dist < 10 ? x.dist.toFixed(1) : Math.round(x.dist)) + ' ' + esc(t('kmAway')) : '') + '</small>' +
         ratingLine(x) + '<span class="tbs">' + badges(x) + '</span></span></button>';
-    }).join('');
+    };
+    if (!shown.length && !others.length) return h + '<div class="card empty">' + esc(t('noResults')) + '</div></div>';
+    if (gk && shown.length) h += '<p class="mu" style="font-weight:800;margin:0 0 10px">' + esc(t('gkvSec')) + '</p>';
+    h += shown.map(card).join('');
+    if (others.length) h += '<p class="mu" style="font-weight:800;margin:' + (shown.length ? '18px' : '0') + ' 0 10px">' + esc(t('privSec')) + '</p>' + others.map(card).join('');
     return h + '</div>';
   }
   function hoursList(x) {
