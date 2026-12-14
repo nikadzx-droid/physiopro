@@ -53,7 +53,8 @@
       if (!cur.link) {
         box(head + '<p class="pta-mu">Übungen, Fortschritt und Chat aufs Handy des Patienten.</p>' +
           '<div class="pta-row"><input id="pta-mail" type="email" placeholder="E-Mail des Patienten" value="' + esc(p.email || '') + '">' +
-          '<button class="btn btn-primary btn-sm" onclick="ptInvite()">Einladen</button></div><div id="pta-msg" class="pta-mu"></div>');
+          '<button class="btn btn-primary btn-sm" onclick="ptInvite()">Einladen</button></div><div id="pta-msg" class="pta-mu"></div>' +
+          '<button class="btn btn-outline btn-sm" style="align-self:flex-start" onclick="ptPicker()">Übungen auswählen (' + ((p.uebungen || []).length) + ')</button>');
         return;
       }
       draw(); loadChat();
@@ -71,7 +72,7 @@
     }
     h += '<div id="pta-stats" class="pta-mu"></div>' +
       '<textarea id="pta-note" rows="2" placeholder="Hinweis für den Patienten (optional)"></textarea>' +
-      '<div class="pta-row"><button class="btn btn-primary btn-sm" onclick="ptSend()">Übungen senden</button><span id="pta-msg" class="pta-mu"></span></div>' +
+      '<div class="pta-row"><button class="btn btn-primary btn-sm" onclick="ptPicker()">Übungen auswählen</button><button class="btn btn-outline btn-sm" onclick="ptSend()">Erneut senden</button><span id="pta-msg" class="pta-mu"></span></div>' +
       '<div class="pta-chat" id="pta-chat"></div>' +
       '<div class="pta-row"><textarea id="pta-in" rows="1" placeholder="Nachricht an ' + esc(p.vorname || 'Patient') + ' …"></textarea><button class="btn btn-primary btn-sm" onclick="ptMsg()">Senden</button></div>' +
       '<button class="pta-link" onclick="ptStop()">Zugang beenden</button>';
@@ -141,6 +142,47 @@
   window.ptStop = function () {
     var l = cur.link; if (!l || !confirm('Zugang zur Patienten-App für diesen Patienten beenden? Übungen und Chat sind dann für ihn nicht mehr sichtbar.')) return;
     sb().from('pt_links').delete().eq('id', l.id).then(function (r) { if (r.error) alert(r.error.message); else ptRender(cur.idx); });
+  };
+
+
+  // ── Übungen auswählen (mit Fotos) ──
+  var pick = {};
+  window.ptPicker = function () {
+    var p = patienten[cur.idx]; if (!p) return;
+    var lib = []; try { lib = DB.get('uebungen') || []; } catch (e) {}
+    pick = {}; (p.uebungen || []).forEach(function (u) { pick[(u && u.name) || u] = 1; });
+    var ov = document.getElementById('pta-pick');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'pta-pick'; ov.className = 'pta-ov'; document.body.appendChild(ov); }
+    ov.innerHTML = '<div class="pta-pk"><div class="pta-pk-h"><b>Übungen für ' + esc(p.vorname || '') + '</b><button class="modal-close" onclick="ptPickClose()">×</button></div>' +
+      '<input id="pta-q" type="search" placeholder="Suchen …" oninput="ptPickFilter(this.value)">' +
+      '<div class="pta-grid" id="pta-grid">' + (lib.length ? lib.map(function (u, i) {
+        return '<button type="button" class="pta-it' + (pick[u.name] ? ' on' : '') + '" data-n="' + esc((u.name || '').toLowerCase() + ' ' + (u.cat || '').toLowerCase()) + '" onclick="ptPickToggle(' + i + ',this)">' +
+          '<span class="pta-img">' + (u.foto ? '<img src="' + esc(u.foto) + '" alt="" loading="lazy">' : '') + '<i>✓</i></span><b>' + esc(u.name) + '</b><small>' + esc(u.sets || '') + '</small></button>';
+      }).join('') : '<p class="pta-mu">Noch keine Übungen in der Bibliothek (Mehr › Übungen).</p>') + '</div>' +
+      '<div class="pta-pk-f"><span id="pta-cnt"></span><button class="btn btn-primary" onclick="ptPickSave()">Speichern &amp; an Patient senden</button></div></div>';
+    ov.classList.add('show'); cnt();
+  };
+  function cnt() { var c = document.getElementById('pta-cnt'); if (c) c.textContent = Object.keys(pick).length + ' ausgewählt'; }
+  window.ptPickToggle = function (i, el) {
+    var lib = DB.get('uebungen') || [], u = lib[i]; if (!u) return;
+    if (pick[u.name]) { delete pick[u.name]; el.classList.remove('on'); } else { pick[u.name] = 1; el.classList.add('on'); }
+    cnt();
+  };
+  window.ptPickFilter = function (q) {
+    q = (q || '').toLowerCase();
+    document.querySelectorAll('#pta-grid .pta-it').forEach(function (b) { b.style.display = !q || b.getAttribute('data-n').indexOf(q) >= 0 ? '' : 'none'; });
+  };
+  window.ptPickClose = function () { var ov = document.getElementById('pta-pick'); if (ov) ov.classList.remove('show'); };
+  window.ptPickSave = function () {
+    var p = patienten[cur.idx]; if (!p) return;
+    var lib = DB.get('uebungen') || [], old = {};
+    (p.uebungen || []).forEach(function (u) { if (u && u.name) old[u.name] = u; });
+    var today = new Date().toISOString().split('T')[0];
+    p.uebungen = lib.filter(function (u) { return pick[u.name]; }).map(function (u) { return old[u.name] || { name: u.name, sets: u.sets, datum: today }; });
+    DB.set('patienten', patienten);
+    ptPickClose();
+    try { renderPatientDetail(); } catch (e) {}
+    if (cur.link) setTimeout(function () { window.ptSend(); }, 400);
   };
 
   // Akte: Bereich nach dem Rendern ergänzen
