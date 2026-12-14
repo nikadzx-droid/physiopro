@@ -228,6 +228,13 @@ async function webhook(req: Request) {
   if (!(await verifyStripe(payload, req.headers.get("stripe-signature") || ""))) return json({ error: "bad signature" }, 400);
   const ev = JSON.parse(payload);
   const s = ev.data && ev.data.object; const id = s && s.metadata && s.metadata.buchung_id;
+  const tipLink = s && s.metadata && s.metadata.tip_link;
+  if (tipLink && ev.type === "checkout.session.completed" && s.payment_status === "paid") {
+    const amt = clean(s.metadata.tip_amount, 6);
+    const dup = await rest(`pt_messages?select=id&link_id=eq.${clean(tipLink, 40)}&file_type=eq.tip&body=like.*${encodeURIComponent(s.id.slice(-10))}*`);
+    if (!dup || !dup[0]) await rest("pt_messages", { method: "POST", body: JSON.stringify({ link_id: tipLink, from_physio: false, body: "💝 Trinkgeld von " + amt + " € – Danke! (Ref " + s.id.slice(-10) + ")", file_type: "tip", file_name: amt }) });
+    return json({ ok: true });
+  }
   if (!id) return json({ ok: true });
   if (ev.type === "checkout.session.completed") {
     const rows = await rest(`buchungen?id=eq.${id}&status=eq.awaiting_payment`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ status: "confirmed", paid: true, payment_id: s.payment_intent || s.id }) });
@@ -267,6 +274,26 @@ Deno.serve(async (req) => {
       return json({ arten, services: cfg.services.filter((x) => link || !x.online), dauer: dur, pays_online: cfg.ready, slots: slotsFor(cfg, await loadBusy(uid, from, to), from, to, dur) });
     }
 
+    if (body.action === "tip") {
+      if (!link) return json({ error: "Nicht angemeldet" }, 401);
+      if (!Deno.env.get("STRIPE_SECRET_KEY") || !cfg.ready || !cfg.stripe) return json({ error: "Trinkgeld ist bei dieser Physio noch nicht möglich." }, 400);
+      const amt = Math.round(Number(body.amount));
+      if (!(amt >= 1 && amt <= 200)) return json({ error: "Betrag zwischen 1 und 200 €" }, 400);
+      const fee = Math.round(amt * 100 * (parseFloat(Deno.env.get("PLATFORM_FEE_PERCENT") || "0") / 100));
+      const back = "https://physiopro.website/app/";
+      const p: Record<string, string> = {
+        mode: "payment", "success_url": back + "?tip=" + amt, "cancel_url": back + "?tip=0",
+        "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "eur", "line_items[0][price_data][unit_amount]": String(amt * 100),
+        "line_items[0][price_data][product_data][name]": "Trinkgeld für " + cfg.name,
+        "payment_intent_data[transfer_data][destination]": cfg.stripe!, "metadata[tip_link]": link.id, "metadata[tip_amount]": String(amt),
+        "submit_type": "donate", "locale": "auto",
+      };
+      if (link.email) p["customer_email"] = link.email;
+      if (fee > 0) p["payment_intent_data[application_fee_amount]"] = String(fee);
+      try { const sess = await stripe("checkout/sessions", p); return json({ ok: true, checkout_url: sess.url }); }
+      catch (e) { console.error(e); return json({ error: "Zahlung konnte nicht gestartet werden." }, 502); }
+    }
+
     if (body.action === "book") {
       if (body.website) return json({ ok: true }); // Honeypot
       if (!link && body.versicherung !== "privat") return json({ error: "Online-Termine sind nur für Privatversicherte und Selbstzahler möglich. Bitte rufen Sie uns an." }, 400);
@@ -295,7 +322,7 @@ Deno.serve(async (req) => {
       if (!slotsFor(cfg, busy, datum, datum, dur)[datum]?.includes(zeit)) return json({ error: "Dieser Termin ist leider nicht mehr frei. Bitte einen anderen wählen." }, 409);
       const room = isVideo ? newRoom() : null;
       const price = typeof s.price === "number" && s.price > 0 ? Math.round(s.price * 100) / 100 : null;
-      const pay = !!(price && cfg.ready && cfg.stripe && Deno.env.get("STRIPE_SECRET_KEY") && link);
+      const pay = !!(Deno.env.get("PAY_ON_BOOKING") === "1" && price && cfg.ready && cfg.stripe && Deno.env.get("STRIPE_SECRET_KEY") && link);
       let row;
       try {
         row = (await rest("buchungen", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ user_id: uid, datum, zeit, dauer: dur, art: appArt(art), name, telefon: tel || null, email: mail || null, notiz: notiz || null, hausbesuch: haus, adresse: haus ? adr : null, video_room: room, link_id: link ? link.id : null, price, status: pay ? "awaiting_payment" : "confirmed" }) }))[0];

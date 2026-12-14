@@ -114,12 +114,21 @@
     if (existing) existing.pain = row.pain; else logs.push({ day: d, item_id: id, pain: row.pain });
     var after = items.filter(function (x) { return doneToday(x.id); }).length;
     sb.from('pt_logs').upsert(row, { onConflict: 'link_id,day,item_id' }).then(function (r) { if (r.error) { toast(r.error.message); } });
+    if (after === items.length && before < items.length && items.length) allDoneMsg();
     var lvAfter = levelOf(xpTotal()), lvBefore = existing ? lvAfter : levelOf(xpTotal() - 10);
     if (lvAfter > lvBefore) celebrate = { levelUp: lvAfter, pain: painVal };
     else if (after === items.length && before < items.length) celebrate = { all: true, pain: painVal };
     else if (fromDetail) celebrate = { all: false, pain: painVal };
     else { var ts = t('toasts'); toast(ts[Math.max(0, after - 1) % ts.length] + ' +10 ' + t('xpT')); }
     render();
+  }
+  function hasNextAppt() { return (appts || []).some(function (a) { return a.datum >= today(); }); }
+  function allDoneMsg() {
+    var k = 'lp_alldone_' + link.id + '_' + today(); try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) {}
+    var body = '✅ Alle Übungen von heute geschafft (' + items.length + '/' + items.length + ')!' + (hasNextAppt() ? '' : '\n📅 Zeit für einen Termin, um über das Training zu sprechen?');
+    sb.from('pt_messages').insert({ link_id: link.id, from_physio: false, body: body }).select('id, created_at').single().then(function (r) {
+      if (r.data) { msgs.push({ id: r.data.id, from_physio: false, body: body, created_at: r.data.created_at }); sb.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {}); }
+    });
   }
   function undo(id) {
     var d = today();
@@ -133,6 +142,9 @@
     if (!link) return;
     var L = link, ti = tinfo[L.physio_id] || {}, nm = ti.name || 'Physio', fn = nm.split(' ')[0];
     var el = sgEl(), st = { reason: 'r1', stars: 0, tags: {} };
+    var dset = {}; logs.forEach(function (l) { dset[l.day] = 1; });
+    var pl = logs.filter(function (l) { return l.pain != null; }).sort(function (a, b) { return a.day < b.day ? -1 : 1; });
+    var sum = { done: logs.length, days: Object.keys(dset).length, xp: xpTotal(), lv: levelOf(xpTotal()), p0: pl.length ? pl[0].pain : null, p1: pl.length ? pl[pl.length - 1].pain : null, badges: badgeList(streak(), xpTotal(), 0, 0).filter(function (b) { return b[2]; }) };
     function s1() {
       el.innerHTML = '<div class="sg"><div class="sg-top"><button class="sg-x" data-en="x" aria-label="' + esc(t('close')) + '">' + icon('x', 22) + '</button><b style="flex:1">' + esc(t('endT')) + '</b></div><div class="sg-in endf">' +
         '<p class="mu" style="font-weight:700;margin:0 0 12px">' + esc(t('endSub').replace('{name}', nm)) + '</p>' +
@@ -152,8 +164,13 @@
         '<button class="btn" data-en="send">' + esc(t('rateSend')) + '</button><button class="btn link" data-en="skip">' + esc(t('rateSkip')) + '</button></div></div>';
     }
     function s3() {
-      el.innerHTML = '<div class="sg"><div class="sg-in endf sg-fin"><div class="big">' + icon('check', 46) + '</div><h2>' + esc(t('thanksT')) + '</h2><p class="mu">' + esc(t('thanksSub')) + '</p>' +
-        '<button class="btn" data-en="find">' + esc(t('findPhysio')) + '</button><button class="btn link" data-en="later">' + esc(t('later')) + '</button></div></div>';
+      var pain = sum.p0 != null && sum.p1 != null ? '<div class="sumc"><b>' + sum.p0 + ' → ' + sum.p1 + '</b><small>' + esc(t('sumPain')) + '</small></div>' : '';
+      el.innerHTML = '<div class="sg"><div class="sg-in endf"><button class="btn" data-en="find">' + icon('search', 20) + ' ' + esc(t('findPhysio')) + '</button>' +
+        '<div class="sumhead"><div class="big">' + icon('check', 34) + '</div><h2>' + esc(t('sumT').replace('{name}', fn)) + '</h2><p class="mu" style="font-weight:700">' + esc(t('thanksSub')) + '</p></div>' +
+        '<div class="sumg"><div class="sumc"><b>' + sum.done + '</b><small>' + esc(t('sumDone')) + '</small></div><div class="sumc"><b>' + sum.days + '</b><small>' + esc(t('sumDays')) + '</small></div>' +
+        '<div class="sumc"><b>' + sum.xp + '</b><small>' + esc(t('xpT')) + ' · ' + esc(t('levelT')) + ' ' + sum.lv + '</small></div>' + pain + '</div>' +
+        (sum.badges.length ? '<h2 class="sec">' + esc(t('badgesT')) + '</h2><div class="badges">' + sum.badges.map(function (b) { return '<div class="badge on"><span>' + b[0] + '</span><small>' + esc(b[1]) + '</small></div>'; }).join('') + '</div>' : '') +
+        '<button class="btn link" data-en="later">' + esc(t('later')) + '</button></div></div>';
     }
     function done(goFind) { sgClose(); claim().then(function () { if (goFind || !link) { view = 'find'; disc.list = null; } render(); }); }
     el.onclick = function (e) {
@@ -185,6 +202,31 @@
       if (a === 'later') { done(false); return; }
     };
     s1();
+  }
+  function tipOpen() {
+    var ti = (link && tinfo[link.physio_id]) || {}; if (!ti.pays_online) return;
+    var el = document.getElementById('tipov'); if (!el) { el = document.createElement('div'); el.id = 'tipov'; document.body.appendChild(el); }
+    var amt = 5;
+    el.innerHTML = '<div class="tipsh"><button class="tipx" data-tp="x" aria-label="' + esc(t('close')) + '">✕</button><div class="tipbig">💝</div><h2>' + esc(t('tipH')) + '</h2><p class="mu" style="font-weight:700">' + esc(t('tipSub').replace('{name}', (ti.name || 'Physio').split(' ')[0])) + '</p>' +
+      '<div class="tipam">' + [2, 5, 10, 20].map(function (a) { return '<button data-tp="a" data-v="' + a + '" class="' + (a === amt ? 'on' : '') + '">' + a + ' €</button>'; }).join('') + '</div>' +
+      '<label class="field">' + esc(t('tipOther')) + '<input id="tipin" type="number" min="1" max="200" step="1" inputmode="numeric" placeholder="€"></label><div class="msg" id="tipmsg"></div>' +
+      '<button class="btn" data-tp="pay">' + esc(t('tipPay')) + ' · <span id="tipsum">' + amt + '</span> €</button><p class="mu" style="text-align:center;font-size:.8rem;font-weight:700;margin:8px 0 0">' + esc(t('tipNote')) + '</p></div>';
+    el.classList.add('show');
+    el.onclick = function (e) {
+      if (e.target === el) { el.classList.remove('show'); return; }
+      var b = e.target.closest('[data-tp]'); if (!b) return; var a = b.getAttribute('data-tp');
+      if (a === 'x') { el.classList.remove('show'); return; }
+      if (a === 'a') { amt = parseInt(b.getAttribute('data-v'), 10); el.querySelectorAll('.tipam button').forEach(function (x) { x.classList.toggle('on', x === b); }); document.getElementById('tipin').value = ''; document.getElementById('tipsum').textContent = amt; return; }
+      if (a === 'pay') {
+        var c = parseInt(document.getElementById('tipin').value, 10); if (c >= 1 && c <= 200) amt = c;
+        b.disabled = true; b.textContent = '…';
+        sb.functions.invoke('buchung', { body: { action: 'tip', link_id: link.id, amount: amt } }).then(function (r) {
+          var ctx = r.error && r.error.context, gj = ctx && ctx.json ? ctx.json().catch(function () { return null; }) : Promise.resolve(r.data);
+          return gj.then(function (j) { j = j || r.data || {}; if (j.checkout_url) { location.href = j.checkout_url; return; } b.disabled = false; b.textContent = t('tipPay') + ' · ' + amt + ' €'; document.getElementById('tipmsg').textContent = j.error || t('bookErr'); });
+        });
+      }
+    };
+    el.oninput = function (e) { if (e.target.id === 'tipin') { var c = parseInt(e.target.value, 10); document.getElementById('tipsum').textContent = c > 0 ? c : amt; if (c > 0) el.querySelectorAll('.tipam button').forEach(function (x) { x.classList.remove('on'); }); } };
   }
   function sendSticker(k) {
     if (!window.PP_EMO || !link) return;
@@ -669,6 +711,7 @@
     h += '<div class="card goal2"><div class="ringw">' + ring(pct, 96) + '<b>' + n + '/' + items.length + '</b></div><div style="flex:1;min-width:0"><h2>' + esc(pct >= 100 ? t('goalDone') : t('dailyGoal')) + '</h2>' +
       '<div class="lvbar"><i style="width:' + (xp % 100) + '%"></i></div><div class="mu" style="font-size:.78rem;font-weight:800">' + esc(t('levelT')) + ' ' + lv + ' · ' + (xp % 100) + '/100 ' + esc(t('xpT')) + '</div>' +
       '<div class="wkrow">' + wk + '</div><div class="mu" style="font-size:.78rem;font-weight:800">' + esc(t('weekGoal')) + ' · ' + Math.min(wkDone, 5) + '/5</div></div></div>';
+    if (items.length && left === 0 && !hasNextAppt()) h += '<button class="card ncard" data-a="book"><span class="ncal"><small>📅</small><b>+</b></span><span style="flex:1;text-align:left"><small>' + esc(t('reviewApptQ')) + '</small><b>' + esc(t('reviewApptBtn')) + '</b></span><span class="ar">›</span></button>';
     var nx = (appts || []).filter(function (a) { return a.datum >= today(); })[0];
     if (nx) {
       var nd = new Date(nx.datum + 'T12:00:00');
@@ -740,10 +783,11 @@
       }).join('') + '</div></div>';
   }
   function chatView() {
-    var h = '<div class="wrap"><div class="top"><div class="av">' + icon('pulse', 22) + '</div><h1 style="font-size:1.3rem;flex:1">' + esc(t('chat')) + '</h1><button class="icon-btn" data-a="video" aria-label="' + esc(t('videoCall')) + '" style="width:auto;padding:0 14px;border-radius:22px;gap:6px;font-weight:800;color:var(--g)">' + icon('video', 20) + esc(t('videoCall')) + '</button></div><div class="chatwrap">';
+    var h = '<div class="wrap"><div class="top"><div class="av">' + icon('pulse', 22) + '</div><h1 style="font-size:1.3rem;flex:1">' + esc(t('chat')) + '</h1>' + ((tinfo[link.physio_id] || {}).pays_online ? '<button class="icon-btn tipbtn" data-a="tip" aria-label="' + esc(t('tipBtn')) + '">💝<span class="tl"> ' + esc(t('tipBtn')) + '</span></button>' : '') + '<button class="icon-btn" data-a="video" aria-label="' + esc(t('videoCall')) + '" style="width:auto;padding:0 14px;border-radius:22px;gap:6px;font-weight:800;color:var(--g)">' + icon('video', 20) + esc(t('videoCall')) + '</button></div><div class="chatwrap">';
     if (!msgs.length) h += '<p class="empty">' + esc(t('chatEmpty')) + '</p>';
     h += msgs.map(function (m) {
       var tm = new Date(m.created_at); var lbl = tm.toLocaleDateString(lang, { day: '2-digit', month: '2-digit' }) + ' ' + ('0' + tm.getHours()).slice(-2) + ':' + ('0' + tm.getMinutes()).slice(-2);
+      if (m.file_type === 'tip') return '<div class="bub tipb ' + (m.from_physio ? 'them' : 'me') + '"><span class="tipi">💝</span><span><b>' + esc(t('tipCard')) + ' ' + esc(m.file_name) + ' €</b><br>' + esc(t('tipThanks')) + '</span><small>' + esc(lbl) + '</small></div>';
       if (m.file_type === 'sticker' && window.PP_EMO && PP_EMO.has(m.file_name)) return '<div class="bub stk ' + (m.from_physio ? 'them' : 'me') + '">' + PP_EMO.sticker(m.file_name, lang) + '<small>' + esc(lbl) + '</small></div>';
       var med = m.file_path && window.PP_MEDIA ? PP_MEDIA.html(m, '⬇ ' + t('download')) : m.uploading ? '<div class="mu" style="font-weight:800">' + esc(t('sending')) + '</div>' : '';
       return '<div class="bub ' + (m.from_physio ? 'them' : 'me') + '">' + med + (med && /^(📷|🎬|📎)/.test(m.body) ? '' : linkify(esc(m.body))) + '<small>' + esc(lbl) + '</small></div>';
@@ -760,9 +804,10 @@
       var conf = ''; var cols = ['#2B5FB4', '#F28C28', '#A9C4F5', '#F5B971', '#1D3A6B'];
       for (var i = 0; i < 24; i++) conf += '<span class="conf" style="left:' + (4 + i * 4) + '%;background:' + cols[i % 5] + ';animation-delay:' + (i % 6) * 0.08 + 's"></span>';
       var high = celebrate.pain != null && celebrate.pain >= 7;
-      h += '<div class="ov"><div class="cel">' + conf + '<div class="big" style="color:#fff">' + icon('check', 54) + '</div><h2>' + esc(celebrate.levelUp ? t('levelUp') : celebrate.booked ? t('booked') : t('great')) + '</h2>' +
-        '<p class="mu" style="font-size:1.02rem">' + esc(celebrate.levelUp ? t('levelUpSub') + ' ' + celebrate.levelUp + '!' : celebrate.booked ? t('bookedSub') : celebrate.all ? t('allDone') : t('oneDone')) + '</p>' + (celebrate.booked ? '' : '<p style="font-weight:900;color:#B45309">+10 ' + esc(t('xpT')) + '</p>') +
+      h += '<div class="ov"><div class="cel">' + conf + '<div class="big" style="color:#fff">' + icon('check', 54) + '</div><h2>' + esc(celebrate.tip ? t('tipDoneT') : celebrate.levelUp ? t('levelUp') : celebrate.booked ? t('booked') : t('great')) + '</h2>' +
+        '<p class="mu" style="font-size:1.02rem">' + esc(celebrate.tip ? t('tipDoneSub') : celebrate.levelUp ? t('levelUpSub') + ' ' + celebrate.levelUp + '!' : celebrate.booked ? t('bookedSub') : celebrate.all ? t('allDone') : t('oneDone')) + '</p>' + (celebrate.booked || celebrate.tip ? '' : '<p style="font-weight:900;color:#B45309">+10 ' + esc(t('xpT')) + '</p>') +
         (high ? '<p style="font-weight:700;color:#B42318">' + esc(t('painHigh')) + '</p><button class="btn ghost" data-a="tochat">' + esc(t('writePhysio')) + '</button>' : '') +
+        (celebrate.all && !hasNextAppt() ? '<p style="font-weight:800;margin:6px 0 0">' + esc(t('reviewApptQ')) + '</p><button class="btn ghost" data-a="celbook">📅 ' + esc(t('reviewApptBtn')) + '</button>' : '') +
         '<button class="btn" data-a="closecel">' + esc(t('cont')) + '</button></div></div>';
     }
     if (incoming) {
@@ -829,6 +874,8 @@
     else if (a === 'closecel') { celebrate = null; if (view === 'ex') view = 'home'; render(); window.scrollTo(0, 0); }
     else if (a === 'tochat') { celebrate = null; view = 'chat'; markRead(); render(); scrollChat(); }
     else if (a === 'send') sendMsg();
+    else if (a === 'celbook') { celebrate = null; openBooking(); }
+    else if (a === 'tip') tipOpen();
     else if (a === 'endtherapy') { sheet = false; render(); endOpen(); }
     else if (a === 'emo' && window.PP_EMO) PP_EMO.open({ lang: lang, anchor: el, onEmoji: function (x) { PP_EMO.insertAt(document.getElementById('cmsg'), x); }, onSticker: sendSticker });
     else if (a === 'video') startVideo();
@@ -905,7 +952,9 @@
         var qs = new URLSearchParams(location.search);
         if (qs.get('paid') === '1') { view = 'appts'; celebrate = { booked: true }; setTimeout(function () { sb.from('pt_appts').select('*').eq('link_id', link.id).gte('datum', today()).order('datum').order('zeit').then(function (q) { appts = q.data || appts; render(); }); }, 3000); }
         if (qs.get('paid') === '0') { view = 'appts'; setTimeout(function () { toast(t('paidNo')); }, 300); }
-        if (qs.get('paid')) history.replaceState(null, '', location.pathname + location.hash);
+        if (qs.get('tip') && qs.get('tip') !== '0') { view = 'chat'; celebrate = { tip: qs.get('tip') }; setTimeout(function () { loadAll().then(render); }, 4000); }
+        if (qs.get('tip') === '0') { view = 'chat'; }
+        if (qs.get('paid') || qs.get('tip')) history.replaceState(null, '', location.pathname + location.hash);
         checkCall(); render(); if (view === 'chat') scrollChat();
         clearInterval(pollTimer);
         pollTimer = setInterval(function () { if (document.visibilityState === 'visible') loadMsgs(); }, 8000);

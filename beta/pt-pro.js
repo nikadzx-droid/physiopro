@@ -70,6 +70,7 @@
     var box = document.createElement('div'); box.id = 'pp-menu';
     box.innerHTML =
       '<button class="dropdown-item" onclick="ppWizard();closeDropdown()">' + ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>') + 'Mein Profil (für Patienten)</button>' +
+      '<button class="dropdown-item" onclick="ppPayments();closeDropdown()">' + ic('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>') + 'Trinkgeld & Stripe</button>' +
       '<button class="dropdown-item" onclick="ppDocs();closeDropdown()">' + ic('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>') + 'Patienten-Dokumente (Unterschrift)</button>' +
       (isAdmin ? '<button class="dropdown-item" onclick="ppAdmin();closeDropdown()">' + ic('<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>') + 'Freigaben neuer Physios</button>' : '');
     set.insertBefore(box, set.firstChild);
@@ -303,11 +304,11 @@
   window.ppPayments = function () {
     var c = sb(); if (!c) return;
     if (!prof) { alert('Bitte zuerst dein Profil anlegen.'); ppWizard(); return; }
-    var o = ov(); o.innerHTML = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWClose()">Schließen</button></div><h2>Online-Zahlungen</h2><p class="sub">Lädt …</p></div>'; o.classList.add('show');
+    var o = ov(); o.innerHTML = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWClose()">Schließen</button></div><h2>Trinkgeld über Stripe</h2><p class="sub">Lädt …</p></div>'; o.classList.add('show');
     c.functions.invoke('plattform', { body: { action: 'stripe_status' } }).then(function (r) {
-      var d = r.data || {}, h = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWClose()">Schließen</button></div><h2>Online-Zahlungen</h2>';
-      if (d.ready) h += '<p class="sub">✓ Dein Stripe-Konto ist verbunden. Patienten zahlen bei der Buchung in der App (Karte, Apple Pay, Google Pay …). Das Geld geht direkt auf dein Konto.</p><p class="sub">Preise änderst du unter „Mein Profil“ › Leistungen.</p>';
-      else h += '<p class="sub">Verbinde ein kostenloses Stripe-Konto, damit Patienten bei der Buchung direkt bezahlen. Stripe fragt nach deinen Daten und deinem Bankkonto – das dauert etwa 5 Minuten.</p>' +
+      var d = r.data || {}, h = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWClose()">Schließen</button></div><h2>Trinkgeld über Stripe</h2>';
+      if (d.ready) h += '<p class="sub">✓ Dein Stripe-Konto ist verbunden. Patienten sehen im Chat den Knopf „Trinkgeld“ und zahlen mit Apple Pay, Google Pay oder Karte. Das Geld geht direkt auf dein Stripe-Konto und wird automatisch auf dein Bankkonto ausgezahlt.</p>';
+      else h += '<p class="sub">Verbinde ein kostenloses Stripe-Konto, damit Patienten dir im Chat ein Trinkgeld geben können (Apple Pay, Google Pay, Karte). Stripe fragt nach deinen Daten und deinem Bankkonto – das dauert etwa 5 Minuten.</p>' +
         (d.connected ? '<p class="sub">Die Einrichtung ist noch nicht abgeschlossen.</p>' : '') +
         '<button class="btn btn-primary" style="min-height:52px;padding:0 24px" onclick="ppStripeGo(this)">' + (d.connected ? 'Einrichtung fortsetzen' : 'Mit Stripe verbinden') + '</button><div class="ppw-err" id="w-err">' + esc(d.error || '') + '</div>';
       o.innerHTML = h + '</div>';

@@ -11,6 +11,7 @@ begin
   insert into pt_messages (link_id, from_physio, body)
     values (l, false, '🛑 Therapie beendet – Grund: ' || left(coalesce(reason, '–'), 80) || coalesce(E'\n' || nullif(left(trim(note), 600), ''), ''));
   delete from pt_appts where link_id = l and datum >= current_date;
+  delete from pt_plans where link_id = l;
   update pt_links set active = false, ended_at = now(), end_reason = left(coalesce(reason, ''), 80) where id = l;
 end $$;
 revoke all on function public.pt_end(uuid, text, text) from public, anon;
