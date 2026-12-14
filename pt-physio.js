@@ -107,6 +107,7 @@
       if ([].some.call(el.querySelectorAll('video'), function (v) { return !v.paused; })) return;
       cur.msgs = r.data || [];
       el.innerHTML = cur.msgs.length ? cur.msgs.map(function (m) {
+        if (m.file_type === 'sticker' && window.PP_EMO && PP_EMO.has(m.file_name)) return '<div class="pta-b ' + (m.from_physio ? 'me' : 'them') + '" style="background:none;border:0;box-shadow:none">' + PP_EMO.sticker(m.file_name, 'de') + '<small>' + fmt(m.created_at) + '</small></div>';
         var med = m.file_path && window.PP_MEDIA ? PP_MEDIA.html(m, '⬇ Herunterladen') : '';
         return '<div class="pta-b ' + (m.from_physio ? 'me' : 'them') + '">' + med + (med && /^(📷|🎬|📎)/.test(m.body) ? '' : linkify(esc(m.body))) + '<small>' + fmt(m.created_at) + '</small></div>';
       }).join('') : '<p class="pta-mu">Noch keine Nachrichten.</p>';

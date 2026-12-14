@@ -127,6 +127,15 @@
     sb.from('pt_logs').delete().eq('link_id', link.id).eq('day', d).eq('item_id', id).then(function () {});
     render();
   }
+  function sendSticker(k) {
+    if (!window.PP_EMO || !link) return;
+    var body = PP_EMO.bodyText(k), tmp = { id: 'tmp' + Date.now(), from_physio: false, body: body, file_type: 'sticker', file_name: k, created_at: new Date().toISOString() };
+    msgs.push(tmp); render(); scrollChat();
+    sb.from('pt_messages').insert({ link_id: link.id, from_physio: false, body: body, file_type: 'sticker', file_name: k }).select('id').single().then(function (r) {
+      if (r.error) { toast(r.error.message); return; }
+      tmp.id = r.data.id; sb.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {});
+    });
+  }
   function sendFile(file) {
     if (!file || !window.PP_MEDIA) return;
     if (file.size > PP_MEDIA.MAX && !/^image\//.test(file.type)) { toast(t('tooBig')); return; }
@@ -665,10 +674,12 @@
     if (!msgs.length) h += '<p class="empty">' + esc(t('chatEmpty')) + '</p>';
     h += msgs.map(function (m) {
       var tm = new Date(m.created_at); var lbl = tm.toLocaleDateString(lang, { day: '2-digit', month: '2-digit' }) + ' ' + ('0' + tm.getHours()).slice(-2) + ':' + ('0' + tm.getMinutes()).slice(-2);
+      if (m.file_type === 'sticker' && window.PP_EMO && PP_EMO.has(m.file_name)) return '<div class="bub stk ' + (m.from_physio ? 'them' : 'me') + '">' + PP_EMO.sticker(m.file_name, lang) + '<small>' + esc(lbl) + '</small></div>';
       var med = m.file_path && window.PP_MEDIA ? PP_MEDIA.html(m, '⬇ ' + t('download')) : m.uploading ? '<div class="mu" style="font-weight:800">' + esc(t('sending')) + '</div>' : '';
       return '<div class="bub ' + (m.from_physio ? 'them' : 'me') + '">' + med + (med && /^(📷|🎬|📎)/.test(m.body) ? '' : linkify(esc(m.body))) + '<small>' + esc(lbl) + '</small></div>';
     }).join('');
     h += '</div></div><div class="compose"><div><label for="cmsg" class="sr">' + esc(t('chatPh')) + '</label><textarea id="cmsg" rows="1" maxlength="2000" placeholder="' + esc(t('chatPh')) + '"></textarea>' +
+      '<button class="attach" type="button" data-a="emo" data-emo-btn aria-label="Emoji" style="font-size:1.35rem">😊</button>' +
       '<label class="attach" aria-label="' + esc(t('attach')) + '" title="' + esc(t('attach')) + '">' + icon('clip', 22) + '<input type="file" accept="image/*,video/*" data-a="file" style="display:none"></label>' +
       '<button data-a="send" aria-label="' + esc(t('send')) + '">' + icon('send', 20) + '</button></div></div>';
     return h;
@@ -744,6 +755,7 @@
     else if (a === 'closecel') { celebrate = null; if (view === 'ex') view = 'home'; render(); window.scrollTo(0, 0); }
     else if (a === 'tochat') { celebrate = null; view = 'chat'; markRead(); render(); scrollChat(); }
     else if (a === 'send') sendMsg();
+    else if (a === 'emo' && window.PP_EMO) PP_EMO.open({ lang: lang, anchor: el, onEmoji: function (x) { PP_EMO.insertAt(document.getElementById('cmsg'), x); }, onSticker: sendSticker });
     else if (a === 'video') startVideo();
     else if (a === 'acceptcall' || a === 'declinecall') { incoming = null; setTimeout(render, 50); }
     else if (a === 'book') openBooking();
