@@ -73,7 +73,7 @@
     if (mode === 'month' && m !== 'month') { var t = new Date(); cur = (t.getMonth() === cur.getMonth() && t.getFullYear() === cur.getFullYear()) ? t : cur; }
     mode = m; save(); dashStart = null; goto(cur);
   }
-  window.dcHours = function () { if (window.ppWizard) ppWizard(3); };
+  window.dcHours = function () { if (window.ppHours) ppHours('kalender'); };
 
   // ── Monatskalender in der Seitenleiste ──
   function mini() {

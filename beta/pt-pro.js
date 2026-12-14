@@ -321,6 +321,43 @@
     });
   };
 
+  // ── Sprechzeiten direkt ändern (ohne Profil-Assistent) ──
+  window.ppHours = function (back) {
+    var go = function () {
+      if (!prof) { alert('Bitte zuerst dein Profil anlegen (Mein Profil).'); ppWizard(); return; }
+      var H = prof.hours || {}, o = ov(), h = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppHoursClose()">‹ Zurück' + (back === 'kalender' ? ' zum Kalender' : '') + '</button></div>' +
+        '<h2>Sprechzeiten</h2><p class="sub">In diesen Zeiten können Patienten online buchen. Im Kalender sind sie hell, der Rest grau.</p>';
+      DAYS.forEach(function (d) {
+        var r = H[d[0]] || []; var a = r[0] || ['17:00', '19:00'], b = r[1] || ['', ''];
+        h += '<div class="ppw-day"><label style="display:flex;gap:8px;align-items:center;font-weight:800;min-width:120px"><input type="checkbox" id="h-d' + d[0] + '"' + (r.length ? ' checked' : '') + ' style="width:20px;height:20px;accent-color:var(--primary)">' + d[1] + '</label>' +
+          '<div class="rg"><input type="time" id="h-a' + d[0] + '" value="' + a[0] + '" aria-label="' + d[1] + ' von"> – <input type="time" id="h-b' + d[0] + '" value="' + a[1] + '" aria-label="' + d[1] + ' bis">' +
+          '<span style="color:var(--muted);font-size:.8rem">und</span><input type="time" id="h-c' + d[0] + '" value="' + b[0] + '" aria-label="' + d[1] + ' zweiter Block von"> – <input type="time" id="h-e' + d[0] + '" value="' + b[1] + '" aria-label="' + d[1] + ' zweiter Block bis"></div></div>';
+      });
+      h += '<div class="ppw-err" id="h-err"></div></div><div class="ppw-foot"><button class="btn btn-outline" onclick="ppHoursClose()">Abbrechen</button><button class="btn btn-primary" id="h-save" onclick="ppHoursSave()">Speichern</button></div>';
+      o.innerHTML = h; o.classList.add('show'); o.scrollTop = 0; hoursBack = back;
+    };
+    if (!me) loadMe().then(go); else go();
+  };
+  var hoursBack = null;
+  window.ppHoursClose = function () {
+    ppWClose();
+    if (hoursBack === 'kalender') { try { showPage('dashboard'); renderDashWeek(); } catch (e) {} }
+  };
+  window.ppHoursSave = function () {
+    var H = {}, err = document.getElementById('h-err'), b = document.getElementById('h-save');
+    DAYS.forEach(function (d) {
+      if (!document.getElementById('h-d' + d[0]).checked) return;
+      var r = [[v('h-a' + d[0]), v('h-b' + d[0])]]; if (v('h-c' + d[0]) && v('h-e' + d[0])) r.push([v('h-c' + d[0]), v('h-e' + d[0])]);
+      r = r.filter(function (x) { return x[0] && x[1] && x[0] < x[1]; }); if (r.length) H[d[0]] = r;
+    });
+    if (!Object.keys(H).length) { err.textContent = 'Bitte mindestens einen Tag mit gültigen Zeiten wählen.'; return; }
+    b.disabled = true; b.textContent = 'Speichert …';
+    sb().from('therapists').update({ hours: H, updated_at: new Date().toISOString() }).eq('id', me.id).then(function (r) {
+      if (r.error) { b.disabled = false; b.textContent = 'Speichern'; err.textContent = 'Speichern fehlgeschlagen: ' + r.error.message; return; }
+      prof.hours = H; b.textContent = '✓ Gespeichert'; setTimeout(ppHoursClose, 500);
+    });
+  };
+
   // ── Patienten-Dokumente (Patient unterschreibt mit dem Finger in der App) ──
   var DOCS = null;
   window.ppDocs = function () {
