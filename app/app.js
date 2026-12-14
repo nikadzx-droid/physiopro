@@ -449,15 +449,17 @@
       '<div class="lvbar"><i style="width:' + (xp % 100) + '%"></i></div><div class="mu" style="font-size:.78rem;font-weight:800">' + esc(t('levelT')) + ' ' + lv + ' · ' + (xp % 100) + '/100 ' + esc(t('xpT')) + '</div>' +
       '<div class="wkrow">' + wk + '</div><div class="mu" style="font-size:.78rem;font-weight:800">' + esc(t('weekGoal')) + ' · ' + Math.min(wkDone, 5) + '/5</div></div></div>';
     if (note) h += '<div class="note"><b>' + esc(t('noteFrom')) + ':</b> ' + esc(note) + '</div>';
-    h += '<h2 style="margin-top:4px">' + esc(t('pathT')) + '</h2><div class="path">';
-    var offs = [0, 70, 100, 70, 0, -70, -100, -70], nextIdx = -1;
+    h += '<h2 style="margin-top:4px">' + esc(t('pathT')) + '</h2><div class="plist">';
+    var nextIdx = -1;
     items.forEach(function (x, i) { if (nextIdx < 0 && !doneToday(x.id)) nextIdx = i; });
     h += items.map(function (x, i) {
       var on = doneToday(x.id), nx = i === nextIdx;
-      return '<div class="pnode" style="transform:translateX(' + offs[i % offs.length] + 'px)">' + (nx ? '<span class="pstart">' + esc(t('start')) + '</span>' : '') +
-        '<button class="pbtn' + (on ? ' done' : nx ? ' next' : '') + '" data-a="open" data-id="' + esc(x.id) + '" aria-label="' + esc(x.name) + '">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="">' : icon('dumb', 34)) + (on ? '<i class="pchk">' + icon('check', 18) + '</i>' : '') + '</button>' +
-        '<span class="plabel">' + esc(x.name) + '<small>' + esc(x.sets || '') + '</small></span></div>';
-    }).join('') + '<div class="pnode"><span class="ptrophy' + (pct >= 100 ? ' on' : '') + '">' + icon('star', 34) + '</span></div></div></div>';
+      return '<button class="prow' + (on ? ' done' : nx ? ' next' : '') + '" data-a="open" data-id="' + esc(x.id) + '">' +
+        '<span class="pnum">' + (i + 1) + '</span>' +
+        '<span class="pimg">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="">' : icon('dumb', 28)) + '</span>' +
+        '<span class="ptx"><b>' + esc(x.name) + '</b><small>' + esc(x.sets || '') + '</small></span>' +
+        (on ? '<span class="pst ok">' + icon('check', 18) + '</span>' : nx ? '<span class="pst go">' + esc(t('start')) + '</span>' : '<span class="pst ar">›</span>') + '</button>';
+    }).join('') + '</div>';
     return h;
   }
   function exView() {
