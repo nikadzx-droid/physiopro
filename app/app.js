@@ -205,7 +205,7 @@
     if (!bk.arten) return h + '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p></div>';
     h += '<h2>' + esc(t('chooseService')) + '</h2><div style="display:flex;flex-wrap:wrap;gap:8px">' + Object.keys(bk.arten).map(function (k, i) {
       var sv = (bk.services || []).filter(function (x) { return x.name === k; })[0];
-      return '<button data-a="bart" data-n="' + i + '" style="' + chipStyle(bk.art === k) + '">' + esc(k) + ' · ' + bk.arten[k] + ' min' + (sv && sv.price ? ' · ' + Number(sv.price).toFixed(0) + ' €' : '') + '</button>';
+      return '<button data-a="bart" data-n="' + i + '" style="' + chipStyle(bk.art === k) + '">' + esc(k) + ' · ' + bk.arten[k] + ' min' + '</button>';
     }).join('') + '</div>';
     if (bk.art) {
       if (!bk.slots) h += '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p>';
@@ -335,7 +335,7 @@
       var mp = minPrice(x);
       return '<button class="tcard" data-a="tprof" data-id="' + esc(x.id) + '">' + avatar(x, 68) + '<span class="tci"><b>' + esc(x.name) + '</b><small>' + esc(x.title) + '</small>' +
         '<small class="mu">' + icon('pin', 13) + ' ' + esc(x.city || '') + (x.dist != null ? ' · ' + (x.dist < 10 ? x.dist.toFixed(1) : Math.round(x.dist)) + ' ' + esc(t('kmAway')) : '') + '</small>' +
-        '<span class="tbs">' + badges(x) + (mp ? '<span class="tb tp">' + esc(t('from')) + ' ' + mp.toFixed(0) + ' €</span>' : '') + '</span></span></button>';
+        '<span class="tbs">' + badges(x) + '</span></span></button>';
     }).join('');
     return h + '</div>';
   }
@@ -354,7 +354,7 @@
       '<div class="msg" style="width:100%">' + esc(disc.msg || '') + '</div></div><div class="wrap" style="padding-top:0">';
     if (x.bio) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('about')) + '</h2><p class="desc">' + esc(x.bio) + '</p></div>';
     if ((x.services || []).length) h += '<div class="card"><h2 style="margin-bottom:8px">' + esc(t('servicesT')) + '</h2>' + x.services.map(function (s) {
-      return '<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)"><span><b>' + esc(s.name) + '</b><br><small class="mu">' + esc(s.min) + ' min' + (s.online ? ' · Video' : '') + '</small></span><b style="white-space:nowrap">' + (s.price ? Number(s.price).toFixed(2).replace('.', ',') + ' €' : '') + '</b></div>';
+      return '<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)"><span><b>' + esc(s.name) + '</b><br><small class="mu">' + esc(s.min) + ' min' + (s.online ? ' · Video' : '') + '</small></span></div>';
     }).join('') + '</div>';
     var hl = hoursList(x); if (hl) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('hoursT')) + '</h2>' + hl + '</div>';
     return h + '</div>';
