@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
     // Bewusst ohne Nachrichtentext (Datenschutz auf dem Sperrbildschirm)
     const payload = m.from_physio
       ? { title: TITLE[l.lang] || TITLE.de, body: "PhysioPro", url: "/app/#chat" }
-      : { title: "Nachricht von " + l.patient_name, body: "Patienten-App", url: "/beta/?chat=" + m.link_id };
+      : { title: "Nachricht von " + l.patient_name, body: "Patienten-App", url: "/?chat=" + m.link_id };
 
     const { data: subs } = await admin.from("push_subs").select("endpoint, sub").eq("user_id", to);
     let sent = 0;
