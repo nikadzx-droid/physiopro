@@ -7,6 +7,10 @@
   var miniM = null, hidden = {};
   var WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   var CATS = [['Hausbesuch', '#dc2626'], ['Krankengymnastik', '#2563eb'], ['Manuelle Therapie', '#7c3aed'], ['Massage', '#16a34a'], ['MLD', '#d97706'], ['KGG', '#0d9488'], ['Elektrotherapie', '#db2777']];
+  var ICAL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 14h4"/></svg>';
+  var ICAL1 = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><rect x="8" y="13" width="4" height="4" fill="currentColor"/></svg>';
+  var ILIST = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>';
+  var ISEARCH = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
   var VIDEO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>';
   function esc(s) { return typeof dwEsc === 'function' ? dwEsc(s) : String(s == null ? '' : s); }
   function key(d) { return dwKey(d); }
@@ -42,10 +46,30 @@
     bar.className = 'dc-bar';
     bar.innerHTML = '<div class="dc-l"><button class="dc-btn" onclick="dwToday()">Heute</button><button class="dc-ic" onclick="dwNav(-1)" aria-label="Zurück">‹</button><button class="dc-ic" onclick="dwNav(1)" aria-label="Weiter">›</button><div class="dw-title" id="dw-title"></div></div>' +
       '<div class="dc-seg" id="dc-seg">' + MODES.map(function (m) { return '<button data-m="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="dc-r"><button class="dc-btn dc-mob" onclick="abwOpen()" title="Abwesenheit">🚫</button><button class="dc-btn dc-pri dc-mob" onclick="dwNew(event)">+ Termin</button></div>';
+      '<div class="dc-r"><button class="dc-btn dc-mob" onclick="abwOpen()" title="Abwesenheit">🚫</button><button class="dc-btn dc-pri dc-mob" onclick="dwNew(event)">+ Termin</button></div>' +
+      '<div class="dc-mbar"><button class="dc-mi" id="dc-mset" aria-label="Kalenderanzeige">' + ICAL + '</button><button class="dc-mt" id="dc-mtitle"><span id="dc-mtt"></span> <i>▾</i></button><span style="flex:1"></span><button class="dc-mi" id="dc-msearch" aria-label="Termin suchen">' + ISEARCH + '</button></div>' +
+      '<div class="dc-mdrop" id="dc-mdrop"><div class="dc-mini" id="dc-mini-m"></div></div>';
     card.insertBefore(wrap, bar);
     wrap.appendChild(side); wrap.appendChild(main);
     main.appendChild(bar); main.appendChild(scroll); if (legend) legend.style.display = 'none';
+    bar.querySelector('#dc-mset').onclick = sheetView;
+    bar.querySelector('#dc-msearch').onclick = sheetSearch;
+    bar.querySelector('#dc-mtitle').onclick = function () { var d = document.getElementById('dc-mdrop'); d.classList.toggle('open'); mini(); };
+    bar.querySelector('#dc-mdrop').addEventListener('click', function (e) {
+      var nav = e.target.closest('[data-mn]'); if (nav) { miniM.setMonth(miniM.getMonth() + parseInt(nav.getAttribute('data-mn'), 10)); mini(); return; }
+      var d = e.target.closest('[data-k]'); if (!d) return;
+      document.getElementById('dc-mdrop').classList.remove('open'); goto(parse(d.getAttribute('data-k')));
+    });
+    var fab = document.createElement('div'); fab.className = 'dc-fab';
+    fab.innerHTML = '<button class="dc-fh" onclick="dwToday()">⟲ Heute</button><button class="dc-fc" onclick="dwNew(event)">+ Erstellen</button>';
+    card.appendChild(fab);
+    var sx = 0, sy = 0, st = 0;
+    scroll.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
+    scroll.addEventListener('touchend', function (e) {
+      if (window.innerWidth > 760 || mode === 'month') return;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - st < 700) dwNav(dx < 0 ? 1 : -1);
+    }, { passive: true });
     bar.querySelector('#dc-seg').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-m]'); if (!b) return; setMode(b.getAttribute('data-m'));
     });
@@ -91,6 +115,56 @@
       h += '<button data-k="' + k + '" class="' + (d.getMonth() !== mo ? 'o ' : '') + (k === today ? 't ' : '') + (vis[k] ? 's ' : '') + (has[k] ? 'h' : '') + '">' + d.getDate() + '</button>';
     }
     el.innerHTML = h + '</div>';
+    var m2 = document.getElementById('dc-mini-m'); if (m2) m2.innerHTML = el.innerHTML;
+  }
+
+  // ── Handy: Kalenderanzeige & Suche als Blätter ──
+  function sheet(title, html) {
+    var o = document.getElementById('dc-sheet'); if (!o) { o = document.createElement('div'); o.id = 'dc-sheet'; document.body.appendChild(o); }
+    o.innerHTML = '<div class="dc-sh"><div class="dc-shh"><b>' + esc(title) + '</b><button class="dc-shx" aria-label="Schließen">✕</button></div><div class="dc-shb">' + html + '</div></div>';
+    o.classList.add('show'); document.body.style.overflow = 'hidden';
+    o.onclick = function (e) { if (e.target === o || e.target.closest('.dc-shx')) closeSheet(); };
+    return o;
+  }
+  function closeSheet() { var o = document.getElementById('dc-sheet'); if (o) o.classList.remove('show'); document.body.style.overflow = ''; }
+  function sheetView() {
+    var cur = mode === 'day' ? 'day' : mode === 'list' ? 'list' : mode === 'month' ? 'month' : 'week';
+    var opts = [['day', '1 Tag', ICAL1], ['week', '3 Tage', ICAL], ['list', 'Liste', ILIST], ['month', 'Monat', ICAL]];
+    var hint = (function () { try { return !localStorage.getItem('pp_cal_hint'); } catch (e) { return true; } })();
+    var o = sheet('Kalenderanzeige', '<div class="dc-sl">Anzeige wählen</div><div class="dc-opts">' + opts.map(function (x) {
+      return '<button class="dc-opt' + (x[0] === cur ? ' on' : '') + '" data-v="' + x[0] + '"><span class="r"></span>' + x[2] + '<span>' + x[1] + '</span></button>';
+    }).join('') + '</div>' +
+      (hint ? '<div class="dc-hint"><span>📱↻</span><span>Dreh dein Handy quer, um die ganze Woche zu sehen.</span><button class="dc-hx" aria-label="Hinweis schließen">✕</button></div>' : '') +
+      '<div class="dc-sl">Behandlungsarten anzeigen</div><div class="dc-cats-m">' + CATS.map(function (c) {
+        return '<label><input type="checkbox" data-c="' + c[1] + '"' + (hidden[c[1]] ? '' : ' checked') + '><i style="background:' + c[1] + '"></i>' + c[0] + '</label>';
+      }).join('') + '</div>' +
+      '<div class="dc-sl">Mehr</div><button class="dc-sbtn" data-a="abw">🚫 Abwesenheit eintragen</button><button class="dc-sbtn" data-a="hrs">🕒 Sprechzeiten ändern</button>' +
+      '<button class="dc-done">Fertig</button>');
+    o.querySelector('.dc-shb').addEventListener('click', function (e) {
+      var b = e.target.closest('.dc-opt'); if (b) { o.querySelectorAll('.dc-opt').forEach(function (x) { x.classList.toggle('on', x === b); }); setMode(b.getAttribute('data-v')); return; }
+      if (e.target.closest('.dc-hx')) { try { localStorage.setItem('pp_cal_hint', '1'); } catch (x) {} e.target.closest('.dc-hint').remove(); return; }
+      var a = e.target.closest('.dc-sbtn'); if (a) { closeSheet(); if (a.getAttribute('data-a') === 'abw') abwOpen(); else dcHours(); return; }
+      if (e.target.closest('.dc-done')) closeSheet();
+    });
+    o.querySelector('.dc-shb').addEventListener('change', function (e) {
+      var c = e.target.getAttribute('data-c'); if (!c) return; if (e.target.checked) delete hidden[c]; else hidden[c] = 1;
+      var d = document.querySelector('#dc-cats input[data-c="' + c + '"]'); if (d) d.checked = e.target.checked; renderDashWeek();
+    });
+  }
+  function sheetSearch() {
+    var o = sheet('Termin suchen', '<input type="search" class="dc-q" placeholder="Name des Patienten …" autocomplete="off"><div class="dc-res"><p class="dc-rmu">Tippe einen Namen ein.</p></div>');
+    var inp = o.querySelector('.dc-q'), res = o.querySelector('.dc-res'), today = key(new Date());
+    setTimeout(function () { inp.focus(); }, 60);
+    inp.oninput = function () {
+      var q = inp.value.trim().toLowerCase(); if (q.length < 2) { res.innerHTML = '<p class="dc-rmu">Tippe einen Namen ein.</p>'; return; }
+      var hits = termine.map(function (t, i) { return { t: t, i: i }; }).filter(function (x) { return x.t && String(x.t.patient || '').toLowerCase().indexOf(q) >= 0; })
+        .sort(function (a, b) { var A = a.t.datum >= today, B = b.t.datum >= today; if (A !== B) return A ? -1 : 1; return A ? (a.t.datum + a.t.uhrzeit).localeCompare(b.t.datum + b.t.uhrzeit) : (b.t.datum + b.t.uhrzeit).localeCompare(a.t.datum + a.t.uhrzeit); }).slice(0, 30);
+      res.innerHTML = hits.length ? hits.map(function (x) {
+        var d = parse(x.t.datum);
+        return '<button class="dc-hit' + (x.t.datum < today ? ' past' : '') + '" data-k="' + x.t.datum + '"><i style="background:' + colorOf(x.t) + '"></i><span><b>' + esc(x.t.patient) + '</b><small>' + WD[(d.getDay() + 6) % 7] + '. ' + d.getDate() + '. ' + MON[d.getMonth()].slice(0, 3) + ' ' + d.getFullYear() + ' · ' + esc(x.t.uhrzeit) + ' · ' + esc(x.t.art || '') + '</small></span></button>';
+      }).join('') : '<p class="dc-rmu">Keine Termine gefunden.</p>';
+    };
+    res.onclick = function (e) { var b = e.target.closest('.dc-hit'); if (!b) return; closeSheet(); mode = 'day'; save(); dashStart = null; goto(parse(b.getAttribute('data-k'))); };
   }
 
   // ── Wochen-/Tagesraster verfeinern ──
@@ -121,6 +195,12 @@
       var t = termine[parseInt(el.getAttribute('data-idx'), 10)]; if (!t) return;
       if (!visible(t)) { el.style.display = 'none'; return; }
       var tall = el.offsetHeight >= 34, st = t.status || 'geplant';
+      if (window.innerWidth <= 760) {
+        var pp = String(t.patient || '').trim().split(/\s+/), ln = pp.length > 1 ? pp.pop() : pp[0] || '', fn = pp.length ? pp.join(' ') : '';
+        el.innerHTML = '<div class="dc-m1"><b>' + esc(ln.toUpperCase()) + '</b>' + (fn ? ' ' + esc(fn) : '') + (t.online || t.video_room ? ' <span class="dc-vi">' + VIDEO + '</span>' : '') + (t.hausbesuch ? ' 🏠' : '') + '</div>' +
+          (el.offsetHeight >= 40 ? '<div class="dc-m2">' + esc(t.art || t.uhrzeit) + '</div>' : '');
+        return;
+      }
       el.innerHTML = '<div class="dc-l1">' + (st === 'abgeschlossen' ? '✓ ' : '') + nameFmt(t.patient) + ' <span class="dc-tm">' + esc(t.uhrzeit) + '</span>' +
         (t.online || t.video_room ? '<span class="dc-vi" title="Videotermin">' + VIDEO + '</span>' : '') + (t.hausbesuch ? '<span class="dc-vi" title="Hausbesuch">🏠</span>' : '') + '</div>' +
         (tall && t.art ? '<div class="dw-art">' + esc(t.art) + (st === 'abgesagt' ? ' · abgesagt' : '') + '</div>' : '');
@@ -201,6 +281,7 @@
       if (mode === 'day' && dashStart) { var te = document.getElementById('dw-title'), dd = dashStart; if (te) te.textContent = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][dd.getDay()] + ', ' + dd.getDate() + '. ' + MON[dd.getMonth()] + ' ' + dd.getFullYear(); } }
     if (dashStart) { miniM = new Date(dashStart); miniM.setDate(1); }
     mini();
+    var mt = document.getElementById('dc-mtt'); if (mt && dashStart) mt.textContent = MON[dashStart.getMonth()] + ' ' + dashStart.getFullYear();
     return r;
   };
   window.dwNav = dwNav = function (dir) {
@@ -277,10 +358,50 @@
     '.dc-ls-st.abgeschlossen{background:#E3F4EA;color:#17663A}.dc-ls-st.abgesagt{background:#FDE7E7;color:#B42318}',
     '.dc-lab{background:#1F3A5F;color:#fff;border-radius:12px;padding:12px 14px;font-size:.88rem}',
     '.dc-lempty{text-align:center;color:var(--muted);padding:40px 10px;line-height:2}',
+    '.dc-mbar,.dc-mdrop,.dc-fab{display:none}',
+    '#dc-sheet{position:fixed;inset:0;z-index:9600;background:rgba(11,37,69,.45);display:none;align-items:flex-end;justify-content:center}#dc-sheet.show{display:flex}',
+    '.dc-sh{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--white);border-radius:22px 22px 0 0;padding:16px 18px calc(22px + env(safe-area-inset-bottom));animation:dcUp .18s ease}',
+    '@keyframes dcUp{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}',
+    '.dc-shh{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:8px}.dc-shh b{font-size:1.15rem}',
+    '.dc-shx{position:absolute;right:0;width:42px;height:42px;border-radius:50%;border:1px solid var(--border);background:var(--white);font-size:1rem;cursor:pointer;color:var(--text)}',
+    '.dc-sl{font-weight:800;margin:16px 0 8px}',
+    '.dc-opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}',
+    '.dc-opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 4px 12px;border:2px solid var(--border);border-radius:14px;background:var(--white);font:inherit;font-size:.88rem;color:var(--text);cursor:pointer}',
+    '.dc-opt .r{position:absolute;top:8px;left:8px;width:18px;height:18px;border-radius:50%;border:2px solid var(--border-strong,#C6CFDC)}',
+    '.dc-opt.on{border-color:var(--primary,#13315C);background:var(--primary-light,#E6ECF5)}.dc-opt.on .r{border-color:var(--primary,#13315C);box-shadow:inset 0 0 0 3px var(--white);background:var(--primary,#13315C)}',
+    '.dc-hint{display:flex;align-items:center;gap:12px;background:#E6F0FB;color:#13315C;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:.9rem;line-height:1.4}.dc-hint>span:first-child{font-size:1.4rem}.dc-hint span:nth-child(2){flex:1}',
+    '.dc-hx{border:0;background:none;font-size:1rem;cursor:pointer;color:#13315C}',
+    '.dc-cats-m{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.dc-cats-m label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem;min-height:36px;margin:0}.dc-cats-m input{width:18px;height:18px;margin:0;accent-color:var(--primary,#13315C)}.dc-cats-m i{width:10px;height:10px;border-radius:3px}',
+    '.dc-sbtn{display:flex;width:100%;align-items:center;gap:8px;min-height:48px;border:1px solid var(--border);border-radius:12px;background:var(--white);font:inherit;font-weight:700;margin-bottom:8px;padding:0 14px;color:var(--text);cursor:pointer}',
+    '.dc-done{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--primary,#13315C);color:#fff;font:inherit;font-weight:800;font-size:1rem;margin-top:14px;cursor:pointer}',
+    '.dc-q{width:100%;min-height:50px;border-radius:14px;border:1.5px solid var(--border-strong,#C6CFDC);padding:0 14px;font:inherit;font-size:1rem;margin-top:8px;box-sizing:border-box}',
+    '.dc-res{margin-top:10px;display:flex;flex-direction:column;gap:6px;min-height:40vh}.dc-rmu{color:var(--muted);text-align:center;margin-top:20px}',
+    '.dc-hit{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--border);border-radius:12px;background:var(--white);padding:10px 12px;font:inherit;text-align:left;cursor:pointer;color:var(--text)}.dc-hit i{width:4px;align-self:stretch;border-radius:4px}.dc-hit b{display:block}.dc-hit small{color:var(--muted)}.dc-hit.past{opacity:.6}',
     '@media(max-width:1100px){.dc-wrap{grid-template-columns:minmax(0,1fr)}.dc-side{display:none}.dc-mob{display:inline-flex;align-items:center}.dc-bar{border-radius:18px 18px 0 0}}',
     '@media(max-width:760px){.dc-bar{padding:10px}.dc-seg{order:3;width:100%}.dc-seg button{flex:1;padding:8px 4px}.dc-bar .dw-title{font-size:.88rem}',
     '#dash-week .dw-scroll{max-height:none;overflow:visible}.dc-mc{min-height:70px;padding:3px}.dc-mev{font-size:.6rem;padding:1px 3px}.dc-mev span{display:none}.dc-moh{padding:6px 4px;text-align:center}',
-    '#dash-week .dw-dh{padding:6px 4px;font-size:.74rem}.dc-l1{font-size:.62rem}.dc-r .dc-btn{padding:0 10px}}'
+    '#dash-week .dw-dh{padding:6px 4px;font-size:.74rem}.dc-l1{font-size:.62rem}.dc-r .dc-btn{padding:0 10px}',
+    '#dash-week.dc-card{border-radius:0!important;margin:-12px -12px 0!important;box-shadow:none!important;border:0!important}',
+    '#dash-week[data-mode=week] .dw-scroll,#dash-week[data-mode=day] .dw-scroll{max-height:calc(100dvh - 205px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}',
+    '#dash-week .dw-head{position:sticky;top:0;z-index:4}',
+    '.dc-bar .dc-l,.dc-bar .dc-seg,.dc-bar .dc-r{display:none!important}',
+    '.dc-bar{padding:6px 8px;border-radius:0;flex-direction:column;align-items:stretch;gap:0;top:0}',
+    '.dc-mbar{display:flex;align-items:center;gap:4px}',
+    '.dc-mi{width:46px;height:46px;border:0;background:none;border-radius:12px;color:var(--primary,#13315C);display:flex;align-items:center;justify-content:center;cursor:pointer}',
+    '.dc-mt{border:0;background:none;font:inherit;font-weight:900;font-size:1.3rem;color:var(--text);display:flex;align-items:center;gap:6px;cursor:pointer;padding:6px}.dc-mt i{font-style:normal;font-size:.9rem;color:var(--muted)}',
+    '.dc-mdrop.open{display:block;padding:4px 6px 10px}',
+    '#dash-week .dw-dh{align-items:center;text-align:center;padding:6px 2px;font-size:.95rem}',
+    '#dash-week .dw-dh span{display:flex;flex-direction:column;align-items:center;line-height:1.3;font-size:.95rem}#dash-week .dw-dh span b{font-weight:600}',
+    '#dash-week .dw-dh small{display:none}#dash-week .dw-dh.today span{margin-left:0;padding:2px 10px}',
+    '.dc-off{background:repeating-linear-gradient(135deg,rgba(120,150,195,.16) 0 7px,rgba(120,150,195,.06) 7px 14px)}',
+    '#dash-week .dw-ev{padding:3px 5px;border-radius:4px;white-space:normal}',
+    '.dc-m1{font-size:.8rem;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.dc-m1 b{font-weight:900}.dc-m1 .dc-vi{display:inline-flex;vertical-align:middle}',
+    '.dc-m2{font-size:.74rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}',
+    '.dc-fab{display:flex;position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));justify-content:center;gap:10px;z-index:140;pointer-events:none}',
+    '.dc-fab button{pointer-events:auto;min-height:50px;border-radius:999px;font:inherit;font-weight:800;font-size:1rem;padding:0 22px;cursor:pointer;box-shadow:0 8px 20px rgba(11,37,69,.25)}',
+    '.dc-fh{background:var(--white);color:var(--primary,#13315C);border:1.5px solid color-mix(in srgb,var(--primary,#13315C) 30%,transparent)}.dc-fc{background:var(--primary,#13315C);color:#fff;border:0}',
+    'body:has(#page-dashboard.active) #ppc-bub{bottom:calc(144px + env(safe-area-inset-bottom))!important}',
+    'body:not(:has(#page-dashboard.active)) .dc-fab{display:none}}'
   ].join('\n');
   document.head.appendChild(css);
 
