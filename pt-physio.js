@@ -255,6 +255,37 @@
   }
   setTimeout(ptSyncAppts, 5000);
 
+
+  // ── Eingehender Videoanruf vom Patienten ──
+  var seenCalls = {}, linkIds = null, linkNames = {};
+  function callPoll() {
+    var c = sb(); if (!c || document.visibilityState !== 'visible') return;
+    var since = new Date(Date.now() - 90000).toISOString();
+    var go = function () {
+      if (!linkIds || !linkIds.length) return;
+      c.from('pt_messages').select('id, link_id, body, created_at').eq('from_physio', false).like('body', '📹%').gte('created_at', since).in('link_id', linkIds).order('created_at', { ascending: false }).limit(1).then(function (r) {
+        var m = r.data && r.data[0]; if (!m || seenCalls[m.id]) return; seenCalls[m.id] = 1;
+        var u = (String(m.body).match(/https:\/\/meet\.ffmuc\.net\/[A-Za-z0-9-]+/) || [''])[0]; if (!u) return;
+        var ov = document.getElementById('pta-call');
+        if (!ov) { ov = document.createElement('div'); ov.id = 'pta-call'; ov.className = 'pta-ov'; document.body.appendChild(ov); }
+        ov.innerHTML = '<div class="pta-pk" style="max-width:360px;text-align:center;align-items:center;gap:14px;padding:28px"><div style="width:84px;height:84px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:2.2rem">📞</div>' +
+          '<b style="font-size:1.25rem">Videoanruf von ' + esc((linkNames[m.link_id] || 'Patient')) + '</b>' +
+          '<a class="btn btn-primary" style="width:100%;justify-content:center" target="_blank" rel="noopener" href="' + esc(u) + '" onclick="document.getElementById(\'pta-call\').classList.remove(\'show\')">Annehmen</a>' +
+          '<button class="btn btn-outline" style="width:100%" onclick="document.getElementById(\'pta-call\').classList.remove(\'show\')">Ablehnen</button></div>';
+        ov.classList.add('show');
+        try { new Notification('📞 Videoanruf von ' + (linkNames[m.link_id] || 'Patient')); } catch (e) {}
+      });
+    };
+    if (linkIds) return go();
+    c.auth.getSession().then(function (s) {
+      if (!s.data || !s.data.session) return;
+      c.from('pt_links').select('id, patient_name').eq('physio_id', s.data.session.user.id).then(function (lr) {
+        linkIds = (lr.data || []).map(function (l) { linkNames[l.id] = l.patient_name; return l.id; }); go();
+      });
+    });
+  }
+  setInterval(callPoll, 8000);
+
   // Akte: Bereich nach dem Rendern ergänzen
   if (typeof renderPatientDetail === 'function') {
     var rpd = renderPatientDetail;

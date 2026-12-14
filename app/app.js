@@ -9,7 +9,7 @@
   var app = document.getElementById('app');
   var sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
   var VIDEO_BASE = 'https://meet.ffmuc.net/';
-  var bk = null;
+  var bk = null, incoming = null, seenCall = {};
   var view = 'home', exId = null, pain = null, celebrate = null, sheet = false, authMode = 'login', authMsg = '', authOk = false;
   var toastTimer = null, pollTimer = null, booting = true;
 
@@ -76,7 +76,11 @@
   function loadMsgs() {
     if (!link) return Promise.resolve();
     return sb.from('pt_messages').select('id, from_physio, body, created_at, read_at').eq('link_id', link.id).order('created_at').limit(300)
-      .then(function (r) { if (r.data) { var changed = r.data.length !== msgs.length; msgs = r.data; if (changed) { if (view === 'chat') markRead(); render(); } } });
+      .then(function (r) { if (r.data) { var changed = r.data.length !== msgs.length; msgs = r.data; checkCall(); if (changed) { if (view === 'chat') markRead(); render(); } } });
+  }
+  function checkCall() {
+    var c = msgs.filter(function (m) { return m.from_physio && /^📹/.test(m.body || '') && Date.now() - new Date(m.created_at).getTime() < 90000 && !seenCall[m.id]; }).pop();
+    if (c) { seenCall[c.id] = 1; var u = (String(c.body).match(/https:\/\/meet\.ffmuc\.net\/[A-Za-z0-9-]+/) || [''])[0]; if (u) { incoming = { url: u }; render(); try { navigator.vibrate && navigator.vibrate([600, 200, 600, 200, 600]); } catch (e) {} } }
   }
   function unread() { return msgs.filter(function (m) { return m.from_physio && !m.read_at; }).length; }
   function markRead() {
@@ -364,6 +368,10 @@
         (high ? '<p style="font-weight:700;color:#B42318">' + esc(t('painHigh')) + '</p><button class="btn ghost" data-a="tochat">' + esc(t('writePhysio')) + '</button>' : '') +
         '<button class="btn" data-a="closecel">' + esc(t('cont')) + '</button></div></div>';
     }
+    if (incoming) {
+      h += '<div class="ov"><div class="cel"><div class="big" style="color:#fff;animation:pop 1s infinite">' + icon('video', 48) + '</div><h2>' + esc(t('incoming')) + '</h2><p class="mu">' + esc(t('incomingSub')) + '</p>' +
+        '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" data-a="acceptcall" href="' + esc(incoming.url) + '">' + esc(t('accept')) + '</a><button class="btn ghost" data-a="declinecall">' + esc(t('decline')) + '</button></div></div>';
+    }
     if (sheet) {
       h += '<div class="ov" data-a="closesheet"><div class="sheet" data-stop="1"><h2>' + esc(t('settings')) + '</h2>' + langSelect('lsel2') +
         '<button class="btn" data-a="push">' + esc(t('notif')) + '</button><div id="pmsg" class="msg"></div>' +
@@ -405,6 +413,7 @@
     else if (a === 'tochat') { celebrate = null; view = 'chat'; markRead(); render(); scrollChat(); }
     else if (a === 'send') sendMsg();
     else if (a === 'video') startVideo();
+    else if (a === 'acceptcall' || a === 'declinecall') { incoming = null; setTimeout(render, 50); }
     else if (a === 'book') openBooking();
     else if (a === 'bart') { bk.art = Object.keys(bk.arten)[parseInt(el.getAttribute('data-n'), 10)]; bk.haus = false; loadSlots(); }
     else if (a === 'bday') { bk.day = el.getAttribute('data-d'); bk.time = null; render(); }
@@ -452,9 +461,9 @@
       return loadAll().then(function () {
         booting = false;
         if (location.hash === '#chat') { view = 'chat'; markRead(); }
-        render(); if (view === 'chat') scrollChat();
+        checkCall(); render(); if (view === 'chat') scrollChat();
         clearInterval(pollTimer);
-        pollTimer = setInterval(function () { if (document.visibilityState === 'visible') loadMsgs(); }, 12000);
+        pollTimer = setInterval(function () { if (document.visibilityState === 'visible') loadMsgs(); }, 8000);
       });
     });
   }

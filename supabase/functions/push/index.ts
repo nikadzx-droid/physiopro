@@ -13,6 +13,10 @@ const cors = {
 const json = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
+const CALL: Record<string, string> = {
+  de: "📞 Deine Physiotherapeutin ruft an", en: "📞 Your physiotherapist is calling", es: "📞 Tu fisioterapeuta te está llamando",
+  tr: "📞 Fizyoterapistin arıyor", ru: "📞 Вам звонит физиотерапевт", pl: "📞 Dzwoni Twój fizjoterapeuta", uk: "📞 Вам телефонує фізіотерапевт",
+};
 const TITLE: Record<string, string> = {
   de: "Neue Nachricht von deiner Physiotherapie",
   en: "New message from your physiotherapist",
@@ -36,7 +40,7 @@ Deno.serve(async (req) => {
     if (!u || !u.user) return json({ error: "nicht angemeldet" }, 401);
 
     const { message_id } = await req.json();
-    const { data: m } = await admin.from("pt_messages").select("id, link_id, from_physio, created_at").eq("id", message_id).single();
+    const { data: m } = await admin.from("pt_messages").select("id, link_id, from_physio, body, created_at").eq("id", message_id).single();
     if (!m) return json({ error: "Nachricht nicht gefunden" }, 404);
     const { data: l } = await admin.from("pt_links").select("physio_id, patient_uid, patient_name, lang, active").eq("id", m.link_id).single();
     if (!l || !l.active) return json({ ok: true, sent: 0 });
@@ -48,14 +52,20 @@ Deno.serve(async (req) => {
 
     webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT") || "mailto:info@physiopro.website", pub, Deno.env.get("VAPID_PRIVATE_KEY")!);
     // Bewusst ohne Nachrichtentext (Datenschutz auf dem Sperrbildschirm)
-    const payload = m.from_physio
-      ? { title: TITLE[l.lang] || TITLE.de, body: "PhysioPro", url: "/app/#chat" }
-      : { title: "Nachricht von " + l.patient_name, body: "Patienten-App", url: "/?chat=" + m.link_id };
+    const vurl = (String(m.body || "").match(/https:\/\/meet\.ffmuc\.net\/[A-Za-z0-9-]+/) || [""])[0];
+    const isCall = String(m.body || "").startsWith("📹") && !!vurl;
+    const payload = isCall
+      ? (m.from_physio
+        ? { title: CALL[l.lang] || CALL.de, body: "Videoanruf · PhysioPro", url: vurl, call: true }
+        : { title: "📞 Videoanruf von " + l.patient_name, body: "Tippen zum Annehmen", url: vurl, call: true })
+      : m.from_physio
+        ? { title: TITLE[l.lang] || TITLE.de, body: "PhysioPro", url: "/app/#chat" }
+        : { title: "Nachricht von " + l.patient_name, body: "Patienten-App", url: "/?chat=" + m.link_id };
 
     const { data: subs } = await admin.from("push_subs").select("endpoint, sub").eq("user_id", to);
     let sent = 0;
     for (const s of subs || []) {
-      try { await webpush.sendNotification(s.sub, JSON.stringify(payload), { TTL: 86400 }); sent++; }
+      try { await webpush.sendNotification(s.sub, JSON.stringify(payload), { TTL: isCall ? 120 : 86400, urgency: isCall ? "high" : "normal" }); sent++; }
       catch (e) {
         const code = (e as { statusCode?: number }).statusCode;
         if (code === 404 || code === 410) await admin.from("push_subs").delete().eq("endpoint", s.endpoint);

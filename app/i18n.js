@@ -1,6 +1,7 @@
 // PhysioPro Patienten-App – Texte in mehreren Sprachen
 window.LP_I18N = {
   de: {
+    incoming: "Eingehender Videoanruf", incomingSub: "Deine Physiotherapeutin ruft dich an.", accept: "Annehmen", decline: "Ablehnen",
     navAppts: "Termine",
     apptsT: "Termine",
     book: "Termin buchen",
@@ -46,6 +47,7 @@ window.LP_I18N = {
     navToday: 'Heute', navProgress: 'Fortschritt', navChat: 'Chat', days: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], sets: 'Serien'
   },
   en: {
+    incoming: "Incoming video call", incomingSub: "Your physiotherapist is calling you.", accept: "Accept", decline: "Decline",
     navAppts: "Appointments",
     apptsT: "Appointments",
     book: "Book appointment",
@@ -91,6 +93,7 @@ window.LP_I18N = {
     navToday: 'Today', navProgress: 'Progress', navChat: 'Chat', days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], sets: 'sets'
   },
   es: {
+    incoming: "Videollamada entrante", incomingSub: "Tu fisioterapeuta te está llamando.", accept: "Aceptar", decline: "Rechazar",
     navAppts: "Citas",
     apptsT: "Citas",
     book: "Pedir cita",
@@ -136,6 +139,7 @@ window.LP_I18N = {
     navToday: 'Hoy', navProgress: 'Progreso', navChat: 'Chat', days: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], sets: 'series'
   },
   tr: {
+    incoming: "Gelen görüntülü arama", incomingSub: "Fizyoterapistin seni arıyor.", accept: "Kabul et", decline: "Reddet",
     navAppts: "Randevular",
     apptsT: "Randevular",
     book: "Randevu al",
@@ -181,6 +185,7 @@ window.LP_I18N = {
     navToday: 'Bugün', navProgress: 'İlerleme', navChat: 'Sohbet', days: ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'], sets: 'set'
   },
   uk: {
+    incoming: "Вхідний відеодзвінок", incomingSub: "Вам телефонує ваш фізіотерапевт.", accept: "Прийняти", decline: "Відхилити",
     navAppts: "Візити",
     apptsT: "Візити",
     book: "Записатися",
@@ -226,6 +231,7 @@ window.LP_I18N = {
     navToday: 'Сьогодні', navProgress: 'Прогрес', navChat: 'Чат', days: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'], sets: 'підх.'
   },
   ru: {
+    incoming: "Входящий видеозвонок", incomingSub: "Вам звонит ваш физиотерапевт.", accept: "Принять", decline: "Отклонить",
     navAppts: "Приёмы",
     apptsT: "Приёмы",
     book: "Записаться",
@@ -271,6 +277,7 @@ window.LP_I18N = {
     navToday: 'Сегодня', navProgress: 'Прогресс', navChat: 'Чат', days: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], sets: 'подх.'
   },
   pl: {
+    incoming: "Przychodząca wideorozmowa", incomingSub: "Dzwoni do Ciebie Twój fizjoterapeuta.", accept: "Odbierz", decline: "Odrzuć",
     navAppts: "Wizyty",
     apptsT: "Wizyty",
     book: "Umów wizytę",
