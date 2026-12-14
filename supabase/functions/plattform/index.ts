@@ -23,6 +23,16 @@ async function stripe(method: string, path: string, params?: Record<string, stri
   if (!r.ok) throw new Error("Stripe: " + (j.error && j.error.message || r.status));
   return j;
 }
+// Stripe Accounts v2 (JSON + Stripe-Version)
+async function stripe2(method: string, path: string, body?: unknown) {
+  const r = await fetch("https://api.stripe.com/v2/" + path, {
+    method, headers: { Authorization: "Bearer " + Deno.env.get("STRIPE_SECRET_KEY"), "Stripe-Version": Deno.env.get("STRIPE_V2_VERSION") || "2026-11-18.endive", "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error("Stripe: " + (j.error && j.error.message || r.status));
+  return j;
+}
 function b64(buf: ArrayBuffer) { let s = ""; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode(...a.subarray(i, i + 0x8000)); return btoa(s); }
 
 const PROMPT = `Du prüfst für eine Plattform für Physiotherapie, ob dieses Dokument eine deutsche Erlaubnisurkunde zum Führen der Berufsbezeichnung "Physiotherapeutin/Physiotherapeut" (oder "Krankengymnastin/Krankengymnast") ist, ausgestellt von einer zuständigen Behörde (z. B. Bezirksregierung, Landesamt, Regierungspräsidium), oder eine vergleichbare staatliche Anerkennung.
@@ -92,25 +102,27 @@ Deno.serve(async (req) => {
       if (!Deno.env.get("STRIPE_SECRET_KEY")) return json({ ok: false, error: "Online-Zahlung ist noch nicht eingerichtet (STRIPE_SECRET_KEY fehlt)." });
       let acct = t.stripe_account;
       if (!acct) {
-        const a = await stripe("POST", "accounts", {
-          type: "express", country: "DE", email: t.email || u.email, business_type: "individual",
-          "capabilities[card_payments][requested]": "true", "capabilities[transfers][requested]": "true",
-          "business_profile[mcc]": "8099", "business_profile[name]": t.name, "business_profile[url]": "https://physiopro.website",
+        const a = await stripe2("POST", "core/accounts", {
+          contact_email: t.email || u.email, display_name: t.name, dashboard: "express",
+          identity: { country: "de", entity_type: "individual" },
+          configuration: { recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } } },
+          defaults: { currency: "eur", locales: ["de-DE"], responsibilities: { fees_collector: "application", losses_collector: "application" } },
         });
         acct = a.id;
         await rest(`therapists?id=eq.${u.id}`, { method: "PATCH", body: JSON.stringify({ stripe_account: acct }) });
       }
       const back = body.return_url && /^https:\/\/physiopro\.website\//.test(body.return_url) ? body.return_url : "https://physiopro.website/";
-      const l = await stripe("POST", "account_links", { account: acct, type: "account_onboarding", refresh_url: back + "?stripe=refresh", return_url: back + "?stripe=done" });
+      const l = await stripe2("POST", "core/account_links", { account: acct, use_case: { type: "account_onboarding", account_onboarding: { configurations: ["recipient"], refresh_url: back + "?stripe=refresh", return_url: back + "?stripe=done" } } });
       return json({ ok: true, url: l.url });
     }
 
     if (body.action === "stripe_status") {
       if (!t.stripe_account || !Deno.env.get("STRIPE_SECRET_KEY")) return json({ ok: true, ready: false, connected: false });
-      const a = await stripe("GET", "accounts/" + t.stripe_account);
-      const ready = !!a.charges_enabled;
+      const a = await stripe2("GET", "core/accounts/" + t.stripe_account + "?include=configuration.recipient&include=requirements");
+      const cap = a && a.configuration && a.configuration.recipient && a.configuration.recipient.capabilities && a.configuration.recipient.capabilities.stripe_balance && a.configuration.recipient.capabilities.stripe_balance.stripe_transfers;
+      const ready = !!(cap && cap.status === "active");
       if (ready !== t.stripe_ready) await rest(`therapists?id=eq.${u.id}`, { method: "PATCH", body: JSON.stringify({ stripe_ready: ready }) });
-      return json({ ok: true, ready, connected: true, details_submitted: !!a.details_submitted });
+      return json({ ok: true, ready, connected: true, status: cap ? cap.status : null });
     }
     return json({ error: "Unbekannte Aktion" }, 400);
   } catch (e) {

@@ -279,7 +279,8 @@ Deno.serve(async (req) => {
       if (!Deno.env.get("STRIPE_SECRET_KEY") || !cfg.ready || !cfg.stripe) return json({ error: "Trinkgeld ist bei dieser Physio noch nicht möglich." }, 400);
       const amt = Math.round(Number(body.amount));
       if (!(amt >= 1 && amt <= 200)) return json({ error: "Betrag zwischen 1 und 200 €" }, 400);
-      const fee = Math.round(amt * 100 * (parseFloat(Deno.env.get("PLATFORM_FEE_PERCENT") || "0") / 100));
+      // Stripe-Gebühr (1,5 % + 0,25 €) trägt der Empfänger, plus optional Plattform-Anteil
+      const fee = Math.round(amt * 100 * 0.015 + 25) + Math.round(amt * 100 * (parseFloat(Deno.env.get("PLATFORM_FEE_PERCENT") || "0") / 100));
       const back = "https://physiopro.website/app/";
       const p: Record<string, string> = {
         mode: "payment", "success_url": back + "?tip=" + amt, "cancel_url": back + "?tip=0",
