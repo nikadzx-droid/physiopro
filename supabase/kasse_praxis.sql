@@ -7,3 +7,7 @@ create or replace view public.therapists_public as
          stripe_ready as pays_online, in_praxis, gkv
   from public.therapists where status = 'approved';
 grant select on public.therapists_public to anon, authenticated;
+
+-- Spalten-Rechte für die neuen Felder
+grant insert (in_praxis, gkv) on public.therapists to authenticated;
+grant update (in_praxis, gkv) on public.therapists to authenticated;
