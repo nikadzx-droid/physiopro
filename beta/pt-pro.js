@@ -3,7 +3,7 @@
   'use strict';
   function sb() { return window.PhysioSB || null; }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var me = null, prof = null, isAdmin = false, appPatients = [];
+  var me = null, prof = null, isAdmin = false, appPatients = [], profLoaded = false;
   var DAYS = [['1', 'Montag'], ['2', 'Dienstag'], ['3', 'Mittwoch'], ['4', 'Donnerstag'], ['5', 'Freitag'], ['6', 'Samstag'], ['0', 'Sonntag']];
   var LANGS = [['de', 'Deutsch'], ['en', 'Englisch'], ['es', 'Spanisch'], ['tr', 'Türkisch'], ['ru', 'Russisch'], ['uk', 'Ukrainisch'], ['pl', 'Polnisch'], ['ar', 'Arabisch'], ['fr', 'Französisch'], ['it', 'Italienisch']];
   var SUGGEST = [['Krankengymnastik (KG)', 30], ['Krankengymnastik am Gerät (KGG)', 45], ['Manuelle Therapie (MT)', 30], ['Klassische Massage', 30], ['Manuelle Lymphdrainage', 45], ['Wärmetherapie', 20], ['Elektrotherapie', 20], ['Online-Therapie (Video)', 30]];
@@ -53,7 +53,7 @@
         c.rpc('is_admin'),
         c.from('pt_links').select('id, patient_key, patient_name, email, phone, created_at').eq('physio_id', me.id).eq('self_signup', true).eq('active', true)
       ]).then(function (r) {
-        prof = (r[0] && r[0].data) || null; isAdmin = !!(r[1] && r[1].data);
+        prof = (r[0] && r[0].data) || null; isAdmin = !!(r[1] && r[1].data); profLoaded = !r[0] || !r[0].error;
         var names = {}; try { (DB.get('patienten') || []).forEach(function (p) { names[((p.vorname || '') + ' ' + (p.nachname || '')).trim()] = 1; }); } catch (e) {}
         appPatients = ((r[2] && r[2].data) || []).filter(function (l) { return !names[l.patient_key]; });
         menu(); banner();
@@ -79,7 +79,7 @@
 
   // ── Hinweise auf der Startseite ──
   function banner() {
-    var root = document.getElementById('start-root'); if (!root || !me) return;
+    var root = document.getElementById('start-root'); if (!root || !me || !profLoaded) return;
     var old = document.getElementById('pp-start-extra'); if (old) old.remove();
     var h = '';
     if (!prof) h += '<div class="pp-banner"><div><b>Mach dein Profil fertig</b><span>Damit Patienten dich in der App finden, dir schreiben und Termine buchen.</span></div><button class="btn" onclick="ppWizard()">Profil anlegen</button></div>';

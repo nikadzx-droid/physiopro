@@ -29,6 +29,8 @@
 
   // ── Daten aus der Patienten-App (Supabase), alle 90 s neu ──
   var app = { at: 0, busy: false, links: [], feed: [], pain: [], unsigned: [], rating: null, ok: false };
+  try { var c0 = JSON.parse(sessionStorage.getItem('pp_dash') || 'null'); if (c0 && c0.ok) { ['links', 'feed', 'pain', 'unsigned', 'rating'].forEach(function (k) { app[k] = c0[k]; }); app.ok = true; } if (!(window.ptUnread || []).length && c0 && c0.un) window.ptUnread = c0.un; } catch (e) {}
+  function saveCache() { try { sessionStorage.setItem('pp_dash', JSON.stringify({ ok: app.ok, links: app.links, feed: app.feed, pain: app.pain, unsigned: app.unsigned, rating: app.rating, un: window.ptUnread || [] })); } catch (e) {} }
   function loadApp(force) {
     var c = window.PhysioSB; if (!c || app.busy || (!force && Date.now() - app.at < 90000)) return;
     app.busy = true;
@@ -71,7 +73,7 @@
           app.links = links; app.feed = feed.slice(0, 6);
           app.unsigned = links.filter(function (l) { return l.active !== false && !l.ended_at && !signed[l.id]; });
           app.rating = r[3] && r[3].data && r[3].data.n ? r[3].data : null;
-          app.ok = true; app.at = Date.now(); app.busy = false;
+          app.ok = true; app.at = Date.now(); app.busy = false; saveCache();
           try { if (document.getElementById('page-start').classList.contains('active')) window.renderStart(); } catch (e) {}
         });
       });
@@ -118,6 +120,7 @@
     var praxis = {}; try { praxis = getPraxisData() || {}; } catch (e) {}
     var first = ''; try { var me = window.ppMyProfile && window.ppMyProfile(); first = (me && me.name) || praxis.name || ''; } catch (e) {}
     first = String(first).trim().split(/\s+/)[0] || '';
+    try { if (first) localStorage.setItem('pp_first', first); else first = localStorage.getItem('pp_first') || ''; } catch (e) {}
     var un = window.ptUnread || [];
     var doneToday = app.feed.filter(function (f) { return f.k === 'done' && String(f.at).slice(0, 10) === d0; }).length;
     var onlineToday = today.filter(function (x) { return x.t.online || x.t.video_room; }).length;
@@ -211,8 +214,12 @@
     var todoHtml = '<section class="db-card"><div class="db-h"><h2>Zu erledigen</h2>' + (todos.length ? '<span class="db-pill">' + todos.length + '</span>' : '') + '</div>' +
       (todos.length ? todos.slice(0, 8).map(function (x) { return '<label class="db-todo"><input type="checkbox" onchange="ppTodo(\'' + x.id + '\',this)"><span>' + x.t + '</span></label>'; }).join('') : '<div class="db-empty">Alles erledigt. Gut gemacht!</div>') + '</section>';
 
-    root.innerHTML = '<div class="db-top">' + hero + nextHtml + '</div><div class="st-hello" style="display:none"></div>' + kpi +
+    var html = '<div class="db-top">' + hero + nextHtml + '</div><div class="st-hello" style="display:none"></div>' + kpi +
       '<div class="db-main"><div class="db-left">' + todayHtml + load + '</div><div class="db-right">' + feedHtml + todoHtml + '</div></div>';
+    if (root.__dbHtml === html && root.querySelector('.db-top')) return;
+    root.__dbHtml = html; root.innerHTML = html;
+    saveCache();
   };
+  try { if (document.getElementById('page-start').classList.contains('active')) window.renderStart(); } catch (e) {}
   setTimeout(function () { loadApp(true); }, 3000);
 })();

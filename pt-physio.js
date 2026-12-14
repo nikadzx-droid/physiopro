@@ -395,6 +395,7 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') ptCheckUnread(); });
   // Aus einer Benachrichtigung geöffnet: /beta/?chat=<id>
   var q = new URLSearchParams(location.search).get('chat');
+  if (q) { try { var u = new URL(location.href); u.searchParams.delete('chat'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {} }
   if (q) setTimeout(function () {
     var c = sb(); if (!c) return;
     c.from('pt_links').select('patient_key').eq('id', q).maybeSingle().then(function (r) { if (r.data) ptOpenByKey(r.data.patient_key); });
