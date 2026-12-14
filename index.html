@@ -1148,7 +1148,7 @@ tr:hover td{background:#F7F9FC}
   .btn{padding:8px 12px;font-size:.82rem;white-space:nowrap}
   .dw-nav{display:flex;flex-wrap:wrap;gap:6px}
   .dw-nav .btn{min-height:40px}
-  .dropdown{bottom:calc(64px + env(safe-area-inset-bottom)) !important;border-radius:20px 20px 0 0}
+  .dropdown{bottom:calc(76px + env(safe-area-inset-bottom)) !important;border-radius:20px 20px 0 0;padding-bottom:20px !important}
 }
 /* ═══ Startseite (wie im Demo) ═══ */
 .st-wrap{max-width:1120px;margin:0 auto;display:grid;gap:16px}
@@ -1306,6 +1306,7 @@ select{padding-right:30px}
 .pta-chip button{width:32px;height:32px;border:none;border-radius:8px;background:transparent;color:var(--muted);font-size:1.2rem;cursor:pointer}
 .pta-chip button:hover{background:#FBE0DD;color:#B42318}
 .tg-vid{background:#E8EEF9;color:#24427A}
+@media (max-width:760px){#dd-bottom{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
 </style>
 
 </head>
@@ -1378,7 +1379,8 @@ select{padding-right:30px}
           <button class="dropdown-item" onclick="window.open('https://www.kenhub.com/es/articles','_blank','noopener');closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>KenHub</button>
           </div>
           <div class="dropdown-divider"></div>
-          <div class="dropdown-section">Einstellungen</div>
+          <button type="button" class="dd-group" onclick="ddGroup(this)"><span class="dd-lbl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg> Einstellungen</span><span class="dd-arrow">▾</span></button>
+          <div class="dd-sub" id="dd-settings">
           <button class="dropdown-item" onclick="openApiModal();closeDropdown()">
             <div class="api-badge-dot active" id="api-dot" style="flex-shrink:0;"></div>
             API-Key
@@ -1389,7 +1391,9 @@ select{padding-right:30px}
           </button>
           <button class="dropdown-item" onclick="toggleTheme();closeDropdown()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Hell / Dunkel umschalten</button>
           <button class="dropdown-item" onclick="ptEnablePush();closeDropdown()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>Benachrichtigungen einschalten</button>
-          <button class="dropdown-item" onclick="openBackupModal();closeDropdown()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Backup</button>
+          <button class="dropdown-item" onclick="openBackupModal();closeDropdown()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Backup</button>
+          </div>
+          <div id="dd-bottom"></div>
         </div>
       </div>
     </div>
@@ -6858,5 +6862,5 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 </script>
 
 <script src="pt-physio.js?v=7"></script>
-<script src="pt-pro.js?v=2"></script>
+<script src="pt-pro.js?v=3"></script>
 </body></html>

@@ -64,15 +64,16 @@
 
   // ── Menü „Mehr“ ergänzen ──
   function menu() {
-    var dd = document.getElementById('main-dropdown'); if (!dd || document.getElementById('pp-menu')) return;
-    var box = document.createElement('div'); box.id = 'pp-menu';
+    var set = document.getElementById('dd-settings'), bottom = document.getElementById('dd-bottom');
+    if (!set || document.getElementById('pp-menu')) return;
     var ic = function (p) { return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
+    var box = document.createElement('div'); box.id = 'pp-menu';
     box.innerHTML =
       '<button class="dropdown-item" onclick="ppWizard();closeDropdown()">' + ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>') + 'Mein Profil (für Patienten)</button>' +
       '<button class="dropdown-item" onclick="ppPayments();closeDropdown()">' + ic('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>') + 'Online-Zahlungen (Stripe)</button>' +
-      (isAdmin ? '<button class="dropdown-item" onclick="ppAdmin();closeDropdown()">' + ic('<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>') + 'Freigaben neuer Physios</button>' : '') +
-      '<button class="dropdown-item" onclick="ppLogout();closeDropdown()" style="color:#B42318">' + ic('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>') + 'Abmelden</button>';
-    dd.appendChild(box);
+      (isAdmin ? '<button class="dropdown-item" onclick="ppAdmin();closeDropdown()">' + ic('<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>') + 'Freigaben neuer Physios</button>' : '');
+    set.insertBefore(box, set.firstChild);
+    if (bottom) bottom.innerHTML = '<div class="dropdown-divider"></div><button class="dropdown-item" onclick="ppLogout();closeDropdown()" style="color:#B42318;font-weight:800">' + ic('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>') + 'Abmelden</button>';
   }
 
   // ── Hinweise auf der Startseite ──
