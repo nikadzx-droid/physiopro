@@ -128,6 +128,26 @@
   var cd = window.closeDropdown;
   window.closeDropdown = function () { try { cd && cd(); } catch (e) {} hubClose(); };
 
+  // ── Nach dem Neuladen (z. B. Herunterziehen am Handy) auf derselben Seite bleiben ──
+  (function () {
+    var KEY = 'pp_page';
+    var sp = window.showPage;
+    if (typeof sp === 'function') {
+      window.showPage = showPage = function (id) {
+        var r = sp.apply(this, arguments);
+        try { if (id && document.getElementById('page-' + id)) sessionStorage.setItem(KEY, id); } catch (e) {}
+        return r;
+      };
+    }
+    function restore() {
+      var id = null; try { id = sessionStorage.getItem(KEY); } catch (e) {}
+      if (!id || id === 'start' || !document.getElementById('page-' + id)) return;
+      try { showPage(id); if (id === 'dashboard' && typeof renderDashWeek === 'function') renderDashWeek(); } catch (e) {}
+    }
+    if (document.readyState === 'complete') setTimeout(restore, 0);
+    else window.addEventListener('load', function () { setTimeout(restore, 0); });
+  })();
+
   var css = document.createElement('style');
   css.textContent = [
     '.topbar-right .menu-wrap .menu-btn{display:none!important}',

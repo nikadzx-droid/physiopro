@@ -13,7 +13,7 @@
   var links = [], tinfo = {}, disc = { q: '', all: null, list: null, geo: null, busy: false, msg: '' }, tprof = null, consent = null;
   function role() { try { return localStorage.getItem('pp_role'); } catch (e) { return null; } }
   function setRole(r) { try { if (r) localStorage.setItem('pp_role', r); else localStorage.removeItem('pp_role'); } catch (e) {} }
-  var view = 'home', exId = null, pain = null, celebrate = null, sheet = false, authMode = 'login', authMsg = '', authOk = false;
+  var view = (function () { try { var v = sessionStorage.getItem('lp_view'); return /^(home|appts|progress|chat)$/.test(v || '') ? v : 'home'; } catch (e) { return 'home'; } })(), exId = null, pain = null, celebrate = null, sheet = false, authMode = 'login', authMsg = '', authOk = false;
   var toastTimer = null, pollTimer = null, booting = true;
 
   // ── Hilfen ──
@@ -676,6 +676,7 @@
       var dq = document.getElementById('dq'); if (dq) dq.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
       return;
     }
+    try { if (/^(home|appts|progress|chat)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
     var keepDraft = document.getElementById('cmsg'); var draft = keepDraft ? keepDraft.value : '';
     var body = view === 'progress' ? progressView() : view === 'chat' ? chatView() : view === 'ex' ? exView() : view === 'appts' ? apptsView() : view === 'book' && bk ? bookView() : homeView();
     app.innerHTML = body + navHtml() + overlays();
