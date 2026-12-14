@@ -1,0 +1,360 @@
+// PhysioPro – Plattform-Teil für Physios: Registrierung/Profil, Online-Zahlungen, Freigaben (Admin), App-Patienten, Abmelden
+(function () {
+  'use strict';
+  function sb() { return window.PhysioSB || null; }
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var me = null, prof = null, isAdmin = false, appPatients = [];
+  var DAYS = [['1', 'Montag'], ['2', 'Dienstag'], ['3', 'Mittwoch'], ['4', 'Donnerstag'], ['5', 'Freitag'], ['6', 'Samstag'], ['0', 'Sonntag']];
+  var LANGS = [['de', 'Deutsch'], ['en', 'Englisch'], ['es', 'Spanisch'], ['tr', 'Türkisch'], ['ru', 'Russisch'], ['uk', 'Ukrainisch'], ['pl', 'Polnisch'], ['ar', 'Arabisch'], ['fr', 'Französisch'], ['it', 'Italienisch']];
+  var SUGGEST = [['Krankengymnastik (KG)', 30], ['Krankengymnastik am Gerät (KGG)', 45], ['Manuelle Therapie (MT)', 30], ['Klassische Massage', 30], ['Manuelle Lymphdrainage', 45], ['Wärmetherapie', 20], ['Elektrotherapie', 20], ['Online-Therapie (Video)', 30]];
+  var TITLES = ['Physiotherapeut/in', 'Physiotherapeut/in (B.Sc.)', 'Physiotherapeut/in mit sektoraler Heilpraktiker-Erlaubnis', 'Masseur/in und med. Bademeister/in'];
+
+  // ── Stil ──
+  var css = document.createElement('style');
+  css.textContent = [
+    '.ppw{position:fixed;inset:0;z-index:600;background:var(--silver,#F4F6F9);overflow-y:auto;display:none}',
+    '.ppw.show{display:block}',
+    '.ppw-in{max-width:640px;margin:0 auto;padding:24px 18px 120px}',
+    '.ppw-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}',
+    '.ppw-bar{flex:1;height:8px;background:var(--border,#E1E6EE);border-radius:99px;overflow:hidden}.ppw-bar i{display:block;height:100%;background:var(--primary,#1D3A6B);border-radius:99px;transition:width .3s}',
+    '.ppw h2{font-size:1.6rem;font-weight:900;color:var(--navy,#0F1B2D);margin:0 0 4px}.ppw .sub{color:var(--muted);margin:0 0 18px;font-weight:600}',
+    '.ppw label.f{display:block;font-weight:800;font-size:.85rem;margin:12px 0 6px;color:var(--muted)}',
+    '.ppw input[type=text],.ppw input[type=email],.ppw input[type=tel],.ppw input[type=number],.ppw select,.ppw textarea{width:100%;box-sizing:border-box}',
+    '.ppw-photo{display:flex;align-items:center;gap:16px}.ppw-photo .ph{width:96px;height:96px;border-radius:50%;background:var(--primary-light,#E6ECF5);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:2rem;font-weight:900;flex-shrink:0}.ppw-photo img{width:100%;height:100%;object-fit:cover}',
+    '.ppw-chips{display:flex;flex-wrap:wrap;gap:8px}.ppw-chip{border:1.5px solid var(--border-strong,#C6CFDC);background:var(--white,#fff);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font:inherit;color:inherit}.ppw-chip.on{background:var(--primary);border-color:var(--primary);color:#fff}',
+    '.ppw-tog{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--white,#fff);border-radius:16px;padding:14px 16px;margin-top:10px;font-weight:800}',
+    '.ppw-tog input{width:22px;height:22px;accent-color:var(--primary)}',
+    '.ppw-day{display:flex;flex-direction:column;gap:8px;background:var(--white,#fff);border-radius:14px;padding:10px 14px;margin-bottom:8px}',
+    '.ppw-day .rg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ppw-day input[type=time]{width:128px;padding:6px 8px}',
+    '.ppw-svc{display:grid;grid-template-columns:1fr 84px 88px auto auto;gap:6px;align-items:center;background:var(--white,#fff);border-radius:14px;padding:8px;margin-bottom:8px}',
+    '@media(max-width:560px){.ppw-svc{grid-template-columns:1fr 1fr;}.ppw-svc input[data-k=name]{grid-column:1/-1}}',
+    '.ppw-foot{position:fixed;left:0;right:0;bottom:0;background:var(--white,#fff);border-top:1px solid var(--border);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}.ppw-foot>div{max-width:640px;margin:0 auto;display:flex;gap:10px}',
+    '.ppw-foot .btn{flex:1;min-height:52px;font-size:1rem}',
+    '.ppw-drop{border:2px dashed var(--border-strong,#C6CFDC);border-radius:18px;padding:22px;text-align:center;background:var(--white,#fff);cursor:pointer;font-weight:700;color:var(--muted)}',
+    '.ppw-err{color:#B42318;font-weight:700;min-height:20px;margin-top:10px}',
+    '.ppw-done{text-align:center;padding-top:40px}.ppw-done .big{width:110px;height:110px;border-radius:50%;background:var(--primary);color:#fff;font-size:3rem;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}',
+    '.pp-banner{grid-column:1/-1;background:linear-gradient(135deg,#1D3A6B,#2B5FB4);color:#fff;border-radius:22px;padding:18px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}',
+    '.pp-banner b{font-size:1.1rem;display:block}.pp-banner span{opacity:.85;font-size:.9rem}.pp-banner .btn{background:#fff;color:#1D3A6B;margin-left:auto;font-weight:900}',
+    '.pp-card{background:var(--white,#fff);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap;min-width:0}.pp-card>div{min-width:0}#pp-start-extra{min-width:0}.pp-banner>div{min-width:0;flex:1 1 200px}',
+    '.pp-card img,.pp-card .av{width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--primary);flex-shrink:0}',
+    '.pp-ai{font-size:.85rem;border-radius:12px;padding:8px 10px;margin-top:6px}',
+    '[data-theme="dark"] .ppw-photo .ph,[data-theme="dark"] .pp-card img{background:#1B2B47}'
+  ].join('\n');
+  document.head.appendChild(css);
+
+  // ── Daten laden ──
+  function loadMe() {
+    var c = sb(); if (!c) return Promise.resolve(null);
+    return c.auth.getSession().then(function (s) {
+      if (!s.data || !s.data.session) return null;
+      me = s.data.session.user;
+      return Promise.all([
+        c.from('therapists').select('*').eq('id', me.id).maybeSingle(),
+        c.rpc('is_admin'),
+        c.from('pt_links').select('id, patient_key, patient_name, email, phone, created_at').eq('physio_id', me.id).eq('self_signup', true).eq('active', true)
+      ]).then(function (r) {
+        prof = (r[0] && r[0].data) || null; isAdmin = !!(r[1] && r[1].data);
+        var names = {}; try { (DB.get('patienten') || []).forEach(function (p) { names[((p.vorname || '') + ' ' + (p.nachname || '')).trim()] = 1; }); } catch (e) {}
+        appPatients = ((r[2] && r[2].data) || []).filter(function (l) { return !names[l.patient_key]; });
+        menu(); banner();
+        return prof;
+      });
+    });
+  }
+
+  // ── Menü „Mehr“ ergänzen ──
+  function menu() {
+    var dd = document.getElementById('main-dropdown'); if (!dd || document.getElementById('pp-menu')) return;
+    var box = document.createElement('div'); box.id = 'pp-menu';
+    var ic = function (p) { return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
+    box.innerHTML =
+      '<button class="dropdown-item" onclick="ppWizard();closeDropdown()">' + ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>') + 'Mein Profil (für Patienten)</button>' +
+      '<button class="dropdown-item" onclick="ppPayments();closeDropdown()">' + ic('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>') + 'Online-Zahlungen (Stripe)</button>' +
+      (isAdmin ? '<button class="dropdown-item" onclick="ppAdmin();closeDropdown()">' + ic('<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>') + 'Freigaben neuer Physios</button>' : '') +
+      '<button class="dropdown-item" onclick="ppLogout();closeDropdown()" style="color:#B42318">' + ic('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>') + 'Abmelden</button>';
+    dd.appendChild(box);
+  }
+
+  // ── Hinweise auf der Startseite ──
+  function banner() {
+    var root = document.getElementById('start-root'); if (!root || !me) return;
+    var old = document.getElementById('pp-start-extra'); if (old) old.remove();
+    var h = '';
+    if (!prof) h += '<div class="pp-banner"><div><b>Mach dein Profil fertig</b><span>Damit Patienten dich in der App finden, dir schreiben und Termine buchen.</span></div><button class="btn" onclick="ppWizard()">Profil anlegen</button></div>';
+    else if (prof.status === 'pending') h += '<div class="pp-banner" style="background:linear-gradient(135deg,#8A4A0B,#B45309)"><div><b>Dein Profil wird geprüft</b><span>Sobald es freigegeben ist, sehen dich Patienten in der App.</span></div><button class="btn" onclick="ppWizard()">Profil ansehen</button></div>';
+    else if (prof.status === 'rejected') h += '<div class="pp-banner" style="background:linear-gradient(135deg,#7A1F16,#B42318)"><div><b>Profil nicht freigegeben</b><span>' + esc(prof.review_note || 'Bitte Urkunde und Angaben prüfen.') + '</span></div><button class="btn" onclick="ppWizard()">Bearbeiten</button></div>';
+    if (appPatients.length) {
+      h += '<div style="grid-column:1/-1"><div class="st-h"><h3>Neue Patienten aus der App</h3></div>' + appPatients.map(function (l) {
+        return '<div class="pp-card"><div class="av">' + esc((l.patient_name || '?').charAt(0)) + '</div><div style="flex:1;min-width:0"><b>' + esc(l.patient_name) + '</b><div style="color:var(--muted);font-size:.85rem">' + esc(l.email) + (l.phone ? ' · ' + esc(l.phone) : '') + '</div></div>' +
+          '<button class="btn btn-primary btn-sm" data-id="' + esc(l.id) + '" onclick="ppAddPatient(this.getAttribute(\'data-id\'))">Als Patient anlegen</button></div>';
+      }).join('') + '</div>';
+    }
+    if (!h) return;
+    var el = document.createElement('div'); el.id = 'pp-start-extra'; el.style.cssText = 'grid-column:1/-1;display:flex;flex-direction:column;gap:12px';
+    el.innerHTML = h;
+    var hello = root.querySelector('.st-hello');
+    if (hello && hello.nextSibling) root.insertBefore(el, hello.nextSibling); else root.insertBefore(el, root.firstChild);
+  }
+  if (typeof renderStart === 'function') {
+    var rs = renderStart;
+    renderStart = window.renderStart = function () { var r = rs.apply(this, arguments); try { banner(); } catch (e) {} return r; };
+  }
+  window.ppAddPatient = function (id) {
+    var l = appPatients.filter(function (x) { return x.id === id; })[0]; if (!l) return;
+    var parts = String(l.patient_name || '').trim().split(/\s+/);
+    var p = { vorname: parts.slice(0, -1).join(' ') || parts[0], nachname: parts.length > 1 ? parts[parts.length - 1] : '', email: l.email, telefon: l.phone || '', diagnose: '', id: Date.now(), rezepte: [], uebungen: [] };
+    // Schlüssel muss exakt dem Namen in der App entsprechen
+    if ((p.vorname + ' ' + p.nachname).trim() !== l.patient_key) { p.vorname = l.patient_key; p.nachname = ''; }
+    patienten.push(p); DB.set('patienten', patienten);
+    appPatients = appPatients.filter(function (x) { return x.id !== id; });
+    try { renderStart(); } catch (e) {}
+    try { openPatientDetail(patienten.length - 1); } catch (e) {}
+  };
+
+  // ── Registrierung / Profil-Assistent ──
+  var W = null, step = 0, files = { photo: null, diploma: null };
+  function defaults() {
+    var em = me && me.email || '';
+    return {
+      name: '', title: TITLES[0], phone: '', email: em, street: '', zip: '', city: '', home_visits: false, online: false, languages: ['de'], bio: '',
+      hours: { '1': [['17:00', '19:00']], '2': [['17:00', '19:00']], '3': [['17:00', '19:00']], '4': [['17:00', '19:00']], '5': [['17:00', '19:00']] },
+      services: [{ name: 'Krankengymnastik (KG)', min: 30, price: 45, online: false }, { name: 'Manuelle Therapie (MT)', min: 30, price: 55, online: false }, { name: 'Klassische Massage', min: 30, price: 40, online: false }],
+      photo_url: null, diploma_path: null
+    };
+  }
+  window.ppWizard = function () {
+    var go = function () {
+      W = JSON.parse(JSON.stringify(prof || defaults()));
+      if (!W.hours || !Object.keys(W.hours).length) W.hours = defaults().hours;
+      if (!Array.isArray(W.services) || !W.services.length) W.services = defaults().services;
+      if (!Array.isArray(W.languages)) W.languages = ['de'];
+      files = { photo: null, diploma: null }; step = 0; draw();
+    };
+    if (!me) loadMe().then(function () { if (me) go(); else alert('Bitte zuerst anmelden.'); }); else go();
+  };
+  var STEPS = ['Über dich', 'Wo behandelst du?', 'Berufsurkunde', 'Sprechzeiten', 'Leistungen', 'Fertig'];
+  function ov() {
+    var o = document.getElementById('ppw'); if (!o) { o = document.createElement('div'); o.id = 'ppw'; o.className = 'ppw'; document.body.appendChild(o); }
+    return o;
+  }
+  function v(id) { var e = document.getElementById(id); return e ? e.value : ''; }
+  function collect() {
+    if (step === 0) { W.name = v('w-name').trim(); W.title = v('w-title'); W.phone = v('w-phone').trim(); W.email = v('w-email').trim(); }
+    if (step === 1) { W.street = v('w-street').trim(); W.zip = v('w-zip').trim(); W.city = v('w-city').trim(); W.home_visits = document.getElementById('w-home').checked; W.online = document.getElementById('w-online').checked; }
+    if (step === 3) {
+      var h = {}; DAYS.forEach(function (d) {
+        if (!document.getElementById('w-d' + d[0]).checked) return;
+        var r = [[v('w-a' + d[0]), v('w-b' + d[0])]]; if (v('w-c' + d[0]) && v('w-e' + d[0])) r.push([v('w-c' + d[0]), v('w-e' + d[0])]);
+        h[d[0]] = r.filter(function (x) { return x[0] && x[1] && x[0] < x[1]; });
+        if (!h[d[0]].length) delete h[d[0]];
+      }); W.hours = h;
+    }
+    if (step === 4) {
+      W.services = [].slice.call(document.querySelectorAll('.ppw-svc')).map(function (row) {
+        var g = function (k) { return row.querySelector('[data-k=' + k + ']'); };
+        return { name: g('name').value.trim(), min: parseInt(g('min').value, 10) || 30, price: parseFloat(String(g('price').value).replace(',', '.')) || 0, online: g('online').checked };
+      }).filter(function (s) { return s.name; });
+    }
+    if (step === 5) W.bio = v('w-bio').trim();
+  }
+  function check() {
+    if (step === 0 && (W.name.length < 3 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(W.email) || W.phone.replace(/\D/g, '').length < 6)) return 'Bitte Name, E-Mail und Telefon angeben.';
+    if (step === 1 && (!W.street || !/^\d{5}$/.test(W.zip) || !W.city)) return 'Bitte Straße, PLZ (5 Ziffern) und Ort angeben.';
+    if (step === 2 && !W.diploma_path && !files.diploma) return 'Bitte deine Berufsurkunde hochladen (Foto oder PDF).';
+    if (step === 3 && !Object.keys(W.hours).length) return 'Bitte mindestens einen Tag mit Sprechzeiten wählen.';
+    if (step === 4 && !W.services.length) return 'Bitte mindestens eine Leistung angeben.';
+    return '';
+  }
+  function draw() {
+    var o = ov(), h = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWClose()">Schließen</button><div class="ppw-bar"><i style="width:' + Math.round((step + 1) / STEPS.length * 100) + '%"></i></div><b style="color:var(--muted)">' + (step + 1) + '/' + STEPS.length + '</b></div>';
+    if (step === 0) {
+      h += '<h2>Über dich</h2><p class="sub">So sehen dich Patienten in der PhysioPro-App.</p>' +
+        '<div class="ppw-photo"><div class="ph" id="w-ph">' + (files.photo ? '<img src="' + esc(files.photo.url) + '" alt="">' : W.photo_url ? '<img src="' + esc(W.photo_url) + '" alt="">' : esc((W.name || '?').charAt(0))) + '</div>' +
+        '<div><label class="btn btn-outline" style="cursor:pointer">Profilfoto wählen<input type="file" accept="image/*" style="display:none" onchange="ppWPhoto(this)"></label><div style="color:var(--muted);font-size:.8rem;margin-top:6px">Freundliches Foto, gut beleuchtet</div></div></div>' +
+        '<label class="f" for="w-name">Vor- und Nachname</label><input type="text" id="w-name" value="' + esc(W.name) + '" autocomplete="name">' +
+        '<label class="f" for="w-title">Berufsbezeichnung</label><select id="w-title">' + TITLES.map(function (t) { return '<option' + (t === W.title ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>' +
+        '<label class="f" for="w-phone">Telefon</label><input type="tel" id="w-phone" value="' + esc(W.phone) + '" autocomplete="tel">' +
+        '<label class="f" for="w-email">E-Mail</label><input type="email" id="w-email" value="' + esc(W.email) + '" autocomplete="email">' +
+        '<label class="f">Sprachen, in denen du behandelst</label><div class="ppw-chips">' + LANGS.map(function (l) { return '<button type="button" class="ppw-chip' + (W.languages.indexOf(l[0]) >= 0 ? ' on' : '') + '" onclick="ppWLang(\'' + l[0] + '\',this)">' + esc(l[1]) + '</button>'; }).join('') + '</div>';
+    } else if (step === 1) {
+      h += '<h2>Wo behandelst du?</h2><p class="sub">Damit Patienten in deiner Nähe dich finden. Die genaue Adresse sehen sie erst nach der Buchung.</p>' +
+        '<label class="f" for="w-street">Straße und Hausnummer</label><input type="text" id="w-street" value="' + esc(W.street) + '" autocomplete="street-address">' +
+        '<div style="display:grid;grid-template-columns:120px 1fr;gap:10px"><div><label class="f" for="w-zip">PLZ</label><input type="text" id="w-zip" inputmode="numeric" maxlength="5" value="' + esc(W.zip) + '"></div><div><label class="f" for="w-city">Ort</label><input type="text" id="w-city" value="' + esc(W.city) + '"></div></div>' +
+        '<label class="ppw-tog" for="w-home"><span>Ich mache Hausbesuche</span><input type="checkbox" id="w-home"' + (W.home_visits ? ' checked' : '') + '></label>' +
+        '<label class="ppw-tog" for="w-online"><span>Ich biete Online-Therapie per Video an</span><input type="checkbox" id="w-online"' + (W.online ? ' checked' : '') + '></label>';
+    } else if (step === 2) {
+      h += '<h2>Berufsurkunde</h2><p class="sub">Lade deine Erlaubnisurkunde zur Führung der Berufsbezeichnung hoch. Eine KI prüft sie vor, die Freigabe erfolgt danach von Hand. Die Urkunde sehen nur du und das Prüf-Team.</p>' +
+        '<label class="ppw-drop" for="w-dip">' + (files.diploma ? '✓ ' + esc(files.diploma.file.name) : W.diploma_path ? '✓ Urkunde bereits hochgeladen – tippen zum Ersetzen' : 'Foto oder PDF der Urkunde wählen') + '</label><input type="file" id="w-dip" accept="image/*,application/pdf" style="display:none" onchange="ppWDip(this)">' +
+        (prof && prof.ai_check ? '<div class="pp-ai" style="background:var(--primary-light)"><b>KI-Vorprüfung:</b> ' + esc(prof.ai_check.zusammenfassung || '') + '</div>' : '') +
+        '<p style="color:var(--muted);font-size:.85rem;margin-top:12px">Tipp: ganzes Dokument, gerade fotografiert, ohne Spiegelungen.</p>';
+    } else if (step === 3) {
+      h += '<h2>Sprechzeiten</h2><p class="sub">In diesen Zeiten können Patienten online buchen. Du kannst sie später jederzeit ändern. Termine und Abwesenheiten in deinem Kalender werden automatisch freigehalten.</p>';
+      DAYS.forEach(function (d) {
+        var r = W.hours[d[0]] || []; var a = r[0] || ['17:00', '19:00'], b = r[1] || ['', ''];
+        h += '<div class="ppw-day"><label style="display:flex;gap:8px;align-items:center;font-weight:800;min-width:120px"><input type="checkbox" id="w-d' + d[0] + '"' + (r.length ? ' checked' : '') + ' style="width:20px;height:20px;accent-color:var(--primary)">' + d[1] + '</label>' +
+          '<div class="rg"><input type="time" id="w-a' + d[0] + '" value="' + a[0] + '" aria-label="' + d[1] + ' von"> – <input type="time" id="w-b' + d[0] + '" value="' + a[1] + '" aria-label="' + d[1] + ' bis">' +
+          '<span style="color:var(--muted);font-size:.8rem">und</span><input type="time" id="w-c' + d[0] + '" value="' + b[0] + '" aria-label="' + d[1] + ' zweiter Block von"> – <input type="time" id="w-e' + d[0] + '" value="' + b[1] + '" aria-label="' + d[1] + ' zweiter Block bis"></div></div>';
+      });
+    } else if (step === 4) {
+      h += '<h2>Leistungen</h2><p class="sub">Was bietest du an, wie lange dauert es und was kostet es? Leistungen mit „Video“ können Patienten online buchen.</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 84px 88px auto auto;gap:6px;font-size:.75rem;font-weight:800;color:var(--muted);padding:0 8px 4px"><span>Leistung</span><span>Minuten</span><span>Preis €</span><span>Video</span><span></span></div>' +
+        '<div id="w-svcs">' + W.services.map(svcRow).join('') + '</div>' +
+        '<button class="btn btn-outline btn-sm" onclick="ppWSvcAdd()">+ Leistung</button><div class="ppw-chips" style="margin-top:12px">' + SUGGEST.map(function (s, i) { return '<button type="button" class="ppw-chip" onclick="ppWSvcAdd(' + i + ')">+ ' + esc(s[0]) + '</button>'; }).join('') + '</div>';
+    } else {
+      h += '<h2>Fast fertig!</h2><p class="sub">Ein paar Sätze über dich – Schwerpunkte, Erfahrung, was Patienten erwartet.</p>' +
+        '<label class="f" for="w-bio">Über mich</label><textarea id="w-bio" rows="5" maxlength="800" placeholder="z. B. Schwerpunkt Rücken und Knie, 8 Jahre Klinikerfahrung …">' + esc(W.bio || '') + '</textarea>' +
+        '<div class="pp-card" style="margin-top:16px"><div class="av">' + (files.photo ? '<img src="' + esc(files.photo.url) + '" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover">' : W.photo_url ? '<img src="' + esc(W.photo_url) + '" alt="">' : esc((W.name || '?').charAt(0))) + '</div><div><b>' + esc(W.name) + '</b><div style="color:var(--muted);font-size:.85rem">' + esc(W.title) + ' · ' + esc(W.city) + '</div><div style="color:var(--muted);font-size:.85rem">' + W.services.length + ' Leistungen · ' + Object.keys(W.hours).length + ' Tage' + (W.online ? ' · Online' : '') + (W.home_visits ? ' · Hausbesuche' : '') + '</div></div></div>';
+    }
+    h += '<div class="ppw-err" id="w-err"></div></div><div class="ppw-foot"><div>' + (step ? '<button class="btn btn-outline" onclick="ppWNav(-1)">Zurück</button>' : '') +
+      '<button class="btn btn-primary" id="w-next" onclick="ppWNav(1)">' + (step === STEPS.length - 1 ? 'Profil speichern' : 'Weiter') + '</button></div></div>';
+    o.innerHTML = h; o.classList.add('show'); o.scrollTop = 0;
+  }
+  function svcRow(s) {
+    var mins = [15, 20, 25, 30, 40, 45, 50, 60, 75, 90];
+    if (mins.indexOf(s.min) < 0) mins.push(s.min);
+    return '<div class="ppw-svc"><input type="text" data-k="name" value="' + esc(s.name) + '" placeholder="Leistung" aria-label="Leistung">' +
+      '<select data-k="min" aria-label="Minuten">' + mins.sort(function (a, b) { return a - b; }).map(function (m) { return '<option value="' + m + '"' + (m === s.min ? ' selected' : '') + '>' + m + ' min</option>'; }).join('') + '</select>' +
+      '<input type="text" data-k="price" inputmode="decimal" value="' + (s.price ? String(s.price).replace('.', ',') : '') + '" placeholder="0,00" aria-label="Preis in Euro">' +
+      '<label style="display:flex;align-items:center;gap:4px;font-size:.8rem;font-weight:700"><input type="checkbox" data-k="online"' + (s.online ? ' checked' : '') + ' style="accent-color:var(--primary)">Video</label>' +
+      '<button type="button" class="btn btn-outline btn-xs" aria-label="Entfernen" onclick="this.parentNode.remove()">×</button></div>';
+  }
+  window.ppWSvcAdd = function (i) {
+    var s = i == null ? { name: '', min: 30, price: 0, online: false } : { name: SUGGEST[i][0], min: SUGGEST[i][1], price: 0, online: /Video/.test(SUGGEST[i][0]) };
+    var d = document.createElement('div'); d.innerHTML = svcRow(s); document.getElementById('w-svcs').appendChild(d.firstChild);
+  };
+  window.ppWLang = function (k, el) { var i = W.languages.indexOf(k); if (i >= 0) W.languages.splice(i, 1); else W.languages.push(k); el.classList.toggle('on'); };
+  window.ppWClose = function () { ov().classList.remove('show'); };
+  function shrink(file, max) {
+    return new Promise(function (res) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { res(b); }, 'image/jpeg', 0.85);
+      };
+      img.onerror = function () { res(file); };
+      img.src = url;
+    });
+  }
+  window.ppWPhoto = function (inp) {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    shrink(f, 640).then(function (b) { files.photo = { blob: b, url: URL.createObjectURL(b) }; collect(); draw(); });
+  };
+  window.ppWDip = function (inp) {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    if (f.size > 8 * 1024 * 1024) { document.getElementById('w-err').textContent = 'Datei zu groß (max. 8 MB).'; return; }
+    var done = function (blob, name) { files.diploma = { file: { name: name }, blob: blob, ext: /pdf$/i.test(name) ? 'pdf' : 'jpg' }; draw(); };
+    if (/^image\//.test(f.type)) shrink(f, 2200).then(function (b) { done(b, f.name); }); else done(f, f.name);
+  };
+  window.ppWNav = function (d) {
+    collect();
+    if (d < 0) { step = Math.max(0, step - 1); draw(); return; }
+    var err = check(); if (err) { document.getElementById('w-err').textContent = err; return; }
+    if (step < STEPS.length - 1) { step++; draw(); return; }
+    save();
+  };
+  function geocode() {
+    var q = encodeURIComponent((W.street + ', ' + W.zip + ' ' + W.city + ', Deutschland'));
+    return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&q=' + q, { headers: { 'Accept-Language': 'de' } })
+      .then(function (r) { return r.json(); }).then(function (j) { if (j && j[0]) { W.lat = parseFloat(j[0].lat); W.lng = parseFloat(j[0].lon); } })
+      .catch(function () {})
+      .then(function () {
+        if (W.lat) return;
+        return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&postalcode=' + encodeURIComponent(W.zip)).then(function (r) { return r.json(); })
+          .then(function (j) { if (j && j[0]) { W.lat = parseFloat(j[0].lat); W.lng = parseFloat(j[0].lon); } }).catch(function () {});
+      });
+  }
+  function save() {
+    var c = sb(), btn = document.getElementById('w-next'), err = document.getElementById('w-err');
+    btn.disabled = true; btn.textContent = 'Wird gespeichert …';
+    var ts = Date.now(), newDip = !!files.diploma;
+    var up = [];
+    if (files.photo) up.push(c.storage.from('avatars').upload(me.id + '/foto-' + ts + '.jpg', files.photo.blob, { contentType: 'image/jpeg', upsert: true }).then(function (r) {
+      if (r.error) throw r.error; W.photo_url = c.storage.from('avatars').getPublicUrl(me.id + '/foto-' + ts + '.jpg').data.publicUrl;
+    }));
+    if (files.diploma) up.push(c.storage.from('diplomas').upload(me.id + '/urkunde-' + ts + '.' + files.diploma.ext, files.diploma.blob, { contentType: files.diploma.ext === 'pdf' ? 'application/pdf' : 'image/jpeg', upsert: true }).then(function (r) {
+      if (r.error) throw r.error; W.diploma_path = me.id + '/urkunde-' + ts + '.' + files.diploma.ext;
+    }));
+    up.push(geocode());
+    Promise.all(up).then(function () {
+      var row = { id: me.id, name: W.name, title: W.title, photo_url: W.photo_url || null, bio: W.bio || null, phone: W.phone, email: W.email, street: W.street, zip: W.zip, city: W.city, lat: W.lat || null, lng: W.lng || null,
+        home_visits: !!W.home_visits, online: !!W.online, languages: W.languages, services: W.services, hours: W.hours, diploma_path: W.diploma_path, updated_at: new Date().toISOString() };
+      return (prof ? c.from('therapists').update(row).eq('id', me.id) : c.from('therapists').insert(row)).then(function (r) { if (r.error) throw r.error; });
+    }).then(function () {
+      if (newDip) c.functions.invoke('plattform', { body: { action: 'verify_diploma' } }).catch(function () {});
+      return loadMe();
+    }).then(function () {
+      ov().innerHTML = '<div class="ppw-in ppw-done"><div class="big">✓</div><h2>' + (prof && prof.status === 'approved' ? 'Profil gespeichert' : 'Danke! Dein Profil wird geprüft') + '</h2><p class="sub">' +
+        (prof && prof.status === 'approved' ? 'Patienten sehen deine Änderungen sofort.' : 'Die KI prüft deine Urkunde vor, danach wirst du freigeschaltet. PhysioPro kannst du schon jetzt voll nutzen.') +
+        '</p><button class="btn btn-primary" style="min-height:52px;padding:0 28px" onclick="ppWClose();showPage(\'start\')">Zu meinem Dashboard</button></div>';
+      try { renderStart(); } catch (e) {}
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = 'Profil speichern';
+      err.textContent = 'Speichern fehlgeschlagen: ' + (e && e.message || e);
+    });
+  }
+
+  // ── Online-Zahlungen (Stripe Connect) ──
+  window.ppPayments = function () {
+    var c = sb(); if (!c) return;
+    if (!prof) { alert('Bitte zuerst dein Profil anlegen.'); ppWizard(); return; }
+    var o = ov(); o.innerHTML = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWClose()">Schließen</button></div><h2>Online-Zahlungen</h2><p class="sub">Lädt …</p></div>'; o.classList.add('show');
+    c.functions.invoke('plattform', { body: { action: 'stripe_status' } }).then(function (r) {
+      var d = r.data || {}, h = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWClose()">Schließen</button></div><h2>Online-Zahlungen</h2>';
+      if (d.ready) h += '<p class="sub">✓ Dein Stripe-Konto ist verbunden. Patienten zahlen bei der Buchung in der App (Karte, Apple Pay, Google Pay …). Das Geld geht direkt auf dein Konto.</p><p class="sub">Preise änderst du unter „Mein Profil“ › Leistungen.</p>';
+      else h += '<p class="sub">Verbinde ein kostenloses Stripe-Konto, damit Patienten bei der Buchung direkt bezahlen. Stripe fragt nach deinen Daten und deinem Bankkonto – das dauert etwa 5 Minuten.</p>' +
+        (d.connected ? '<p class="sub">Die Einrichtung ist noch nicht abgeschlossen.</p>' : '') +
+        '<button class="btn btn-primary" style="min-height:52px;padding:0 24px" onclick="ppStripeGo(this)">' + (d.connected ? 'Einrichtung fortsetzen' : 'Mit Stripe verbinden') + '</button><div class="ppw-err" id="w-err">' + esc(d.error || '') + '</div>';
+      o.innerHTML = h + '</div>';
+    });
+  };
+  window.ppStripeGo = function (b) {
+    b.disabled = true; b.textContent = 'Weiterleitung …';
+    sb().functions.invoke('plattform', { body: { action: 'stripe_onboard', return_url: location.origin + location.pathname } }).then(function (r) {
+      if (r.data && r.data.url) location.href = r.data.url;
+      else { b.disabled = false; b.textContent = 'Mit Stripe verbinden'; document.getElementById('w-err').textContent = (r.data && r.data.error) || 'Fehler'; }
+    });
+  };
+
+  // ── Freigaben (Admin) ──
+  window.ppAdmin = function () {
+    var c = sb(); var o = ov();
+    o.innerHTML = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWClose()">Schließen</button></div><h2>Freigaben</h2><p class="sub">Lädt …</p></div>'; o.classList.add('show');
+    c.from('therapists').select('*').neq('id', me.id).order('created_at', { ascending: false }).then(function (r) {
+      var list = r.data || [];
+      var h = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWClose()">Schließen</button></div><h2>Freigaben</h2><p class="sub">' + list.filter(function (t) { return t.status === 'pending'; }).length + ' warten auf Prüfung.</p>';
+      h += list.length ? list.map(function (t) {
+        var ai = t.ai_check || null, col = ai && ai.empfehlung === 'freigeben' ? '#E3F4EC' : ai && ai.empfehlung === 'ablehnen' ? '#FBE0DD' : '#FFE8D1';
+        return '<div class="pp-card" style="align-items:flex-start;flex-wrap:wrap">' + (t.photo_url ? '<img src="' + esc(t.photo_url) + '" alt="">' : '<div class="av">' + esc(t.name.charAt(0)) + '</div>') +
+          '<div style="flex:1;min-width:200px"><b>' + esc(t.name) + '</b> <span class="badge ' + (t.status === 'approved' ? 'badge-green' : t.status === 'rejected' ? 'badge-red' : 'badge-yellow') + '">' + ({ pending: 'wartet', approved: 'freigegeben', rejected: 'abgelehnt' }[t.status]) + '</span>' +
+          '<div style="color:var(--muted);font-size:.85rem">' + esc(t.title) + ' · ' + esc(t.zip || '') + ' ' + esc(t.city || '') + '<br>' + esc(t.email || '') + ' · ' + esc(t.phone || '') + '</div>' +
+          '<div class="pp-ai" style="background:' + col + ';color:#0F1B2D">' + (ai ? '<b>KI: ' + esc(ai.empfehlung || '?') + '</b> (' + esc(ai.vertrauen != null ? ai.vertrauen : '?') + ') – ' + esc(ai.zusammenfassung || '') + (ai.name_auf_dokument ? '<br>Name auf Dokument: ' + esc(ai.name_auf_dokument) : '') + (ai.auffaelligkeiten && ai.auffaelligkeiten.length ? '<br>Auffällig: ' + esc(ai.auffaelligkeiten.join('; ')) : '') : 'Noch keine KI-Prüfung') + '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + (t.diploma_path ? '<button class="btn btn-outline btn-sm" data-p="' + esc(t.diploma_path) + '" onclick="ppDip(this.getAttribute(\'data-p\'))">Urkunde ansehen</button>' : '') +
+          '<button class="btn btn-primary btn-sm" data-id="' + t.id + '" onclick="ppReview(this.getAttribute(\'data-id\'),true)">Freigeben</button><button class="btn btn-danger btn-sm" data-id="' + t.id + '" onclick="ppReview(this.getAttribute(\'data-id\'),false)">Ablehnen</button></div></div></div>';
+      }).join('') : '<p class="sub">Noch keine Registrierungen.</p>';
+      o.innerHTML = h + '</div>';
+    });
+  };
+  window.ppDip = function (p) { sb().storage.from('diplomas').createSignedUrl(p, 300).then(function (r) { if (r.data) window.open(r.data.signedUrl, '_blank', 'noopener'); }); };
+  window.ppReview = function (id, ok) {
+    var note = ok ? null : prompt('Grund für die Ablehnung (sieht die Physio):', 'Urkunde nicht lesbar oder nicht passend.');
+    if (!ok && note === null) return;
+    sb().rpc('admin_review', { t: id, approve: ok, note: note }).then(function (r) { if (r.error) alert(r.error.message); ppAdmin(); });
+  };
+
+  // ── Start: nach Anmeldung Profil prüfen; ?register=1 öffnet den Assistenten ──
+  var tries = 0, q = new URLSearchParams(location.search);
+  (function wait() {
+    var c = sb();
+    if (!c) { if (tries++ < 60) setTimeout(wait, 500); return; }
+    c.auth.getSession().then(function (s) {
+      if (!s.data || !s.data.session) { if (tries++ < 600) setTimeout(wait, 1500); return; }
+      loadMe().then(function () {
+        if (q.get('register') === '1' && !prof) ppWizard();
+        if (q.get('stripe') === 'done') ppPayments();
+        if (q.get('register') || q.get('stripe')) history.replaceState(null, '', location.pathname);
+      });
+    });
+  })();
+})();

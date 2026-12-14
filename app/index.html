@@ -98,6 +98,50 @@ h2{font-size:1.1rem;font-weight:800}
 .compose button{width:48px;height:48px;border-radius:50%;border:none;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .spin{display:flex;align-items:center;justify-content:center;min-height:60vh;color:var(--mu);font-weight:800}
+
+.hero{background:radial-gradient(120% 90% at 0% 0%,#2B5FB4 0%,#1D3A6B 55%,#0F1B2D 100%);padding:calc(28px + env(safe-area-inset-top)) 20px 80px;border-radius:0 0 32px 32px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-40px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero-in{max-width:520px;margin:0 auto;position:relative;z-index:1}
+.hero+.wrap{position:relative;z-index:2}
+.rolecard{display:flex;gap:16px;align-items:center;text-align:left;background:#fff;border:none;border-radius:24px;padding:20px;box-shadow:0 10px 30px rgba(15,27,45,.12);width:100%;font:inherit;color:inherit;cursor:pointer;transition:transform .15s}
+.rolecard:hover{transform:translateY(-2px)}
+.rolecard b{display:block;font-size:1.15rem;font-weight:900}.rolecard small{display:block;color:var(--mu);font-weight:700;margin-top:3px;line-height:1.35}
+.rolecard .ri{width:60px;height:60px;border-radius:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sbox{display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:6px 6px 6px 14px;margin-top:18px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.sbox input{flex:1;border:none;outline:none;font-size:1.05rem;font-weight:700;min-height:44px;background:transparent;min-width:0}
+.sbtn{width:46px;height:46px;border:none;border-radius:14px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nearbtn{margin-top:12px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:10px 16px;font-weight:800;display:inline-flex;gap:6px;align-items:center;min-height:44px}
+.tcard{display:flex;gap:14px;align-items:center;text-align:left;background:#fff;border:none;border-radius:22px;padding:14px;box-shadow:var(--sh);width:100%;font:inherit;color:inherit;cursor:pointer}
+.tci{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.tci b{font-size:1.08rem;font-weight:900}.tci small{font-weight:700;font-size:.85rem;display:flex;gap:4px;align-items:center}
+.tav{border-radius:50%;background:linear-gradient(135deg,#E6ECF5,#C9D6EE);color:var(--g);font-weight:900;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border:3px solid #fff;box-shadow:0 4px 14px rgba(15,27,45,.12)}
+.tav img{width:100%;height:100%;object-fit:cover}
+.tbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tb{display:inline-flex;gap:4px;align-items:center;background:#E6ECF5;color:var(--g);border-radius:999px;padding:3px 9px;font-size:.72rem;font-weight:800}
+.tb.tp{background:#FFE8D1;color:#8A4A0B}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.st3{background:#fff;border-radius:18px;padding:10px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:var(--sh)}
+.st3 b{font-size:1.25rem;font-weight:900;color:var(--ink)}.st3 small{font-size:.7rem;font-weight:800;color:var(--mu)}
+.goal{display:flex;gap:16px;align-items:center}
+.ringw{position:relative;width:92px;height:92px;flex-shrink:0}.ringw b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:900}
+.lvbar{height:10px;background:#E1E6EE;border-radius:99px;overflow:hidden;margin:6px 0 3px}.lvbar i{display:block;height:100%;background:linear-gradient(90deg,#F5B971,#F28C28);border-radius:99px}
+.wkrow{display:flex;gap:4px;margin:8px 0 3px}.wd{flex:1;text-align:center;font-size:.68rem;font-weight:900;color:var(--mu);background:#F1F4F8;border-radius:8px;padding:5px 0}
+.wd.on{background:#F28C28;color:#fff}.wd.td{outline:2px solid var(--g)}
+.path{display:flex;flex-direction:column;align-items:center;gap:26px;padding:10px 0 30px;position:relative}
+.pnode{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;width:150px}
+.pbtn{width:88px;height:88px;border-radius:50%;border:none;padding:0;background:#E1E6EE;overflow:hidden;position:relative;box-shadow:0 7px 0 #C6CFDC;cursor:pointer;color:var(--mu);display:flex;align-items:center;justify-content:center;transition:transform .1s}
+.pbtn:active{transform:translateY(4px);box-shadow:0 3px 0 #C6CFDC}
+.pbtn img{width:100%;height:100%;object-fit:cover;filter:grayscale(.6);opacity:.75}
+.pbtn.next{background:#fff;box-shadow:0 7px 0 #1D3A6B,0 0 0 6px rgba(43,95,180,.25);animation:pulse 1.8s infinite}
+.pbtn.next img{filter:none;opacity:1}
+.pbtn.done{box-shadow:0 7px 0 #B45309}.pbtn.done img{filter:none;opacity:1}
+.pchk{position:absolute;right:4px;bottom:4px;width:30px;height:30px;border-radius:50%;background:#F28C28;color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;border:3px solid #fff}
+.pstart{position:absolute;top:-34px;background:#fff;color:var(--g);font-weight:900;border-radius:12px;padding:5px 12px;box-shadow:var(--sh);font-size:.85rem;animation:bob 1.4s ease-in-out infinite;z-index:2}
+.pstart:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.plabel{font-weight:800;font-size:.85rem;text-align:center;line-height:1.2}.plabel small{display:block;color:var(--mu);font-weight:700}
+.ptrophy{width:76px;height:76px;border-radius:50%;background:#E1E6EE;color:#AAB5C6;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 #C6CFDC}
+.ptrophy.on{background:#FFE8D1;color:#F28C28;box-shadow:0 6px 0 #F5B971}
+@keyframes pulse{0%,100%{box-shadow:0 7px 0 #1D3A6B,0 0 0 6px rgba(43,95,180,.25)}50%{box-shadow:0 7px 0 #1D3A6B,0 0 0 12px rgba(43,95,180,.08)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 </style>
 </head>
 <body>

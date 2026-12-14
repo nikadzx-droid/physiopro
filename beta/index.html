@@ -6555,7 +6555,11 @@ function pmTerminToggle(){
   }
 
   function begin(session) {
-    uid = session.user.id; hideLogin(); status('⟳ synchronisiert …');
+    uid = session.user.id; hideLogin(); status('⟳ synchronisiert …');
+    // Anderes Konto als zuletzt auf diesem Gerät: lokale Daten des alten Kontos entfernen (bleiben in dessen Cloud)
+    var lastUid = rawGet('physio_owner_uid');
+    if (lastUid && lastUid !== uid) { Object.keys(LS).filter(function (k) { return k.indexOf('physio_') === 0 && k !== 'physio_theme'; }).forEach(function (k) { LS.removeItem(k); }); }
+    rawSet('physio_owner_uid', uid);
     var justReloaded = sessionStorage.getItem('physio_sync_reloaded');
     sessionStorage.removeItem('physio_sync_reloaded');
     pull().then(function (changed) {
@@ -6564,6 +6568,15 @@ function pmTerminToggle(){
     }).catch(function (e) { status('⚠ Sync-Fehler (offline?)', '#b45309'); console.warn('sync', e); });
   }
 
+  window.ppLogout = function () {
+    if (!sb) return;
+    if (!confirm('Abmelden?\n\nDeine Daten bleiben sicher in der Cloud gespeichert und sind beim nächsten Anmelden wieder da.')) return;
+    status('⟳ speichert …');
+    Promise.all(dirtyList().map(push)).catch(function () {}).then(function () { return sb.auth.signOut(); }).then(function () {
+      Object.keys(LS).filter(function (k) { return k.indexOf('physio_') === 0 && k !== 'physio_theme'; }).forEach(function (k) { LS.removeItem(k); });
+      location.href = '/app/';
+    });
+  };
   function badgeMenu() {
     var a = prompt('Cloud-Synchronisation\n\n1 = Jetzt synchronisieren\n2 = Abmelden\n\nZahl eingeben:', '1');
     if (a === '1') { pull().then(function (c) { if (c) location.reload(); else status('☁ synchronisiert', '#15803d'); }).catch(function () { status('⚠ Sync-Fehler', '#b45309'); }); }
@@ -6845,4 +6858,5 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 </script>
 
 <script src="pt-physio.js?v=7"></script>
+<script src="pt-pro.js?v=1"></script>
 </body></html>

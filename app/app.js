@@ -10,6 +10,9 @@
   var sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
   var VIDEO_BASE = 'https://meet.ffmuc.net/';
   var bk = null, incoming = null, seenCall = {};
+  var links = [], tinfo = {}, disc = { q: '', all: null, list: null, geo: null, busy: false, msg: '' }, tprof = null, consent = null;
+  function role() { try { return localStorage.getItem('pp_role'); } catch (e) { return null; } }
+  function setRole(r) { try { if (r) localStorage.setItem('pp_role', r); else localStorage.removeItem('pp_role'); } catch (e) {} }
   var view = 'home', exId = null, pain = null, celebrate = null, sheet = false, authMode = 'login', authMsg = '', authOk = false;
   var toastTimer = null, pollTimer = null, booting = true;
 
@@ -42,7 +45,13 @@
       cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
       video: '<path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
       pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
-      plus: '<path d="M12 5v14M5 12h14"/>'
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+      nav: '<path d="M3 11l19-9-9 19-2-8-8-2z"/>',
+      home2: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
+      bolt: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
+      shield: '<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/>',
+      star: '<path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/>'
     }[name];
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
   }
@@ -100,9 +109,11 @@
     if (existing) existing.pain = row.pain; else logs.push({ day: d, item_id: id, pain: row.pain });
     var after = items.filter(function (x) { return doneToday(x.id); }).length;
     sb.from('pt_logs').upsert(row, { onConflict: 'link_id,day,item_id' }).then(function (r) { if (r.error) { toast(r.error.message); } });
-    if (after === items.length && before < items.length) celebrate = { all: true, pain: painVal };
+    var lvAfter = levelOf(xpTotal()), lvBefore = existing ? lvAfter : levelOf(xpTotal() - 10);
+    if (lvAfter > lvBefore) celebrate = { levelUp: lvAfter, pain: painVal };
+    else if (after === items.length && before < items.length) celebrate = { all: true, pain: painVal };
     else if (fromDetail) celebrate = { all: false, pain: painVal };
-    else { var ts = t('toasts'); toast(ts[Math.max(0, after - 1) % ts.length] + ' ' + after + ' ' + t('of') + ' ' + items.length); }
+    else { var ts = t('toasts'); toast(ts[Math.max(0, after - 1) % ts.length] + ' +10 ' + t('xpT')); }
     render();
   }
   function undo(id) {
@@ -193,7 +204,8 @@
     var h = '<div class="wrap"><div class="top"><button class="icon-btn" data-a="nav" data-v="appts" aria-label="' + esc(t('back')) + '">' + icon('back', 22) + '</button><h1 style="font-size:1.3rem;flex:1">' + esc(t('book')) + '</h1></div>';
     if (!bk.arten) return h + '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p></div>';
     h += '<h2>' + esc(t('chooseService')) + '</h2><div style="display:flex;flex-wrap:wrap;gap:8px">' + Object.keys(bk.arten).map(function (k, i) {
-      return '<button data-a="bart" data-n="' + i + '" style="' + chipStyle(bk.art === k) + '">' + esc(k) + ' · ' + bk.arten[k] + ' min</button>';
+      var sv = (bk.services || []).filter(function (x) { return x.name === k; })[0];
+      return '<button data-a="bart" data-n="' + i + '" style="' + chipStyle(bk.art === k) + '">' + esc(k) + ' · ' + bk.arten[k] + ' min' + (sv && sv.price ? ' · ' + Number(sv.price).toFixed(0) + ' €' : '') + '</button>';
     }).join('') + '</div>';
     if (bk.art) {
       if (!bk.slots) h += '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p>';
@@ -214,6 +226,7 @@
             if (!video) h += '<label style="display:flex;gap:10px;align-items:center;font-weight:800;min-height:44px"><input type="checkbox" id="bhaus"' + (bk.haus ? ' checked' : '') + ' data-a="bhaus" style="width:22px;height:22px;accent-color:var(--g)">' + esc(t('homeVisit')) + '</label>' +
               (bk.haus ? '<label class="field">' + esc(t('address')) + '<input id="badr" value="' + esc(bk.adr || '') + '" placeholder="Musterstr. 1, 47798 Krefeld"></label>' : '');
             h += '<label class="field">' + esc(t('note')) + '<input id="bnote" maxlength="300" value="' + esc(bk.note || '') + '"></label>' +
+              (bk.pay && ((bk.services || []).filter(function (x) { return x.name === bk.art; })[0] || {}).price ? '<p class="mu" style="font-weight:700">' + esc(t('payNote')) + '</p>' : '') +
               '<div class="msg">' + esc(bk.err || '') + '</div><button class="btn" data-a="bconfirm"' + (bk.busy ? ' disabled' : '') + '>' + icon('check', 22) + esc(t('confirmBook')) + '</button>';
           }
         }
@@ -223,29 +236,160 @@
   }
   function loadSlots() {
     bk.slots = null; bk.day = null; bk.time = null; render();
-    sb.functions.invoke('buchung', { body: { action: 'slots', art: bk.art } }).then(function (r) {
+    sb.functions.invoke('buchung', { body: { action: 'slots', art: bk.art, link_id: link.id } }).then(function (r) {
       bk.slots = (r.data && r.data.slots) || {}; var d = Object.keys(bk.slots).sort(); bk.day = d[0] || null; render();
     });
   }
   function openBooking() {
     bk = { arten: null, art: null, slots: null, day: null, time: null, haus: false, adr: '', note: '', err: '', busy: false };
     view = 'book'; render(); window.scrollTo(0, 0);
-    sb.functions.invoke('buchung', { body: { action: 'slots' } }).then(function (r) { bk.arten = (r.data && r.data.arten) || {}; render(); });
+    sb.functions.invoke('buchung', { body: { action: 'slots', link_id: link.id } }).then(function (r) { bk.arten = (r.data && r.data.arten) || {}; bk.services = (r.data && r.data.services) || []; bk.pay = !!(r.data && r.data.pays_online); render(); });
   }
   function confirmBooking() {
     var adr = document.getElementById('badr'), nt = document.getElementById('bnote');
     if (adr) bk.adr = adr.value; if (nt) bk.note = nt.value;
     bk.busy = true; bk.err = ''; render();
     sb.functions.invoke('buchung', { body: { action: 'book', link_id: link.id, art: bk.art, datum: bk.day, zeit: bk.time, hausbesuch: !!bk.haus, adresse: bk.adr, notiz: bk.note } }).then(function (r) {
-      var err = (r.data && r.data.error) || (r.error && (r.error.context && r.error.context.status === 409 ? t('noSlots') : t('bookErr')));
-      if (err || !(r.data && r.data.ok)) {
-        var p = r.error && r.error.context && r.error.context.json ? r.error.context.json() : Promise.resolve(null);
-        return p.then(function (j) { bk.busy = false; bk.err = (j && j.error) || err || t('bookErr'); render(); }, function () { bk.busy = false; bk.err = err || t('bookErr'); render(); });
-      }
-      return sb.from('pt_appts').select('*').eq('link_id', link.id).gte('datum', today()).order('datum').order('zeit').then(function (q) {
-        appts = q.data || appts; bk = null; view = 'appts'; celebrate = { booked: true }; render(); window.scrollTo(0, 0);
+      var ctx = r.error && r.error.context;
+      var getJ = ctx && ctx.json ? ctx.json().catch(function () { return null; }) : Promise.resolve(r.data);
+      return getJ.then(function (j) {
+        j = j || r.data || {};
+        if (j.error === 'consent_required') { bk.busy = false; consent = { err: '' }; render(); return; }
+        if (r.error || !j.ok) { bk.busy = false; bk.err = j.error || t('bookErr'); render(); return; }
+        if (j.checkout_url) { location.href = j.checkout_url; return; }
+        return sb.from('pt_appts').select('*').eq('link_id', link.id).gte('datum', today()).order('datum').order('zeit').then(function (q) {
+          appts = q.data || appts; bk = null; view = 'appts'; celebrate = { booked: true }; render(); window.scrollTo(0, 0);
+        });
       });
     });
+  }
+  function signConsent() {
+    var nm = (document.getElementById('csig') || {}).value || '';
+    if (nm.trim().length < 3) { consent.err = t('consentSign'); render(); return; }
+    sb.from('pt_consents').insert({ link_id: link.id, kind: 'vertrag_online', version: '2026-12', signed_name: nm.trim(), user_agent: navigator.userAgent.slice(0, 200) }).then(function (r) {
+      if (r.error) { consent.err = r.error.message; render(); return; }
+      consent = null; render(); if (bk && bk.time) confirmBooking();
+    });
+  }
+
+  // ── Rollenwahl ──
+  function roleView() {
+    return '<div class="hero"><div class="hero-in"><div class="logo" style="background:rgba(255,255,255,.15)"><span style="color:#fff">' + icon('pulse', 32) + '</span></div>' +
+      '<h1 style="color:#fff;font-size:2rem;margin-top:18px">' + esc(t('roleT')) + '</h1><p style="color:#C9D6EE;font-weight:700;font-size:1.05rem;line-height:1.45;margin-top:8px">' + esc(t('roleSub')) + '</p></div></div>' +
+      '<div class="wrap" style="margin-top:-56px">' +
+      '<button class="rolecard" data-a="role" data-r="patient"><span class="ri" style="background:#E6ECF5;color:var(--g)">' + icon('home2', 30) + '</span><span><b>' + esc(t('iamPatient')) + '</b><small>' + esc(t('iamPatientSub')) + '</small></span></button>' +
+      '<button class="rolecard" data-a="role" data-r="physio"><span class="ri" style="background:#FFE8D1;color:#8A4A0B">' + icon('pulse', 30) + '</span><span><b>' + esc(t('iamPhysio')) + '</b><small>' + esc(t('iamPhysioSub')) + '</small></span></button>' +
+      langSelect('lsel') + '</div>';
+  }
+
+  // ── Physio-Suche ──
+  function km(a, b) { var R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180, x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2); return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)); }
+  function loadTherapists() {
+    if (disc.all) return Promise.resolve(disc.all);
+    return sb.from('therapists_public').select('*').then(function (r) { disc.all = r.data || []; r.data && r.data.forEach(function (x) { tinfo[x.id] = x; }); return disc.all; });
+  }
+  function sortByGeo() {
+    disc.list = disc.all.slice().map(function (x) { var o = Object.assign({}, x); o.dist = (disc.geo && x.lat) ? km(disc.geo, { lat: x.lat, lng: x.lng }) : null; return o; });
+    disc.list.sort(function (a, b) { return (a.dist == null ? 1e9 : a.dist) - (b.dist == null ? 1e9 : b.dist); });
+  }
+  function doSearch() {
+    var q = (document.getElementById('dq') || {}).value; q = (q || '').trim(); disc.q = q; disc.busy = true; disc.msg = ''; render();
+    loadTherapists().then(function () {
+      if (!q) { sortByGeo(); disc.busy = false; render(); return; }
+      var ql = q.toLowerCase();
+      var direct = disc.all.filter(function (x) { return (x.city || '').toLowerCase().indexOf(ql) >= 0 || (x.zip || '').indexOf(q) === 0; });
+      return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&q=' + encodeURIComponent(q), { headers: { 'Accept-Language': lang } })
+        .then(function (r) { return r.json(); }).catch(function () { return []; }).then(function (j) {
+          if (j && j[0]) disc.geo = { lat: parseFloat(j[0].lat), lng: parseFloat(j[0].lon) };
+          sortByGeo();
+          if (!j || !j[0]) disc.list = disc.list.filter(function (x) { return direct.indexOf(disc.all.filter(function (a) { return a.id === x.id; })[0]) >= 0; });
+          else disc.list = disc.list.filter(function (x) { return x.dist == null ? direct.some(function (d) { return d.id === x.id; }) : x.dist < 60 || direct.some(function (d) { return d.id === x.id; }); });
+          disc.busy = false; render();
+        });
+    });
+  }
+  function nearMe() {
+    if (!navigator.geolocation) { disc.msg = t('locDenied'); render(); return; }
+    disc.busy = true; disc.msg = ''; render();
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      disc.geo = { lat: pos.coords.latitude, lng: pos.coords.longitude }; disc.q = '';
+      loadTherapists().then(function () { sortByGeo(); disc.list = disc.list.filter(function (x) { return x.dist == null || x.dist < 80; }); disc.busy = false; render(); });
+    }, function () { disc.busy = false; disc.msg = t('locDenied'); render(); }, { timeout: 10000, maximumAge: 600000 });
+  }
+  function minPrice(x) { var p = (x.services || []).map(function (s) { return s.price || 0; }).filter(function (v) { return v > 0; }); return p.length ? Math.min.apply(null, p) : null; }
+  function avatar(x, size) { size = size || 64; return '<span class="tav" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 2.6) + 'px">' + (x && x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="">' : esc(((x && x.name) || '?').charAt(0))) + '</span>'; }
+  function badges(x) {
+    return (x.online ? '<span class="tb">' + icon('video', 14) + ' Online</span>' : '') + (x.home_visits ? '<span class="tb">' + icon('home2', 14) + ' ' + esc(t('homeVisit')) + '</span>' : '') +
+      ((x.languages || []).length > 1 ? '<span class="tb">' + esc((x.languages || []).join(' · ').toUpperCase()) + '</span>' : '');
+  }
+  function findView() {
+    var h = '<div class="hero"><div class="hero-in">' + (link ? '<button class="icon-btn" data-a="nav" data-v="home" aria-label="' + esc(t('back')) + '" style="background:rgba(255,255,255,.15);color:#fff;box-shadow:none;margin-bottom:12px">' + icon('back', 22) + '</button>' : '<div style="display:flex;justify-content:flex-end"><button class="icon-btn" data-a="sheet" aria-label="' + esc(t('settings')) + '" style="background:rgba(255,255,255,.15);color:#fff;box-shadow:none">' + icon('gear', 22) + '</button></div>') +
+      '<h1 style="color:#fff;font-size:1.8rem">' + esc(t('findT')) + '</h1><p style="color:#C9D6EE;font-weight:700;margin-top:4px">' + esc(link ? t('findSub') : t('noPhysio') + ' ' + t('findSub')) + '</p>' +
+      '<div class="sbox"><span style="color:var(--mu)">' + icon('search', 20) + '</span><input id="dq" placeholder="' + esc(t('searchPh')) + '" value="' + esc(disc.q) + '" enterkeyhint="search" aria-label="' + esc(t('searchPh')) + '"><button data-a="dsearch" class="sbtn">' + icon('search', 18) + '</button></div>' +
+      '<button data-a="dnear" class="nearbtn">' + icon('nav', 16) + ' ' + esc(t('nearMe')) + '</button></div></div><div class="wrap" style="padding-top:16px">';
+    if (disc.msg) h += '<p class="msg">' + esc(disc.msg) + '</p>';
+    if (disc.busy) return h + '<p class="mu" style="font-weight:800">' + esc(t('searching')) + '</p></div>';
+    if (!disc.list) return h + '</div>';
+    if (!disc.list.length) return h + '<div class="card empty">' + esc(t('noResults')) + '</div></div>';
+    h += disc.list.map(function (x) {
+      var mp = minPrice(x);
+      return '<button class="tcard" data-a="tprof" data-id="' + esc(x.id) + '">' + avatar(x, 68) + '<span class="tci"><b>' + esc(x.name) + '</b><small>' + esc(x.title) + '</small>' +
+        '<small class="mu">' + icon('pin', 13) + ' ' + esc(x.city || '') + (x.dist != null ? ' · ' + (x.dist < 10 ? x.dist.toFixed(1) : Math.round(x.dist)) + ' ' + esc(t('kmAway')) : '') + '</small>' +
+        '<span class="tbs">' + badges(x) + (mp ? '<span class="tb tp">' + esc(t('from')) + ' ' + mp.toFixed(0) + ' €</span>' : '') + '</span></span></button>';
+    }).join('');
+    return h + '</div>';
+  }
+  function hoursList(x) {
+    var wd = t('days'), order = ['1', '2', '3', '4', '5', '6', '0'], out = '';
+    order.forEach(function (d, i) { var r = (x.hours || {})[d]; if (r && r.length) out += '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)"><b>' + esc(wd[i]) + '</b><span>' + r.map(function (a) { return esc(a[0] + '–' + a[1]); }).join(', ') + '</span></div>'; });
+    return out;
+  }
+  function tprofView() {
+    var x = tinfo[tprof]; if (!x) { view = 'find'; return findView(); }
+    var h = '<div class="hero" style="padding-bottom:70px"><div class="hero-in"><button class="icon-btn" data-a="back2find" aria-label="' + esc(t('back')) + '" style="background:rgba(255,255,255,.15);color:#fff;box-shadow:none">' + icon('back', 22) + '</button></div></div>' +
+      '<div class="wrap" style="margin-top:-80px;align-items:center;text-align:center">' + avatar(x, 120) +
+      '<div><h1>' + esc(x.name) + '</h1><p class="mu" style="font-weight:700">' + esc(x.title) + '</p><p class="mu" style="font-weight:700">' + icon('pin', 14) + ' ' + esc((x.zip || '') + ' ' + (x.city || '')) + '</p></div>' +
+      '<div class="tbs" style="justify-content:center">' + badges(x) + '</div>' +
+      '<div style="display:flex;gap:10px;width:100%"><button class="btn ghost" style="flex:1" data-a="tmsg" data-id="' + esc(x.id) + '">' + icon('chat', 20) + esc(t('writeMsg')) + '</button><button class="btn" style="flex:1" data-a="tbook" data-id="' + esc(x.id) + '">' + icon('cal', 20) + esc(t('bookNow')) + '</button></div>' +
+      '<div class="msg" style="width:100%">' + esc(disc.msg || '') + '</div></div><div class="wrap" style="padding-top:0">';
+    if (x.bio) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('about')) + '</h2><p class="desc">' + esc(x.bio) + '</p></div>';
+    if ((x.services || []).length) h += '<div class="card"><h2 style="margin-bottom:8px">' + esc(t('servicesT')) + '</h2>' + x.services.map(function (s) {
+      return '<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)"><span><b>' + esc(s.name) + '</b><br><small class="mu">' + esc(s.min) + ' min' + (s.online ? ' · Video' : '') + '</small></span><b style="white-space:nowrap">' + (s.price ? Number(s.price).toFixed(2).replace('.', ',') + ' €' : '') + '</b></div>';
+    }).join('') + '</div>';
+    var hl = hoursList(x); if (hl) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('hoursT')) + '</h2>' + hl + '</div>';
+    return h + '</div>';
+  }
+  function connectTo(tid) {
+    var md = (user && user.user_metadata) || {};
+    disc.msg = t('connecting'); render();
+    return sb.rpc('pt_connect', { t: tid, pname: md.name || '', pphone: md.phone || null }).then(function (r) {
+      if (r.error) { disc.msg = r.error.message; render(); throw r.error; }
+      disc.msg = '';
+      var l = r.data; if (!links.some(function (x) { return x.id === l.id; })) links.push(l);
+      return useLink(l);
+    });
+  }
+  function useLink(l) {
+    link = l; try { localStorage.setItem('lp_link', l.id); } catch (e) {}
+    items = []; logs = []; msgs = []; appts = []; note = '';
+    return loadAll().then(function () { if (!tinfo[l.physio_id]) return sb.from('therapists_public').select('*').eq('id', l.physio_id).maybeSingle().then(function (q) { if (q.data) tinfo[l.physio_id] = q.data; }); });
+  }
+
+  // ── Einwilligung für Online-Therapie ──
+  var CONTRACT = 'Behandlungsvertrag für physiotherapeutische Online-Behandlung (Videotherapie)\n\n' +
+    '1. Vertragspartner: Dieser Vertrag kommt zwischen dir (Patient/in) und der von dir gewählten Physiotherapeutin bzw. dem Physiotherapeuten zustande. PhysioPro stellt nur die Technik bereit.\n' +
+    '2. Leistung: Physiotherapeutische Beratung, Anleitung und Übungstherapie per Video. Eine Online-Behandlung ersetzt keine ärztliche Untersuchung. Bei akuten Beschwerden, starken Schmerzen, Taubheit, Lähmungen oder Notfällen wende dich sofort an eine Ärztin/einen Arzt oder den Notruf 112.\n' +
+    '3. Voraussetzungen: Ruhiger, gut beleuchteter Raum, ausreichend Platz zum Üben, stabile Internetverbindung. Du übst eigenverantwortlich und brichst ab, wenn Schmerzen auftreten.\n' +
+    '4. Datenschutz: Der Videoanruf läuft verschlüsselt über einen Server in Deutschland; es wird nichts aufgezeichnet. Gesundheitsdaten werden nur zur Behandlung verarbeitet (Art. 9 Abs. 2 lit. h DSGVO). Du kannst deine Einwilligung jederzeit für die Zukunft widerrufen.\n' +
+    '5. Vergütung: Es gilt der in der App angezeigte Preis. Bei Online-Zahlung wird der Betrag bei der Buchung fällig. Private Krankenversicherungen erstatten Online-Leistungen nicht immer – bitte vorher klären.\n' +
+    '6. Absage: Termine bitte mindestens 24 Stunden vorher absagen; bei späterer Absage kann das Honorar fällig werden.\n' +
+    '7. Ärztliche Verordnung: Physiotherapie setzt in Deutschland in der Regel eine ärztliche Verordnung oder eine Heilpraktiker-Erlaubnis der Therapeutin voraus. Du bestätigst, dass du deine Physiotherapeutin über eine vorliegende Verordnung informierst.';
+  function consentView() {
+    return '<div class="ov"><div class="sheet" style="max-height:92vh;overflow:auto"><h2>' + esc(t('consentT')) + '</h2><p class="mu">' + esc(t('consentSub')) + '</p>' +
+      '<div class="desc" style="background:var(--bg);border-radius:14px;padding:12px;font-size:.88rem;max-height:40vh;overflow:auto">' + esc(CONTRACT) + '</div>' +
+      (lang !== 'de' ? '<p class="mu" style="font-size:.8rem">Der Vertrag gilt in deutscher Sprache.</p>' : '') +
+      '<label class="field">' + esc(t('consentSign')) + '<input id="csig" autocomplete="name" value="' + esc((user && user.user_metadata && user.user_metadata.name) || (link && link.patient_name) || '') + '"></label>' +
+      '<div class="msg">' + esc(consent && consent.err || '') + '</div><button class="btn" data-a="csign">' + esc(t('consentAccept')) + '</button><button class="btn link" data-a="cclose">' + esc(t('close')) + '</button></div></div>';
   }
 
   function navHtml() {
@@ -262,11 +406,13 @@
       ? '<label class="field">' + esc(t('newPw')) + '<input id="pw" type="password" autocomplete="new-password" minlength="8"></label>' +
         '<div class="msg' + (authOk ? ' ok' : '') + '">' + esc(authMsg) + '</div><button class="btn" data-a="savepw">' + esc(t('savePw')) + '</button>'
       : '<label class="field">' + esc(t('email')) + '<input id="em" type="email" autocomplete="username" inputmode="email"></label>' +
-        '<label class="field">' + esc(t('password')) + '<input id="pw" type="password" autocomplete="current-password"></label>' +
+        '<label class="field">' + esc(t('password')) + '<input id="pw" type="password" autocomplete="' + (authMode === 'signup' ? 'new-password' : 'current-password') + '"></label>' +
+        (authMode === 'signup' ? '<label class="field">' + esc(t('yourName')) + '<input id="nm" autocomplete="name"></label><label class="field">' + esc(t('phoneOpt')) + '<input id="ph" type="tel" autocomplete="tel"></label>' : '') +
         '<div class="msg' + (authOk ? ' ok' : '') + '">' + esc(authMsg) + '</div>' +
-        '<button class="btn" data-a="login">' + esc(t('login')) + '</button>' +
-        '<button class="btn ghost" data-a="signup">' + esc(t('signup')) + '</button>' +
-        '<button class="btn link" data-a="forgot">' + esc(t('forgot')) + '</button>';
+        (authMode === 'signup'
+          ? '<button class="btn" data-a="signup">' + esc(t('signup')) + '</button><button class="btn ghost" data-a="tologin">' + esc(t('login')) + '</button>'
+          : '<button class="btn" data-a="login">' + esc(t('login')) + '</button><button class="btn ghost" data-a="tosignup">' + esc(t('signup')) + '</button><button class="btn link" data-a="forgot">' + esc(t('forgot')) + '</button>') +
+        '<button class="btn link" data-a="rolereset" style="color:var(--mu)">← ' + esc(t('roleBack')) + '</button>';
     return '<div class="wrap" style="padding-top:calc(48px + env(safe-area-inset-top))">' +
       '<div class="logo">' + '<span style="color:#fff">' + icon('pulse', 32) + '</span></div>' +
       '<div><h1>' + esc(title) + '</h1><p class="mu" style="font-weight:700;margin-top:4px">' + esc(t('authSub')) + '</p></div>' +
@@ -279,24 +425,39 @@
       '<button class="btn" data-a="retry">' + esc(t('retry')) + '</button><button class="btn ghost" data-a="logout">' + esc(t('logout')) + '</button>' + langSelect('lsel') + '</div>';
   }
   function first() { return String(link.patient_name || '').split(' ')[0]; }
+  function xpTotal() { return logs.length * 10; }
+  function levelOf(x) { return Math.floor(x / 100) + 1; }
+  function ring(pct, size) {
+    var r = (size - 12) / 2, c = 2 * Math.PI * r;
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#E1E6EE" stroke-width="10"/>' +
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + (pct >= 100 ? '#F28C28' : '#2B5FB4') + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - Math.min(pct, 100) / 100)) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')" style="transition:stroke-dashoffset .6s"/></svg>';
+  }
   function homeView() {
-    var n = items.filter(function (x) { return doneToday(x.id); }).length, s = streak();
-    var pct = items.length ? Math.round(n / items.length * 100) : 0;
-    var h = '<div class="wrap"><div class="top"><div class="av">' + esc(first().charAt(0).toUpperCase()) + '</div>' +
-      '<div style="flex:1;min-width:0"><h1>' + esc(t('hello')) + ', ' + esc(first()) + '</h1></div>' +
-      (s ? '<div class="pill">' + icon('flame', 18) + s + '</div>' : '') +
-      '<button class="icon-btn" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + icon('gear', 22) + '</button></div>';
+    var n = items.filter(function (x) { return doneToday(x.id); }).length, s = streak(), xp = xpTotal(), lv = levelOf(xp);
+    var pct = items.length ? Math.round(n / items.length * 100) : 0, ti = tinfo[link.physio_id] || {};
+    var days = {}; logs.forEach(function (l) { days[l.day] = 1; });
+    var now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    var wk = '', wd = t('days'), wkDone = 0;
+    for (var i = 0; i < 7; i++) { var d = new Date(mon); d.setDate(mon.getDate() + i); var on = days[dkey(d)]; if (on) wkDone++; wk += '<span class="wd' + (on ? ' on' : '') + (dkey(d) === today() ? ' td' : '') + '">' + esc(wd[i]) + '</span>'; }
+    var h = '<div class="wrap"><div class="top">' + avatar(ti, 46) +
+      '<div style="flex:1;min-width:0"><h1 style="font-size:1.35rem">' + esc(t('hello')) + ', ' + esc(first()) + '</h1>' + (ti.name ? '<div class="mu" style="font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(ti.name) + '</div>' : '') + '</div>' +
+      '<button class="icon-btn" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + icon('gear', 22) + '</button></div>' +
+      '<div class="stats3"><span class="st3" style="color:#C2410C">' + icon('flame', 22) + '<b>' + s + '</b></span><span class="st3" style="color:#B45309">' + icon('bolt', 22) + '<b>' + xp + '</b><small>' + esc(t('xpT')) + '</small></span>' +
+      '<span class="st3" style="color:var(--g)">' + icon('shield', 22) + '<b>' + lv + '</b><small>' + esc(t('levelT')) + '</small></span></div>';
     if (!items.length) return h + '<div class="card empty">' + icon('dumb', 36) + '<p style="margin-top:10px">' + esc(t('emptyPlan')) + '</p></div></div>';
-    h += '<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>' + esc(t('todayEx')) + '</h2>' +
-      '<b style="color:var(--g)">' + n + ' ' + esc(t('of')) + ' ' + items.length + '</b></div><div class="bar"><i style="width:' + pct + '%"></i></div>' +
-      '<span class="mu" style="font-size:.88rem;font-weight:700">' + esc(t('allBonus')) + '</span></div>';
+    h += '<div class="card goal"><div class="ringw">' + ring(pct, 92) + '<b>' + n + '/' + items.length + '</b></div><div style="flex:1;min-width:0"><h2>' + esc(pct >= 100 ? t('goalDone') : t('dailyGoal')) + '</h2>' +
+      '<div class="lvbar"><i style="width:' + (xp % 100) + '%"></i></div><div class="mu" style="font-size:.78rem;font-weight:800">' + esc(t('levelT')) + ' ' + lv + ' · ' + (xp % 100) + '/100 ' + esc(t('xpT')) + '</div>' +
+      '<div class="wkrow">' + wk + '</div><div class="mu" style="font-size:.78rem;font-weight:800">' + esc(t('weekGoal')) + ' · ' + Math.min(wkDone, 5) + '/5</div></div></div>';
     if (note) h += '<div class="note"><b>' + esc(t('noteFrom')) + ':</b> ' + esc(note) + '</div>';
-    h += '<div style="display:flex;flex-direction:column;gap:12px">' + items.map(function (x) {
-      var on = doneToday(x.id);
-      return '<div class="ex"><button class="ph" data-a="open" data-id="' + esc(x.id) + '" aria-label="' + esc(x.name) + '">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="">' : icon('dumb', 28)) + '</button>' +
-        '<button class="tx" data-a="open" data-id="' + esc(x.id) + '"><b>' + esc(x.name) + '</b><span>' + esc(x.sets || '') + '</span></button>' +
-        '<button class="chk' + (on ? ' on' : '') + '" data-a="' + (on ? 'undo' : 'done') + '" data-id="' + esc(x.id) + '" aria-label="' + esc(on ? t('undo') : t('markDone')) + '">' + (on ? icon('check', 24) : '') + '</button></div>';
-    }).join('') + '</div></div>';
+    h += '<h2 style="margin-top:4px">' + esc(t('pathT')) + '</h2><div class="path">';
+    var offs = [0, 70, 100, 70, 0, -70, -100, -70], nextIdx = -1;
+    items.forEach(function (x, i) { if (nextIdx < 0 && !doneToday(x.id)) nextIdx = i; });
+    h += items.map(function (x, i) {
+      var on = doneToday(x.id), nx = i === nextIdx;
+      return '<div class="pnode" style="transform:translateX(' + offs[i % offs.length] + 'px)">' + (nx ? '<span class="pstart">' + esc(t('start')) + '</span>' : '') +
+        '<button class="pbtn' + (on ? ' done' : nx ? ' next' : '') + '" data-a="open" data-id="' + esc(x.id) + '" aria-label="' + esc(x.name) + '">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="">' : icon('dumb', 34)) + (on ? '<i class="pchk">' + icon('check', 18) + '</i>' : '') + '</button>' +
+        '<span class="plabel">' + esc(x.name) + '<small>' + esc(x.sets || '') + '</small></span></div>';
+    }).join('') + '<div class="pnode"><span class="ptrophy' + (pct >= 100 ? ' on' : '') + '">' + icon('star', 34) + '</span></div></div></div>';
     return h;
   }
   function exView() {
@@ -363,8 +524,8 @@
       var conf = ''; var cols = ['#2B5FB4', '#F28C28', '#A9C4F5', '#F5B971', '#1D3A6B'];
       for (var i = 0; i < 24; i++) conf += '<span class="conf" style="left:' + (4 + i * 4) + '%;background:' + cols[i % 5] + ';animation-delay:' + (i % 6) * 0.08 + 's"></span>';
       var high = celebrate.pain != null && celebrate.pain >= 7;
-      h += '<div class="ov"><div class="cel">' + conf + '<div class="big" style="color:#fff">' + icon('check', 54) + '</div><h2>' + esc(celebrate.booked ? t('booked') : t('great')) + '</h2>' +
-        '<p class="mu" style="font-size:1.02rem">' + esc(celebrate.booked ? t('bookedSub') : celebrate.all ? t('allDone') : t('oneDone')) + '</p>' +
+      h += '<div class="ov"><div class="cel">' + conf + '<div class="big" style="color:#fff">' + icon('check', 54) + '</div><h2>' + esc(celebrate.levelUp ? t('levelUp') : celebrate.booked ? t('booked') : t('great')) + '</h2>' +
+        '<p class="mu" style="font-size:1.02rem">' + esc(celebrate.levelUp ? t('levelUpSub') + ' ' + celebrate.levelUp + '!' : celebrate.booked ? t('bookedSub') : celebrate.all ? t('allDone') : t('oneDone')) + '</p>' + (celebrate.booked ? '' : '<p style="font-weight:900;color:#B45309">+10 ' + esc(t('xpT')) + '</p>') +
         (high ? '<p style="font-weight:700;color:#B42318">' + esc(t('painHigh')) + '</p><button class="btn ghost" data-a="tochat">' + esc(t('writePhysio')) + '</button>' : '') +
         '<button class="btn" data-a="closecel">' + esc(t('cont')) + '</button></div></div>';
     }
@@ -372,8 +533,11 @@
       h += '<div class="ov"><div class="cel"><div class="big" style="color:#fff;animation:pop 1s infinite">' + icon('video', 48) + '</div><h2>' + esc(t('incoming')) + '</h2><p class="mu">' + esc(t('incomingSub')) + '</p>' +
         '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" data-a="acceptcall" href="' + esc(incoming.url) + '">' + esc(t('accept')) + '</a><button class="btn ghost" data-a="declinecall">' + esc(t('decline')) + '</button></div></div>';
     }
+    if (consent) h += consentView();
     if (sheet) {
-      h += '<div class="ov" data-a="closesheet"><div class="sheet" data-stop="1"><h2>' + esc(t('settings')) + '</h2>' + langSelect('lsel2') +
+      h += '<div class="ov" data-a="closesheet"><div class="sheet" data-stop="1"><h2>' + esc(t('settings')) + '</h2>' +
+        (links.length > 1 ? links.map(function (l) { var ti = tinfo[l.physio_id] || {}; return '<button class="btn ghost" style="justify-content:flex-start;gap:12px' + (link && l.id === link.id ? ';border-color:var(--g)' : '') + '" data-a="swlink" data-id="' + esc(l.id) + '">' + avatar(ti, 32) + esc(ti.name || 'Physio') + '</button>'; }).join('') : '') +
+        '<button class="btn ghost" data-a="gofind">' + icon('search', 20) + esc(t('findPhysio')) + '</button>' + langSelect('lsel2') +
         '<button class="btn" data-a="push">' + esc(t('notif')) + '</button><div id="pmsg" class="msg"></div>' +
         '<button class="btn ghost" data-a="logout">' + esc(t('logout')) + '</button><button class="btn link" data-a="closesheet">' + esc(t('close')) + '</button></div></div>';
     }
@@ -382,8 +546,14 @@
   function render() {
     document.documentElement.lang = lang;
     if (booting) return;
-    if (!user) { app.innerHTML = authView(); return; }
-    if (!link) { app.innerHTML = nolinkView(); return; }
+    if (!user) { app.innerHTML = (role() === 'patient' || authMode === 'reset') ? authView() : roleView(); return; }
+    if (!link || view === 'find' || view === 'tprof') {
+      if (!link && view !== 'tprof') view = 'find';
+      if (!disc.list && !disc.busy) { disc.busy = true; loadTherapists().then(function () { sortByGeo(); disc.busy = false; render(); }); }
+      app.innerHTML = (view === 'tprof' ? tprofView() : findView()) + (link ? navHtml() : '') + overlays();
+      var dq = document.getElementById('dq'); if (dq) dq.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
+      return;
+    }
     var keepDraft = document.getElementById('cmsg'); var draft = keepDraft ? keepDraft.value : '';
     var body = view === 'progress' ? progressView() : view === 'chat' ? chatView() : view === 'ex' ? exView() : view === 'appts' ? apptsView() : view === 'book' && bk ? bookView() : homeView();
     app.innerHTML = body + navHtml() + overlays();
@@ -427,6 +597,19 @@
     else if (a === 'logout') { sheet = false; sb.auth.signOut(); }
     else if (a === 'retry') claim();
     else if (a === 'login' || a === 'signup' || a === 'forgot' || a === 'savepw') authAction(a);
+    else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?register=1'; } else { setRole('patient'); authMode = 'signup'; authMsg = ''; render(); } }
+    else if (a === 'rolereset') { setRole(null); authMode = 'login'; authMsg = ''; render(); }
+    else if (a === 'tosignup') { authMode = 'signup'; authMsg = ''; render(); }
+    else if (a === 'tologin') { authMode = 'login'; authMsg = ''; render(); }
+    else if (a === 'dsearch') doSearch();
+    else if (a === 'dnear') nearMe();
+    else if (a === 'gofind') { sheet = false; view = 'find'; render(); window.scrollTo(0, 0); }
+    else if (a === 'tprof') { tprof = id; disc.msg = ''; view = 'tprof'; render(); window.scrollTo(0, 0); }
+    else if (a === 'back2find') { view = 'find'; render(); }
+    else if (a === 'tmsg' || a === 'tbook') { connectTo(id).then(function () { if (a === 'tmsg') { view = 'chat'; render(); scrollChat(); } else openBooking(); }).catch(function () {}); }
+    else if (a === 'csign') signConsent();
+    else if (a === 'cclose') { consent = null; render(); }
+    else if (a === 'swlink') { var l2 = links.filter(function (x) { return x.id === id; })[0]; if (l2) { sheet = false; useLink(l2).then(function () { view = 'home'; render(); }); } }
   });
 
   function setAuthMsg(m, ok) { authMsg = m; authOk = !!ok; var el = document.querySelector('.msg'); if (el) { el.textContent = m; el.className = 'msg' + (ok ? ' ok' : ''); } }
@@ -444,23 +627,32 @@
       return;
     }
     if (!em || !pw || pw.length < 8) { setAuthMsg(t('required')); return; }
+    var nm = ((document.getElementById('nm') || {}).value || '').trim(), ph = ((document.getElementById('ph') || {}).value || '').trim();
+    if (a === 'signup' && nm.length < 3) { setAuthMsg(t('yourName')); return; }
     if (a === 'login') {
       sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) { if (r.error) setAuthMsg(t('loginFail')); });
     } else {
-      sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + '/app/' } }).then(function (r) {
+      sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + '/app/', data: { name: nm, phone: ph, role: 'patient' } } }).then(function (r) {
         if (r.error) setAuthMsg(r.error.message); else if (!r.data.session) setAuthMsg(t('checkMail'), true);
       });
     }
   }
   function claim() {
     return sb.rpc('pt_claim').then(function (r) {
-      var list = r.data || [];
-      link = list[0] || null;
-      if (!link) { booting = false; render(); return; }
+      links = r.data || [];
+      var saved = null; try { saved = localStorage.getItem('lp_link'); } catch (e) {}
+      link = links.filter(function (l) { return l.id === saved; })[0] || links[0] || null;
+      setRole('patient');
+      if (!link) { booting = false; view = 'find'; render(); return; }
+      sb.from('therapists_public').select('*').in('id', links.map(function (l) { return l.physio_id; })).then(function (q) { (q.data || []).forEach(function (x) { tinfo[x.id] = x; }); render(); });
       if (link.lang !== lang) sb.rpc('pt_set_lang', { l: lang }).then(function () {});
       return loadAll().then(function () {
         booting = false;
         if (location.hash === '#chat') { view = 'chat'; markRead(); }
+        var qs = new URLSearchParams(location.search);
+        if (qs.get('paid') === '1') { view = 'appts'; celebrate = { booked: true }; setTimeout(function () { sb.from('pt_appts').select('*').eq('link_id', link.id).gte('datum', today()).order('datum').order('zeit').then(function (q) { appts = q.data || appts; render(); }); }, 3000); }
+        if (qs.get('paid') === '0') { view = 'appts'; setTimeout(function () { toast(t('paidNo')); }, 300); }
+        if (qs.get('paid')) history.replaceState(null, '', location.pathname + location.hash);
         checkCall(); render(); if (view === 'chat') scrollChat();
         clearInterval(pollTimer);
         pollTimer = setInterval(function () { if (document.visibilityState === 'visible') loadMsgs(); }, 8000);
@@ -477,7 +669,7 @@
   sb.auth.onAuthStateChange(function (ev, session) {
     if (ev === 'PASSWORD_RECOVERY') { user = null; authMode = 'reset'; booting = false; render(); return; }
     var u = session ? session.user : null;
-    if (ev === 'SIGNED_OUT' || !u) { user = null; link = null; booting = false; clearInterval(pollTimer); render(); return; }
+    if (ev === 'SIGNED_OUT' || !u) { user = null; link = null; links = []; view = 'home'; booting = false; clearInterval(pollTimer); render(); return; }
     if (!user || user.id !== u.id) { user = u; if (authMode !== 'reset') claim(); }
   });
   sb.auth.getSession().then(function (r) { if (!r.data || !r.data.session) { booting = false; render(); } });
