@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="UTF-8">
+<html lang="de"><head>
+<script>/* Startseite: Patienten & neue Besucher direkt in die App */(function(){try{var q=location.search;if(/[?&](register|stripe|physio)=/.test(q)){if(/[?&]physio=/.test(q))localStorage.setItem("pp_role","physio");return;}var r=localStorage.getItem("pp_role");if(r==="physio")return;if(r!=="patient"){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("physio_")===0&&k!=="physio_theme")return;}}location.replace("/app/"+q+location.hash);}catch(e){}})();</script><meta charset="UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -6563,7 +6564,7 @@ function pmTerminToggle(){
     // Anderes Konto als zuletzt auf diesem Gerät: lokale Daten des alten Kontos entfernen (bleiben in dessen Cloud)
     var lastUid = rawGet('physio_owner_uid');
     if (lastUid && lastUid !== uid) { Object.keys(LS).filter(function (k) { return k.indexOf('physio_') === 0 && k !== 'physio_theme'; }).forEach(function (k) { LS.removeItem(k); }); }
-    rawSet('physio_owner_uid', uid);
+    rawSet('physio_owner_uid', uid); try{localStorage.setItem('pp_role','physio');}catch(e){}
     var justReloaded = sessionStorage.getItem('physio_sync_reloaded');
     sessionStorage.removeItem('physio_sync_reloaded');
     pull().then(function (changed) {
