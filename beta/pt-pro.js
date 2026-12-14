@@ -321,7 +321,7 @@
   window.ppAdmin = function () {
     var c = sb(); var o = ov();
     o.innerHTML = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWClose()">Schließen</button></div><h2>Freigaben</h2><p class="sub">Lädt …</p></div>'; o.classList.add('show');
-    c.from('therapists').select('*').neq('id', me.id).order('created_at', { ascending: false }).then(function (r) {
+    c.from('therapists').select('*').order('created_at', { ascending: false }).then(function (r) {
       var list = r.data || [];
       var h = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWClose()">Schließen</button></div><h2>Freigaben</h2><p class="sub">' + list.filter(function (t) { return t.status === 'pending'; }).length + ' warten auf Prüfung.</p>';
       h += list.length ? list.map(function (t) {
