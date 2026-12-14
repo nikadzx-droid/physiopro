@@ -7,7 +7,9 @@
   var LANGS = ['de', 'en', 'es', 'uk', 'ru', 'tr', 'pl'];
 
   var app = document.getElementById('app');
-  var sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [];
+  var sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
+  var VIDEO_BASE = 'https://meet.ffmuc.net/';
+  var bk = null;
   var view = 'home', exId = null, pain = null, celebrate = null, sheet = false, authMode = 'login', authMsg = '', authOk = false;
   var toastTimer = null, pollTimer = null, booting = true;
 
@@ -36,7 +38,11 @@
       send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
       dumb: '<path d="M6.5 6.5h11M6.5 17.5h11M3 9v6M21 9v6M6 6v12M18 6v12"/>',
       medal: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
-      pulse: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'
+      pulse: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+      cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+      video: '<path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
+      pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>'
     }[name];
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
   }
@@ -57,8 +63,10 @@
     return Promise.all([
       sb.from('pt_plans').select('items, note').eq('link_id', link.id).maybeSingle(),
       sb.from('pt_logs').select('day, item_id, pain').eq('link_id', link.id).gte('day', addDays(-90)).order('day'),
-      sb.from('pt_messages').select('id, from_physio, body, created_at, read_at').eq('link_id', link.id).order('created_at').limit(300)
+      sb.from('pt_messages').select('id, from_physio, body, created_at, read_at').eq('link_id', link.id).order('created_at').limit(300),
+      sb.from('pt_appts').select('*').eq('link_id', link.id).gte('datum', today()).order('datum').order('zeit')
     ]).then(function (r) {
+      appts = (r[3] && r[3].data) || [];
       items = (r[0].data && Array.isArray(r[0].data.items)) ? r[0].data.items : [];
       note = (r[0].data && r[0].data.note) || '';
       logs = r[1].data || [];
@@ -135,10 +143,111 @@
   }
 
   // ── Ansichten ──
+  function linkify(h) { return h.replace(/https:\/\/meet\.ffmuc\.net\/[A-Za-z0-9\-]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener" style="color:inherit;font-weight:800;text-decoration:underline">' + esc(t('joinVideo')) + '</a>'; }); }
+  function roomFor() { return 'PhysioPro-' + String(link.id).replace(/-/g, '').slice(0, 20); }
+  function startVideo() {
+    var url = VIDEO_BASE + roomFor();
+    window.open(url, '_blank', 'noopener');
+    sb.from('pt_messages').insert({ link_id: link.id, from_physio: false, body: '📹 ' + t('videoCall') + ': ' + url }).select('id').single().then(function (r) {
+      if (r.data) sb.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {});
+      loadMsgs();
+    });
+  }
+  function dayLabel(d, long) {
+    var x = new Date(d + 'T12:00:00');
+    var r; try { r = x.toLocaleDateString(lang, long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { r = d; } return r.charAt(0).toUpperCase() + r.slice(1);
+  }
+  function ics(a) {
+    var s = a.datum.replace(/-/g, '') + 'T' + a.zeit.replace(':', '') + '00';
+    var e = new Date(a.datum + 'T' + a.zeit + ':00'); e.setMinutes(e.getMinutes() + (a.dauer || 30));
+    var p2 = function (n) { return ('0' + n).slice(-2); };
+    var en = e.getFullYear() + p2(e.getMonth() + 1) + p2(e.getDate()) + 'T' + p2(e.getHours()) + p2(e.getMinutes()) + '00';
+    var loc = a.room ? VIDEO_BASE + a.room : a.hausbesuch ? t('homeVisit') : 'Physiostudio, Theaterplatz 4, 47798 Krefeld';
+    var txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PhysioPro//DE', 'BEGIN:VEVENT', 'UID:pp-' + a.id + '@physiopro.website',
+      'DTSTART;TZID=Europe/Berlin:' + s, 'DTEND;TZID=Europe/Berlin:' + en, 'SUMMARY:Physiotherapie – ' + (a.art || ''), 'LOCATION:' + loc,
+      'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:Physiotherapie', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    var url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }));
+    var el = document.createElement('a'); el.href = url; el.download = 'Termin-' + a.datum + '.ics'; document.body.appendChild(el); el.click(); el.remove();
+  }
+  function apptsView() {
+    var h = '<div class="wrap"><div class="top"><h1 style="flex:1">' + esc(t('apptsT')) + '</h1></div>' +
+      '<button class="btn" data-a="book">' + icon('plus', 22) + esc(t('book')) + '</button><h2>' + esc(t('upcoming')) + '</h2>';
+    if (!appts.length) return h + '<div class="card empty">' + icon('cal', 36) + '<p style="margin-top:10px">' + esc(t('noAppts')) + '</p></div></div>';
+    h += '<div style="display:flex;flex-direction:column;gap:12px">' + appts.map(function (a) {
+      var place = a.video ? t('online') : a.hausbesuch ? t('homeVisit') : t('practiceAddr');
+      return '<div class="card" style="display:flex;flex-direction:column;gap:10px;padding:16px">' +
+        '<div style="display:flex;gap:14px;align-items:center"><div style="background:var(--gl);color:var(--g);border-radius:14px;padding:8px 10px;text-align:center;min-width:64px"><b style="font-size:1.3rem;display:block">' + esc(a.zeit) + '</b><span style="font-size:.75rem;font-weight:800">' + esc(a.dauer) + ' min</span></div>' +
+        '<div style="min-width:0"><b style="font-size:1.05rem">' + esc(dayLabel(a.datum, true)) + '</b><div class="mu" style="font-weight:700">' + esc(a.art || '') + '</div>' +
+        '<div class="mu" style="font-size:.85rem;display:flex;gap:4px;align-items:center">' + icon(a.video ? 'video' : 'pin', 14) + esc(place) + '</div></div></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (a.room ? '<a class="btn" style="height:46px;flex:1;text-decoration:none" target="_blank" rel="noopener" href="' + esc(VIDEO_BASE + a.room) + '">' + icon('video', 20) + esc(t('joinVideo')) + '</a>' : '') +
+        '<button class="btn ghost" style="height:46px;flex:1" data-a="ics" data-id="' + esc(a.id) + '">' + icon('cal', 20) + esc(t('addCal')) + '</button></div></div>';
+    }).join('') + '</div></div>';
+    return h;
+  }
+  function chipStyle(on) { return 'border:none;border-radius:14px;padding:10px 14px;font-weight:800;font-size:.95rem;background:' + (on ? 'var(--g)' : '#fff') + ';color:' + (on ? '#fff' : 'var(--ink)') + ';box-shadow:var(--sh);min-height:44px'; }
+  function bookView() {
+    var h = '<div class="wrap"><div class="top"><button class="icon-btn" data-a="nav" data-v="appts" aria-label="' + esc(t('back')) + '">' + icon('back', 22) + '</button><h1 style="font-size:1.3rem;flex:1">' + esc(t('book')) + '</h1></div>';
+    if (!bk.arten) return h + '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p></div>';
+    h += '<h2>' + esc(t('chooseService')) + '</h2><div style="display:flex;flex-wrap:wrap;gap:8px">' + Object.keys(bk.arten).map(function (k, i) {
+      return '<button data-a="bart" data-n="' + i + '" style="' + chipStyle(bk.art === k) + '">' + esc(k) + ' · ' + bk.arten[k] + ' min</button>';
+    }).join('') + '</div>';
+    if (bk.art) {
+      if (!bk.slots) h += '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p>';
+      else {
+        var days = Object.keys(bk.slots).sort();
+        if (!days.length) h += '<div class="card empty">' + esc(t('noSlots')) + '</div>';
+        else {
+          h += '<h2>' + esc(t('chooseDay')) + '</h2><div style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px">' + days.map(function (d) {
+            return '<button data-a="bday" data-d="' + esc(d) + '" style="' + chipStyle(bk.day === d) + ';flex-shrink:0">' + esc(dayLabel(d)) + '</button>';
+          }).join('') + '</div>';
+          if (bk.day && bk.slots[bk.day]) {
+            h += '<h2>' + esc(t('chooseTime')) + '</h2><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">' + bk.slots[bk.day].map(function (z) {
+              return '<button data-a="btime" data-z="' + esc(z) + '" style="' + chipStyle(bk.time === z) + '">' + esc(z) + '</button>';
+            }).join('') + '</div>';
+          }
+          if (bk.time) {
+            var video = /Video/.test(bk.art);
+            if (!video) h += '<label style="display:flex;gap:10px;align-items:center;font-weight:800;min-height:44px"><input type="checkbox" id="bhaus"' + (bk.haus ? ' checked' : '') + ' data-a="bhaus" style="width:22px;height:22px;accent-color:var(--g)">' + esc(t('homeVisit')) + '</label>' +
+              (bk.haus ? '<label class="field">' + esc(t('address')) + '<input id="badr" value="' + esc(bk.adr || '') + '" placeholder="Musterstr. 1, 47798 Krefeld"></label>' : '');
+            h += '<label class="field">' + esc(t('note')) + '<input id="bnote" maxlength="300" value="' + esc(bk.note || '') + '"></label>' +
+              '<div class="msg">' + esc(bk.err || '') + '</div><button class="btn" data-a="bconfirm"' + (bk.busy ? ' disabled' : '') + '>' + icon('check', 22) + esc(t('confirmBook')) + '</button>';
+          }
+        }
+      }
+    }
+    return h + '</div>';
+  }
+  function loadSlots() {
+    bk.slots = null; bk.day = null; bk.time = null; render();
+    sb.functions.invoke('buchung', { body: { action: 'slots', art: bk.art } }).then(function (r) {
+      bk.slots = (r.data && r.data.slots) || {}; var d = Object.keys(bk.slots).sort(); bk.day = d[0] || null; render();
+    });
+  }
+  function openBooking() {
+    bk = { arten: null, art: null, slots: null, day: null, time: null, haus: false, adr: '', note: '', err: '', busy: false };
+    view = 'book'; render(); window.scrollTo(0, 0);
+    sb.functions.invoke('buchung', { body: { action: 'slots' } }).then(function (r) { bk.arten = (r.data && r.data.arten) || {}; render(); });
+  }
+  function confirmBooking() {
+    var adr = document.getElementById('badr'), nt = document.getElementById('bnote');
+    if (adr) bk.adr = adr.value; if (nt) bk.note = nt.value;
+    bk.busy = true; bk.err = ''; render();
+    sb.functions.invoke('buchung', { body: { action: 'book', link_id: link.id, art: bk.art, datum: bk.day, zeit: bk.time, hausbesuch: !!bk.haus, adresse: bk.adr, notiz: bk.note } }).then(function (r) {
+      var err = (r.data && r.data.error) || (r.error && (r.error.context && r.error.context.status === 409 ? t('noSlots') : t('bookErr')));
+      if (err || !(r.data && r.data.ok)) {
+        var p = r.error && r.error.context && r.error.context.json ? r.error.context.json() : Promise.resolve(null);
+        return p.then(function (j) { bk.busy = false; bk.err = (j && j.error) || err || t('bookErr'); render(); }, function () { bk.busy = false; bk.err = err || t('bookErr'); render(); });
+      }
+      return sb.from('pt_appts').select('*').eq('link_id', link.id).gte('datum', today()).order('datum').order('zeit').then(function (q) {
+        appts = q.data || appts; bk = null; view = 'appts'; celebrate = { booked: true }; render(); window.scrollTo(0, 0);
+      });
+    });
+  }
+
   function navHtml() {
     var u = unread();
-    function b(v, ic, label) { return '<button type="button" data-a="nav" data-v="' + v + '" class="' + (view === v || (v === 'home' && view === 'ex') ? 'on' : '') + '">' + icon(ic) + esc(label) + (v === 'chat' && u ? '<span class="dot">' + u + '</span>' : '') + '</button>'; }
-    return '<nav class="nav" aria-label="Navigation"><div>' + b('home', 'home', t('navToday')) + b('progress', 'chart', t('navProgress')) + b('chat', 'chat', t('navChat')) + '</div></nav>';
+    function b(v, ic, label) { return '<button type="button" data-a="nav" data-v="' + v + '" class="' + (view === v || (v === 'home' && view === 'ex') || (v === 'appts' && view === 'book') ? 'on' : '') + '">' + icon(ic) + esc(label) + (v === 'chat' && u ? '<span class="dot">' + u + '</span>' : '') + '</button>'; }
+    return '<nav class="nav" aria-label="Navigation"><div>' + b('home', 'home', t('navToday')) + b('appts', 'cal', t('navAppts')) + b('progress', 'chart', t('navProgress')) + b('chat', 'chat', t('navChat')) + '</div></nav>';
   }
   function langSelect(id) {
     return '<label class="field">' + esc(t('language')) + '<select id="' + id + '" data-a="lang">' + LANGS.map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + esc(L[k].name) + '</option>'; }).join('') + '</select></label>';
@@ -234,11 +343,11 @@
       }).join('') + '</div></div>';
   }
   function chatView() {
-    var h = '<div class="wrap"><div class="top"><div class="av">' + icon('pulse', 22) + '</div><h1 style="font-size:1.3rem">' + esc(t('chat')) + '</h1></div><div class="chatwrap">';
+    var h = '<div class="wrap"><div class="top"><div class="av">' + icon('pulse', 22) + '</div><h1 style="font-size:1.3rem;flex:1">' + esc(t('chat')) + '</h1><button class="icon-btn" data-a="video" aria-label="' + esc(t('videoCall')) + '" style="width:auto;padding:0 14px;border-radius:22px;gap:6px;font-weight:800;color:var(--g)">' + icon('video', 20) + esc(t('videoCall')) + '</button></div><div class="chatwrap">';
     if (!msgs.length) h += '<p class="empty">' + esc(t('chatEmpty')) + '</p>';
     h += msgs.map(function (m) {
       var tm = new Date(m.created_at); var lbl = tm.toLocaleDateString(lang, { day: '2-digit', month: '2-digit' }) + ' ' + ('0' + tm.getHours()).slice(-2) + ':' + ('0' + tm.getMinutes()).slice(-2);
-      return '<div class="bub ' + (m.from_physio ? 'them' : 'me') + '">' + esc(m.body) + '<small>' + esc(lbl) + '</small></div>';
+      return '<div class="bub ' + (m.from_physio ? 'them' : 'me') + '">' + linkify(esc(m.body)) + '<small>' + esc(lbl) + '</small></div>';
     }).join('');
     h += '</div></div><div class="compose"><div><label for="cmsg" class="sr">' + esc(t('chatPh')) + '</label><textarea id="cmsg" rows="1" maxlength="2000" placeholder="' + esc(t('chatPh')) + '"></textarea>' +
       '<button data-a="send" aria-label="' + esc(t('send')) + '">' + icon('send', 20) + '</button></div></div>';
@@ -250,8 +359,8 @@
       var conf = ''; var cols = ['#2B5FB4', '#F28C28', '#A9C4F5', '#F5B971', '#1D3A6B'];
       for (var i = 0; i < 24; i++) conf += '<span class="conf" style="left:' + (4 + i * 4) + '%;background:' + cols[i % 5] + ';animation-delay:' + (i % 6) * 0.08 + 's"></span>';
       var high = celebrate.pain != null && celebrate.pain >= 7;
-      h += '<div class="ov"><div class="cel">' + conf + '<div class="big" style="color:#fff">' + icon('check', 54) + '</div><h2>' + esc(t('great')) + '</h2>' +
-        '<p class="mu" style="font-size:1.02rem">' + esc(celebrate.all ? t('allDone') : t('oneDone')) + '</p>' +
+      h += '<div class="ov"><div class="cel">' + conf + '<div class="big" style="color:#fff">' + icon('check', 54) + '</div><h2>' + esc(celebrate.booked ? t('booked') : t('great')) + '</h2>' +
+        '<p class="mu" style="font-size:1.02rem">' + esc(celebrate.booked ? t('bookedSub') : celebrate.all ? t('allDone') : t('oneDone')) + '</p>' +
         (high ? '<p style="font-weight:700;color:#B42318">' + esc(t('painHigh')) + '</p><button class="btn ghost" data-a="tochat">' + esc(t('writePhysio')) + '</button>' : '') +
         '<button class="btn" data-a="closecel">' + esc(t('cont')) + '</button></div></div>';
     }
@@ -268,7 +377,7 @@
     if (!user) { app.innerHTML = authView(); return; }
     if (!link) { app.innerHTML = nolinkView(); return; }
     var keepDraft = document.getElementById('cmsg'); var draft = keepDraft ? keepDraft.value : '';
-    var body = view === 'progress' ? progressView() : view === 'chat' ? chatView() : view === 'ex' ? exView() : homeView();
+    var body = view === 'progress' ? progressView() : view === 'chat' ? chatView() : view === 'ex' ? exView() : view === 'appts' ? apptsView() : view === 'book' && bk ? bookView() : homeView();
     app.innerHTML = body + navHtml() + overlays();
     var ta = document.getElementById('cmsg'); if (ta && draft) ta.value = draft;
   }
@@ -295,6 +404,14 @@
     else if (a === 'closecel') { celebrate = null; if (view === 'ex') view = 'home'; render(); window.scrollTo(0, 0); }
     else if (a === 'tochat') { celebrate = null; view = 'chat'; markRead(); render(); scrollChat(); }
     else if (a === 'send') sendMsg();
+    else if (a === 'video') startVideo();
+    else if (a === 'book') openBooking();
+    else if (a === 'bart') { bk.art = Object.keys(bk.arten)[parseInt(el.getAttribute('data-n'), 10)]; bk.haus = false; loadSlots(); }
+    else if (a === 'bday') { bk.day = el.getAttribute('data-d'); bk.time = null; render(); }
+    else if (a === 'btime') { bk.time = el.getAttribute('data-z'); render(); }
+    else if (a === 'bhaus') { var ad = document.getElementById('badr'); if (ad) bk.adr = ad.value; bk.haus = el.checked; render(); }
+    else if (a === 'bconfirm') confirmBooking();
+    else if (a === 'ics') { var ap = appts.filter(function (x) { return String(x.id) === id; })[0]; if (ap) ics(ap); }
     else if (a === 'sheet') { sheet = true; render(); }
     else if (a === 'closesheet') { sheet = false; render(); }
     else if (a === 'push') enablePush();

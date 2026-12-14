@@ -1305,6 +1305,7 @@ select{padding-right:30px}
 .pta-chip b{font-weight:700;color:var(--primary-dark)}
 .pta-chip button{width:32px;height:32px;border:none;border-radius:8px;background:transparent;color:var(--muted);font-size:1.2rem;cursor:pointer}
 .pta-chip button:hover{background:#FBE0DD;color:#B42318}
+.tg-vid{background:#E8EEF9;color:#24427A}
 </style>
 
 </head>
@@ -6683,7 +6684,7 @@ function onlineImport(){
       termine = DB.get('termine');
       var done = [], last = '';
       q.data.forEach(function(b){
-        termine.push({ patient: b.name, datum: b.datum, uhrzeit: b.zeit, dauer: String(b.dauer), art: b.art || 'Krankengymnastik', status: 'geplant', hausbesuch: !!b.hausbesuch, online: true,
+        termine.push({ patient: b.name, datum: b.datum, uhrzeit: b.zeit, dauer: String(b.dauer), art: b.art || 'Krankengymnastik', status: 'geplant', hausbesuch: !!b.hausbesuch, online: true, video_room: b.video_room || null,
           notizen: 'Online-Buchung · Tel: ' + b.telefon + (b.adresse ? ' · Adresse: ' + b.adresse : '') + (b.email ? ' · ' + b.email : '') + (b.notiz ? ' · ' + b.notiz : ''), id: Date.now() + Math.floor(Math.random() * 1000) });
         done.push(b.id); last = 'Neue Online-Buchung: ' + b.name + ', ' + abwFmt(b.datum) + ' ' + b.zeit;
       });
@@ -6748,6 +6749,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
     var tags = '';
     if (t.online) tags += '<span class="tg-on">Online</span>';
     if (t.hausbesuch) tags += '<span class="tg-home">Hausbesuch</span>';
+    if (t.video_room) tags += '<span class="tg-vid">Video</span>';
     if (t.status === 'erledigt') tags += '<span class="tg-done">Erledigt</span>';
     return '<button type="button" class="st-item' + (done ? ' done' : '') + '" onclick="openEditTermin(' + x.i + ')">' +
       '<div class="t">' + esc(t.uhrzeit || '') + '</div>' +
@@ -6782,7 +6784,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
       var pi = -1; try { pi = msgPatientByName(t.patient); } catch (e) {}
       nextHtml = '<div class="st-next"><div class="k">NÄCHSTER TERMIN · ' + esc(t.uhrzeit || '') + ' UHR<i>' + esc(when) + '</i></div>' +
         '<div><h2>' + esc(t.patient) + '</h2><p>' + esc(t.art || 'Termin') + ' · ' + esc(t.dauer || 30) + ' Min.' + (t.hausbesuch ? ' · Hausbesuch' : '') + (t.online ? ' · Online gebucht' : '') + '</p></div>' +
-        '<div class="row"><button type="button" class="b2" onclick="openEditTermin(' + next.i + ')">Termin bearbeiten</button>' +
+        '<div class="row">' + (t.video_room ? '<a class="b1" style="margin-left:0;text-decoration:none" target="_blank" rel="noopener" href="https://meet.ffmuc.net/' + esc(t.video_room) + '">Videoanruf starten</a>' : '') + '<button type="button" class="b2" onclick="openEditTermin(' + next.i + ')">Termin bearbeiten</button>' +
         (pi >= 0 ? '<button type="button" class="b1" onclick="openPatientDetail(' + pi + ')">Akte öffnen</button>' : '') + '</div></div>';
     } else {
       nextHtml = '<div class="st-empty">Keine kommenden Termine. Zeit zum Durchatmen!</div>';
@@ -6842,5 +6844,5 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 })();
 </script>
 
-<script src="pt-physio.js?v=5"></script>
+<script src="pt-physio.js?v=6"></script>
 </body></html>

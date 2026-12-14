@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var APP_URL = location.origin + '/app/';
+  var VIDEO_BASE = 'https://meet.ffmuc.net/';
   function sb() { return window.PhysioSB || null; }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pname(p) { return ((p.vorname || '') + ' ' + (p.nachname || '')).trim(); }
@@ -74,7 +75,7 @@
       '<textarea id="pta-note" rows="2" placeholder="Hinweis für den Patienten (optional)"></textarea>' +
       '<div class="pta-row"><button class="btn btn-primary btn-sm" onclick="ptPicker()">Übungen auswählen</button><button class="btn btn-outline btn-sm" onclick="ptSend()">Erneut senden</button><span id="pta-msg" class="pta-mu"></span></div>' +
       '<div class="pta-chat" id="pta-chat"></div>' +
-      '<div class="pta-row"><textarea id="pta-in" rows="1" placeholder="Nachricht an ' + esc(p.vorname || 'Patient') + ' …"></textarea><button class="btn btn-primary btn-sm" onclick="ptMsg()">Senden</button></div>' +
+      '<div class="pta-row"><textarea id="pta-in" rows="1" placeholder="Nachricht an ' + esc(p.vorname || 'Patient') + ' …"></textarea><button class="btn btn-primary btn-sm" onclick="ptMsg()">Senden</button><button class="btn btn-outline btn-sm" onclick="ptVideo()">📹 Videoanruf</button></div>' +
       '<button class="pta-link" onclick="ptStop()">Zugang beenden</button>';
     box(h);
     var c = sb();
@@ -96,7 +97,7 @@
       cur.msgs = r.data || [];
       var el = document.getElementById('pta-chat'); if (!el) return;
       el.innerHTML = cur.msgs.length ? cur.msgs.map(function (m) {
-        return '<div class="pta-b ' + (m.from_physio ? 'me' : 'them') + '">' + esc(m.body) + '<small>' + fmt(m.created_at) + '</small></div>';
+        return '<div class="pta-b ' + (m.from_physio ? 'me' : 'them') + '">' + linkify(esc(m.body)) + '<small>' + fmt(m.created_at) + '</small></div>';
       }).join('') : '<p class="pta-mu">Noch keine Nachrichten.</p>';
       el.scrollTop = el.scrollHeight;
       var ids = cur.msgs.filter(function (m) { return !m.from_physio && !m.read_at; }).map(function (m) { return m.id; });
@@ -205,6 +206,55 @@
     if (cur.link) window.ptSend(true);
   };
 
+
+  function linkify(h) { return h.replace(/https:\/\/meet\.ffmuc\.net\/[A-Za-z0-9\-]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener" style="color:inherit;font-weight:800;text-decoration:underline">Videoanruf beitreten</a>'; }); }
+  function roomFor(l) { return 'PhysioPro-' + String(l.id).replace(/-/g, '').slice(0, 20); }
+  window.ptVideo = function () {
+    var l = cur.link, c = sb(); if (!l) return;
+    var url = VIDEO_BASE + roomFor(l);
+    window.open(url, '_blank', 'noopener');
+    c.from('pt_messages').insert({ link_id: l.id, from_physio: true, body: '📹 Videoanruf: ' + url }).select('id').single().then(function (r) {
+      if (r.data) c.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {});
+      loadChat();
+    });
+  };
+
+  // ── Termine automatisch an die Patienten-App senden ──
+  var syncT = null;
+  function pad(t) { var p = String(t || '').split(':'); return ('0' + (p[0] || '0')).slice(-2) + ':' + ('0' + (p[1] || '0')).slice(-2); }
+  window.ptSyncAppts = function () {
+    var c = sb(); if (!c) return;
+    c.auth.getSession().then(function (s) {
+      if (!s.data || !s.data.session) return;
+      c.from('pt_links').select('id, patient_key').eq('physio_id', s.data.session.user.id).eq('active', true).then(function (lr) {
+        if (lr.error || !lr.data || !lr.data.length) return;
+        var today = new Date(); var d0 = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+        var all = []; try { all = DB.get('termine') || []; } catch (e) {}
+        var ids = lr.data.map(function (l) { return l.id; });
+        var rows = [];
+        lr.data.forEach(function (l) {
+          all.forEach(function (t) {
+            if (!t || t.patient !== l.patient_key || !t.datum || t.datum < d0 || t.status === 'abgesagt') return;
+            rows.push({ link_id: l.id, datum: t.datum, zeit: pad(t.uhrzeit), dauer: parseInt(t.dauer, 10) || 30, art: t.art || 'Termin', hausbesuch: !!t.hausbesuch, video: !!t.video_room, room: t.video_room || null, source: 'praxis' });
+          });
+        });
+        c.from('pt_appts').delete().in('link_id', ids).eq('source', 'praxis').then(function () {
+          // vom Patienten gebuchte Termine löschen, sobald sie in PhysioPro übernommen sind (oder vorbei)
+          c.from('pt_appts').select('id, link_id, datum, zeit').in('link_id', ids).eq('source', 'app').then(function (ar) {
+            var drop = (ar.data || []).filter(function (a) { return a.datum < d0 || rows.some(function (r) { return r.link_id === a.link_id && r.datum === a.datum && r.zeit === a.zeit; }); }).map(function (a) { return a.id; });
+            var next = function () { if (rows.length) c.from('pt_appts').insert(rows).then(function () {}); };
+            if (drop.length) c.from('pt_appts').delete().in('id', drop).then(next); else next();
+          });
+        });
+      });
+    });
+  };
+  if (typeof DB !== 'undefined' && DB.set) {
+    var dbset = DB.set;
+    DB.set = function (k) { var r = dbset.apply(this, arguments); if (k === 'termine') { clearTimeout(syncT); syncT = setTimeout(ptSyncAppts, 2500); } return r; };
+  }
+  setTimeout(ptSyncAppts, 5000);
+
   // Akte: Bereich nach dem Rendern ergänzen
   if (typeof renderPatientDetail === 'function') {
     var rpd = renderPatientDetail;
@@ -251,7 +301,7 @@
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) { alert('Dieser Browser unterstützt keine Benachrichtigungen. Auf dem iPhone: zuerst „Zum Home-Bildschirm“ hinzufügen.'); return; }
     Notification.requestPermission().then(function (perm) {
       if (perm !== 'granted') { alert('Benachrichtigungen wurden nicht erlaubt.'); return; }
-      return navigator.serviceWorker.register('push-sw.js', { scope: './' }).then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+      return (location.pathname.indexOf('/beta/') === 0 ? navigator.serviceWorker.register('push-sw.js', { scope: './' }) : navigator.serviceWorker.register('/sw.js')).then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
         return c.functions.invoke('push', { method: 'GET' }).then(function (r) {
           var key = r.data && r.data.publicKey; if (!key) throw new Error('Push ist in Supabase noch nicht eingerichtet.');
           return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(key) }); });
