@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head>
-<script>/* Startseite: Patienten & neue Besucher direkt in die App */(function(){try{var q=location.search;if(/[?&](register|stripe|physio)=/.test(q)){if(/[?&]physio=/.test(q))localStorage.setItem("pp_role","physio");return;}var r=localStorage.getItem("pp_role");if(r==="physio")return;if(r!=="patient"){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("physio_")===0&&k!=="physio_theme")return;}}location.replace("/app/"+q+location.hash);}catch(e){}})();</script><meta charset="UTF-8">
+<script>/* Startseite: Patienten & neue Besucher direkt in die App */(function(){try{var q=location.search;if(/[?&](register|stripe|physio)=/.test(q)){if(/[?&]physio=/.test(q))localStorage.setItem("pp_role","physio");return;}var r=localStorage.getItem("pp_role");if(r==="physio"||localStorage.getItem("physio_owner_uid"))return;if(r!=="patient"){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("physio_")===0&&k!=="physio_theme")return;}}location.replace("/app/"+q+location.hash);}catch(e){}})();</script><meta charset="UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
