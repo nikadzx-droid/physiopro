@@ -29,15 +29,13 @@ Deno.serve(async (req) => {
   if (req.method === "GET") return json({ publicKey: pub });
   try {
     const url = Deno.env.get("SUPABASE_URL")!;
-    const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
     const svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const auth = req.headers.get("Authorization") || "";
-    const userClient = createClient(url, anon, { global: { headers: { Authorization: auth } } });
-    const { data: u } = await userClient.auth.getUser();
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    const admin = createClient(url, svc, { auth: { persistSession: false } });
+    const { data: u } = await admin.auth.getUser(token);
     if (!u || !u.user) return json({ error: "nicht angemeldet" }, 401);
 
     const { message_id } = await req.json();
-    const admin = createClient(url, svc);
     const { data: m } = await admin.from("pt_messages").select("id, link_id, from_physio, created_at").eq("id", message_id).single();
     if (!m) return json({ error: "Nachricht nicht gefunden" }, 404);
     const { data: l } = await admin.from("pt_links").select("physio_id, patient_uid, patient_name, lang, active").eq("id", m.link_id).single();
