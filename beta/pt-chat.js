@@ -40,6 +40,7 @@
     '#ppc .b a{color:inherit;font-weight:800}#ppc .b small{display:block;opacity:.65;font-size:.7rem;margin-top:3px}' +
     '#ppc .in{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border,#e2e8f0)}' +
     '#ppc .in textarea{flex:1;resize:none;height:42px;padding:10px 12px;border:1px solid var(--border,#cbd5e1);border-radius:14px;font:inherit;background:var(--white,#fff);color:inherit}' +
+    '#ppc .in .att{width:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border,#cbd5e1);border-radius:14px;cursor:pointer;font-size:1.15rem}' +
     '#ppc .in button{width:44px;border:0;border-radius:14px;background:#13315C;color:#fff;cursor:pointer;font-size:1.1rem}' +
     '@media(max-width:760px){#ppc-bub{right:14px;bottom:calc(84px + env(safe-area-inset-bottom));width:54px;height:54px}' +
     '#ppc{right:0;left:0;bottom:0;top:0;width:auto;height:auto;border-radius:0;z-index:99990;border:0}}';
@@ -104,7 +105,7 @@
       '<button type="button" data-x="video" title="Videoanruf" aria-label="Videoanruf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg></button>' +
       '<button type="button" data-x="close" aria-label="Schließen">✕</button></div>' +
       '<div class="ms" id="ppc-ms"><div class="em">Lädt…</div></div>' +
-      '<div class="in"><textarea id="ppc-t" placeholder="Nachricht schreiben…"></textarea><button type="button" data-x="send" aria-label="Senden">➤</button></div>';
+      '<div class="in"><label class="att" title="Foto oder Video senden" aria-label="Foto oder Video senden">📎<input type="file" id="ppc-f" accept="image/*,video/*" style="display:none"></label><textarea id="ppc-t" placeholder="Nachricht schreiben…"></textarea><button type="button" data-x="send" aria-label="Senden">➤</button></div>';
     load();
     clearInterval(msgTimer); msgTimer = setInterval(function () { if (open && pan.classList.contains('show')) load(); else clearInterval(msgTimer); }, 8000);
     setTimeout(function () { var t = document.getElementById('ppc-t'); if (t && window.innerWidth > 760) t.focus(); }, 50);
@@ -112,18 +113,27 @@
 
   function load() {
     var l = open, c = sb(); if (!l || !c) return;
-    c.from('pt_messages').select('id, from_physio, body, created_at, read_at').eq('link_id', l.id).order('created_at').limit(300).then(function (r) {
+    c.from('pt_messages').select('id, from_physio, body, created_at, read_at, file_path, file_type, file_name').eq('link_id', l.id).order('created_at').limit(300).then(function (r) {
       if (open !== l) return;
+      var ms0 = r.data || [], el0 = document.getElementById('ppc-ms');
+      if (el0 && [].some.call(el0.querySelectorAll('video'), function (v) { return !v.paused; })) return;
+      if (el0 && el0.dataset.n == ms0.length && el0.dataset.done) { markRead(ms0, l, c); return; }
       var ms = r.data || [], el = document.getElementById('ppc-ms'); if (!el) return;
       var atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
       el.innerHTML = ms.length ? ms.map(function (m) {
-        return '<div class="b ' + (m.from_physio ? 'me' : 'th') + '">' + linkify(esc(m.body)) + '<small>' + esc(when(m.created_at, 1)) + '</small></div>';
+        var med = m.file_path && window.PP_MEDIA ? PP_MEDIA.html(m, '⬇ Herunterladen') : '';
+        return '<div class="b ' + (m.from_physio ? 'me' : 'th') + '">' + med + (med && /^(📷|🎬|📎)/.test(m.body) ? '' : linkify(esc(m.body))) + '<small>' + esc(when(m.created_at, 1)) + '</small></div>';
       }).join('') : '<div class="em">Noch keine Nachrichten. Schreib die erste!</div>';
+      el.dataset.n = ms.length;
+      if (window.PP_MEDIA) PP_MEDIA.hydrate(c, el);
       if (atEnd || !el.dataset.done) { el.scrollTop = el.scrollHeight; el.dataset.done = 1; }
-      var ids = ms.filter(function (m) { return !m.from_physio && !m.read_at; }).map(function (m) { return m.id; });
-      if (ids.length) c.from('pt_messages').update({ read_at: new Date().toISOString() }).in('id', ids).then(function () {
-        unread[l.id] = 0; badge(); try { if (window.renderStart) renderStart(); } catch (e) {}
-      });
+      markRead(ms, l, c);
+    });
+  }
+  function markRead(ms, l, c) {
+    var ids = ms.filter(function (m) { return !m.from_physio && !m.read_at; }).map(function (m) { return m.id; });
+    if (ids.length) c.from('pt_messages').update({ read_at: new Date().toISOString() }).in('id', ids).then(function () {
+      unread[l.id] = 0; badge(); try { if (window.renderStart) renderStart(); } catch (e) {}
     });
   }
 
@@ -152,6 +162,19 @@
       var url = VIDEO + 'PhysioPro-' + String(open.id).replace(/-/g, '').slice(0, 20);
       window.open(url, '_blank', 'noopener'); post('📹 Videoanruf: ' + url);
     }
+  });
+  pan.addEventListener('change', function (e) {
+    if (e.target.id !== 'ppc-f' || !open || !window.PP_MEDIA) return;
+    var f = e.target.files && e.target.files[0], l = open, c = sb(); e.target.value = ''; if (!f) return;
+    var el = document.getElementById('ppc-ms'); if (el) el.insertAdjacentHTML('beforeend', '<div class="b me" id="ppc-up">Wird gesendet …</div>'), el.scrollTop = el.scrollHeight;
+    PP_MEDIA.upload(c, l.id, f).then(function (u) {
+      var body = u.type === 'video' ? '🎬 Video' : '📷 Foto';
+      return c.from('pt_messages').insert({ link_id: l.id, from_physio: true, body: body, file_path: u.path, file_type: u.type, file_name: u.name }).select('id').single().then(function (r) {
+        if (r.error) throw r.error;
+        c.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {});
+        var x = document.getElementById('ppc-up'); if (x) x.remove(); load();
+      });
+    }).catch(function (er) { var x = document.getElementById('ppc-up'); if (x) x.remove(); alert(er && er.message === 'too_big' ? 'Datei zu groß (max. 50 MB).' : 'Senden fehlgeschlagen: ' + ((er && er.message) || er)); });
   });
   pan.addEventListener('keydown', function (e) {
     if (e.target.id === 'ppc-t' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); var v = e.target.value.trim(); if (v) { e.target.value = ''; post(v); } }

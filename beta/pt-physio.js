@@ -84,7 +84,7 @@
       var seen = {}, rows = (r.data || []).filter(function (x) { if (seen[x.kind]) return false; seen[x.kind] = 1; return true; });
       var need = window.PP_DOCS ? PP_DOCS.raw(window.ppMyProfile ? window.ppMyProfile() : null).filter(function (d) { return d.on; }) : [];
       var miss = need.filter(function (d) { return !seen[d.key]; });
-      el.innerHTML = '<div style="margin:6px 0 10px"><b>Unterschriebene Dokumente</b>' +
+      el.innerHTML = '<div style="margin:6px 0 10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Unterschriebene Dokumente</b>' + (rows.length ? '<button class="btn btn-primary btn-sm" onclick="ptDocPrint(\'all\')">Alle als PDF</button>' : '') + '</div>' +
         (rows.length ? rows.map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)"><span>✍️ ' + esc(x.title || x.kind) + ' <small>· ' + new Date(x.accepted_at).toLocaleDateString('de-DE') + '</small></span><button class="btn btn-outline btn-sm" onclick="ptDocPrint(' + x.id + ')">Ansehen / Drucken</button></div>'; }).join('') : '<div>Noch nichts unterschrieben.</div>') +
         (miss.length ? '<div style="color:#B45309;margin-top:6px">Offen: ' + miss.map(function (d) { return esc(d.title); }).join(', ') + ' – der Patient wird in der App zum Unterschreiben aufgefordert.</div>' : '') + '</div>';
     });
@@ -102,12 +102,15 @@
   }
   function loadChat() {
     var l = cur.link, c = sb(); if (!l || !c) return;
-    c.from('pt_messages').select('id, from_physio, body, created_at, read_at').eq('link_id', l.id).order('created_at').limit(200).then(function (r) {
-      cur.msgs = r.data || [];
+    c.from('pt_messages').select('id, from_physio, body, created_at, read_at, file_path, file_type, file_name').eq('link_id', l.id).order('created_at').limit(200).then(function (r) {
       var el = document.getElementById('pta-chat'); if (!el) return;
+      if ([].some.call(el.querySelectorAll('video'), function (v) { return !v.paused; })) return;
+      cur.msgs = r.data || [];
       el.innerHTML = cur.msgs.length ? cur.msgs.map(function (m) {
-        return '<div class="pta-b ' + (m.from_physio ? 'me' : 'them') + '">' + linkify(esc(m.body)) + '<small>' + fmt(m.created_at) + '</small></div>';
+        var med = m.file_path && window.PP_MEDIA ? PP_MEDIA.html(m, '⬇ Herunterladen') : '';
+        return '<div class="pta-b ' + (m.from_physio ? 'me' : 'them') + '">' + med + (med && /^(📷|🎬|📎)/.test(m.body) ? '' : linkify(esc(m.body))) + '<small>' + fmt(m.created_at) + '</small></div>';
       }).join('') : '<p class="pta-mu">Noch keine Nachrichten.</p>';
+      if (window.PP_MEDIA) PP_MEDIA.hydrate(c, el);
       el.scrollTop = el.scrollHeight;
       var ids = cur.msgs.filter(function (m) { return !m.from_physio && !m.read_at; }).map(function (m) { return m.id; });
       if (ids.length) c.from('pt_messages').update({ read_at: new Date().toISOString() }).in('id', ids).then(function () { try { if (window.renderStart) renderStart(); } catch (e) {} });
@@ -117,13 +120,19 @@
   window.ptDocPrint = function (id) {
     var w = window.open('', '_blank'); if (!w) return;
     w.document.write('<p style="font-family:sans-serif">Lädt …</p>');
-    sb().from('pt_consents').select('*').eq('id', id).single().then(function (r) {
-      var x = r.data || {};
+    var q = sb().from('pt_consents').select('*');
+    q = id === 'all' ? q.eq('link_id', cur.link.id).order('accepted_at') : q.eq('id', id);
+    q.then(function (r) {
+      var list = r.data || [], nm = (list[0] && list[0].signed_name) || 'Patient';
+      var one = function (x) {
+        return '<section><h1>' + esc(x.title || x.kind) + '</h1><pre>' + esc(x.body || '') + '</pre>' +
+          '<p><b>Unterschrift</b></p>' + (x.signature ? '<img src="' + esc(x.signature) + '" alt="Unterschrift">' : '') +
+          '<p>' + esc(x.signed_name || '') + '<br><small>Elektronisch unterschrieben in der PhysioPro-App am ' + new Date(x.accepted_at).toLocaleString('de-DE') + ' · Version ' + esc(x.version || '') + '<br>' + esc(x.user_agent || '') + '</small></p></section>';
+      };
       w.document.open();
-      w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(x.title || 'Dokument') + '</title><style>body{font-family:Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 20px;color:#111;line-height:1.5}pre{white-space:pre-wrap;font-family:inherit}img{height:110px;border-bottom:1px solid #999}small{color:#555}@media print{button{display:none}}</style></head><body>' +
-        '<button onclick="print()" style="float:right;padding:8px 14px">Drucken / PDF</button><h1>' + esc(x.title || x.kind) + '</h1><pre>' + esc(x.body || '') + '</pre>' +
-        '<p><b>Unterschrift</b></p>' + (x.signature ? '<img src="' + esc(x.signature) + '" alt="Unterschrift">' : '') +
-        '<p>' + esc(x.signed_name || '') + '<br><small>Elektronisch unterschrieben in der PhysioPro-App am ' + new Date(x.accepted_at).toLocaleString('de-DE') + ' · Version ' + esc(x.version || '') + '<br>' + esc(x.user_agent || '') + '</small></p></body></html>');
+      w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc((id === 'all' ? 'Dokumente ' : (list[0] && list[0].title || 'Dokument') + ' ') + nm) + '</title><style>body{font-family:Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 20px;color:#111;line-height:1.5}pre{white-space:pre-wrap;font-family:inherit}img{height:110px;border-bottom:1px solid #999}small{color:#555}section+section{page-break-before:always;margin-top:40px}.bar{position:sticky;top:0;background:#FFF7EE;border:1px solid #F5B971;border-radius:10px;padding:10px 14px;margin-bottom:20px;display:flex;gap:12px;align-items:center;justify-content:space-between}@media print{.bar{display:none}}</style></head><body>' +
+        '<div class="bar"><span>Zum Speichern: <b>„Als PDF speichern“</b> als Drucker wählen.</span><button onclick="print()" style="padding:8px 14px;font-weight:bold">PDF speichern / Drucken</button></div>' +
+        (list.length ? list.map(one).join('') : '<p>Keine Dokumente.</p>') + '</body></html>');
       w.document.close();
     });
   };

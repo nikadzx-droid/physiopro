@@ -34,6 +34,7 @@
       check: '<path d="M5 12l5 5 9-10"/>',
       pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
       x: '<path d="M6 6l12 12M18 6L6 18"/>',
+      clip: '<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7L10 17.4a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/>',
       home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
       chart: '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
       chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',
@@ -74,7 +75,7 @@
     return Promise.all([
       sb.from('pt_plans').select('items, note').eq('link_id', link.id).maybeSingle(),
       sb.from('pt_logs').select('day, item_id, pain').eq('link_id', link.id).gte('day', addDays(-90)).order('day'),
-      sb.from('pt_messages').select('id, from_physio, body, created_at, read_at').eq('link_id', link.id).order('created_at').limit(300),
+      sb.from('pt_messages').select('id, from_physio, body, created_at, read_at, file_path, file_type, file_name').eq('link_id', link.id).order('created_at').limit(300),
       sb.from('pt_appts').select('*').eq('link_id', link.id).gte('datum', today()).order('datum').order('zeit'),
       sb.from('pt_consents').select('id, kind, version, title, body, signed_name, signature, accepted_at').eq('link_id', link.id).order('accepted_at')
     ]).then(function (r) {
@@ -88,7 +89,7 @@
   }
   function loadMsgs() {
     if (!link) return Promise.resolve();
-    return sb.from('pt_messages').select('id, from_physio, body, created_at, read_at').eq('link_id', link.id).order('created_at').limit(300)
+    return sb.from('pt_messages').select('id, from_physio, body, created_at, read_at, file_path, file_type, file_name').eq('link_id', link.id).order('created_at').limit(300)
       .then(function (r) { if (r.data) { var changed = r.data.length !== msgs.length; msgs = r.data; checkCall(); if (changed) { if (view === 'chat') markRead(); render(); } } });
   }
   function checkCall() {
@@ -125,6 +126,24 @@
     logs = logs.filter(function (l) { return !(l.day === d && l.item_id === id); });
     sb.from('pt_logs').delete().eq('link_id', link.id).eq('day', d).eq('item_id', id).then(function () {});
     render();
+  }
+  function sendFile(file) {
+    if (!file || !window.PP_MEDIA) return;
+    if (file.size > PP_MEDIA.MAX && !/^image\//.test(file.type)) { toast(t('tooBig')); return; }
+    var isV = /^video\//.test(file.type), body = isV ? '🎬 ' + t('video') : '📷 ' + t('photo');
+    var tmp = { id: 'tmp' + Date.now(), from_physio: false, body: body, created_at: new Date().toISOString(), uploading: true };
+    msgs.push(tmp); render(); scrollChat();
+    PP_MEDIA.upload(sb, link.id, file).then(function (f) {
+      return sb.from('pt_messages').insert({ link_id: link.id, from_physio: false, body: body, file_path: f.path, file_type: f.type, file_name: f.name }).select('id, file_path, file_type, file_name').single().then(function (r) {
+        if (r.error) throw r.error;
+        tmp.id = r.data.id; tmp.uploading = false; tmp.file_path = r.data.file_path; tmp.file_type = r.data.file_type; tmp.file_name = r.data.file_name;
+        render(); scrollChat();
+        sb.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {});
+      });
+    }).catch(function (e) {
+      msgs = msgs.filter(function (m) { return m !== tmp; }); render();
+      toast(e && e.message === 'too_big' ? t('tooBig') : (e && e.message) || 'Fehler');
+    });
   }
   function sendMsg() {
     var ta = document.getElementById('cmsg'); if (!ta) return;
@@ -612,9 +631,11 @@
     if (!msgs.length) h += '<p class="empty">' + esc(t('chatEmpty')) + '</p>';
     h += msgs.map(function (m) {
       var tm = new Date(m.created_at); var lbl = tm.toLocaleDateString(lang, { day: '2-digit', month: '2-digit' }) + ' ' + ('0' + tm.getHours()).slice(-2) + ':' + ('0' + tm.getMinutes()).slice(-2);
-      return '<div class="bub ' + (m.from_physio ? 'them' : 'me') + '">' + linkify(esc(m.body)) + '<small>' + esc(lbl) + '</small></div>';
+      var med = m.file_path && window.PP_MEDIA ? PP_MEDIA.html(m, '⬇ ' + t('download')) : m.uploading ? '<div class="mu" style="font-weight:800">' + esc(t('sending')) + '</div>' : '';
+      return '<div class="bub ' + (m.from_physio ? 'them' : 'me') + '">' + med + (med && /^(📷|🎬|📎)/.test(m.body) ? '' : linkify(esc(m.body))) + '<small>' + esc(lbl) + '</small></div>';
     }).join('');
     h += '</div></div><div class="compose"><div><label for="cmsg" class="sr">' + esc(t('chatPh')) + '</label><textarea id="cmsg" rows="1" maxlength="2000" placeholder="' + esc(t('chatPh')) + '"></textarea>' +
+      '<label class="attach" aria-label="' + esc(t('attach')) + '" title="' + esc(t('attach')) + '">' + icon('clip', 22) + '<input type="file" accept="image/*,video/*" data-a="file" style="display:none"></label>' +
       '<button data-a="send" aria-label="' + esc(t('send')) + '">' + icon('send', 20) + '</button></div></div>';
     return h;
   }
@@ -646,6 +667,7 @@
   function render() {
     document.documentElement.lang = lang;
     if (booting) return;
+    if (view === 'chat' && user && link && [].some.call(document.querySelectorAll('.ppm video'), function (v) { return !v.paused; })) return;
     if (!user) { app.innerHTML = (role() === 'patient' || authMode === 'reset') ? authView() : roleView(); return; }
     if (!link || view === 'find' || view === 'tprof') {
       if (!link && view !== 'tprof') view = 'find';
@@ -658,11 +680,13 @@
     var body = view === 'progress' ? progressView() : view === 'chat' ? chatView() : view === 'ex' ? exView() : view === 'appts' ? apptsView() : view === 'book' && bk ? bookView() : homeView();
     app.innerHTML = body + navHtml() + overlays();
     var ta = document.getElementById('cmsg'); if (ta && draft) ta.value = draft;
+    if (view === 'chat' && window.PP_MEDIA) PP_MEDIA.hydrate(sb, app);
   }
 
   // ── Ereignisse ──
   app.addEventListener('change', function (e) {
     if (e.target && e.target.getAttribute('data-a') === 'kasse') { setKasse(e.target.value); return; }
+    if (e.target && e.target.getAttribute('data-a') === 'file') { var f = e.target.files && e.target.files[0]; e.target.value = ''; sendFile(f); return; }
     if (e.target && e.target.getAttribute('data-a') === 'lang') {
       lang = e.target.value; try { localStorage.setItem('lp_lang', lang); } catch (x) {}
       if (link) sb.rpc('pt_set_lang', { l: lang }).then(function () {});
