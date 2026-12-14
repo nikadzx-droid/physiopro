@@ -128,3 +128,10 @@ create policy push_subs_own on public.push_subs for all to authenticated
 -- Beim Lesen darf nur "gelesen am" geändert werden, nie der Text
 revoke update on public.pt_messages from authenticated;
 grant update (read_at) on public.pt_messages to authenticated;
+
+-- Rechte für angemeldete Nutzer (die Zugriffsregeln oben bestimmen, welche Zeilen sie sehen)
+grant select, insert, update, delete on public.pt_links, public.pt_plans, public.pt_logs, public.push_subs to authenticated;
+grant select, insert on public.pt_messages to authenticated;
+grant update (read_at) on public.pt_messages to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.pt_is_physio(uuid), public.pt_is_patient(uuid) to authenticated;
