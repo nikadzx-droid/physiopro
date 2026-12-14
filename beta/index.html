@@ -6465,16 +6465,17 @@ function pmTerminToggle(){
 
   // ── Login-Maske ──
   var overlay = document.createElement('div');
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f1f5f9;display:none;align-items:center;justify-content:center;font-family:system-ui,sans-serif;';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#0B2545,#13315C 60%,#1D4E89);display:none;align-items:center;justify-content:center;font-family:Nunito,system-ui,sans-serif;';
   overlay.innerHTML =
-    '<div style="background:#fff;border-radius:14px;padding:28px;width:min(360px,92vw);box-shadow:0 8px 30px rgba(0,0,0,.15);">' +
-    '<h2 style="margin:0 0 4px;font-size:1.2rem;">PhysioPro</h2>' +
-    '<p style="margin:0 0 16px;color:#64748b;font-size:.85rem;">Anmelden, um deine Daten zu synchronisieren.</p>' +
-    '<input id="sy-mail" type="email" autocomplete="username" placeholder="E-Mail" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
-    '<input id="sy-pass" type="password" autocomplete="current-password" placeholder="Passwort" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
+    '<div style="background:#fff;border-radius:22px;padding:30px 26px;width:min(380px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.3);">' +
+    '<div style="font-weight:900;color:#13315C;font-size:1.5rem;">PhysioPro</div><h2 style="margin:6px 0 4px;font-size:1.1rem;color:#0B2545;">Anmelden für Physiotherapeut:innen</h2>' +
+    '<p style="margin:0 0 16px;color:#64748b;font-size:.85rem;">Deine Praxis, Termine und Patienten.</p>' +
+    '<input id="sy-mail" type="email" autocomplete="username" placeholder="E-Mail" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:1rem;">' +
+    '<input id="sy-pass" type="password" autocomplete="current-password" placeholder="Passwort" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:1rem;">' +
     '<div id="sy-msg" style="min-height:18px;font-size:.8rem;color:#b91c1c;margin-bottom:8px;"></div>' +
-    '<button id="sy-login" style="width:100%;padding:10px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">Anmelden</button>' +
+    '<button id="sy-login" style="width:100%;padding:10px;border:0;border-radius:12px;background:#13315C;color:#fff;font-weight:700;cursor:pointer;">Anmelden</button>' +
     '<button id="sy-reg" style="width:100%;margin-top:8px;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;cursor:pointer;">Konto erstellen (nur beim ersten Mal)</button>' +
+    '<a href="/app/" onclick="try{localStorage.setItem(\'pp_role\',\'patient\')}catch(e){}" style="display:block;margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0;text-align:center;color:#13315C;font-weight:800;text-decoration:none;">Du bist Patient:in? → Zur Patienten-App</a>' +
     '</div>';
   document.body.appendChild(overlay);
   function msg(t, ok) { var m = overlay.querySelector('#sy-msg'); m.style.color = ok ? '#15803d' : '#b91c1c'; m.textContent = t || ''; }
