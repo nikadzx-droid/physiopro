@@ -141,3 +141,8 @@ alter table public.buchungen add column if not exists hausbesuch boolean not nul
 alter table public.buchungen add column if not exists adresse text;
 alter table public.pt_appts add column if not exists paid boolean not null default false;
 alter table public.pt_appts add column if not exists price numeric;
+
+-- Serverfunktionen (Service-Rolle) brauchen vollen Zugriff auf die neuen Tabellen
+grant all on public.therapists, public.app_admins, public.pt_consents, public.pt_links, public.pt_plans, public.pt_logs, public.pt_messages, public.pt_appts, public.push_subs to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant select on public.app_admins to authenticated;
