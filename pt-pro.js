@@ -1,4 +1,4 @@
-// PhysioPro – Plattform-Teil für Physios: Registrierung/Profil, Online-Zahlungen, Freigaben (Admin), App-Patienten, Abmelden
+// PhysioPro – Plattform-Teil für Physios: Registrierung/Profil, Patienten-Dokumente, Freigaben (Admin), App-Patienten, Abmelden
 (function () {
   'use strict';
   function sb() { return window.PhysioSB || null; }
@@ -70,7 +70,7 @@
     var box = document.createElement('div'); box.id = 'pp-menu';
     box.innerHTML =
       '<button class="dropdown-item" onclick="ppWizard();closeDropdown()">' + ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>') + 'Mein Profil (für Patienten)</button>' +
-      '<button class="dropdown-item" onclick="ppPayments();closeDropdown()">' + ic('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>') + 'Online-Zahlungen (Stripe)</button>' +
+      '<button class="dropdown-item" onclick="ppDocs();closeDropdown()">' + ic('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>') + 'Patienten-Dokumente (Unterschrift)</button>' +
       (isAdmin ? '<button class="dropdown-item" onclick="ppAdmin();closeDropdown()">' + ic('<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>') + 'Freigaben neuer Physios</button>' : '');
     set.insertBefore(box, set.firstChild);
     if (bottom) bottom.innerHTML = '<div class="dropdown-divider"></div><button class="dropdown-item" onclick="ppLogout();closeDropdown()" style="color:#B42318;font-weight:800">' + ic('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>') + 'Abmelden</button>';
@@ -318,6 +318,43 @@
     sb().functions.invoke('plattform', { body: { action: 'stripe_onboard', return_url: location.origin + location.pathname } }).then(function (r) {
       if (r.data && r.data.url) location.href = r.data.url;
       else { b.disabled = false; b.textContent = 'Mit Stripe verbinden'; document.getElementById('w-err').textContent = (r.data && r.data.error) || 'Fehler'; }
+    });
+  };
+
+  // ── Patienten-Dokumente (Patient unterschreibt mit dem Finger in der App) ──
+  var DOCS = null;
+  window.ppDocs = function () {
+    if (!prof) { alert('Bitte zuerst dein Profil anlegen (Mein Profil).'); ppWizard(); return; }
+    if (!window.PP_DOCS) { alert('Bitte Seite neu laden.'); return; }
+    DOCS = PP_DOCS.raw(prof).map(function (d) { return { key: d.key, title: d.title, body: d.body, on: d.on }; });
+    drawDocs();
+  };
+  function drawDocs(msg) {
+    var o = ov();
+    o.innerHTML = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWClose()">Schließen</button></div>' +
+      '<h2>Patienten-Dokumente</h2><p class="sub">Diese Dokumente unterschreibt jeder Patient in der App <b>mit dem Finger</b>, bevor er den ersten Termin bucht. Die App führt ihn Schritt für Schritt durch. Unterschriebene Dokumente findest du in der Akte des Patienten unter „Patienten-App“.</p>' +
+      '<p class="sub" style="background:#FFF7EE;border-radius:12px;padding:10px 12px">Platzhalter: <b>{PHYSIO}</b> = dein Name, <b>{PATIENT}</b> = Name des Patienten, <b>{DATUM}</b> = heutiges Datum. Die Vorlagen sind ein Entwurf – bitte rechtlich prüfen lassen. Wenn du einen Text änderst, unterschreiben Patienten die neue Fassung beim nächsten Öffnen der App erneut.</p>' +
+      DOCS.map(function (d, i) {
+        return '<div class="pp-card" style="display:block;margin-top:14px">' +
+          '<label class="ppw-tog" style="margin:0 0 10px"><span><b>' + esc(d.title) + '</b><br><small style="font-weight:600">Patienten unterschreiben dieses Dokument</small></span><input type="checkbox" onchange="ppDocSet(' + i + ',\'on\',this.checked)"' + (d.on ? ' checked' : '') + '></label>' +
+          '<label class="f">Titel</label><input type="text" value="' + esc(d.title) + '" oninput="ppDocSet(' + i + ',\'title\',this.value)">' +
+          '<label class="f">Text</label><textarea rows="10" style="width:100%;font:inherit;line-height:1.45;margin-bottom:10px" oninput="ppDocSet(' + i + ',\'body\',this.value)">' + esc(d.body) + '</textarea>' +
+          '<button class="btn btn-outline btn-sm" onclick="ppDocReset(' + i + ')">Auf Vorlage zurücksetzen</button></div>';
+      }).join('') +
+      '<div class="ppw-nav" style="margin-top:18px"><button class="btn btn-primary" style="min-height:52px;padding:0 28px" onclick="ppDocsSave(this)">Speichern</button></div><div class="ppw-err" id="d-err">' + esc(msg || '') + '</div></div>';
+    o.classList.add('show');
+  }
+  window.ppMyProfile = function () { return prof; };
+  window.ppDocSet = function (i, k, v) { if (DOCS && DOCS[i]) DOCS[i][k] = v; };
+  window.ppDocReset = function (i) {
+    var def = PP_DOCS.defaults().filter(function (x) { return x.key === DOCS[i].key; })[0];
+    if (def && confirm('Text auf die Vorlage zurücksetzen?')) { DOCS[i].title = def.title; DOCS[i].body = def.body; drawDocs(); }
+  };
+  window.ppDocsSave = function (b) {
+    b.disabled = true; b.textContent = 'Speichert …';
+    sb().from('therapists').update({ docs: DOCS, updated_at: new Date().toISOString() }).eq('id', me.id).then(function (r) {
+      if (r.error) { b.disabled = false; b.textContent = 'Speichern'; var e = document.getElementById('d-err'); if (e) e.textContent = 'Speichern fehlgeschlagen: ' + r.error.message; return; }
+      prof.docs = DOCS; b.textContent = '✓ Gespeichert'; setTimeout(function () { ppWClose(); }, 700);
     });
   };
 

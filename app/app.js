@@ -7,7 +7,7 @@
   var LANGS = ['de', 'en', 'es', 'uk', 'ru', 'tr', 'pl'];
 
   var app = document.getElementById('app');
-  var signKasse = '', sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
+  var signed = [], sgs = null, signKasse = '', sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
   var VIDEO_BASE = 'https://meet.ffmuc.net/';
   var bk = null, incoming = null, seenCall = {};
   var links = [], tinfo = {}, disc = { q: '', all: null, list: null, geo: null, busy: false, msg: '' }, tprof = null, consent = null;
@@ -32,6 +32,8 @@
   function icon(name, size) {
     var s = size || 24, p = {
       check: '<path d="M5 12l5 5 9-10"/>',
+      pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+      x: '<path d="M6 6l12 12M18 6L6 18"/>',
       home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
       chart: '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
       chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',
@@ -73,8 +75,10 @@
       sb.from('pt_plans').select('items, note').eq('link_id', link.id).maybeSingle(),
       sb.from('pt_logs').select('day, item_id, pain').eq('link_id', link.id).gte('day', addDays(-90)).order('day'),
       sb.from('pt_messages').select('id, from_physio, body, created_at, read_at').eq('link_id', link.id).order('created_at').limit(300),
-      sb.from('pt_appts').select('*').eq('link_id', link.id).gte('datum', today()).order('datum').order('zeit')
+      sb.from('pt_appts').select('*').eq('link_id', link.id).gte('datum', today()).order('datum').order('zeit'),
+      sb.from('pt_consents').select('id, kind, version, title, body, signed_name, signature, accepted_at').eq('link_id', link.id).order('accepted_at')
     ]).then(function (r) {
+      signed = (r[4] && r[4].data) || [];
       appts = (r[3] && r[3].data) || [];
       items = (r[0].data && Array.isArray(r[0].data.items)) ? r[0].data.items : [];
       note = (r[0].data && r[0].data.note) || '';
@@ -227,7 +231,6 @@
             if (!video && (!tiH || tiH.home_visits !== false)) h += '<label style="display:flex;gap:10px;align-items:center;font-weight:800;min-height:44px"><input type="checkbox" id="bhaus"' + (bk.haus ? ' checked' : '') + ' data-a="bhaus" style="width:22px;height:22px;accent-color:var(--g)">' + esc(t('homeVisit')) + '</label>' +
               (bk.haus ? '<label class="field">' + esc(t('address')) + '<input id="badr" value="' + esc(bk.adr || '') + '" placeholder="Musterstr. 1, 47798 Krefeld"></label>' : '');
             h += '<label class="field">' + esc(t('note')) + '<input id="bnote" maxlength="300" value="' + esc(bk.note || '') + '"></label>' +
-              (bk.pay && ((bk.services || []).filter(function (x) { return x.name === bk.art; })[0] || {}).price ? '<p class="mu" style="font-weight:700">' + esc(t('payNote')) + '</p>' : '') +
               '<div class="msg">' + esc(bk.err || '') + '</div><button class="btn" data-a="bconfirm"' + (bk.busy ? ' disabled' : '') + '>' + icon('check', 22) + esc(t('confirmBook')) + '</button>';
           }
         }
@@ -242,6 +245,7 @@
     });
   }
   function openBooking() {
+    if (pendingDocs().length) { openSign(function () { openBooking(); }); return; }
     bk = { arten: null, art: null, slots: null, day: null, time: null, haus: false, adr: '', note: '', err: '', busy: false };
     view = 'book'; render(); window.scrollTo(0, 0);
     sb.functions.invoke('buchung', { body: { action: 'slots', link_id: link.id } }).then(function (r) { bk.arten = (r.data && r.data.arten) || {}; bk.services = (r.data && r.data.services) || []; bk.pay = !!(r.data && r.data.pays_online); render(); });
@@ -255,7 +259,7 @@
       var getJ = ctx && ctx.json ? ctx.json().catch(function () { return null; }) : Promise.resolve(r.data);
       return getJ.then(function (j) {
         j = j || r.data || {};
-        if (j.error === 'consent_required') { bk.busy = false; consent = { err: '' }; render(); return; }
+        if (j.error === 'consent_required') { bk.busy = false; if (pendingDocs().length) { render(); openSign(function () { confirmBooking(); }); } else { consent = { err: '' }; render(); } return; }
         if (r.error || !j.ok) { bk.busy = false; bk.err = j.error || t('bookErr'); render(); return; }
         if (j.checkout_url) { location.href = j.checkout_url; return; }
         return sb.from('pt_appts').select('*').eq('link_id', link.id).gte('datum', today()).order('datum').order('zeit').then(function (q) {
@@ -447,6 +451,83 @@
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#E1E6EE" stroke-width="10"/>' +
       '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + (pct >= 100 ? '#F28C28' : '#2B5FB4') + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - Math.min(pct, 100) / 100)) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')" style="transition:stroke-dashoffset .6s"/></svg>';
   }
+  // ── Dokumente mit dem Finger unterschreiben ──
+  function pname() { return (user && user.user_metadata && user.user_metadata.name) || (link && link.patient_name) || ''; }
+  function physioDocs() { return window.PP_DOCS && link ? PP_DOCS.forTherapist(tinfo[link.physio_id] || {}, { patient: pname() }) : []; }
+  function pendingDocs() { return physioDocs().filter(function (d) { return !signed.some(function (x) { return x.kind === d.key && x.version === d.v; }); }); }
+  function sgEl() { var el = document.getElementById('sigov'); if (!el) { el = document.createElement('div'); el.id = 'sigov'; document.body.appendChild(el); } document.body.style.overflow = 'hidden'; return el; }
+  function sgClose() { var el = document.getElementById('sigov'); if (el) el.remove(); document.body.style.overflow = ''; sgs = null; }
+  function openSign(after) {
+    var docs = pendingDocs(); if (!docs.length) { if (after) after(); return; }
+    sgs = { docs: docs, i: 0, after: after, done: [] }; sgDraw();
+  }
+  function sgDraw() {
+    var d = sgs.docs[sgs.i], n = sgs.docs.length, el = sgEl();
+    el.innerHTML = '<div class="sg"><div class="sg-top"><button class="sg-x" data-sg="x" aria-label="' + esc(t('close')) + '">' + icon('x', 22) + '</button><div class="sg-prog"><i style="width:' + Math.round((sgs.i) / n * 100) + '%"></i></div><b>' + (sgs.i + 1) + '/' + n + '</b></div>' +
+      '<div class="sg-in">' + (sgs.i === 0 ? '<div class="sg-intro">' + icon('pen', 22) + '<span>' + esc(t('docIntro').replace('{n}', n)) + '</span></div>' : '') +
+      '<p class="sg-step"><span>1</span>' + esc(t('docStep1')) + '</p><h2>' + esc(d.title) + '</h2>' + (lang !== 'de' ? '<p class="mu" style="font-weight:700;margin:0 0 8px">' + esc(t('docLang')) + '</p>' : '') +
+      '<div class="sg-doc">' + esc(d.body) + '</div>' +
+      '<p class="sg-step"><span>2</span>' + esc(t('docStep2')) + '</p>' +
+      '<div class="sg-padw"><canvas id="sg-pad"></canvas><span class="sg-hint" id="sg-hint">' + icon('pen', 18) + ' ' + esc(t('docSignHere')) + '</span><span class="sg-line"></span><button type="button" class="sg-clr" data-sg="clr">' + esc(t('docClear')) + '</button></div>' +
+      '<label class="field">' + esc(t('docName')) + '<input id="sg-nm" value="' + esc(pname()) + '" autocomplete="name"></label>' +
+      '<label class="sg-ok"><input type="checkbox" id="sg-ok"><span>' + esc(t('docAgree')) + '</span></label>' +
+      '<div class="msg" id="sg-msg"></div><button class="btn" data-sg="go">' + esc(sgs.i + 1 < n ? t('docNext') : t('docFinish')) + '</button></div></div>';
+    el.scrollTop = 0; var sc = el.querySelector('.sg'); if (sc) sc.scrollTop = 0;
+    sgPad();
+  }
+  var sgInk = false;
+  function sgPad() {
+    var c = document.getElementById('sg-pad'); if (!c) return;
+    var r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+    var g = c.getContext('2d'); g.scale(dpr, dpr); g.lineWidth = 2.6; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#0B2545';
+    sgInk = false; var down = false, lx = 0, ly = 0;
+    function pos(e) { var b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }
+    c.addEventListener('pointerdown', function (e) { e.preventDefault(); down = true; try { c.setPointerCapture(e.pointerId); } catch (x) {} var p = pos(e); lx = p[0]; ly = p[1]; g.beginPath(); g.arc(lx, ly, 1.2, 0, 7); g.fillStyle = '#0B2545'; g.fill(); if (!sgInk) { sgInk = true; var h = document.getElementById('sg-hint'); if (h) h.style.display = 'none'; } });
+    c.addEventListener('pointermove', function (e) { if (!down) return; e.preventDefault(); var p = pos(e); g.beginPath(); g.moveTo(lx, ly); g.lineTo(p[0], p[1]); g.stroke(); lx = p[0]; ly = p[1]; });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { c.addEventListener(ev, function () { down = false; }); });
+  }
+  function sgMsg(m) { var x = document.getElementById('sg-msg'); if (x) x.textContent = m || ''; }
+  function sgSubmit(btn) {
+    var d = sgs.docs[sgs.i], nm = ((document.getElementById('sg-nm') || {}).value || '').trim(), ok = (document.getElementById('sg-ok') || {}).checked;
+    if (!sgInk) return sgMsg(t('docNeedSig'));
+    if (nm.length < 3) return sgMsg(t('docNeedName'));
+    if (!ok) return sgMsg(t('docNeedOk'));
+    var c = document.getElementById('sg-pad'), out = document.createElement('canvas'), k = Math.min(1, 600 / c.width);
+    out.width = Math.round(c.width * k); out.height = Math.round(c.height * k);
+    var g = out.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, out.width, out.height); g.drawImage(c, 0, 0, out.width, out.height);
+    var png = out.toDataURL('image/png');
+    btn.disabled = true; btn.textContent = '…';
+    var row = { link_id: link.id, kind: d.key, version: d.v, title: d.title, body: d.body, signed_name: nm, signature: png, user_agent: navigator.userAgent.slice(0, 200) };
+    sb.from('pt_consents').insert(row).select('id, kind, version, title, body, signed_name, signature, accepted_at').single().then(function (r) {
+      if (r.error) { btn.disabled = false; btn.textContent = t('docNext'); return sgMsg(r.error.message); }
+      var row2 = r.data || row; if (!row2.accepted_at) row2.accepted_at = new Date().toISOString();
+      signed.push(row2); sgs.done.push(d.title);
+      if (sgs.i + 1 < sgs.docs.length) { sgs.i++; sgDraw(); return; }
+      sb.from('pt_messages').insert({ link_id: link.id, from_physio: false, body: '✍️ ' + t('docSignedMsg') + ': ' + sgs.done.join(', ') }).select('id').single().then(function (m) { if (m.data) sb.functions.invoke('push', { body: { message_id: m.data.id } }).catch(function () {}); });
+      var el = sgEl(), after = sgs.after;
+      el.innerHTML = '<div class="sg"><div class="sg-in sg-fin"><div class="big">' + icon('check', 46) + '</div><h2>' + esc(t('docDoneT')) + '</h2><p class="mu">' + esc(t('docDoneSub')) + '</p><button class="btn" data-sg="fin">' + esc(t('cont')) + '</button></div></div>';
+      sgs = { after: after, fin: true };
+    });
+  }
+  function sgShowSigned() {
+    var el = sgEl();
+    el.innerHTML = '<div class="sg"><div class="sg-top"><button class="sg-x" data-sg="x" aria-label="' + esc(t('close')) + '">' + icon('x', 22) + '</button><b style="flex:1">' + esc(t('myDocs')) + '</b></div><div class="sg-in">' +
+      (signed.length ? signed.map(function (x) {
+        return '<details class="sg-sd"><summary><b>' + esc(x.title || x.kind) + '</b><small>' + esc(t('signedOn')) + ' ' + new Date(x.accepted_at).toLocaleDateString('de-DE') + '</small></summary>' +
+          (x.body ? '<div class="sg-doc">' + esc(x.body) + '</div>' : '') + (x.signature ? '<img src="' + esc(x.signature) + '" alt="" class="sg-img">' : '') + '<p class="mu">' + esc(x.signed_name) + ' · ' + new Date(x.accepted_at).toLocaleString('de-DE') + '</p></details>';
+      }).join('') : '<p class="mu">—</p>') + '</div></div>';
+    sgs = { view: true };
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#sigov [data-sg]'); if (!b) return;
+    var a = b.getAttribute('data-sg');
+    if (a === 'x') { sgClose(); render(); }
+    else if (a === 'clr') { var c = document.getElementById('sg-pad'); if (c) { c.getContext('2d').clearRect(0, 0, c.width * 4, c.height * 4); sgInk = false; var h = document.getElementById('sg-hint'); if (h) h.style.display = ''; } }
+    else if (a === 'go') sgSubmit(b);
+    else if (a === 'fin') { var af = sgs && sgs.after; sgClose(); render(); if (af) af(); }
+  });
+
   function homeView() {
     var n = items.filter(function (x) { return doneToday(x.id); }).length, s = streak(), xp = xpTotal(), lv = levelOf(xp);
     var pct = items.length ? Math.round(n / items.length * 100) : 0, ti = tinfo[link.physio_id] || {};
@@ -460,6 +541,8 @@
       '<div class="stats3"><span class="st3" style="color:#C2410C">' + icon('flame', 22) + '<b>' + s + '</b></span><span class="st3" style="color:#B45309">' + icon('bolt', 22) + '<b>' + xp + '</b><small>' + esc(t('xpT')) + '</small></span>' +
       '<span class="st3" style="color:var(--g)">' + icon('shield', 22) + '<b>' + lv + '</b><small>' + esc(t('levelT')) + '</small></span></div>';
     if (!items.length) return h + '<div class="card empty">' + icon('dumb', 36) + '<p style="margin-top:10px">' + esc(t('emptyPlan')) + '</p></div></div>';
+    var pd = pendingDocs();
+    if (pd.length) h += '<button class="card sgcard" data-a="signdocs"><span class="sgic">' + icon('pen', 26) + '</span><span style="flex:1;text-align:left"><b>' + esc(t('docsT').replace('{n}', pd.length)) + '</b><small>' + esc(t('docsSub')) + '</small></span><span class="sgbtn">' + esc(t('docGo')) + '</span></button>';
     h += '<div class="card goal"><div class="ringw">' + ring(pct, 92) + '<b>' + n + '/' + items.length + '</b></div><div style="flex:1;min-width:0"><h2>' + esc(pct >= 100 ? t('goalDone') : t('dailyGoal')) + '</h2>' +
       '<div class="lvbar"><i style="width:' + (xp % 100) + '%"></i></div><div class="mu" style="font-size:.78rem;font-weight:800">' + esc(t('levelT')) + ' ' + lv + ' · ' + (xp % 100) + '/100 ' + esc(t('xpT')) + '</div>' +
       '<div class="wkrow">' + wk + '</div><div class="mu" style="font-size:.78rem;font-weight:800">' + esc(t('weekGoal')) + ' · ' + Math.min(wkDone, 5) + '/5</div></div></div>';
@@ -554,7 +637,7 @@
     if (sheet) {
       h += '<div class="ov" data-a="closesheet"><div class="sheet" data-stop="1"><h2>' + esc(t('settings')) + '</h2>' +
         (links.length > 1 ? links.map(function (l) { var ti = tinfo[l.physio_id] || {}; return '<button class="btn ghost" style="justify-content:flex-start;gap:12px' + (link && l.id === link.id ? ';border-color:var(--g)' : '') + '" data-a="swlink" data-id="' + esc(l.id) + '">' + avatar(ti, 32) + esc(ti.name || 'Physio') + '</button>'; }).join('') : '') +
-        '<button class="btn ghost" data-a="gofind">' + icon('search', 20) + esc(t('findPhysio')) + '</button>' + kasseSelect('ksel') + langSelect('lsel2') +
+        '<button class="btn ghost" data-a="gofind">' + icon('search', 20) + esc(t('findPhysio')) + '</button>' + (signed.length ? '<button class="btn ghost" data-a="mydocs">' + icon('pen', 20) + esc(t('myDocs')) + '</button>' : '') + kasseSelect('ksel') + langSelect('lsel2') +
         '<button class="btn" data-a="push">' + esc(t('notif')) + '</button><div id="pmsg" class="msg"></div>' +
         '<button class="btn ghost" data-a="logout">' + esc(t('logout')) + '</button><button class="btn link" data-a="closesheet">' + esc(t('close')) + '</button></div></div>';
     }
@@ -603,6 +686,8 @@
     else if (a === 'video') startVideo();
     else if (a === 'acceptcall' || a === 'declinecall') { incoming = null; setTimeout(render, 50); }
     else if (a === 'book') openBooking();
+    else if (a === 'signdocs') openSign(function () { render(); });
+    else if (a === 'mydocs') { sheet = false; render(); sgShowSigned(); }
     else if (a === 'bart') { bk.art = Object.keys(bk.arten)[parseInt(el.getAttribute('data-n'), 10)]; bk.haus = false; loadSlots(); }
     else if (a === 'bday') { bk.day = el.getAttribute('data-d'); bk.time = null; render(); }
     else if (a === 'btime') { bk.time = el.getAttribute('data-z'); render(); }

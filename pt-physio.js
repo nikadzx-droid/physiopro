@@ -71,7 +71,7 @@
         '<div class="pta-row"><a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Hallo ' + (p.vorname || '') + ', hier ist deine Übungs-App: ' + APP_URL + ' – bitte mit dieser E-Mail registrieren: ' + l.email) + '">Per WhatsApp senden</a>' +
         '<button class="btn btn-outline btn-sm" onclick="ptCopy()">Link kopieren</button></div>';
     }
-    h += '<div id="pta-stats" class="pta-mu"></div>' +
+    h += '<div id="pta-stats" class="pta-mu"></div><div id="pta-docs" class="pta-mu"></div>' +
       '<textarea id="pta-note" rows="2" placeholder="Hinweis für den Patienten (optional)"></textarea>' +
       '<div class="pta-row"><button class="btn btn-primary btn-sm" onclick="ptPicker()">Übungen auswählen</button><button class="btn btn-outline btn-sm" onclick="ptSend()">Erneut senden</button><span id="pta-msg" class="pta-mu"></span></div>' +
       '<div class="pta-chat" id="pta-chat"></div>' +
@@ -79,6 +79,15 @@
       '<button class="pta-link" onclick="ptStop()">Zugang beenden</button>';
     box(h);
     var c = sb();
+    c.from('pt_consents').select('id, kind, title, signed_name, accepted_at').eq('link_id', l.id).order('accepted_at', { ascending: false }).then(function (r) {
+      var el = document.getElementById('pta-docs'); if (!el) return;
+      var seen = {}, rows = (r.data || []).filter(function (x) { if (seen[x.kind]) return false; seen[x.kind] = 1; return true; });
+      var need = window.PP_DOCS ? PP_DOCS.raw(window.ppMyProfile ? window.ppMyProfile() : null).filter(function (d) { return d.on; }) : [];
+      var miss = need.filter(function (d) { return !seen[d.key]; });
+      el.innerHTML = '<div style="margin:6px 0 10px"><b>Unterschriebene Dokumente</b>' +
+        (rows.length ? rows.map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)"><span>✍️ ' + esc(x.title || x.kind) + ' <small>· ' + new Date(x.accepted_at).toLocaleDateString('de-DE') + '</small></span><button class="btn btn-outline btn-sm" onclick="ptDocPrint(' + x.id + ')">Ansehen / Drucken</button></div>'; }).join('') : '<div>Noch nichts unterschrieben.</div>') +
+        (miss.length ? '<div style="color:#B45309;margin-top:6px">Offen: ' + miss.map(function (d) { return esc(d.title); }).join(', ') + ' – der Patient wird in der App zum Unterschreiben aufgefordert.</div>' : '') + '</div>';
+    });
     c.from('pt_plans').select('items, note, updated_at').eq('link_id', l.id).maybeSingle().then(function (r) {
       var n = document.getElementById('pta-note'); if (n && r.data && r.data.note) n.value = r.data.note;
       var cnt = r.data && r.data.items ? r.data.items.length : 0;
@@ -105,6 +114,19 @@
     });
   }
   function say(t) { var m = document.getElementById('pta-msg'); if (m) m.textContent = t; }
+  window.ptDocPrint = function (id) {
+    var w = window.open('', '_blank'); if (!w) return;
+    w.document.write('<p style="font-family:sans-serif">Lädt …</p>');
+    sb().from('pt_consents').select('*').eq('id', id).single().then(function (r) {
+      var x = r.data || {};
+      w.document.open();
+      w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(x.title || 'Dokument') + '</title><style>body{font-family:Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 20px;color:#111;line-height:1.5}pre{white-space:pre-wrap;font-family:inherit}img{height:110px;border-bottom:1px solid #999}small{color:#555}@media print{button{display:none}}</style></head><body>' +
+        '<button onclick="print()" style="float:right;padding:8px 14px">Drucken / PDF</button><h1>' + esc(x.title || x.kind) + '</h1><pre>' + esc(x.body || '') + '</pre>' +
+        '<p><b>Unterschrift</b></p>' + (x.signature ? '<img src="' + esc(x.signature) + '" alt="Unterschrift">' : '') +
+        '<p>' + esc(x.signed_name || '') + '<br><small>Elektronisch unterschrieben in der PhysioPro-App am ' + new Date(x.accepted_at).toLocaleString('de-DE') + ' · Version ' + esc(x.version || '') + '<br>' + esc(x.user_agent || '') + '</small></p></body></html>');
+      w.document.close();
+    });
+  };
   window.ptInvite = function () {
     var p = patienten[cur.idx], c = sb(); var em = (document.getElementById('pta-mail').value || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { say('Bitte eine gültige E-Mail eingeben.'); return; }
