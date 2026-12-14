@@ -196,8 +196,8 @@
       (x.desc ? '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('how')) + '</h2><p class="desc">' + esc(x.desc) + '</p></div>' : '') +
       '<div style="display:flex;flex-direction:column;gap:8px"><h2>' + esc(t('painQ')) + ' <span class="mu">(0–10)</span></h2><div class="pain">';
     for (var i = 0; i <= 10; i++) {
-      var sel = pain === i, base = i <= 3 ? '#E3F4EC' : i <= 6 ? '#FFE8D1' : '#FBE0DD', strong = i <= 3 ? '#157A52' : i <= 6 ? '#B45309' : '#B42318';
-      h += '<button data-a="pain" data-n="' + i + '" aria-pressed="' + sel + '" style="background:' + (sel ? strong : base) + ';color:' + (sel ? '#fff' : '#10231C') + '">' + i + '</button>';
+      var sel = pain === i, base = i <= 3 ? '#E6ECF5' : i <= 6 ? '#FFE8D1' : '#FBE0DD', strong = i <= 3 ? '#1D3A6B' : i <= 6 ? '#B45309' : '#B42318';
+      h += '<button data-a="pain" data-n="' + i + '" aria-pressed="' + sel + '" style="background:' + (sel ? strong : base) + ';color:' + (sel ? '#fff' : '#0F1B2D') + '">' + i + '</button>';
     }
     h += '</div></div>' + (on
       ? '<button class="btn ghost" data-a="undo" data-id="' + esc(x.id) + '">' + esc(t('undo')) + '</button>'
@@ -219,18 +219,18 @@
     var hasPain = weeks.some(function (v) { return v != null; });
     var bars = hasPain ? '<div class="bars">' + weeks.map(function (v, i) {
       if (v == null) return '<div><span>&nbsp;</span><em style="height:4px;background:var(--bd)"></em>' + esc(t('week')) + (i + 1) + '</div>';
-      var c = v >= 6 ? '#F28C28' : v >= 4 ? '#F5B971' : '#1F9D6B';
+      var c = v >= 6 ? '#F28C28' : v >= 4 ? '#F5B971' : '#2B5FB4';
       return '<div><span>' + v + '</span><em style="height:' + Math.max(6, v * 9) + 'px;background:' + c + '"></em>' + esc(t('week')) + (i + 1) + '</div>';
     }).join('') + '</div>' : '<p class="mu" style="font-weight:700">' + esc(t('noPain')) + '</p>';
     var total = logs.length;
     var bd = [[total >= 1, 'b1'], [s >= 3, 'b2'], [s >= 7, 'b3'], [total >= 50, 'b4']];
     return '<div class="wrap"><h1>' + esc(t('progress')) + '</h1>' +
-      '<div class="streak"><div class="top"><div class="av" style="background:#F28C28;color:#10231C">' + icon('flame', 24) + '</div><div><div style="font-size:1.4rem;font-weight:900">' + s + ' ' + esc(t('streak')) + '</div><div style="color:#B9CCC3;font-size:.88rem">' + esc(t('streakSub')) + '</div></div></div>' +
+      '<div class="streak"><div class="top"><div class="av" style="background:#F28C28;color:#0F1B2D">' + icon('flame', 24) + '</div><div><div style="font-size:1.4rem;font-weight:900">' + s + ' ' + esc(t('streak')) + '</div><div style="color:#B7C3D6;font-size:.88rem">' + esc(t('streakSub')) + '</div></div></div>' +
       '<div class="week">' + week + '</div></div>' +
       '<div class="stats"><div class="card"><b>' + active + '/14</b><span>' + esc(t('activeDays')) + '</span></div><div class="card"><b>' + total + '</b><span>' + esc(t('exDone')) + '</span></div></div>' +
       '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>' + esc(t('painTrend')) + '</h2>' + bars + '</div>' +
       '<h2>' + esc(t('badges')) + '</h2><div class="badges">' + bd.map(function (b) {
-        return '<div class="' + (b[0] ? '' : 'off') + '"><i style="background:' + (b[0] ? '#FFE8D1' : '#E1E8E4') + ';color:' + (b[0] ? '#8A4A0B' : '#5B6B64') + '">' + icon('medal', 22) + '</i>' + esc(t(b[1])) + '</div>';
+        return '<div class="' + (b[0] ? '' : 'off') + '"><i style="background:' + (b[0] ? '#FFE8D1' : '#E1E6EE') + ';color:' + (b[0] ? '#8A4A0B' : '#5B6676') + '">' + icon('medal', 22) + '</i>' + esc(t(b[1])) + '</div>';
       }).join('') + '</div></div>';
   }
   function chatView() {
@@ -247,7 +247,7 @@
   function overlays() {
     var h = '';
     if (celebrate) {
-      var conf = ''; var cols = ['#1F9D6B', '#F28C28', '#7FE0B4', '#F5B971', '#157A52'];
+      var conf = ''; var cols = ['#2B5FB4', '#F28C28', '#A9C4F5', '#F5B971', '#1D3A6B'];
       for (var i = 0; i < 24; i++) conf += '<span class="conf" style="left:' + (4 + i * 4) + '%;background:' + cols[i % 5] + ';animation-delay:' + (i % 6) * 0.08 + 's"></span>';
       var high = celebrate.pain != null && celebrate.pain >= 7;
       h += '<div class="ov"><div class="cel">' + conf + '<div class="big" style="color:#fff">' + icon('check', 54) + '</div><h2>' + esc(t('great')) + '</h2>' +
