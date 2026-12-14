@@ -110,14 +110,15 @@
     var out = dd.querySelectorAll('#dd-bottom .dropdown-item');
     out.forEach(function (b) { foot.appendChild(clone(b)); });
   }
-  function hubOpen() { build(); hub.classList.add('show'); document.body.classList.add('pph-on'); }
+  var animT;
+  function hubOpen() { build(); hub.classList.add('show', 'anim'); document.body.classList.add('pph-on'); clearTimeout(animT); animT = setTimeout(function () { hub.classList.remove('anim'); }, 250); }
   function hubClose() { hub.classList.remove('show'); document.body.classList.remove('pph-on'); }
   window.ppHubOpen = hubOpen; window.ppHubClose = hubClose;
   hub.addEventListener('click', function (e) {
     e.stopPropagation();
     if (e.target === hub || e.target.closest('.pph-x')) { hubClose(); return; }
     var gt = e.target.closest('.pph-gt'); if (gt) { showGroup(parseInt(gt.getAttribute('data-g'), 10)); return; }
-    if (e.target.closest('.pph-back')) { build(); hub.scrollTop = 0; return; }
+    if (e.target.closest('.pph-back')) { hub.classList.remove('anim'); build(); hub.scrollTop = 0; return; }
     if (e.target.closest('.pph-it,.pph-tile')) setTimeout(hubClose, 0);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && hub.classList.contains('show')) hubClose(); });
@@ -136,7 +137,8 @@
     '.pph-gear:hover,.pph-av:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary,#13315C) 18%,transparent)}',
     '#pph{position:fixed;inset:0;z-index:9500;background:rgba(11,37,69,.45);display:none;align-items:flex-start;justify-content:center;padding:60px 18px 24px;overflow:auto}',
     '#pph.show{display:flex}body.pph-on{overflow:hidden}',
-    '.pph-in{width:min(1040px,100%);background:var(--bg,#F3F6FB);border-radius:22px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:pphIn .16s ease}',
+    '.pph-in{width:min(1040px,100%);background:var(--bg,#F3F6FB);border-radius:22px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.3)}',
+    '#pph.anim .pph-in{animation:pphIn .16s ease}',
     '@keyframes pphIn{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}',
     '.pph-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.pph-hd h2{margin:0;font-size:1.25rem}',
     '.pph-x{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--white);cursor:pointer;font-size:1rem;color:var(--text)}',
