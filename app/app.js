@@ -7,7 +7,7 @@
   var LANGS = ['de', 'en', 'es', 'uk', 'ru', 'tr', 'pl'];
 
   var app = document.getElementById('app');
-  var lastView = null, signed = [], sgs = null, signKasse = '', sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
+  var ratings = {}, reviews = {}, lastView = null, signed = [], sgs = null, signKasse = '', sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
   var VIDEO_BASE = 'https://meet.ffmuc.net/';
   var bk = null, incoming = null, seenCall = {};
   var links = [], tinfo = {}, disc = { q: '', all: null, list: null, geo: null, busy: false, msg: '' }, tprof = null, consent = null;
@@ -126,6 +126,65 @@
     logs = logs.filter(function (l) { return !(l.day === d && l.item_id === id); });
     sb.from('pt_logs').delete().eq('link_id', link.id).eq('day', d).eq('item_id', id).then(function () {});
     render();
+  }
+  // ── Therapie beenden → Bewertung → neue Physio ──
+  var END_DE = { r1: 'Ziel erreicht', r2: 'Nicht zufrieden', r3: 'Umzug / zu weit weg', r4: 'Anderer Grund' };
+  function endOpen() {
+    if (!link) return;
+    var L = link, ti = tinfo[L.physio_id] || {}, nm = ti.name || 'Physio', fn = nm.split(' ')[0];
+    var el = sgEl(), st = { reason: 'r1', stars: 0, tags: {} };
+    function s1() {
+      el.innerHTML = '<div class="sg"><div class="sg-top"><button class="sg-x" data-en="x" aria-label="' + esc(t('close')) + '">' + icon('x', 22) + '</button><b style="flex:1">' + esc(t('endT')) + '</b></div><div class="sg-in endf">' +
+        '<p class="mu" style="font-weight:700;margin:0 0 12px">' + esc(t('endSub').replace('{name}', nm)) + '</p>' +
+        ['r1', 'r2', 'r3', 'r4'].map(function (k) { return '<button class="endr' + (st.reason === k ? ' on' : '') + '" data-en="r" data-k="' + k + '"><i></i><span><b>' + esc(t('end_' + k)) + '</b>' + (t('end_' + k + 's') ? '<small>' + esc(t('end_' + k + 's')) + '</small>' : '') + '</span></button>'; }).join('') +
+        '<label class="field">' + esc(t('endNote')) + '<textarea id="endnote" rows="2"></textarea></label>' +
+        '<div class="endinfo">' + esc(t('endInfo')) + '</div><div class="msg" id="endmsg"></div>' +
+        '<button class="btn endbtn" data-en="go">' + esc(t('endT')) + '</button><button class="btn link" data-en="x">' + esc(t('cancelT')) + '</button></div></div>';
+    }
+    function s2() {
+      var lbl = ['', t('rl1'), t('rl2'), t('rl3'), t('rl4'), t('rl5')][st.stars] || '';
+      el.innerHTML = '<div class="sg"><div class="sg-in endf" style="text-align:center;padding-top:30px">' + avatar(ti, 76) +
+        '<h2 style="margin:14px 0 6px">' + esc(t('rateT').replace('{name}', fn)) + '</h2><div class="rstars">' + [1, 2, 3, 4, 5].map(function (i) { return '<button data-en="s" data-v="' + i + '" aria-label="' + i + '"><svg width="46" height="46" viewBox="0 0 24 24" fill="' + (st.stars >= i ? '#F5A524' : '#D5DCE6') + '" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button>'; }).join('') + '</div>' +
+        '<div class="rlbl">' + esc(lbl) + '</div><div style="text-align:left"><b>' + esc(t('rateGood')) + '</b><div class="rtags">' +
+        ['tg1', 'tg2', 'tg3', 'tg4', 'tg5'].map(function (g) { return '<button data-en="t" data-g="' + g + '" class="' + (st.tags[g] ? 'on' : '') + '">' + (st.tags[g] ? '✓ ' : '') + esc(t(g)) + '</button>'; }).join('') + '</div>' +
+        '<label class="field">' + esc(t('rateComment')) + '<textarea id="rcom" rows="3"></textarea></label>' +
+        '<label class="sg-ok"><input type="checkbox" id="rpub" checked><span>' + esc(t('ratePublic')) + '</span></label><div class="msg" id="endmsg"></div></div>' +
+        '<button class="btn" data-en="send">' + esc(t('rateSend')) + '</button><button class="btn link" data-en="skip">' + esc(t('rateSkip')) + '</button></div></div>';
+    }
+    function s3() {
+      el.innerHTML = '<div class="sg"><div class="sg-in endf sg-fin"><div class="big">' + icon('check', 46) + '</div><h2>' + esc(t('thanksT')) + '</h2><p class="mu">' + esc(t('thanksSub')) + '</p>' +
+        '<button class="btn" data-en="find">' + esc(t('findPhysio')) + '</button><button class="btn link" data-en="later">' + esc(t('later')) + '</button></div></div>';
+    }
+    function done(goFind) { sgClose(); claim().then(function () { if (goFind || !link) { view = 'find'; disc.list = null; } render(); }); }
+    el.onclick = function (e) {
+      var b = e.target.closest('[data-en]'); if (!b) return; var a = b.getAttribute('data-en');
+      if (a === 'x') { sgClose(); render(); return; }
+      if (a === 'r') { st.reason = b.getAttribute('data-k'); el.querySelectorAll('.endr').forEach(function (x) { x.classList.toggle('on', x === b); }); return; }
+      if (a === 'go') {
+        b.disabled = true; var note = (document.getElementById('endnote') || {}).value || '';
+        sb.rpc('pt_end', { l: L.id, reason: END_DE[st.reason], note: note }).then(function (r) {
+          if (r.error) { b.disabled = false; document.getElementById('endmsg').textContent = r.error.message; return; }
+          try { localStorage.removeItem('lp_link'); } catch (x) {}
+          s2();
+        });
+        return;
+      }
+      if (a === 's') { st.stars = parseInt(b.getAttribute('data-v'), 10); var c = (document.getElementById('rcom') || {}).value; s2(); if (c) document.getElementById('rcom').value = c; return; }
+      if (a === 't') { var g = b.getAttribute('data-g'); if (st.tags[g]) delete st.tags[g]; else st.tags[g] = 1; b.classList.toggle('on', !!st.tags[g]); b.textContent = (st.tags[g] ? '✓ ' : '') + t(g); return; }
+      if (a === 'send') {
+        if (!st.stars) { document.getElementById('endmsg').textContent = t('rateNeed'); return; }
+        b.disabled = true;
+        sb.rpc('pt_review', { l: L.id, s: st.stars, t: Object.keys(st.tags), c: (document.getElementById('rcom') || {}).value || '', pub: !!(document.getElementById('rpub') || {}).checked }).then(function (r) {
+          if (r.error) { b.disabled = false; document.getElementById('endmsg').textContent = r.error.message; return; }
+          ratings = {}; disc.all = null; s3();
+        });
+        return;
+      }
+      if (a === 'skip') { s3(); return; }
+      if (a === 'find') { done(true); return; }
+      if (a === 'later') { done(false); return; }
+    };
+    s1();
   }
   function sendSticker(k) {
     if (!window.PP_EMO || !link) return;
@@ -319,7 +378,10 @@
   function km(a, b) { var R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180, x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2); return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)); }
   function loadTherapists() {
     if (disc.all) return Promise.resolve(disc.all);
-    return sb.from('therapists_public').select('*').then(function (r) { disc.all = r.data || []; r.data && r.data.forEach(function (x) { tinfo[x.id] = x; }); return disc.all; });
+    return Promise.all([sb.from('therapists_public').select('*'), sb.from('therapist_ratings').select('*')]).then(function (rr) {
+      var r = rr[0]; (rr[1].data || []).forEach(function (q) { ratings[q.physio_id] = q; });
+      disc.all = r.data || []; r.data && r.data.forEach(function (x) { tinfo[x.id] = x; }); return disc.all;
+    });
   }
   function sortByGeo() {
     disc.list = disc.all.slice().map(function (x) { var o = Object.assign({}, x); o.dist = (disc.geo && x.lat) ? km(disc.geo, { lat: x.lat, lng: x.lng }) : null; return o; });
@@ -351,6 +413,8 @@
   }
   function minPrice(x) { var p = (x.services || []).map(function (s) { return s.price || 0; }).filter(function (v) { return v > 0; }); return p.length ? Math.min.apply(null, p) : null; }
   function avatar(x, size) { size = size || 64; return '<span class="tav" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 2.6) + 'px">' + (x && x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="">' : esc(((x && x.name) || '?').charAt(0))) + '</span>'; }
+  function stars(v, size) { var h = ''; for (var i = 1; i <= 5; i++) h += '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="' + (v >= i - 0.25 ? '#F5A524' : '#D5DCE6') + '" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>'; return h; }
+  function ratingLine(x) { var q = ratings[x.id]; return q && q.n ? '<span class="rline">' + stars(Number(q.avg), 14) + ' <b>' + String(q.avg).replace('.', ',') + '</b> <span class="mu">· ' + q.n + ' ' + esc(t('reviewsT')) + '</span></span>' : ''; }
   function badges(x) {
     return (x.online ? '<span class="tb">' + icon('video', 14) + ' Online</span>' : '') + (x.home_visits ? '<span class="tb">' + icon('home2', 14) + ' ' + esc(t('homeVisit')) + '</span>' : '') +
       (x.in_praxis ? '<span class="tb">' + icon('pin', 14) + ' ' + esc(t('inPraxis')) + '</span>' : '') + (x.gkv ? '<span class="tb tgkv">' + esc(t('gkvOk')) + '</span>' : '') +
@@ -371,7 +435,7 @@
       var mp = minPrice(x);
       return '<button class="tcard" data-a="tprof" data-id="' + esc(x.id) + '">' + avatar(x, 68) + '<span class="tci"><b>' + esc(x.name) + '</b><small>' + esc(x.title) + '</small>' +
         '<small class="mu">' + icon('pin', 13) + ' ' + esc(x.city || '') + (x.dist != null ? ' · ' + (x.dist < 10 ? x.dist.toFixed(1) : Math.round(x.dist)) + ' ' + esc(t('kmAway')) : '') + '</small>' +
-        '<span class="tbs">' + badges(x) + '</span></span></button>';
+        ratingLine(x) + '<span class="tbs">' + badges(x) + '</span></span></button>';
     }).join('');
     return h + '</div>';
   }
@@ -385,7 +449,7 @@
     var h = '<div class="hero" style="padding-bottom:70px"><div class="hero-in"><button class="icon-btn" data-a="back2find" aria-label="' + esc(t('back')) + '" style="background:rgba(255,255,255,.15);color:#fff;box-shadow:none">' + icon('back', 22) + '</button></div></div>' +
       '<div class="wrap" style="margin-top:-80px;align-items:center;text-align:center">' + avatar(x, 120) +
       '<div><h1>' + esc(x.name) + '</h1><p class="mu" style="font-weight:700">' + esc(x.title) + '</p><p class="mu" style="font-weight:700">' + icon('pin', 14) + ' ' + esc((x.zip || '') + ' ' + (x.city || '')) + '</p></div>' +
-      '<div class="tbs" style="justify-content:center">' + badges(x) + '</div>' +
+      (ratingLine(x) ? '<div>' + ratingLine(x) + '</div>' : '') + '<div class="tbs" style="justify-content:center">' + badges(x) + '</div>' +
       '<div style="display:flex;gap:10px;width:100%"><button class="btn ghost" style="flex:1" data-a="tmsg" data-id="' + esc(x.id) + '">' + icon('chat', 20) + esc(t('writeMsg')) + '</button><button class="btn" style="flex:1" data-a="tbook" data-id="' + esc(x.id) + '">' + icon('cal', 20) + esc(t('bookNow')) + '</button></div>' +
       '<div class="msg" style="width:100%">' + esc(disc.msg || '') + '</div></div><div class="wrap" style="padding-top:0">';
     if (x.bio) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('about')) + '</h2><p class="desc">' + esc(x.bio) + '</p></div>';
@@ -393,6 +457,12 @@
       return '<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)"><span><b>' + esc(s.name) + '</b><br><small class="mu">' + esc(s.min) + ' min' + (s.online ? ' · Video' : '') + '</small></span></div>';
     }).join('') + '</div>';
     var hl = hoursList(x); if (hl) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('hoursT')) + '</h2>' + hl + '</div>';
+    if (reviews[x.id] === undefined) { reviews[x.id] = null; sb.from('public_reviews').select('*').eq('physio_id', x.id).order('created_at', { ascending: false }).limit(10).then(function (r) { reviews[x.id] = r.data || []; if (view === 'tprof') render(); }); }
+    var rv = reviews[x.id] || [];
+    if (rv.length) h += '<div class="card"><h2 style="margin-bottom:8px">' + esc(t('reviewsT')) + '</h2>' + rv.map(function (q) {
+      return '<div class="rev"><div style="display:flex;justify-content:space-between;align-items:center"><b>' + esc(q.first_name || '') + '</b><span>' + stars(q.stars, 14) + '</span></div>' +
+        ((q.tags || []).length ? '<div class="revtags">' + q.tags.map(function (g) { return '<span>' + esc(t(g) || g) + '</span>'; }).join('') + '</div>' : '') + (q.comment ? '<p class="desc" style="margin:4px 0 0">' + esc(q.comment) + '</p>' : '') + '</div>';
+    }).join('') + '</div>';
     return h + '</div>';
   }
   function connectTo(tid) {
@@ -705,6 +775,7 @@
         (links.length > 1 ? links.map(function (l) { var ti = tinfo[l.physio_id] || {}; return '<button class="btn ghost" style="justify-content:flex-start;gap:12px' + (link && l.id === link.id ? ';border-color:var(--g)' : '') + '" data-a="swlink" data-id="' + esc(l.id) + '">' + avatar(ti, 32) + esc(ti.name || 'Physio') + '</button>'; }).join('') : '') +
         '<button class="btn ghost" data-a="gofind">' + icon('search', 20) + esc(t('findPhysio')) + '</button>' + (signed.length ? '<button class="btn ghost" data-a="mydocs">' + icon('pen', 20) + esc(t('myDocs')) + '</button>' : '') + kasseSelect('ksel') + langSelect('lsel2') +
         '<button class="btn" data-a="push">' + esc(t('notif')) + '</button><div id="pmsg" class="msg"></div>' +
+        (link ? '<button class="btn link" data-a="endtherapy" style="color:#B42318">' + esc(t('endT')) + '</button>' : '') +
         '<button class="btn ghost" data-a="logout">' + esc(t('logout')) + '</button><button class="btn link" data-a="closesheet">' + esc(t('close')) + '</button></div></div>';
     }
     return h;
@@ -727,11 +798,14 @@
     var body = view === 'progress' ? progressView() : view === 'chat' ? chatView() : view === 'ex' ? exView() : view === 'appts' ? apptsView() : view === 'book' && bk ? bookView() : homeView();
     app.innerHTML = body + navHtml() + overlays();
     if (enter) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); setTimeout(function () { app.classList.remove('enter'); }, 900); }
-    var ta = document.getElementById('cmsg'); if (ta && draft) ta.value = draft;
+    var ta = document.getElementById('cmsg'); if (ta && draft) { ta.value = draft; ta.style.height = '48px'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; ta.style.overflowY = ta.scrollHeight > 120 ? 'auto' : 'hidden'; }
     if (view === 'chat' && window.PP_MEDIA) PP_MEDIA.hydrate(sb, app);
   }
 
   // ── Ereignisse ──
+  app.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'cmsg') { var ta = e.target; ta.style.height = '48px'; var h = Math.min(ta.scrollHeight, 120); ta.style.height = h + 'px'; ta.style.overflowY = ta.scrollHeight > 120 ? 'auto' : 'hidden'; }
+  });
   app.addEventListener('change', function (e) {
     if (e.target && e.target.getAttribute('data-a') === 'kasse') { setKasse(e.target.value); return; }
     if (e.target && e.target.getAttribute('data-a') === 'file') { var f = e.target.files && e.target.files[0]; e.target.value = ''; sendFile(f); return; }
@@ -755,6 +829,7 @@
     else if (a === 'closecel') { celebrate = null; if (view === 'ex') view = 'home'; render(); window.scrollTo(0, 0); }
     else if (a === 'tochat') { celebrate = null; view = 'chat'; markRead(); render(); scrollChat(); }
     else if (a === 'send') sendMsg();
+    else if (a === 'endtherapy') { sheet = false; render(); endOpen(); }
     else if (a === 'emo' && window.PP_EMO) PP_EMO.open({ lang: lang, anchor: el, onEmoji: function (x) { PP_EMO.insertAt(document.getElementById('cmsg'), x); }, onSticker: sendSticker });
     else if (a === 'video') startVideo();
     else if (a === 'acceptcall' || a === 'declinecall') { incoming = null; setTimeout(render, 50); }

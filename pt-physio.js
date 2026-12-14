@@ -64,13 +64,14 @@
   };
   function draw() {
     var l = cur.link, p = patienten[cur.idx]; if (!l || !p) return;
-    var st = l.patient_uid ? '<span class="badge badge-green">Verbunden</span>' : '<span class="badge badge-yellow">Wartet auf Anmeldung</span>';
+    var st = l.active === false ? '<span class="badge badge-red">Therapie beendet' + (l.ended_at ? ' am ' + new Date(l.ended_at).toLocaleDateString('de-DE') : '') + '</span>' : l.patient_uid ? '<span class="badge badge-green">Verbunden</span>' : '<span class="badge badge-yellow">Wartet auf Anmeldung</span>';
     var h = head.replace('</div>', st + '</div>');
     if (!l.patient_uid) {
       h += '<p class="pta-mu">Der Patient registriert sich in der App mit <b>' + esc(l.email) + '</b>.</p>' +
         '<div class="pta-row"><a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Hallo ' + (p.vorname || '') + ', hier ist deine Übungs-App: ' + APP_URL + ' – bitte mit dieser E-Mail registrieren: ' + l.email) + '">Per WhatsApp senden</a>' +
         '<button class="btn btn-outline btn-sm" onclick="ptCopy()">Link kopieren</button></div>';
     }
+    if (l.active === false) h += '<div class="pta-mu" style="background:#FDECEC;border-radius:10px;padding:8px 10px;margin:6px 0">Der Patient hat die Therapie beendet' + (l.end_reason ? ' – Grund: <b>' + esc(l.end_reason) + '</b>' : '') + '. Offene Termine bitte im Kalender absagen.</div><div id="pta-rev" class="pta-mu"></div>';
     h += '<div id="pta-stats" class="pta-mu"></div><div id="pta-docs" class="pta-mu"></div>' +
       '<textarea id="pta-note" rows="2" placeholder="Hinweis für den Patienten (optional)"></textarea>' +
       '<div class="pta-row"><button class="btn btn-primary btn-sm" onclick="ptPicker()">Übungen auswählen</button><button class="btn btn-outline btn-sm" onclick="ptSend()">Erneut senden</button><span id="pta-msg" class="pta-mu"></span></div>' +
@@ -79,6 +80,12 @@
       '<button class="pta-link" onclick="ptStop()">Zugang beenden</button>';
     box(h);
     var c = sb();
+    if (l.active === false) c.from('pt_reviews').select('stars, tags, comment, created_at').eq('link_id', l.id).maybeSingle().then(function (r) {
+      var el = document.getElementById('pta-rev'); if (!el || !r.data) return; var q = r.data;
+      var TG = { tg1: 'Pünktlich', tg2: 'Freundlich', tg3: 'Gut erklärt', tg4: 'Übungen haben geholfen', tg5: 'Würde ich empfehlen' };
+      el.innerHTML = '<div style="margin:4px 0 8px"><b>Bewertung:</b> <span style="color:#F5A524;font-size:1.1rem">' + '★★★★★'.slice(0, q.stars) + '</span><span style="color:#C6CFDC;font-size:1.1rem">' + '★★★★★'.slice(q.stars) + '</span>' +
+        ((q.tags || []).length ? ' · ' + q.tags.map(function (g) { return esc(TG[g] || g); }).join(', ') : '') + (q.comment ? '<br>„' + esc(q.comment) + '“' : '') + '</div>';
+    });
     c.from('pt_consents').select('id, kind, title, signed_name, accepted_at').eq('link_id', l.id).order('accepted_at', { ascending: false }).then(function (r) {
       var el = document.getElementById('pta-docs'); if (!el) return;
       var seen = {}, rows = (r.data || []).filter(function (x) { if (seen[x.kind]) return false; seen[x.kind] = 1; return true; });
