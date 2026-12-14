@@ -200,7 +200,7 @@
     var e = new Date(a.datum + 'T' + a.zeit + ':00'); e.setMinutes(e.getMinutes() + (a.dauer || 30));
     var p2 = function (n) { return ('0' + n).slice(-2); };
     var en = e.getFullYear() + p2(e.getMonth() + 1) + p2(e.getDate()) + 'T' + p2(e.getHours()) + p2(e.getMinutes()) + '00';
-    var loc = a.room ? VIDEO_BASE + a.room : a.hausbesuch ? t('homeVisit') : 'Physiostudio, Theaterplatz 4, 47798 Krefeld';
+    var tiL = (link && tinfo[link.physio_id]) || {}; var loc = a.room ? VIDEO_BASE + a.room : a.hausbesuch ? t('homeVisit') : ((tiL.name ? tiL.name + ', ' : '') + (tiL.city || t('practiceAddr')));
     var txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PhysioPro//DE', 'BEGIN:VEVENT', 'UID:pp-' + a.id + '@physiopro.website',
       'DTSTART;TZID=Europe/Berlin:' + s, 'DTEND;TZID=Europe/Berlin:' + en, 'SUMMARY:Physiotherapie – ' + (a.art || ''), 'LOCATION:' + loc,
       'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:Physiotherapie', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
@@ -212,7 +212,7 @@
       '<button class="btn" data-a="book">' + icon('plus', 22) + esc(t('book')) + '</button><h2>' + esc(t('upcoming')) + '</h2>';
     if (!appts.length) return h + '<div class="card empty">' + icon('cal', 36) + '<p style="margin-top:10px">' + esc(t('noAppts')) + '</p></div></div>';
     h += '<div style="display:flex;flex-direction:column;gap:12px">' + appts.map(function (a) {
-      var place = a.video ? t('online') : a.hausbesuch ? t('homeVisit') : t('practiceAddr');
+      var tiP = (link && tinfo[link.physio_id]) || {}; var place = a.video ? t('online') : a.hausbesuch ? t('homeVisit') : (tiP.city ? t('practiceAddr') + ' · ' + tiP.city : t('practiceAddr'));
       return '<div class="card" style="display:flex;flex-direction:column;gap:10px;padding:16px">' +
         '<div style="display:flex;gap:14px;align-items:center"><div style="background:var(--gl);color:var(--g);border-radius:14px;padding:8px 10px;text-align:center;min-width:64px"><b style="font-size:1.3rem;display:block">' + esc(a.zeit) + '</b><span style="font-size:.75rem;font-weight:800">' + esc(a.dauer) + ' min</span></div>' +
         '<div style="min-width:0"><b style="font-size:1.05rem">' + esc(dayLabel(a.datum, true)) + '</b><div class="mu" style="font-weight:700">' + esc(a.art || '') + '</div>' +
