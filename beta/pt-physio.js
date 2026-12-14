@@ -258,6 +258,41 @@
     });
   };
 
+  // ── Therapie vom Patienten beendet: kommende Termine automatisch aus dem Kalender löschen ──
+  function ptAutoCancel() {
+    var c = sb(); if (!c || typeof termine === 'undefined') return;
+    c.auth.getSession().then(function (s) {
+      if (!s.data || !s.data.session) return;
+      c.from('pt_links').select('id, patient_key, patient_name, ended_at').eq('physio_id', s.data.session.user.id).eq('active', false).not('ended_at', 'is', null).then(function (r) {
+        if (!r.data || !r.data.length) return;
+        var now = new Date(), today = dkey(now), hm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2), removed = [];
+        r.data.forEach(function (l) {
+          var names = [l.patient_key, l.patient_name].filter(Boolean).map(function (x) { return String(x).trim().toLowerCase(); });
+          var from = dkey(new Date(l.ended_at));
+          for (var i = termine.length - 1; i >= 0; i--) {
+            var t = termine[i]; if (!t || !t.datum) continue;
+            if (names.indexOf(String(t.patient || '').trim().toLowerCase()) < 0) continue;
+            var future = t.datum > today || (t.datum === today && String(t.uhrzeit || '') >= hm);
+            if (!future || t.datum < from || t.status === 'abgeschlossen') continue;
+            removed.push(t.patient + ' (' + t.datum.split('-').reverse().join('.') + ' ' + (t.uhrzeit || '') + ')');
+            termine.splice(i, 1);
+          }
+        });
+        if (!removed.length) return;
+        DB.set('termine', termine);
+        try { updateDashboard(); } catch (e) {}
+        try { renderDashWeek(); } catch (e) {}
+        try { renderCalendar(); } catch (e) {}
+        try { if (window.renderStart) renderStart(); } catch (e) {}
+        var n = document.createElement('div');
+        n.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99999;background:#B42318;color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;font-size:.9rem;line-height:1.4';
+        n.textContent = '🛑 Therapie beendet – ' + removed.length + ' Termin' + (removed.length > 1 ? 'e' : '') + ' gelöscht: ' + removed.slice(0, 3).join(', ') + (removed.length > 3 ? ' …' : '');
+        n.onclick = function () { n.remove(); }; document.body.appendChild(n); setTimeout(function () { n.remove(); }, 12000);
+      });
+    });
+  }
+  setTimeout(ptAutoCancel, 6000); setInterval(ptAutoCancel, 60000);
+
   // ── Termine automatisch an die Patienten-App senden ──
   var syncT = null;
   function pad(t) { var p = String(t || '').split(':'); return ('0' + (p[0] || '0')).slice(-2) + ':' + ('0' + (p[1] || '0')).slice(-2); }

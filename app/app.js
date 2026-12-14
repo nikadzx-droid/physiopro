@@ -775,7 +775,7 @@
         (links.length > 1 ? links.map(function (l) { var ti = tinfo[l.physio_id] || {}; return '<button class="btn ghost" style="justify-content:flex-start;gap:12px' + (link && l.id === link.id ? ';border-color:var(--g)' : '') + '" data-a="swlink" data-id="' + esc(l.id) + '">' + avatar(ti, 32) + esc(ti.name || 'Physio') + '</button>'; }).join('') : '') +
         '<button class="btn ghost" data-a="gofind">' + icon('search', 20) + esc(t('findPhysio')) + '</button>' + (signed.length ? '<button class="btn ghost" data-a="mydocs">' + icon('pen', 20) + esc(t('myDocs')) + '</button>' : '') + kasseSelect('ksel') + langSelect('lsel2') +
         '<button class="btn" data-a="push">' + esc(t('notif')) + '</button><div id="pmsg" class="msg"></div>' +
-        (link ? '<button class="btn link" data-a="endtherapy" style="color:#B42318">' + esc(t('endT')) + '</button>' : '') +
+        (link ? '<button class="btn endbtn" data-a="endtherapy">' + esc(t('endT')) + '</button>' : '') +
         '<button class="btn ghost" data-a="logout">' + esc(t('logout')) + '</button><button class="btn link" data-a="closesheet">' + esc(t('close')) + '</button></div></div>';
     }
     return h;
