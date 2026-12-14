@@ -123,13 +123,13 @@
       photo_url: null, diploma_path: null
     };
   }
-  window.ppWizard = function () {
+  window.ppWizard = function (startStep) {
     var go = function () {
       W = JSON.parse(JSON.stringify(prof || defaults()));
       if (!W.hours || !Object.keys(W.hours).length) W.hours = defaults().hours;
       if (!Array.isArray(W.services) || !W.services.length) W.services = defaults().services;
       if (!Array.isArray(W.languages)) W.languages = ['de'];
-      files = { photo: null, diploma: null }; step = 0; draw();
+      files = { photo: null, diploma: null }; step = (typeof startStep === 'number' && prof) ? startStep : 0; draw();
     };
     if (!me) loadMe().then(function () { if (me) go(); else alert('Bitte zuerst anmelden.'); }); else go();
   };

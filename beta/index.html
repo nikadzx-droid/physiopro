@@ -6272,7 +6272,7 @@ function renderDashWeek(){
     var mob = window.innerWidth <= 760, topAbs = sc.getBoundingClientRect().top + window.scrollY;
     var avail = window.innerHeight - topAbs - 58 - (mob ? 108 : 68);
     var px = avail / Math.max(60, endM - startM);
-    DW_PX = Math.max(0.5, Math.min(1.6, px));
+    DW_PX = Math.max(window.innerWidth <= 760 ? 0.9 : 1.1, Math.min(1.6, px));
   })();
   var H = (endM - startM) * DW_PX;
   var wd = ['Mo','Di','Mi','Do','Fr','Sa','So'], mon = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
@@ -6865,7 +6865,8 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="pt-physio.js?v=9"></script>
 <script src="/pp-docs.js?v=1"></script>
 <script src="/pp-media.js?v=1"></script>
-<script src="pt-pro.js?v=7"></script>
+<script src="pt-pro.js?v=8"></script>
 <script src="pt-chat.js?v=4"></script>
+<script src="pt-cal.js?v=1"></script>
 <script src="pt-photos.js?v=1"></script>
 </body></html>
