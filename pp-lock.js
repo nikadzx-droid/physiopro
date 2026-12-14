@@ -2,7 +2,7 @@
 // Das Fenster selbst darf scrollen, die Seite dahinter bleibt stehen.
 (function () {
   var SEL = [
-    '.modal-overlay.show', '[id$="-overlay"].show', '#quick-modal.show', '#ppw.show', '#dc-sheet.show', '#pph.show',
+    '.modal-overlay.show', '[id$="-overlay"].show', '#quick-modal.show', '#ppw.show', '#dc-sheet.show', '#dc-range.show', '#pph.show',
     '#pta-pick.show', '#sigov', '#app .ov', '.ov'
   ].join(',');
   var MOB = '#ppc.show, #main-dropdown.show';

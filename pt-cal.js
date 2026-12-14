@@ -41,6 +41,7 @@
       '<div class="dc-mini" id="dc-mini"></div>' +
       '<button class="dc-sb" onclick="abwOpen()">🚫 Abwesenheit eintragen</button>' +
       '<button class="dc-sb" onclick="dcHours()">🕒 Sprechzeiten ändern</button>' +
+      '<button class="dc-sb" id="dc-rangebtn" onclick="dcRange()">⏱ Uhrzeit: ' + rangeLbl() + '</button>' +
       '<div class="dc-filt"><div class="dc-ft">Behandlungsarten</div><div id="dc-cats"></div></div>';
     var main = document.createElement('div'); main.className = 'dc-main';
     bar.className = 'dc-bar';
@@ -118,6 +119,38 @@
     var m2 = document.getElementById('dc-mini-m'); if (m2) m2.innerHTML = el.innerHTML;
   }
 
+  // ── Angezeigte Uhrzeit (von–bis) ──
+  function getRange() { try { var v = JSON.parse(localStorage.getItem('physio_calhours') || 'null'); if (v && v.von >= 0 && v.bis > v.von && v.bis <= 24) return v; } catch (e) {} return null; }
+  function rangeLbl() { var r = getRange(); return r ? ('0' + r.von).slice(-2) + ':00–' + ('0' + r.bis).slice(-2) + ':00' : 'automatisch'; }
+  function rangeBtn() { var b = document.getElementById('dc-rangebtn'); if (b) b.textContent = '⏱ Uhrzeit: ' + rangeLbl(); }
+  window.dcRange = function () {
+    var r = getRange() || { von: 7, bis: 19 }, auto = !getRange();
+    var o = document.getElementById('dc-range'); if (!o) { o = document.createElement('div'); o.id = 'dc-range'; document.body.appendChild(o); }
+    function opts(from, to, sel) { var h = ''; for (var i = from; i <= to; i++) h += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + ('0' + i).slice(-2) + ':00</option>'; return h; }
+    o.innerHTML = '<div class="dr-box" role="dialog" aria-label="Angezeigte Uhrzeit"><div class="dr-h"><b>Angezeigte Uhrzeit</b><button class="dr-x" aria-label="Schließen">✕</button></div>' +
+      '<p class="dr-p">Welche Stunden soll dein Kalender zeigen?</p>' +
+      '<div class="dr-q">' + [[7, 19, 'Standard'], [6, 22, 'Ganzer Tag'], [8, 18, 'Tagsüber'], [17, 20, 'Abends']].map(function (q) { return '<button type="button" data-v="' + q[0] + '" data-b="' + q[1] + '">' + q[2] + '<small>' + q[0] + '–' + q[1] + ' Uhr</small></button>'; }).join('') + '</div>' +
+      '<div class="dr-row"><label>Von<select id="dr-von">' + opts(0, 23, r.von) + '</select></label><label>Bis<select id="dr-bis">' + opts(1, 24, r.bis) + '</select></label></div>' +
+      '<div class="dr-err" id="dr-err"></div>' +
+      '<label class="dr-auto"><input type="checkbox" id="dr-auto"' + (auto ? ' checked' : '') + '> Automatisch (7–19 Uhr, erweitert sich bei früheren oder späteren Terminen)</label>' +
+      '<div class="dr-f"><button type="button" class="dr-c">Abbrechen</button><button type="button" class="dr-s">Speichern</button></div></div>';
+    o.classList.add('show'); document.body.style.overflow = 'hidden';
+    var von = o.querySelector('#dr-von'), bis = o.querySelector('#dr-bis'), au = o.querySelector('#dr-auto');
+    function close() { o.classList.remove('show'); document.body.style.overflow = ''; }
+    o.onclick = function (e) {
+      if (e.target === o || e.target.closest('.dr-x') || e.target.closest('.dr-c')) return close();
+      var q = e.target.closest('.dr-q button'); if (q) { von.value = q.getAttribute('data-v'); bis.value = q.getAttribute('data-b'); au.checked = false; return; }
+      if (e.target.closest('.dr-s')) {
+        var v = +von.value, b = +bis.value;
+        if (!au.checked && b <= v) { o.querySelector('#dr-err').textContent = '„Bis“ muss später als „Von“ sein.'; return; }
+        try { localStorage.setItem('physio_calhours', au.checked ? '{"auto":true}' : JSON.stringify({ von: v, bis: b })); } catch (x) {}
+        close(); rangeBtn(); dwScrolled = false; renderDashWeek();
+        try { var sc = document.getElementById('dw-scroll'); if (sc && !au.checked) sc.scrollTop = 0; } catch (x) {}
+      }
+    };
+    von.onchange = bis.onchange = function () { au.checked = false; };
+  };
+
   // ── Handy: Kalenderanzeige & Suche als Blätter ──
   function sheet(title, html) {
     var o = document.getElementById('dc-sheet'); if (!o) { o = document.createElement('div'); o.id = 'dc-sheet'; document.body.appendChild(o); }
@@ -138,12 +171,12 @@
       '<div class="dc-sl">Behandlungsarten anzeigen</div><div class="dc-cats-m">' + CATS.map(function (c) {
         return '<label><input type="checkbox" data-c="' + c[1] + '"' + (hidden[c[1]] ? '' : ' checked') + '><i style="background:' + c[1] + '"></i>' + c[0] + '</label>';
       }).join('') + '</div>' +
-      '<div class="dc-sl">Mehr</div><button class="dc-sbtn" data-a="abw">🚫 Abwesenheit eintragen</button><button class="dc-sbtn" data-a="hrs">🕒 Sprechzeiten ändern</button>' +
+      '<div class="dc-sl">Mehr</div><button class="dc-sbtn" data-a="abw">🚫 Abwesenheit eintragen</button><button class="dc-sbtn" data-a="hrs">🕒 Sprechzeiten ändern</button><button class="dc-sbtn" data-a="range">⏱ Angezeigte Uhrzeit: ' + rangeLbl() + '</button>' +
       '<button class="dc-done">Fertig</button>');
     o.querySelector('.dc-shb').addEventListener('click', function (e) {
       var b = e.target.closest('.dc-opt'); if (b) { o.querySelectorAll('.dc-opt').forEach(function (x) { x.classList.toggle('on', x === b); }); setMode(b.getAttribute('data-v')); return; }
       if (e.target.closest('.dc-hx')) { try { localStorage.setItem('pp_cal_hint', '1'); } catch (x) {} e.target.closest('.dc-hint').remove(); return; }
-      var a = e.target.closest('.dc-sbtn'); if (a) { closeSheet(); if (a.getAttribute('data-a') === 'abw') abwOpen(); else dcHours(); return; }
+      var a = e.target.closest('.dc-sbtn'); if (a) { closeSheet(); var aa = a.getAttribute('data-a'); if (aa === 'abw') abwOpen(); else if (aa === 'range') dcRange(); else dcHours(); return; }
       if (e.target.closest('.dc-done')) closeSheet();
     });
     o.querySelector('.dc-shb').addEventListener('change', function (e) {
@@ -296,6 +329,16 @@
   css.textContent = [
     '#dash-week.dc-card{padding:0!important;overflow:visible!important;border-radius:18px}',
     '.dc-wrap{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 150px)}',
+    '#dc-range{position:fixed;inset:0;z-index:400;background:rgba(11,37,69,.45);display:none;align-items:center;justify-content:center;padding:16px}#dc-range.show{display:flex}',
+    '.dr-box{background:var(--white,#fff);border-radius:20px;width:100%;max-width:440px;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:12px;color:var(--navy,#0B2545)}',
+    '.dr-h{display:flex;justify-content:space-between;align-items:center}.dr-h b{font-size:1.1rem;font-weight:900}.dr-x{width:40px;height:40px;border:0;background:none;font-size:1.1rem;cursor:pointer;color:inherit}',
+    '.dr-p{margin:0;color:var(--muted);font-size:.9rem}',
+    '.dr-q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.dr-q button{border:1px solid var(--border);background:var(--white,#fff);border-radius:12px;padding:8px 4px;font:inherit;font-weight:800;font-size:.82rem;cursor:pointer;color:inherit;min-height:52px}.dr-q button small{display:block;font-weight:600;color:var(--muted);font-size:.72rem}.dr-q button:hover{border-color:#13315C}',
+    '.dr-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dr-row label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:.82rem}.dr-row select{min-height:44px;border-radius:10px;border:1px solid var(--border);padding:0 10px;font:inherit;font-size:1rem;background:var(--white,#fff);color:inherit}',
+    '.dr-auto{display:flex;gap:8px;align-items:flex-start;font-size:.85rem;color:var(--muted);line-height:1.4}.dr-auto input{width:18px;height:18px;margin:1px 0 0;flex:none}',
+    '.dr-err{color:#B42318;font-weight:800;font-size:.85rem;min-height:0}.dr-err:empty{display:none}',
+    '.dr-f{display:flex;gap:8px;justify-content:flex-end}.dr-f button{min-height:44px;border-radius:12px;padding:0 18px;font:inherit;font-weight:900;cursor:pointer}.dr-c{border:1px solid var(--border);background:none;color:inherit}.dr-s{border:0;background:#13315C;color:#fff}',
+    '@media(max-width:480px){.dr-q{grid-template-columns:repeat(2,minmax(0,1fr))}#dc-range{align-items:flex-end;padding:0}.dr-box{border-radius:20px 20px 0 0;max-width:none;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}',
     '.dc-side{border-right:1px solid var(--border);padding:16px 14px;display:flex;flex-direction:column;gap:12px;background:var(--white)}',
     '.dc-new{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:0;border-radius:12px;background:var(--primary,#13315C);color:#fff;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;box-shadow:0 6px 16px rgba(19,49,92,.25)}',
     '.dc-new span{font-size:1.3rem;line-height:1}',

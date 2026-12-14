@@ -1,6 +1,8 @@
 {
+  "id": "/app/",
   "name": "PhysioPro",
   "short_name": "PhysioPro",
+  "description": "Übungen, Termine und Chat für deine Physiotherapie",
   "start_url": "/app/",
   "scope": "/app/",
   "display": "standalone",

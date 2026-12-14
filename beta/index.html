@@ -6336,12 +6336,14 @@ function renderDashWeek(){
   var days = []; for (var i = 0; i < n; i++) { var d = new Date(dashStart); d.setDate(d.getDate() + i); days.push(d); }
   var keys = days.map(dwKey), byDay = {};
   keys.forEach(function(k){ byDay[k] = []; });
-  var minM = 7 * 60, maxM = 19 * 60;
+  var _ch = (function(){ try { var v = JSON.parse(localStorage.getItem('physio_calhours') || 'null'); if (v && v.von >= 0 && v.bis > v.von && v.bis <= 24) return v; } catch (e) {} return null; })();
+  var minM = _ch ? _ch.von * 60 : 7 * 60, maxM = _ch ? _ch.bis * 60 : 19 * 60;
   termine.forEach(function(t, idx){
     if (!t || !byDay[t.datum]) return;
     var p = (t.uhrzeit || '').split(':'); var s = parseInt(p[0], 10) * 60 + (parseInt(p[1], 10) || 0);
     if (isNaN(s)) return;
     var dur = Math.max(parseInt(t.dauer, 10) || 30, 15);
+    if (_ch) { var e0 = s + dur; if (e0 <= minM || s >= maxM) return; var s1 = Math.max(s, minM), e1 = Math.min(e0, maxM); byDay[t.datum].push({ t: t, idx: idx, s: s1, e: e1, dur: e1 - s1 }); return; }
     byDay[t.datum].push({ t: t, idx: idx, s: s, e: s + dur, dur: dur });
     minM = Math.min(minM, Math.floor(s / 60) * 60); maxM = Math.max(maxM, Math.ceil((s + dur) / 60) * 60);
   });
@@ -6351,7 +6353,7 @@ function renderDashWeek(){
     var mob = window.innerWidth <= 760, topAbs = sc.getBoundingClientRect().top + window.scrollY;
     var avail = window.innerHeight - topAbs - 58 - (mob ? 108 : 68);
     var px = avail / Math.max(60, endM - startM);
-    DW_PX = window.innerWidth <= 760 ? 1.5 : Math.max(1.1, Math.min(1.6, px));
+    DW_PX = _ch ? Math.max(mob ? 1.5 : 1.1, Math.min(4, px)) : (window.innerWidth <= 760 ? 1.5 : Math.max(1.1, Math.min(1.6, px)));
   })();
   var H = (endM - startM) * DW_PX;
   var wd = ['Mo','Di','Mi','Do','Fr','Sa','So'], mon = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
@@ -6503,7 +6505,7 @@ function pmTerminToggle(){
 (function () {
   var SUPABASE_URL = 'https://unqodusmfnioetpcexab.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8';
-  var SYNC_KEYS = ['patienten','termine','abwesenheit','rechnungen','uebungen','protokolle','rezepte_fotos','honorar_liste','praxis','preise_vorlage'];
+  var SYNC_KEYS = ['patienten','termine','abwesenheit','rechnungen','uebungen','protokolle','rezepte_fotos','honorar_liste','praxis','preise_vorlage', 'calhours'];
   if (!SUPABASE_URL || SUPABASE_URL.indexOf('__') === 0 || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.indexOf('__') === 0) return;
 
   var LS = window.localStorage;
@@ -6966,9 +6968,9 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="pt-dash.js?v=2"></script>
 <script src="pt-pro.js?v=12"></script>
 <script src="pt-chat.js?v=6"></script>
-<script src="pt-cal.js?v=4"></script>
+<script src="pt-cal.js?v=5"></script>
 <script src="pt-hub.js?v=8"></script>
-<script src="/pp-lock.js?v=1"></script>
+<script src="/pp-lock.js?v=2"></script>
 <script src="/pp-update.js?v=1"></script>
 <script src="pt-photos.js?v=1"></script>
 </body></html>

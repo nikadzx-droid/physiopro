@@ -272,6 +272,68 @@
   function urlB64(b) { var p = '='.repeat((4 - b.length % 4) % 4); var s = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
   function isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
   function standalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
+  // ── App installieren (PWA) ──
+  var bip = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; if (document.getElementById('instov')) instRender(false); });
+  window.addEventListener('appinstalled', function () { bip = null; try { localStorage.setItem('lp_inst', 'done'); } catch (e) {} if (document.getElementById('instov')) instRender(true); });
+  function iosDev() { return isIos() || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
+  function inAppBrowser() { return /FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp|Snapchat|TikTok/i.test(navigator.userAgent); }
+  function isMobile() { return iosDev() || /android|mobile/i.test(navigator.userAgent); }
+  var SHARE_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B5FB4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-5px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  function instCss() {
+    if (document.getElementById('instcss')) return;
+    var st = document.createElement('style'); st.id = 'instcss';
+    st.textContent = '#instov{position:fixed;inset:0;z-index:500;background:rgba(11,37,69,.55);display:flex;align-items:flex-end;justify-content:center;animation:instf .2s}' +
+      '@keyframes instf{from{opacity:0}}@keyframes instu{from{transform:translateY(40px)}}' +
+      '#instov .ib{background:#fff;color:#0B2545;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;text-align:center;animation:instu .25s}' +
+      '@media(min-width:600px){#instov{align-items:center}#instov .ib{border-radius:26px}}' +
+      '#instov .ii{width:84px;height:84px;margin:0 auto;border-radius:22px;overflow:hidden;box-shadow:0 8px 24px rgba(19,49,92,.25)}#instov .ii img{width:100%;height:100%;display:block}' +
+      '#instov h2{margin:0;font-size:1.35rem;font-weight:900}#instov p{margin:0;color:#4A5A72;line-height:1.5}' +
+      '#instov ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;text-align:left}' +
+      '#instov li{display:flex;gap:12px;align-items:center;background:#F3F6FB;border-radius:14px;padding:12px 14px;font-weight:700;line-height:1.4}' +
+      '#instov li b{flex:none;width:28px;height:28px;border-radius:50%;background:#13315C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.9rem}' +
+      '#instov .ibig{min-height:54px;font-size:1.05rem}#instov .inote{font-size:.85rem;background:#FFF1E3;color:#8A4A0B;border-radius:12px;padding:10px 12px}' +
+      '#instov .iok{font-weight:800;color:#17663A;background:#E8F7EE;border-radius:14px;padding:14px}';
+    document.head.appendChild(st);
+  }
+  function instRender(done) {
+    var o = document.getElementById('instov'); if (!o) return;
+    var ios = iosDev(), h = '<div class="ib" role="dialog" aria-modal="true" aria-label="' + esc(t('instTitle')) + '"><div class="ii"><img src="/icon-192.png" alt=""></div><h2>' + esc(t('instTitle')) + '</h2>';
+    if (done) h += '<p class="iok">' + esc(t('instDone')) + '</p><button class="btn" data-i="close">OK</button>';
+    else {
+      h += '<p>' + esc(t('instSub')) + '</p>';
+      if (inAppBrowser()) h += '<p class="inote">' + esc(t('instInApp')) + '</p><button class="btn ibig" data-i="copy">' + esc(t('instCopy')) + '</button>';
+      else if (ios) h += '<ol><li><b>1</b><span>' + esc(t('instI1')) + ' ' + SHARE_SVG + '</span></li><li><b>2</b><span>' + esc(t('instI2')) + '</span></li><li><b>3</b><span>' + esc(t('instI3')) + '</span></li></ol><p class="inote">' + esc(t('instIosNote')) + '</p>';
+      else if (bip) h += '<button class="btn ibig" data-i="install">' + esc(t('instBtn')) + '</button>';
+      else if (isMobile()) h += '<ol><li><b>1</b><span>' + esc(t('instA1')) + '</span></li><li><b>2</b><span>' + esc(t('instA2')) + '</span></li></ol>';
+      else h += '<p class="inote">' + esc(t('instDesk')) + '</p>';
+      h += '<button class="btn link" data-i="later">' + esc(t('instLater')) + '</button>';
+    }
+    o.innerHTML = h + '</div>';
+  }
+  function instOpen() {
+    if (standalone() || document.getElementById('instov')) return;
+    instCss();
+    var o = document.createElement('div'); o.id = 'instov'; document.body.appendChild(o);
+    try { document.body.style.overflow = 'hidden'; } catch (e) {}
+    o.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-i]');
+      if (!b) { if (e.target === o) instClose(); return; }
+      var a = b.getAttribute('data-i');
+      if (a === 'install' && bip) {
+        var p = bip; bip = null; p.prompt();
+        p.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { try { localStorage.setItem('lp_inst', 'done'); } catch (x) {} instRender(true); } else instRender(false); }).catch(function () { instRender(false); });
+      } else if (a === 'copy') {
+        var u = location.origin + '/app/';
+        (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast(t('instCopied')); }).catch(function () { window.prompt('', u); });
+      } else instClose();
+    });
+    instRender(false);
+    try { if (!localStorage.getItem('lp_inst')) localStorage.setItem('lp_inst', 'shown'); } catch (e) {}
+  }
+  function instClose() { var o = document.getElementById('instov'); if (o) o.remove(); try { document.body.style.overflow = ''; } catch (e) {} }
+  function instAuto() { try { if (!standalone() && !localStorage.getItem('lp_inst')) setTimeout(instOpen, 1200); } catch (e) {} }
+
   function enablePush() {
     var out = document.getElementById('pmsg');
     function say(k, ok) { if (out) { out.textContent = t(k); out.className = 'msg' + (ok ? ' ok' : ''); } }
@@ -820,6 +882,7 @@
       h += '<div class="ov" data-a="closesheet"><div class="sheet" data-stop="1"><h2>' + esc(t('settings')) + '</h2>' +
         (links.length > 1 ? links.map(function (l) { var ti = tinfo[l.physio_id] || {}; return '<button class="btn ghost" style="justify-content:flex-start;gap:12px' + (link && l.id === link.id ? ';border-color:var(--g)' : '') + '" data-a="swlink" data-id="' + esc(l.id) + '">' + avatar(ti, 32) + esc(ti.name || 'Physio') + '</button>'; }).join('') : '') +
         '<button class="btn ghost" data-a="gofind">' + icon('search', 20) + esc(t('findPhysio')) + '</button>' + (signed.length ? '<button class="btn ghost" data-a="mydocs">' + icon('pen', 20) + esc(t('myDocs')) + '</button>' : '') + kasseSelect('ksel') + langSelect('lsel2') +
+        (standalone() ? '' : '<button class="btn" data-a="install">' + esc(t('instBtn')) + '</button>') +
         '<button class="btn" data-a="push">' + esc(t('notif')) + '</button><div id="pmsg" class="msg"></div>' +
         (link ? '<button class="btn endbtn" data-a="endtherapy">' + esc(t('endT')) + '</button>' : '') +
         '<button class="btn ghost" data-a="logout">' + esc(t('logout')) + '</button><button class="btn link" data-a="closesheet">' + esc(t('close')) + '</button></div></div>';
@@ -893,6 +956,7 @@
     else if (a === 'sheet') { sheet = true; render(); }
     else if (a === 'closesheet') { sheet = false; render(); }
     else if (a === 'push') enablePush();
+    else if (a === 'install') { sheet = false; render(); instOpen(); }
     else if (a === 'logout') { sheet = false; sb.auth.signOut(); }
     else if (a === 'retry') claim();
     else if (a === 'login' || a === 'signup' || a === 'forgot' || a === 'savepw') authAction(a);
@@ -973,7 +1037,7 @@
     if (ev === 'PASSWORD_RECOVERY') { user = null; authMode = 'reset'; booting = false; render(); return; }
     var u = session ? session.user : null;
     if (ev === 'SIGNED_OUT' || !u) { user = null; link = null; links = []; view = 'home'; booting = false; clearInterval(pollTimer); render(); return; }
-    if (!user || user.id !== u.id) { user = u; if (authMode !== 'reset') claim(); }
+    if (!user || user.id !== u.id) { user = u; if (authMode !== 'reset') { claim(); instAuto(); } }
   });
   sb.auth.getSession().then(function (r) { if (!r.data || !r.data.session) { booting = false; render(); } });
 })();
