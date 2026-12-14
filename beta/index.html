@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head>
-<script>try{var _pp=sessionStorage.getItem("pp_page");if(_pp&&_pp!=="start")document.documentElement.setAttribute("data-pp-restore",_pp);setTimeout(function(){document.documentElement.removeAttribute("data-pp-restore")},4000);}catch(e){}</script><style>html[data-pp-restore] .content{visibility:hidden}</style><meta charset="UTF-8">
+<script>try{var _pp=sessionStorage.getItem("pp_page");if(_pp&&_pp!=="start")document.documentElement.setAttribute("data-pp-restore",_pp);setTimeout(function(){document.documentElement.removeAttribute("data-pp-restore")},4000);}catch(e){}</script><style>html[data-pp-restore] body{visibility:hidden}</style><meta charset="UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1321,7 +1321,7 @@ select{padding-right:30px}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
       </div>
       <div>
-        <h2 id="page-title">Dashboard</h2>
+        <h2 id="page-title"></h2>
         <p id="page-subtitle">Übersicht deiner Praxis</p>
       </div>
     </div>
@@ -6572,11 +6572,27 @@ function pmTerminToggle(){
     var justReloaded = sessionStorage.getItem('physio_sync_reloaded');
     sessionStorage.removeItem('physio_sync_reloaded');
     pull().then(function (changed) {
-      if (changed && !justReloaded) { sessionStorage.setItem('physio_sync_reloaded', '1'); location.reload(); return; }
+      if (changed) { try { ppSoftRefresh(); } catch (e) { console.warn(e); if (!justReloaded) { sessionStorage.setItem('physio_sync_reloaded', '1'); location.reload(); return; } } }
       status('☁ synchronisiert', '#15803d'); started = true;
     }).catch(function (e) { status('⚠ Sync-Fehler (offline?)', '#b45309'); console.warn('sync', e); });
   }
 
+  // Cloud-Daten übernehmen, ohne die Seite neu zu laden (kein Aufblitzen)
+  window.ppSoftRefresh = function () {
+    patienten = DB.get('patienten'); termine = DB.get('termine'); rechnungen = DB.get('rechnungen'); uebungen = DB.get('uebungen');
+    try { rezeptFotos = DB.get('rezepte_fotos'); } catch (e) {}
+    try { honorarListe = DB.get('honorar_liste'); } catch (e) {}
+    try { abwesenheit = DB.get('abwesenheit'); if (!Array.isArray(abwesenheit)) abwesenheit = []; } catch (e) {}
+    var act = document.querySelector('.page.active'), id = act ? act.id.replace(/^page-/, '') : 'start';
+    var y = window.scrollY;
+    try { updateDashboard(); } catch (e) {}
+    try { renderPatienten(); } catch (e) {}
+    try { initUebungen(); } catch (e) {}
+    try { showPage(id); } catch (e) {}
+    try { renderDashWeek(); } catch (e) {}
+    try { if (window.renderStart && id === 'start') renderStart(); } catch (e) {}
+    window.scrollTo(0, y);
+  };
   window.ppLogout = function () {
     if (!sb) return;
     if (!confirm('Abmelden?\n\nDeine Daten bleiben sicher in der Cloud gespeichert und sind beim nächsten Anmelden wieder da.')) return;
@@ -6863,6 +6879,8 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
   window.addEventListener('storage', function(){ try { if (document.getElementById('page-start').classList.contains('active')) renderStart(); } catch (e) {} });
   setInterval(function(){ try { if (document.getElementById('page-start').classList.contains('active') && !document.querySelector('.modal-overlay.show,#quick-modal.show')) renderStart(); } catch (e) {} }, 60000);
   showPage('start');
+  try { var _pr = sessionStorage.getItem('pp_page'); if (_pr && _pr !== 'start' && document.getElementById('page-' + _pr)) showPage(_pr); } catch (e) {}
+  document.documentElement.removeAttribute('data-pp-restore');
 })();
 </script>
 
