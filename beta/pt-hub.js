@@ -141,11 +141,12 @@
     }
     function restore() {
       var id = null; try { id = sessionStorage.getItem(KEY); } catch (e) {}
-      if (!id || id === 'start' || !document.getElementById('page-' + id)) return;
-      try { showPage(id); if (id === 'dashboard' && typeof renderDashWeek === 'function') renderDashWeek(); } catch (e) {}
+      if (id && id !== 'start' && document.getElementById('page-' + id)) {
+        try { showPage(id); if (id === 'dashboard' && typeof renderDashWeek === 'function') renderDashWeek(); } catch (e) {}
+      }
+      document.documentElement.removeAttribute('data-pp-restore');
     }
-    if (document.readyState === 'complete') setTimeout(restore, 0);
-    else window.addEventListener('load', function () { setTimeout(restore, 0); });
+    restore();
   })();
 
   var css = document.createElement('style');

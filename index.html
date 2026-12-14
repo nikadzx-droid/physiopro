@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head>
+<script>try{var _pp=sessionStorage.getItem("pp_page");if(_pp&&_pp!=="start")document.documentElement.setAttribute("data-pp-restore",_pp);setTimeout(function(){document.documentElement.removeAttribute("data-pp-restore")},4000);}catch(e){}</script><style>html[data-pp-restore] .content{visibility:hidden}</style>
 <script>/* Startseite: Patienten & neue Besucher direkt in die App */(function(){try{var q=location.search;if(/[?&](register|stripe|physio)=/.test(q)){if(/[?&]physio=/.test(q))localStorage.setItem("pp_role","physio");return;}var r=localStorage.getItem("pp_role");if(r==="physio"||localStorage.getItem("physio_owner_uid"))return;if(r!=="patient"){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("physio_")===0&&k!=="physio_theme")return;}}location.replace("/app/"+q+location.hash);}catch(e){}})();</script><meta charset="UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -6872,7 +6873,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="pt-pro.js?v=10"></script>
 <script src="pt-chat.js?v=4"></script>
 <script src="pt-cal.js?v=4"></script>
-<script src="pt-hub.js?v=5"></script>
+<script src="pt-hub.js?v=6"></script>
 <script src="/pp-lock.js?v=1"></script>
 <script src="pt-photos.js?v=1"></script>
 </body></html>
