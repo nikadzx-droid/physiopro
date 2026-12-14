@@ -283,6 +283,7 @@
     Promise.all(up).then(function () {
       var row = { id: me.id, name: W.name, title: W.title, photo_url: W.photo_url || null, bio: W.bio || null, phone: W.phone, email: W.email, street: W.street, zip: W.zip, city: W.city, lat: W.lat || null, lng: W.lng || null,
         home_visits: !!W.home_visits, in_praxis: W.in_praxis !== false, gkv: !!W.gkv, online: !!W.online, languages: W.languages, services: W.services, hours: W.hours, diploma_path: W.diploma_path, updated_at: new Date().toISOString() };
+      if (prof) delete row.id;
       return (prof ? c.from('therapists').update(row).eq('id', me.id) : c.from('therapists').insert(row)).then(function (r) { if (r.error) throw r.error; });
     }).then(function () {
       if (newDip) c.functions.invoke('plattform', { body: { action: 'verify_diploma' } }).catch(function () {});
