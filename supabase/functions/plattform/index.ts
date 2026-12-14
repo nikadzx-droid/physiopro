@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
         await rest(`therapists?id=eq.${u.id}`, { method: "PATCH", body: JSON.stringify({ stripe_account: acct }) });
       }
       const back = body.return_url && /^https:\/\/physiopro\.website\//.test(body.return_url) ? body.return_url : "https://physiopro.website/";
-      const l = await stripe2("POST", "core/account_links", { account: acct, use_case: { type: "account_onboarding", account_onboarding: { configurations: ["recipient"], refresh_url: back + "?stripe=refresh", return_url: back + "?stripe=done" } } });
+      const l = await stripe2("POST", "core/account_links", { account: acct, use_case: { type: "account_onboarding", account_onboarding: { refresh_url: back + "?stripe=refresh", return_url: back + "?stripe=done" } } });
       return json({ ok: true, url: l.url });
     }
 
