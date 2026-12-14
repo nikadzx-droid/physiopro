@@ -117,7 +117,7 @@
   function defaults() {
     var em = me && me.email || '';
     return {
-      name: '', title: TITLES[0], phone: '', email: em, street: '', zip: '', city: '', home_visits: false, online: false, languages: ['de'], bio: '',
+      name: '', title: TITLES[0], phone: '', email: em, street: '', zip: '', city: '', home_visits: false, in_praxis: true, gkv: false, online: false, languages: ['de'], bio: '',
       hours: { '1': [['17:00', '19:00']], '2': [['17:00', '19:00']], '3': [['17:00', '19:00']], '4': [['17:00', '19:00']], '5': [['17:00', '19:00']] },
       services: [{ name: 'Krankengymnastik (KG)', min: 30, price: 45, online: false }, { name: 'Manuelle Therapie (MT)', min: 30, price: 55, online: false }, { name: 'Klassische Massage', min: 30, price: 40, online: false }],
       photo_url: null, diploma_path: null
@@ -141,7 +141,7 @@
   function v(id) { var e = document.getElementById(id); return e ? e.value : ''; }
   function collect() {
     if (step === 0) { W.name = v('w-name').trim(); W.title = v('w-title'); W.phone = v('w-phone').trim(); W.email = v('w-email').trim(); }
-    if (step === 1) { W.street = v('w-street').trim(); W.zip = v('w-zip').trim(); W.city = v('w-city').trim(); W.home_visits = document.getElementById('w-home').checked; W.online = document.getElementById('w-online').checked; }
+    if (step === 1) { W.street = v('w-street').trim(); W.zip = v('w-zip').trim(); W.city = v('w-city').trim(); W.home_visits = document.getElementById('w-home').checked; W.in_praxis = document.getElementById('w-praxis').checked; W.gkv = document.getElementById('w-gkv').checked; W.online = document.getElementById('w-online').checked; }
     if (step === 3) {
       var h = {}; DAYS.forEach(function (d) {
         if (!document.getElementById('w-d' + d[0]).checked) return;
@@ -181,6 +181,8 @@
       h += '<h2>Wo behandelst du?</h2><p class="sub">Damit Patienten in deiner Nähe dich finden. Die genaue Adresse sehen sie erst nach der Buchung.</p>' +
         '<label class="f" for="w-street">Straße und Hausnummer</label><input type="text" id="w-street" value="' + esc(W.street) + '" autocomplete="street-address">' +
         '<div style="display:grid;grid-template-columns:120px 1fr;gap:10px"><div><label class="f" for="w-zip">PLZ</label><input type="text" id="w-zip" inputmode="numeric" maxlength="5" value="' + esc(W.zip) + '"></div><div><label class="f" for="w-city">Ort</label><input type="text" id="w-city" value="' + esc(W.city) + '"></div></div>' +
+        '<label class="ppw-tog" for="w-praxis"><span>Patienten können in meine Praxis kommen</span><input type="checkbox" id="w-praxis"' + (W.in_praxis !== false ? ' checked' : '') + '></label>' +
+        '<label class="ppw-tog" for="w-gkv"><span>Ich behandle auch gesetzlich Versicherte (GKV)</span><input type="checkbox" id="w-gkv"' + (W.gkv ? ' checked' : '') + '></label>' +
         '<label class="ppw-tog" for="w-home"><span>Ich mache Hausbesuche</span><input type="checkbox" id="w-home"' + (W.home_visits ? ' checked' : '') + '></label>' +
         '<label class="ppw-tog" for="w-online"><span>Ich biete Online-Therapie per Video an</span><input type="checkbox" id="w-online"' + (W.online ? ' checked' : '') + '></label>';
     } else if (step === 2) {
@@ -204,7 +206,7 @@
     } else {
       h += '<h2>Fast fertig!</h2><p class="sub">Ein paar Sätze über dich – Schwerpunkte, Erfahrung, was Patienten erwartet.</p>' +
         '<label class="f" for="w-bio">Über mich</label><textarea id="w-bio" rows="5" maxlength="800" placeholder="z. B. Schwerpunkt Rücken und Knie, 8 Jahre Klinikerfahrung …">' + esc(W.bio || '') + '</textarea>' +
-        '<div class="pp-card" style="margin-top:16px"><div class="av">' + (files.photo ? '<img src="' + esc(files.photo.url) + '" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover">' : W.photo_url ? '<img src="' + esc(W.photo_url) + '" alt="">' : esc((W.name || '?').charAt(0))) + '</div><div><b>' + esc(W.name) + '</b><div style="color:var(--muted);font-size:.85rem">' + esc(W.title) + ' · ' + esc(W.city) + '</div><div style="color:var(--muted);font-size:.85rem">' + W.services.length + ' Leistungen · ' + Object.keys(W.hours).length + ' Tage' + (W.online ? ' · Online' : '') + (W.home_visits ? ' · Hausbesuche' : '') + '</div></div></div>';
+        '<div class="pp-card" style="margin-top:16px"><div class="av">' + (files.photo ? '<img src="' + esc(files.photo.url) + '" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover">' : W.photo_url ? '<img src="' + esc(W.photo_url) + '" alt="">' : esc((W.name || '?').charAt(0))) + '</div><div><b>' + esc(W.name) + '</b><div style="color:var(--muted);font-size:.85rem">' + esc(W.title) + ' · ' + esc(W.city) + '</div><div style="color:var(--muted);font-size:.85rem">' + W.services.length + ' Leistungen · ' + Object.keys(W.hours).length + ' Tage' + (W.online ? ' · Online' : '') + (W.home_visits ? ' · Hausbesuche' : '') + (W.in_praxis !== false ? ' · Praxis' : '') + (W.gkv ? ' · GKV' : '') + '</div></div></div>';
     }
     h += '<div class="ppw-err" id="w-err"></div></div><div class="ppw-foot"><div>' + (step ? '<button class="btn btn-outline" onclick="ppWNav(-1)">Zurück</button>' : '') +
       '<button class="btn btn-primary" id="w-next" onclick="ppWNav(1)">' + (step === STEPS.length - 1 ? 'Profil speichern' : 'Weiter') + '</button></div></div>';
@@ -280,7 +282,7 @@
     up.push(geocode());
     Promise.all(up).then(function () {
       var row = { id: me.id, name: W.name, title: W.title, photo_url: W.photo_url || null, bio: W.bio || null, phone: W.phone, email: W.email, street: W.street, zip: W.zip, city: W.city, lat: W.lat || null, lng: W.lng || null,
-        home_visits: !!W.home_visits, online: !!W.online, languages: W.languages, services: W.services, hours: W.hours, diploma_path: W.diploma_path, updated_at: new Date().toISOString() };
+        home_visits: !!W.home_visits, in_praxis: W.in_praxis !== false, gkv: !!W.gkv, online: !!W.online, languages: W.languages, services: W.services, hours: W.hours, diploma_path: W.diploma_path, updated_at: new Date().toISOString() };
       return (prof ? c.from('therapists').update(row).eq('id', me.id) : c.from('therapists').insert(row)).then(function (r) { if (r.error) throw r.error; });
     }).then(function () {
       if (newDip) c.functions.invoke('plattform', { body: { action: 'verify_diploma' } }).catch(function () {});

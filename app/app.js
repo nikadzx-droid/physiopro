@@ -7,7 +7,7 @@
   var LANGS = ['de', 'en', 'es', 'uk', 'ru', 'tr', 'pl'];
 
   var app = document.getElementById('app');
-  var sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
+  var signKasse = '', sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
   var VIDEO_BASE = 'https://meet.ffmuc.net/';
   var bk = null, incoming = null, seenCall = {};
   var links = [], tinfo = {}, disc = { q: '', all: null, list: null, geo: null, busy: false, msg: '' }, tprof = null, consent = null;
@@ -223,7 +223,8 @@
           }
           if (bk.time) {
             var video = /Video/.test(bk.art);
-            if (!video) h += '<label style="display:flex;gap:10px;align-items:center;font-weight:800;min-height:44px"><input type="checkbox" id="bhaus"' + (bk.haus ? ' checked' : '') + ' data-a="bhaus" style="width:22px;height:22px;accent-color:var(--g)">' + esc(t('homeVisit')) + '</label>' +
+            var tiH = link && typeof tinfo !== 'undefined' ? tinfo[link.physio_id] : null;
+            if (!video && (!tiH || tiH.home_visits !== false)) h += '<label style="display:flex;gap:10px;align-items:center;font-weight:800;min-height:44px"><input type="checkbox" id="bhaus"' + (bk.haus ? ' checked' : '') + ' data-a="bhaus" style="width:22px;height:22px;accent-color:var(--g)">' + esc(t('homeVisit')) + '</label>' +
               (bk.haus ? '<label class="field">' + esc(t('address')) + '<input id="badr" value="' + esc(bk.adr || '') + '" placeholder="Musterstr. 1, 47798 Krefeld"></label>' : '');
             h += '<label class="field">' + esc(t('note')) + '<input id="bnote" maxlength="300" value="' + esc(bk.note || '') + '"></label>' +
               (bk.pay && ((bk.services || []).filter(function (x) { return x.name === bk.art; })[0] || {}).price ? '<p class="mu" style="font-weight:700">' + esc(t('payNote')) + '</p>' : '') +
@@ -320,6 +321,7 @@
   function avatar(x, size) { size = size || 64; return '<span class="tav" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 2.6) + 'px">' + (x && x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="">' : esc(((x && x.name) || '?').charAt(0))) + '</span>'; }
   function badges(x) {
     return (x.online ? '<span class="tb">' + icon('video', 14) + ' Online</span>' : '') + (x.home_visits ? '<span class="tb">' + icon('home2', 14) + ' ' + esc(t('homeVisit')) + '</span>' : '') +
+      (x.in_praxis ? '<span class="tb">' + icon('pin', 14) + ' ' + esc(t('inPraxis')) + '</span>' : '') + (x.gkv ? '<span class="tb tgkv">' + esc(t('gkvOk')) + '</span>' : '') +
       ((x.languages || []).length > 1 ? '<span class="tb">' + esc((x.languages || []).join(' · ').toUpperCase()) + '</span>' : '');
   }
   function findView() {
@@ -330,8 +332,10 @@
     if (disc.msg) h += '<p class="msg">' + esc(disc.msg) + '</p>';
     if (disc.busy) return h + '<p class="mu" style="font-weight:800">' + esc(t('searching')) + '</p></div>';
     if (!disc.list) return h + '</div>';
-    if (!disc.list.length) return h + '<div class="card empty">' + esc(t('noResults')) + '</div></div>';
-    h += disc.list.map(function (x) {
+    var gk = kasse() === 'gkv', shown = gk ? disc.list.filter(function (x) { return x.gkv; }) : disc.list;
+    if (gk) h += '<p class="mu" style="font-weight:800;margin:0 0 10px">' + esc(t('gkvOnly')) + '</p>';
+    if (!shown.length) return h + '<div class="card empty">' + esc(t('noResults')) + '</div></div>';
+    h += shown.map(function (x) {
       var mp = minPrice(x);
       return '<button class="tcard" data-a="tprof" data-id="' + esc(x.id) + '">' + avatar(x, 68) + '<span class="tci"><b>' + esc(x.name) + '</b><small>' + esc(x.title) + '</small>' +
         '<small class="mu">' + icon('pin', 13) + ' ' + esc(x.city || '') + (x.dist != null ? ' · ' + (x.dist < 10 ? x.dist.toFixed(1) : Math.round(x.dist)) + ' ' + esc(t('kmAway')) : '') + '</small>' +
@@ -397,6 +401,17 @@
     function b(v, ic, label) { return '<button type="button" data-a="nav" data-v="' + v + '" class="' + (view === v || (v === 'home' && view === 'ex') || (v === 'appts' && view === 'book') ? 'on' : '') + '">' + icon(ic) + esc(label) + (v === 'chat' && u ? '<span class="dot">' + u + '</span>' : '') + '</button>'; }
     return '<nav class="nav" aria-label="Navigation"><div>' + b('home', 'home', t('navToday')) + b('appts', 'cal', t('navAppts')) + b('progress', 'chart', t('navProgress')) + b('chat', 'chat', t('navChat')) + '</div></nav>';
   }
+  function kasse() { var k = user && user.user_metadata && user.user_metadata.kasse; if (!k) try { k = localStorage.getItem('lp_kasse'); } catch (e) {} return k || ''; }
+  function setKasse(k) { try { localStorage.setItem('lp_kasse', k); } catch (e) {} if (user && sb) sb.auth.updateUser({ data: { kasse: k } }).then(function (r) { if (r.data && r.data.user) user = r.data.user; }); }
+  function kasseSelect(id) {
+    var k = kasse();
+    return '<label class="field">' + esc(t('insT')) + '<select id="' + id + '" data-a="kasse"><option value="">' + esc(t('insSkip')) + '</option><option value="privat"' + (k === 'privat' ? ' selected' : '') + '>' + esc(t('insPriv')) + '</option><option value="gkv"' + (k === 'gkv' ? ' selected' : '') + '>' + esc(t('insGkv')) + '</option></select></label>';
+  }
+  function kasseChips() {
+    var k = signKasse;
+    function c(v, lab) { return '<button type="button" data-a="skasse" data-k="' + v + '" class="kchip' + (k === v ? ' on' : '') + '">' + esc(lab) + '</button>'; }
+    return '<div class="field">' + esc(t('insT')) + '<div class="kchips">' + c('privat', t('insPriv')) + c('gkv', t('insGkv')) + c('skip', t('insSkip')) + '</div></div>';
+  }
   function langSelect(id) {
     return '<label class="field">' + esc(t('language')) + '<select id="' + id + '" data-a="lang">' + LANGS.map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + esc(L[k].name) + '</option>'; }).join('') + '</select></label>';
   }
@@ -407,7 +422,7 @@
         '<div class="msg' + (authOk ? ' ok' : '') + '">' + esc(authMsg) + '</div><button class="btn" data-a="savepw">' + esc(t('savePw')) + '</button>'
       : '<label class="field">' + esc(t('email')) + '<input id="em" type="email" autocomplete="username" inputmode="email"></label>' +
         '<label class="field">' + esc(t('password')) + '<input id="pw" type="password" autocomplete="' + (authMode === 'signup' ? 'new-password' : 'current-password') + '"></label>' +
-        (authMode === 'signup' ? '<label class="field">' + esc(t('yourName')) + '<input id="nm" autocomplete="name"></label><label class="field">' + esc(t('phoneOpt')) + '<input id="ph" type="tel" autocomplete="tel"></label>' : '') +
+        (authMode === 'signup' ? '<label class="field">' + esc(t('yourName')) + '<input id="nm" autocomplete="name"></label><label class="field">' + esc(t('phoneOpt')) + '<input id="ph" type="tel" autocomplete="tel"></label>' + kasseChips() : '') +
         '<div class="msg' + (authOk ? ' ok' : '') + '">' + esc(authMsg) + '</div>' +
         (authMode === 'signup'
           ? '<button class="btn" data-a="signup">' + esc(t('signup')) + '</button><button class="btn ghost" data-a="tologin">' + esc(t('login')) + '</button>'
@@ -539,7 +554,7 @@
     if (sheet) {
       h += '<div class="ov" data-a="closesheet"><div class="sheet" data-stop="1"><h2>' + esc(t('settings')) + '</h2>' +
         (links.length > 1 ? links.map(function (l) { var ti = tinfo[l.physio_id] || {}; return '<button class="btn ghost" style="justify-content:flex-start;gap:12px' + (link && l.id === link.id ? ';border-color:var(--g)' : '') + '" data-a="swlink" data-id="' + esc(l.id) + '">' + avatar(ti, 32) + esc(ti.name || 'Physio') + '</button>'; }).join('') : '') +
-        '<button class="btn ghost" data-a="gofind">' + icon('search', 20) + esc(t('findPhysio')) + '</button>' + langSelect('lsel2') +
+        '<button class="btn ghost" data-a="gofind">' + icon('search', 20) + esc(t('findPhysio')) + '</button>' + kasseSelect('ksel') + langSelect('lsel2') +
         '<button class="btn" data-a="push">' + esc(t('notif')) + '</button><div id="pmsg" class="msg"></div>' +
         '<button class="btn ghost" data-a="logout">' + esc(t('logout')) + '</button><button class="btn link" data-a="closesheet">' + esc(t('close')) + '</button></div></div>';
     }
@@ -564,6 +579,7 @@
 
   // ── Ereignisse ──
   app.addEventListener('change', function (e) {
+    if (e.target && e.target.getAttribute('data-a') === 'kasse') { setKasse(e.target.value); return; }
     if (e.target && e.target.getAttribute('data-a') === 'lang') {
       lang = e.target.value; try { localStorage.setItem('lp_lang', lang); } catch (x) {}
       if (link) sb.rpc('pt_set_lang', { l: lang }).then(function () {});
@@ -601,6 +617,7 @@
     else if (a === 'login' || a === 'signup' || a === 'forgot' || a === 'savepw') authAction(a);
     else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?register=1'; } else { setRole('patient'); authMode = 'signup'; authMsg = ''; render(); } }
     else if (a === 'rolereset') { setRole(null); authMode = 'login'; authMsg = ''; render(); }
+    else if (a === 'skasse') { var nmv = (document.getElementById('nm') || {}).value, phv = (document.getElementById('ph') || {}).value, emv = (document.getElementById('em') || {}).value, pwv = (document.getElementById('pw') || {}).value; signKasse = el.getAttribute('data-k'); render(); [['nm', nmv], ['ph', phv], ['em', emv], ['pw', pwv]].forEach(function (p) { var f = document.getElementById(p[0]); if (f && p[1]) f.value = p[1]; }); }
     else if (a === 'tosignup') { authMode = 'signup'; authMsg = ''; render(); }
     else if (a === 'tologin') { authMode = 'login'; authMsg = ''; render(); }
     else if (a === 'dsearch') doSearch();
@@ -631,10 +648,11 @@
     if (!em || !pw || pw.length < 8) { setAuthMsg(t('required')); return; }
     var nm = ((document.getElementById('nm') || {}).value || '').trim(), ph = ((document.getElementById('ph') || {}).value || '').trim();
     if (a === 'signup' && nm.length < 3) { setAuthMsg(t('yourName')); return; }
+    if (a === 'signup' && signKasse && signKasse !== 'skip') { try { localStorage.setItem('lp_kasse', signKasse); } catch (e) {} }
     if (a === 'login') {
       sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) { if (r.error) setAuthMsg(t('loginFail')); });
     } else {
-      sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + '/app/', data: { name: nm, phone: ph, role: 'patient' } } }).then(function (r) {
+      sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + '/app/', data: { name: nm, phone: ph, role: 'patient', kasse: signKasse === 'skip' ? '' : signKasse } } }).then(function (r) {
         if (r.error) setAuthMsg(r.error.message); else if (!r.data.session) setAuthMsg(t('checkMail'), true);
       });
     }
