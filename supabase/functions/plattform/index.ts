@@ -39,7 +39,13 @@ Deno.serve(async (req) => {
     const u = ur.ok ? await ur.json() : null;
     if (!u || !u.id) return json({ error: "Nicht angemeldet" }, 401);
     const body = await req.json().catch(() => ({}));
-    const t = (await rest(`therapists?select=*&id=eq.${u.id}`) || [])[0];
+    let t = (await rest(`therapists?select=*&id=eq.${u.id}`) || [])[0];
+    // Admin darf die KI-Prüfung für andere Physios starten
+    if (body.action === "verify_diploma" && body.therapist_id && body.therapist_id !== u.id) {
+      const adm = await rest(`app_admins?select=user_id&user_id=eq.${u.id}`);
+      if (!adm || !adm[0]) return json({ error: "Nur für Admins" }, 403);
+      t = (await rest(`therapists?select=*&id=eq.${encodeURIComponent(body.therapist_id)}`) || [])[0];
+    }
     if (!t) return json({ error: "Kein Profil" }, 404);
 
     if (body.action === "verify_diploma") {
@@ -66,7 +72,7 @@ Deno.serve(async (req) => {
       let res: Record<string, unknown>;
       try { res = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)); } catch { res = { empfehlung: "manuell_pruefen", zusammenfassung: text.slice(0, 300) }; }
       res.geprueft_am = new Date().toISOString();
-      await rest(`therapists?id=eq.${u.id}`, { method: "PATCH", body: JSON.stringify({ ai_check: res }) });
+      await rest(`therapists?id=eq.${t.id}`, { method: "PATCH", body: JSON.stringify({ ai_check: res }) });
       return json({ ok: true, result: res });
     }
 

@@ -409,9 +409,19 @@
           '<div style="color:var(--muted);font-size:.85rem">' + esc(t.title) + ' · ' + esc(t.zip || '') + ' ' + esc(t.city || '') + '<br>' + esc(t.email || '') + ' · ' + esc(t.phone || '') + '</div>' +
           '<div class="pp-ai" style="background:' + col + ';color:#0F1B2D">' + (ai ? '<b>KI: ' + esc(ai.empfehlung || '?') + '</b> (' + esc(ai.vertrauen != null ? ai.vertrauen : '?') + ') – ' + esc(ai.zusammenfassung || '') + (ai.name_auf_dokument ? '<br>Name auf Dokument: ' + esc(ai.name_auf_dokument) : '') + (ai.auffaelligkeiten && ai.auffaelligkeiten.length ? '<br>Auffällig: ' + esc(ai.auffaelligkeiten.join('; ')) : '') : 'Noch keine KI-Prüfung') + '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + (t.diploma_path ? '<button class="btn btn-outline btn-sm" data-p="' + esc(t.diploma_path) + '" onclick="ppDip(this.getAttribute(\'data-p\'))">Urkunde ansehen</button>' : '') +
+            (t.diploma_path ? '<button class="btn btn-outline btn-sm" data-id="' + esc(t.id) + '" onclick="ppAiCheck(this)">' + (ai ? 'KI erneut prüfen' : 'KI-Prüfung starten') + '</button>' : '') +
           '<button class="btn btn-primary btn-sm" data-id="' + t.id + '" onclick="ppReview(this.getAttribute(\'data-id\'),true)">Freigeben</button><button class="btn btn-danger btn-sm" data-id="' + t.id + '" onclick="ppReview(this.getAttribute(\'data-id\'),false)">Ablehnen</button></div></div></div>';
       }).join('') : '<p class="sub">Noch keine Registrierungen.</p>';
       o.innerHTML = h + '</div>';
+    });
+  };
+  window.ppAiCheck = function (b) {
+    b.disabled = true; b.textContent = 'KI prüft … (ca. 20 s)';
+    sb().functions.invoke('plattform', { body: { action: 'verify_diploma', therapist_id: b.getAttribute('data-id') } }).then(function (r) {
+      var d = r.data || {};
+      if (d.ok) { ppAdmin(); return; }
+      b.disabled = false; b.textContent = 'KI-Prüfung starten';
+      alert(d.error || (r.error && r.error.message) || 'Fehler bei der KI-Prüfung');
     });
   };
   window.ppDip = function (p) { sb().storage.from('diplomas').createSignedUrl(p, 300).then(function (r) { if (r.data) window.open(r.data.signedUrl, '_blank', 'noopener'); }); };
