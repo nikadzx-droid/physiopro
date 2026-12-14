@@ -64,13 +64,25 @@ Deno.serve(async (req) => {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: Deno.env.get("AI_MODEL") || "claude-sonnet-5-5", max_tokens: 800, messages: [{ role: "user", content: [part, { type: "text", text: PROMPT.replace("{NAME}", String(t.name).replace(/"/g, "")) }] }] }),
+        body: JSON.stringify({ model: Deno.env.get("AI_MODEL") || "claude-sonnet-5-5", max_tokens: 2000, messages: [{ role: "user", content: [part, { type: "text", text: PROMPT.replace("{NAME}", String(t.name).replace(/"/g, "")) }] }] }),
       });
       const j = await r.json();
       if (!r.ok) return json({ ok: false, error: "KI: " + (j.error && j.error.message || r.status) });
       const text = (j.content || []).map((c: { text?: string }) => c.text || "").join("");
       let res: Record<string, unknown>;
-      try { res = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)); } catch { res = { empfehlung: "manuell_pruefen", zusammenfassung: text.slice(0, 300) }; }
+      const clean = text.replace(/```(?:json)?/gi, "").trim();
+      const tryParse = (x: string) => { try { return JSON.parse(x); } catch { return null; } };
+      res = tryParse(clean) || tryParse(clean.slice(clean.indexOf("{"), clean.lastIndexOf("}") + 1));
+      if (!res) {
+        // Fallback: ersten vollständigen JSON-Block suchen
+        let depth = 0, start = -1, inStr = false, esc = false;
+        for (let i = 0; i < clean.length && !res; i++) {
+          const ch = clean[i];
+          if (inStr) { if (esc) esc = false; else if (ch === "\\") esc = true; else if (ch === '"') inStr = false; continue; }
+          if (ch === '"') inStr = true; else if (ch === "{") { if (depth++ === 0) start = i; } else if (ch === "}" && --depth === 0 && start >= 0) res = tryParse(clean.slice(start, i + 1));
+        }
+      }
+      if (!res) res = { empfehlung: "manuell_pruefen", zusammenfassung: "Antwort der KI konnte nicht gelesen werden: " + clean.slice(0, 300) };
       res.geprueft_am = new Date().toISOString();
       await rest(`therapists?id=eq.${t.id}`, { method: "PATCH", body: JSON.stringify({ ai_check: res }) });
       return json({ ok: true, result: res });
