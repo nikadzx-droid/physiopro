@@ -181,14 +181,34 @@
     p.uebungen = lib.filter(function (u) { return pick[u.name]; }).map(function (u) { return old[u.name] || { name: u.name, sets: u.sets, datum: today }; });
     DB.set('patienten', patienten);
     ptPickClose();
-    try { renderPatientDetail(); } catch (e) {}
+    try { ptRenderUeb(cur.idx); } catch (e) {}
     if (cur.link) setTimeout(function () { window.ptSend(); }, 400);
+  };
+
+
+  // ── Zugewiesene Übungen: hinzufügen / entfernen ──
+  window.ptRenderUeb = function (i) {
+    var el = document.getElementById('pd-uebungen'), p = patienten[i]; if (!el || !p) return;
+    var lib = []; try { lib = DB.get('uebungen') || []; } catch (e) {}
+    var list = (p.uebungen || []).map(function (u) { return typeof u === 'string' ? { name: u } : u; });
+    el.innerHTML = (list.length ? '<div class="pta-chips">' + list.map(function (u, k) {
+      var l = lib.filter(function (x) { return x.name === u.name; })[0] || {};
+      return '<span class="pta-chip">' + (l.foto ? '<img src="' + esc(l.foto) + '" alt="">' : '') + '<b>' + esc(u.name) + '</b>' +
+        '<button type="button" aria-label="Entfernen" onclick="ptRemoveUeb(' + k + ')">×</button></span>';
+    }).join('') + '</div>' : '<p class="pta-mu">Noch keine Übungen zugewiesen.</p>') +
+      '<button type="button" class="btn btn-primary btn-sm" style="margin-top:8px" onclick="ptPicker()">+ Übungen hinzufügen / ändern</button>';
+  };
+  window.ptRemoveUeb = function (k) {
+    var p = patienten[cur.idx]; if (!p || !p.uebungen) return;
+    p.uebungen.splice(k, 1); DB.set('patienten', patienten);
+    ptRenderUeb(cur.idx);
+    if (cur.link) window.ptSend(true);
   };
 
   // Akte: Bereich nach dem Rendern ergänzen
   if (typeof renderPatientDetail === 'function') {
     var rpd = renderPatientDetail;
-    renderPatientDetail = function () { var r = rpd.apply(this, arguments); try { ptRender(currentPatientDetailIdx); } catch (e) {} return r; };
+    renderPatientDetail = function () { var r = rpd.apply(this, arguments); try { ptRenderUeb(currentPatientDetailIdx); ptRender(currentPatientDetailIdx); } catch (e) {} return r; };
   }
 
   // ── Ungelesene Nachrichten (für die Startseite) ──
