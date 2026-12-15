@@ -667,8 +667,8 @@
         '<div class="msg' + (authOk ? ' ok' : '') + '">' + esc(authMsg) + '</div><button class="btn" data-a="savepw">' + esc(t('savePw')) + '</button>'
       : '<label class="field">' + esc(t('email')) + '<input id="em" type="email" autocomplete="username" inputmode="email"></label>' +
         '<label class="field">' + esc(t('password')) + '<input id="pw" type="password" autocomplete="' + (authMode === 'signup' ? 'new-password' : 'current-password') + '"></label>' +
-        (authMode === 'signup' ? '<label class="field">' + esc(t('yourName')) + '<input id="nm" autocomplete="name"></label><label class="field">' + esc(t('phoneOpt')) + '<input id="ph" type="tel" autocomplete="tel"></label>' + kasseChips() : '') +
-        '<div class="msg' + (authOk ? ' ok' : '') + '">' + esc(authMsg) + '</div>' +
+        (authMode === 'signup' ? '<label class="field">' + esc(t('yourName')) + '<input id="nm" autocomplete="name"></label><label class="field">' + esc(t('phoneReq')) + '<input id="ph" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+49 …"></label>' + kasseChips() : '') +
+        '<div class="msg' + (authOk ? ' ok' : '') + '">' + esc(authMsg) + '</div>' + (resendEmail ? resendBtn() : '') +
         (authMode === 'signup'
           ? '<button class="btn" data-a="signup">' + esc(t('signup')) + '</button><button class="btn ghost" data-a="tologin">' + esc(t('login')) + '</button>'
           : '<button class="btn" data-a="login">' + esc(t('login')) + '</button><button class="btn ghost" data-a="tosignup">' + esc(t('signup')) + '</button><button class="btn link" data-a="forgot">' + esc(t('forgot')) + '</button>') +
@@ -1015,7 +1015,7 @@
     else if (a === 'install') { sheet = false; render(); instOpen(); }
     else if (a === 'logout') { sheet = false; sb.auth.signOut(); }
     else if (a === 'retry') claim();
-    else if (a === 'login' || a === 'signup' || a === 'forgot' || a === 'savepw') authAction(a);
+    else if (a === 'login' || a === 'signup' || a === 'forgot' || a === 'savepw' || a === 'resend') authAction(a);
     else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?register=1'; } else { setRole('patient'); authMode = 'signup'; authMsg = ''; render(); } }
     else if (a === 'rolereset') { setRole(null); authMode = 'login'; authMsg = ''; render(); }
     else if (a === 'skasse') { var nmv = (document.getElementById('nm') || {}).value, phv = (document.getElementById('ph') || {}).value, emv = (document.getElementById('em') || {}).value, pwv = (document.getElementById('pw') || {}).value; signKasse = el.getAttribute('data-k'); render(); [['nm', nmv], ['ph', phv], ['em', emv], ['pw', pwv]].forEach(function (p) { var f = document.getElementById(p[0]); if (f && p[1]) f.value = p[1]; }); }
@@ -1032,6 +1032,14 @@
     else if (a === 'swlink') { var l2 = links.filter(function (x) { return x.id === id; })[0]; if (l2) { sheet = false; useLink(l2).then(function () { view = 'home'; render(); }); } }
   });
 
+  var resendEmail = '', resendWait = 0;
+  function resendBtn() { return '<button class="btn ghost" id="rsbtn" data-a="resend"' + (resendWait > 0 ? ' disabled' : '') + '>' + esc(t('resendMail')) + (resendWait > 0 ? ' (' + resendWait + ' s)' : '') + '</button>'; }
+  function showResend(em) {
+    resendEmail = em;
+    var b = document.getElementById('rsbtn'), m = document.querySelector('.msg');
+    if (b) b.outerHTML = resendBtn(); else if (m) m.insertAdjacentHTML('afterend', resendBtn());
+  }
+  function resendTick() { resendWait = 60; var iv = setInterval(function () { resendWait--; var b = document.getElementById('rsbtn'); if (b) b.outerHTML = resendBtn(); if (resendWait <= 0) clearInterval(iv); }, 1000); showResend(resendEmail); }
   function setAuthMsg(m, ok) { authMsg = m; authOk = !!ok; var el = document.querySelector('.msg'); if (el) { el.textContent = m; el.className = 'msg' + (ok ? ' ok' : ''); } }
   function authAction(a) {
     var em = (document.getElementById('em') || {}).value, pw = (document.getElementById('pw') || {}).value;
@@ -1046,15 +1054,28 @@
       sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/app/' }).then(function () { setAuthMsg(t('resetSent'), true); });
       return;
     }
+    if (a === 'resend') {
+      var re = resendEmail || em; if (!re) { setAuthMsg(t('required')); return; }
+      sb.auth.resend({ type: 'signup', email: re, options: { emailRedirectTo: location.origin + '/app/' } }).then(function (r) {
+        if (r.error) setAuthMsg(r.error.message); else setAuthMsg(t('resent') + ' ' + t('spamHint'), true);
+        resendEmail = re; resendTick();
+      });
+      return;
+    }
     if (!em || !pw || pw.length < 8) { setAuthMsg(t('required')); return; }
     var nm = ((document.getElementById('nm') || {}).value || '').trim(), ph = ((document.getElementById('ph') || {}).value || '').trim();
     if (a === 'signup' && nm.length < 3) { setAuthMsg(t('yourName')); return; }
+    if (a === 'signup' && ph.replace(/\D/g, '').length < 6) { setAuthMsg(t('phoneBad')); var pe = document.getElementById('ph'); if (pe) pe.focus(); return; }
     if (a === 'signup' && signKasse && signKasse !== 'skip') { try { localStorage.setItem('lp_kasse', signKasse); } catch (e) {} }
     if (a === 'login') {
-      sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) { if (r.error) setAuthMsg(t('loginFail')); });
+      sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) {
+        if (!r.error) return;
+        if (/confirm/i.test(r.error.message || '') || r.error.code === 'email_not_confirmed') { setAuthMsg(t('notConfirmed')); showResend(em); }
+        else setAuthMsg(t('loginFail'));
+      });
     } else {
       sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + '/app/', data: { name: nm, phone: ph, role: 'patient', kasse: signKasse === 'skip' ? '' : signKasse } } }).then(function (r) {
-        if (r.error) setAuthMsg(r.error.message); else if (!r.data.session) setAuthMsg(t('checkMail'), true);
+        if (r.error) setAuthMsg(r.error.message); else if (!r.data.session) { setAuthMsg(t('checkMail') + ' ' + t('spamHint'), true); showResend(em); }
       });
     }
   }

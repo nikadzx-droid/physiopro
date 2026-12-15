@@ -10,10 +10,12 @@
   var box = document.createElement('div'); box.className = 'pph-top';
   box.innerHTML = '<button type="button" class="pph-av" id="pph-prof" title="Mein Profil" aria-label="Mein Profil"><span>?</span></button>' +
     '<button type="button" class="pph-tip" id="pph-tip" title="Trinkgeld von Patienten über Stripe" aria-label="Trinkgeld einrichten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C6 16.3 3 13.2 3 9.6 3 7 5.1 5 7.6 5c1.7 0 3.2.9 4.4 2.3C13.2 5.9 14.7 5 16.4 5 18.9 5 21 7 21 9.6c0 3.6-3 6.7-9 10.9z"/></svg><span id="pph-tipt">Trinkgeld einrichten</span></button>' +
+    '<button type="button" class="pph-lang" id="pph-lang" data-notr="1" title="Sprache · Language" aria-label="Sprache · Language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg><b>' + ((window.ppLang && ppLang.lang) || 'de').toUpperCase() + '</b></button>' +
     '<button type="button" class="pph-gear" id="pph-gear" title="Einstellungen & Werkzeuge" aria-label="Einstellungen und Werkzeuge">' + GEAR + '</button>';
   if (right) right.insertBefore(box, mw || null);
   box.querySelector('#pph-prof').onclick = function () { if (window.ppWizard) ppWizard(); };
   box.querySelector('#pph-tip').onclick = function () { if (window.ppPayments) ppPayments(); };
+  box.querySelector('#pph-lang').onclick = function () { if (window.ppLangPick) ppLangPick(); };
   box.querySelector('#pph-gear').onclick = function (e) { e.stopPropagation(); hubOpen(); };
 
   function avatar() {
@@ -158,6 +160,7 @@
     '.pph-top{display:flex;align-items:center;gap:8px}',
     '.pph-av,.pph-gear{width:42px;height:42px;border-radius:50%;border:1px solid var(--border);background:var(--white);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;overflow:hidden;flex:none}',
     '.pph-av{background:var(--primary-light,#E6ECF5);color:var(--primary,#13315C);font-weight:900;font-size:.85rem}.pph-av img{width:100%;height:100%;object-fit:cover}',
+    '.pph-lang{display:flex;align-items:center;gap:5px;height:42px;padding:0 12px;border-radius:21px;border:1px solid var(--border);background:var(--white);color:var(--text);font:inherit;font-weight:900;font-size:.84rem;cursor:pointer}.pph-lang svg{color:#2B5FB4;flex:none}.pph-lang:hover{border-color:#13315C}',
     '.pph-tip{display:flex;align-items:center;gap:7px;height:42px;padding:0 14px;border-radius:21px;border:1px solid var(--border);background:var(--white);color:var(--text);font:inherit;font-weight:800;font-size:.84rem;cursor:pointer;white-space:nowrap}.pph-tip svg{color:#E5484D;flex:none}.pph-tip:hover{background:var(--bg)}',
     '.pph-tip.ok{border-color:#B7E4C7;background:#EAF7EF;color:#17663A}.pph-tip.ok svg{color:#17663A}',
     '.pph-gear:hover,.pph-av:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary,#13315C) 18%,transparent)}',
