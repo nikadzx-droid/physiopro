@@ -10,3 +10,4 @@ create table if not exists public.tr_cache (
 );
 alter table public.tr_cache enable row level security;
 revoke all on public.tr_cache from anon, authenticated;
+grant select, insert, update, delete on public.tr_cache to service_role;
