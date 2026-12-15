@@ -59,6 +59,7 @@
   function badge() {
     var t = 0; Object.keys(unread).forEach(function (k) { t += unread[k]; });
     var n = bub.querySelector('.n'); n.textContent = t > 99 ? '99+' : t; n.style.display = t ? 'block' : 'none';
+    try { if (navigator.setAppBadge) { if (t) navigator.setAppBadge(t).catch(function () {}); else navigator.clearAppBadge().catch(function () {}); } } catch (e) {}
   }
 
   function refresh() {
@@ -199,6 +200,6 @@
   };
   window.ppChat = function (linkId) { pan.classList.add('show'); refresh().then(function () { if (linkId) thread(linkId); else list(); }); };
 
-  function start() { if (sb()) { refresh(); setInterval(refresh, 20000); var c = sb(); try { c.auth.onAuthStateChange(function () { refresh(); }); } catch (e) {} } else setTimeout(start, 800); }
+  function start() { if (sb()) { refresh(); setInterval(refresh, 20000); try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'pp-push') { refresh(); if (open && pan.classList.contains('show')) load(); } }); } catch (e) {} document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); }); var c = sb(); try { c.auth.onAuthStateChange(function () { refresh(); }); } catch (e) {} } else setTimeout(start, 800); }
   start();
 })();

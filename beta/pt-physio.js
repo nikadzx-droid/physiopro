@@ -98,12 +98,28 @@
     c.from('pt_plans').select('items, note, updated_at').eq('link_id', l.id).maybeSingle().then(function (r) {
       var n = document.getElementById('pta-note'); if (n && r.data && r.data.note) n.value = r.data.note;
       var cnt = r.data && r.data.items ? r.data.items.length : 0;
+      var items = (r.data && Array.isArray(r.data.items)) ? r.data.items : [];
       var since = new Date(); since.setDate(since.getDate() - 6);
-      c.from('pt_logs').select('day, pain').eq('link_id', l.id).gte('day', dkey(since)).then(function (q) {
-        var days = {}, last = null; (q.data || []).forEach(function (x) { days[x.day] = 1; if (x.pain != null) last = x.pain; });
-        var s = document.getElementById('pta-stats');
-        if (s) s.innerHTML = cnt + ' Übungen gesendet' + (r.data && r.data.updated_at ? ' (' + new Date(r.data.updated_at).toLocaleDateString('de-DE') + ')' : '') +
-          ' · aktiv an <b>' + Object.keys(days).length + '/7</b> Tagen' + (last != null ? ' · letzter Schmerz <b>' + last + '/10</b>' : '');
+      c.from('pt_logs').select('day, item_id, pain').eq('link_id', l.id).gte('day', dkey(since)).then(function (q) {
+        var days = {}, last = null, by = {}; (q.data || []).forEach(function (x) { days[x.day] = 1; if (x.pain != null) last = x.pain; (by[x.day] = by[x.day] || {})[x.item_id] = 1; });
+        var s = document.getElementById('pta-stats'); if (!s) return;
+        var ds = []; for (var i = 6; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); ds.push(d); }
+        var td = dkey(new Date()), doneT = items.filter(function (it) { return by[td] && by[td][String(it.id)]; }).length;
+        var col = !items.length ? '#64748b' : doneT >= items.length ? '#11603A' : doneT ? '#8A4B00' : '#B42318';
+        var h = '<div style="margin:6px 0 4px"><b style="color:' + col + '">Heute: ' + doneT + '/' + items.length + ' Übungen erledigt</b> · aktiv an <b>' + Object.keys(days).length + '/7</b> Tagen' + (last != null ? ' · letzter Schmerz <b>' + last + '/10</b>' : '') +
+          (r.data && r.data.updated_at ? ' · Plan vom ' + new Date(r.data.updated_at).toLocaleDateString('de-DE') : '') + '</div>';
+        if (items.length) {
+          var WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+          h += '<div style="overflow-x:auto;margin-bottom:8px"><table style="border-collapse:collapse;font-size:.82rem;width:100%"><thead><tr><th style="text-align:left;padding:4px 6px;font-weight:800">Übung</th>' +
+            ds.map(function (d) { var t = dkey(d) === td; return '<th style="padding:4px 3px;font-weight:' + (t ? 900 : 700) + ';text-align:center">' + (t ? 'Heute' : WD[d.getDay()]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+            items.map(function (it) {
+              return '<tr><td style="padding:4px 6px;border-top:1px solid var(--border);white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis">' + esc(it.name) + '</td>' + ds.map(function (d) {
+                var ok = by[dkey(d)] && by[dkey(d)][String(it.id)];
+                return '<td style="text-align:center;border-top:1px solid var(--border);padding:4px 3px"><span title="' + (ok ? 'erledigt' : 'nicht erledigt') + '" style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:' + (ok ? 'var(--primary)' : 'var(--border)') + ';color:#fff">' + (ok ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</span></td>';
+              }).join('') + '</tr>';
+            }).join('') + '</tbody></table></div>';
+        }
+        s.innerHTML = h;
       });
     });
   }
@@ -195,9 +211,9 @@
     var ov = document.getElementById('pta-pick');
     if (!ov) { ov = document.createElement('div'); ov.id = 'pta-pick'; ov.className = 'pta-ov'; document.body.appendChild(ov); }
     ov.innerHTML = '<div class="pta-pk"><div class="pta-pk-h"><b>Übungen für ' + esc(p.vorname || '') + '</b><button class="modal-close" onclick="ptPickClose()">×</button></div>' +
-      '<input id="pta-q" type="search" placeholder="Suchen …" oninput="ptPickFilter(this.value)">' +
+      catChips(lib) +
       '<div class="pta-grid" id="pta-grid">' + (lib.length ? lib.map(function (u, i) {
-        return '<button type="button" class="pta-it' + (pick[u.name] ? ' on' : '') + '" data-n="' + esc((u.name || '').toLowerCase() + ' ' + (u.cat || '').toLowerCase()) + '" onclick="ptPickToggle(' + i + ',this)">' +
+        return '<button type="button" class="pta-it' + (pick[u.name] ? ' on' : '') + '" data-c="' + esc(u.cat || '') + '" onclick="ptPickToggle(' + i + ',this)">' +
           '<span class="pta-img">' + (u.foto ? '<img src="' + esc(u.foto) + '" alt="" loading="lazy">' : '') + '<i>✓</i></span><b>' + esc(u.name) + '</b><small>' + esc(u.sets || '') + '</small></button>';
       }).join('') : '<p class="pta-mu">Noch keine Übungen in der Bibliothek (Mehr › Übungen).</p>') + '</div>' +
       '<div class="pta-pk-f"><span id="pta-cnt"></span><button class="btn btn-primary" onclick="ptPickSave()">Speichern &amp; an Patient senden</button></div></div>';
@@ -209,10 +225,53 @@
     if (pick[u.name]) { delete pick[u.name]; el.classList.remove('on'); } else { pick[u.name] = 1; el.classList.add('on'); }
     cnt();
   };
-  window.ptPickFilter = function (q) {
-    q = (q || '').toLowerCase();
-    document.querySelectorAll('#pta-grid .pta-it').forEach(function (b) { b.style.display = !q || b.getAttribute('data-n').indexOf(q) >= 0 ? '' : 'none'; });
+  // Körperregion wählen statt suchen (LWS, Knie, Schulter …)
+  var CATS = [['LWS / Rücken', 'LWS'], ['HWS / Nacken', 'HWS'], ['BWS / Brustwirbelsäule', 'BWS'], ['Schulter', 'Schulter'], ['Hand & Ellenbogen', 'Hand / Ellenbogen'], ['Hüfte', 'Hüfte'], ['Knie', 'Knie'], ['Sprunggelenk', 'Fuß / OSG'], ['Beckenboden', 'Beckenboden'], ['Allgemein / Kraft', 'Kraft'], ['Kraft & Ausdauer', 'Ausdauer'], ['Gleichgewicht & Sturzprävention', 'Balance'], ['Neurologie & Koordination', 'Neuro'], ['Atemtherapie', 'Atmung'], ['Fasziendehnung', 'Faszien'], ['Yoga & Entspannung', 'Entspannung'], ['Brust', 'Brust']];
+  var pickCat = '', catList = [], catHave = {}, catTotal = 0;
+  function catLabel(v) { var c = catList.filter(function (x) { return x[0] === v; })[0]; return c ? c[1] : 'Alle Körperregionen'; }
+  function catChips(lib) {
+    var have = {}; lib.forEach(function (u) { if (u.cat) have[u.cat] = (have[u.cat] || 0) + 1; });
+    var list = CATS.filter(function (c) { return have[c[0]]; });
+    Object.keys(have).forEach(function (k) { if (!CATS.some(function (c) { return c[0] === k; })) list.push([k, k]); });
+    pickCat = ''; catList = list; catHave = have; catTotal = lib.length;
+    return '<div class="pta-catw"><button type="button" class="pta-catb" id="pta-catb" onclick="ptCatToggle(event)" aria-haspopup="listbox" aria-expanded="false">' +
+      '<span>Körperregion: <b id="pta-catl">Alle</b></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>' +
+      '<div class="pta-catm" id="pta-catm" role="listbox"></div></div>';
+  }
+  function catMenu() {
+    var row = function (v, lab, n) { return '<button type="button" role="option" class="' + (v === pickCat ? 'on' : '') + '" data-v="' + esc(v) + '" onclick="ptPickCat(this)"><span>' + esc(lab) + '</span><small>' + n + '</small></button>'; };
+    return row('', 'Alle', catTotal) + catList.map(function (c) { return row(c[0], c[1], catHave[c[0]]); }).join('');
+  }
+  window.ptCatToggle = function (e) {
+    if (e) e.stopPropagation();
+    var m = document.getElementById('pta-catm'), b = document.getElementById('pta-catb'); if (!m) return;
+    var open = !m.classList.contains('show');
+    if (open) m.innerHTML = catMenu();
+    m.classList.toggle('show', open); if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
   };
+  document.addEventListener('click', function (e) {
+    var m = document.getElementById('pta-catm');
+    if (m && m.classList.contains('show') && !e.target.closest('.pta-catw')) { m.classList.remove('show'); var cb = document.getElementById('pta-catb'); if (cb) cb.setAttribute('aria-expanded', 'false'); }
+  });
+  window.ptPickCat = function (b) {
+    pickCat = b.getAttribute('data-v') || '';
+    var l = document.getElementById('pta-catl'); if (l) l.textContent = pickCat ? catLabel(pickCat) : 'Alle';
+    var m = document.getElementById('pta-catm'); if (m) m.classList.remove('show');
+    var cb = document.getElementById('pta-catb'); if (cb) cb.setAttribute('aria-expanded', 'false');
+    document.querySelectorAll('#pta-grid .pta-it').forEach(function (it) { it.style.display = !pickCat || it.getAttribute('data-c') === pickCat ? '' : 'none'; });
+    var g = document.getElementById('pta-grid'); if (g) g.scrollTop = 0;
+  };
+  window.ptPickFilter = function () {};
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '.pta-catw{position:relative;flex:0 0 auto;z-index:5}' +
+      '.pta-catb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--border);background:var(--white,#fff);color:var(--text,#0F1B2D);border-radius:14px;padding:12px 16px;min-height:50px;font:inherit;font-size:1rem;cursor:pointer}' +
+      '.pta-catb b{font-weight:900;color:var(--primary)}.pta-catb[aria-expanded=true] svg{transform:rotate(180deg)}' +
+      '.pta-catm{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--white,#fff);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 36px rgba(11,37,69,.22);max-height:52vh;overflow-y:auto;padding:6px}.pta-catm.show{display:block}' +
+      '.pta-catm button{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:none;color:inherit;font:inherit;font-size:1rem;font-weight:700;padding:13px 12px;border-radius:10px;cursor:pointer;min-height:48px;text-align:left}' +
+      '.pta-catm button small{color:var(--muted);font-weight:700}.pta-catm button:hover{background:var(--primary-faint,#eff6ff)}.pta-catm button.on{background:var(--primary);color:#fff}.pta-catm button.on small{color:rgba(255,255,255,.8)}';
+    document.head.appendChild(st);
+  })();
   window.ptPickClose = function () { var ov = document.getElementById('pta-pick'); if (ov) ov.classList.remove('show'); };
   window.ptPickSave = function () {
     var p = patienten[cur.idx]; if (!p) return;
