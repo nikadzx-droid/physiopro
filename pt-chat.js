@@ -189,6 +189,14 @@
   });
 
   // Öffnen direkt aus anderen Stellen (z. B. Startseite)
+  window.ppChatFor = function (name) {
+    var n = String(name || '').trim().toLowerCase();
+    pan.classList.add('show');
+    refresh().then(function () {
+      var l = links.filter(function (x) { return String(x.patient_key || '').trim().toLowerCase() === n || String(x.patient_name || '').trim().toLowerCase() === n; })[0];
+      if (l) thread(l.id); else list();
+    });
+  };
   window.ppChat = function (linkId) { pan.classList.add('show'); refresh().then(function () { if (linkId) thread(linkId); else list(); }); };
 
   function start() { if (sb()) { refresh(); setInterval(refresh, 20000); var c = sb(); try { c.auth.onAuthStateChange(function () { refresh(); }); } catch (e) {} } else setTimeout(start, 800); }
