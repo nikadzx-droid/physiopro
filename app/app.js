@@ -54,7 +54,8 @@
       home2: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
       bolt: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
       shield: '<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/>',
-      star: '<path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/>'
+      star: '<path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/>',
+      bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>'
     }[name];
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
   }
@@ -75,7 +76,7 @@
     return Promise.all([
       sb.from('pt_plans').select('items, note').eq('link_id', link.id).maybeSingle(),
       sb.from('pt_logs').select('day, item_id, pain').eq('link_id', link.id).gte('day', addDays(-90)).order('day'),
-      sb.from('pt_messages').select('id, from_physio, body, created_at, read_at, file_path, file_type, file_name').eq('link_id', link.id).order('created_at').limit(300),
+      sb.from('pt_messages').select('id, from_physio, body, created_at, read_at, file_path, file_type, file_name').eq('link_id', link.id).order('created_at', { ascending: false }).limit(300),
       sb.from('pt_appts').select('*').eq('link_id', link.id).gte('datum', today()).order('datum').order('zeit'),
       sb.from('pt_consents').select('id, kind, version, title, body, signed_name, signature, accepted_at').eq('link_id', link.id).order('accepted_at')
     ]).then(function (r) {
@@ -85,7 +86,9 @@
       noteOrig = (r[0].data && r[0].data.note) || '';
       trItems();
       logs = r[1].data || [];
-      msgs = r[2].data || [];
+      msgs = (r[2].data || []).slice().reverse();
+      planSig = JSON.stringify([itemsOrig, noteOrig]); apptSig = JSON.stringify(appts);
+      updateBadge();
     });
   }
   // ── Übersetzen: Übungen, Notiz, Nachrichten, Dokumente (in die Sprache des Patienten) ──
@@ -125,10 +128,66 @@
     trFetch(texts).then(function (ch) { if (ch) { applyTr(); render(); } });
   }
   function trBody(m) { return trOn() && msgTr[m.id] && trMap[m.body] != null ? trMap[m.body] : null; }
-  function loadMsgs() {
-    if (!link) return Promise.resolve();
-    return sb.from('pt_messages').select('id, from_physio, body, created_at, read_at, file_path, file_type, file_name').eq('link_id', link.id).order('created_at').limit(300)
-      .then(function (r) { if (r.data) { var changed = r.data.length !== msgs.length; msgs = r.data; checkCall(); if (changed) { if (view === 'chat') markRead(); render(); } } });
+  // ── Live-Aktualisierung: Nachrichten, Übungen, Termine (ohne App neu zu öffnen) ──
+  var planSig = '', apptSig = '', otherUnread = 0, liveCh = null, kickT = null, refreshing = false;
+  function msgSig(a) { a = a.filter(function (m) { return String(m.id).indexOf('tmp') !== 0; }); return a.length + ':' + (a.length ? a[a.length - 1].id : '') + ':' + a.filter(function (m) { return m.read_at; }).length; }
+  function nearBottom() { return window.innerHeight + window.scrollY > document.body.scrollHeight - 160; }
+  function loadMsgs() { return refreshAll(); }
+  function refreshAll() {
+    if (!link || !sb || !user || refreshing) return Promise.resolve();
+    refreshing = true;
+    var L0 = link, others = links.filter(function (l) { return l.id !== L0.id; }).map(function (l) { return l.id; });
+    return Promise.all([
+      sb.from('pt_messages').select('id, from_physio, body, created_at, read_at, file_path, file_type, file_name').eq('link_id', L0.id).order('created_at', { ascending: false }).limit(300),
+      sb.from('pt_plans').select('items, note').eq('link_id', L0.id).maybeSingle(),
+      sb.from('pt_appts').select('*').eq('link_id', L0.id).gte('datum', today()).order('datum').order('zeit'),
+      others.length ? sb.from('pt_messages').select('id').in('link_id', others).eq('from_physio', true).is('read_at', null) : Promise.resolve({ data: [] })
+    ]).then(function (r) {
+      refreshing = false;
+      if (link !== L0) return;
+      var changed = false, newMsg = false, newEx = false, newAp = false, wasBottom = nearBottom();
+      if (r[0].data) {
+        var nm = r[0].data.slice().reverse();
+        if (msgSig(nm) !== msgSig(msgs)) {
+          newMsg = nm.some(function (m) { return m.from_physio && !m.read_at && !msgs.some(function (x) { return x.id === m.id; }); });
+          var pend = msgs.filter(function (m) { return String(m.id).indexOf('tmp') === 0; });
+          msgs = nm.concat(pend); changed = true; checkCall();
+        }
+      }
+      if (!r[1].error) {
+        var it = (r[1].data && Array.isArray(r[1].data.items)) ? r[1].data.items : [], nt = (r[1].data && r[1].data.note) || '', ps = JSON.stringify([it, nt]);
+        if (ps !== planSig) { newEx = planSig !== ''; planSig = ps; itemsOrig = it; noteOrig = nt; trItems(); changed = true; }
+      }
+      if (r[2].data) { var as = JSON.stringify(r[2].data); if (as !== apptSig) { newAp = apptSig !== ''; apptSig = as; appts = r[2].data; changed = true; } }
+      var ou = (r[3] && r[3].data) ? r[3].data.length : 0; if (ou !== otherUnread) { otherUnread = ou; changed = true; }
+      if (changed) {
+        if (view === 'chat') markRead();
+        var typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.id !== 'cmsg';
+        if (!typing && !sgs) { render(); if (view === 'chat' && (wasBottom || newMsg)) scrollChat(); }
+      }
+      if (newMsg && view !== 'chat') { toast(t('newMsg')); try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} }
+      else if (newEx && view !== 'chat') toast(t('newEx'));
+      else if (newAp && view !== 'chat') toast(t('newAppt'));
+      updateBadge();
+    }, function () { refreshing = false; });
+  }
+  function kick() { clearTimeout(kickT); kickT = setTimeout(refreshAll, 250); }
+  function live() {
+    try { if (liveCh) sb.removeChannel(liveCh); } catch (e) {}
+    liveCh = null; if (!link || !sb.channel) return;
+    var f = 'link_id=eq.' + link.id;
+    try {
+      liveCh = sb.channel('pt-' + link.id)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'pt_messages', filter: f }, kick)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'pt_plans', filter: f }, kick)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'pt_appts', filter: f }, kick)
+        .subscribe();
+    } catch (e) { liveCh = null; }
+  }
+  function updateBadge() {
+    var n = (link ? unread() : 0) + otherUnread;
+    try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n).catch(function () {}); else navigator.clearAppBadge().catch(function () {}); } } catch (e) {}
+    try { document.title = (n ? '(' + n + ') ' : '') + 'PhysioPro'; } catch (e) {}
   }
   function checkCall() {
     var c = msgs.filter(function (m) { return m.from_physio && /^📹/.test(m.body || '') && Date.now() - new Date(m.created_at).getTime() < 90000 && !seenCall[m.id]; }).pop();
@@ -141,6 +200,7 @@
     var now = new Date().toISOString();
     msgs.forEach(function (m) { if (ids.indexOf(m.id) >= 0) m.read_at = now; });
     sb.from('pt_messages').update({ read_at: now }).in('id', ids).then(function () {});
+    updateBadge();
   }
 
   // ── Aktionen ──
@@ -372,22 +432,45 @@
   function instClose() { var o = document.getElementById('instov'); if (o) o.remove(); try { document.body.style.overflow = ''; } catch (e) {} }
   function instAuto() { try { if (!standalone() && !localStorage.getItem('lp_inst')) setTimeout(instOpen, 1200); } catch (e) {} }
 
+  function pushState() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return iosDev() && !standalone() ? 'ios' : 'na';
+    return Notification.permission === 'granted' ? 'on' : Notification.permission === 'denied' ? 'denied' : 'ask';
+  }
+  function subscribePush() {
+    return navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+      return sb.functions.invoke('push', { method: 'GET' }).then(function (r) {
+        var key = r.data && r.data.publicKey; if (!key) throw new Error('no key');
+        function sub() { return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(key) }); }); }
+        function save(s) { var j = s.toJSON(); return sb.from('push_subs').upsert({ endpoint: j.endpoint, user_id: user.id, sub: j }, { onConflict: 'endpoint' }); }
+        return sub().then(function (s) {
+          return save(s).then(function (r) {
+            if (!r || !r.error) return r;
+            // Gerät war vorher mit einem anderen Konto verbunden → neu abonnieren
+            return s.unsubscribe().then(sub).then(save);
+          });
+        });
+      });
+    }).then(function (r) { if (r && r.error) throw r.error; try { localStorage.setItem('lp_push_ok', user.id); } catch (e) {} });
+  }
   function enablePush() {
     var out = document.getElementById('pmsg');
-    function say(k, ok) { if (out) { out.textContent = t(k); out.className = 'msg' + (ok ? ' ok' : ''); } }
+    function say(k, ok) { if (out) { out.textContent = t(k); out.className = 'msg' + (ok ? ' ok' : ''); } else toast(t(k)); }
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) { say(isIos() && !standalone() ? 'notifIos' : 'notifFail'); return; }
     Notification.requestPermission().then(function (perm) {
-      if (perm !== 'granted') { say('notifDenied'); return; }
-      return navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
-        return sb.functions.invoke('push', { method: 'GET' }).then(function (r) {
-          var key = r.data && r.data.publicKey; if (!key) throw new Error('no key');
-          return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(key) }); });
-        }).then(function (sub) {
-          var j = sub.toJSON();
-          return sb.from('push_subs').upsert({ endpoint: j.endpoint, user_id: user.id, sub: j }, { onConflict: 'endpoint' });
-        }).then(function (r) { if (r && r.error) throw r.error; say('notifOn', true); });
-      });
+      if (perm !== 'granted') { say('notifDenied'); render(); return; }
+      return subscribePush().then(function () { say('notifOn', true); render(); });
     }).catch(function () { say('notifFail'); });
+  }
+  // Bereits erlaubt → Abo still erneuern (z. B. nach neuem Login oder abgelaufenem Abo)
+  function autoPush() { if (user && pushState() === 'on') subscribePush().catch(function () {}); }
+  function pushCard() {
+    var st = pushState(); if (st === 'on' || st === 'na') return '';
+    try { if (Date.now() - Number(localStorage.getItem('lp_push_later') || 0) < 3 * 86400000) return ''; } catch (e) {}
+    var T = st === 'ios' ? ['pushIosT', 'pushIosS', 'instBtn', 'install'] : st === 'denied' ? ['pushDenT', 'pushDenS', '', ''] : ['pushT', 'pushS', 'pushBtn', 'push'];
+    return '<div class="card" style="display:flex;gap:12px;align-items:flex-start;border:2px solid var(--g)"><div style="flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--g);color:#fff;display:grid;place-items:center">' + icon('bell', 22) + '</div>' +
+      '<div style="flex:1"><b>' + esc(t(T[0])) + '</b><p class="mu" style="margin:4px 0 10px;font-size:.92rem">' + esc(t(T[1])) + '</p><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      (T[3] ? '<button class="btn" style="width:auto;padding:10px 18px;min-height:44px" data-a="' + T[3] + '">' + esc(t(T[2])) + '</button>' : '') +
+      '<button class="btn ghost" style="width:auto;padding:10px 18px;min-height:44px" data-a="pushlater">' + esc(t('later')) + '</button></div></div></div>';
   }
 
   // ── Ansichten ──
@@ -620,8 +703,8 @@
   }
   function useLink(l) {
     link = l; try { localStorage.setItem('lp_link', l.id); } catch (e) {}
-    items = []; logs = []; msgs = []; appts = []; note = '';
-    return loadAll().then(function () { if (!tinfo[l.physio_id]) return sb.from('therapists_public').select('*').eq('id', l.physio_id).maybeSingle().then(function (q) { if (q.data) tinfo[l.physio_id] = q.data; }); });
+    items = []; logs = []; msgs = []; appts = []; note = ''; planSig = ''; apptSig = '';
+    return loadAll().then(function () { live(); refreshAll(); if (!tinfo[l.physio_id]) return sb.from('therapists_public').select('*').eq('id', l.physio_id).maybeSingle().then(function (q) { if (q.data) tinfo[l.physio_id] = q.data; }); });
   }
 
   // ── Einwilligung für Online-Therapie ──
@@ -809,10 +892,11 @@
     var say = !items.length ? t('mEmpty') : left === 0 ? t('mDone') : n === 0 ? t('mStart') : t('mLeft').replace('{n}', left);
     var h = '<div class="hhero"><span class="blob b1"></span><span class="blob b2"></span><div class="hhero-in">' +
       '<div class="hrow">' + avatar(ti, 44) + '<div style="flex:1;min-width:0"><small>' + esc(t('yourPhysio')) + '</small><b>' + esc(ti.name || 'PhysioPro') + '</b></div>' +
-      '<button class="icon-btn glass" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + icon('gear', 22) + '</button></div>' +
+      '<button class="icon-btn glass" data-a="sheet" aria-label="' + esc(t('settings')) + '" style="position:relative">' + icon('gear', 22) + (otherUnread ? '<span class="dot" style="top:-4px;right:-4px;left:auto">' + otherUnread + '</span>' : '') + '</button></div>' +
       '<h1>' + esc(greet) + ', ' + esc(first()) + ' ' + emo + '</h1><p>' + esc(mot) + '</p>' +
       '<div class="hstats"><span><i>🔥</i><b>' + s + '</b><small>' + esc(t('streakT')) + '</small></span><span><i>⚡</i><b>' + xp + '</b><small>' + esc(t('xpT')) + '</small></span><span><i>🏅</i><b>' + lv + '</b><small>' + esc(t('levelT')) + '</small></span></div>' +
       '</div></div><div class="wrap hwrap">';
+    h += pushCard();
     var pd = pendingDocs();
     if (pd.length) h += '<button class="card sgcard" data-a="signdocs"><span class="sgic">' + icon('pen', 26) + '</span><span style="flex:1;text-align:left"><b>' + esc(t('docsT').replace('{n}', pd.length)) + '</b><small>' + esc(t('docsSub')) + '</small></span><span class="sgbtn">' + esc(t('docGo')) + '</span></button>';
     h += '<div class="card mcard' + (left === 0 && items.length ? ' won' : '') + '">' + mascot(mood) + '<div class="bubble">' + esc(say) + '</div></div>';
@@ -892,7 +976,7 @@
       }).join('') + '</div></div>';
   }
   function chatView() {
-    var h = '<div class="wrap"><div class="top"><div class="av">' + icon('pulse', 22) + '</div><h1 style="font-size:1.3rem;flex:1">' + esc(t('chat')) + '</h1>' + ((tinfo[link.physio_id] || {}).pays_online ? '<button class="icon-btn tipbtn" data-a="tip" aria-label="' + esc(t('tipBtn')) + '">💝<span class="tl"> ' + esc(t('tipBtn')) + '</span></button>' : '') + '<button class="icon-btn" data-a="video" aria-label="' + esc(t('videoCall')) + '" style="width:auto;padding:0 14px;border-radius:22px;gap:6px;font-weight:800;color:var(--g)">' + icon('video', 20) + esc(t('videoCall')) + '</button></div><div class="chatwrap">';
+    var h = '<div class="wrap"><div class="top"><div class="av">' + icon('pulse', 22) + '</div><h1 style="font-size:1.3rem;flex:1">' + esc(t('chat')) + '</h1>' + ((tinfo[link.physio_id] || {}).pays_online ? '<button class="icon-btn tipbtn" data-a="tip" aria-label="' + esc(t('tipBtn')) + '">💝<span class="tl"> ' + esc(t('tipBtn')) + '</span></button>' : '') + '<button class="icon-btn" data-a="video" aria-label="' + esc(t('videoCall')) + '" style="width:auto;padding:0 14px;border-radius:22px;gap:6px;font-weight:800;color:var(--g)">' + icon('video', 20) + esc(t('videoCall')) + '</button></div>' + pushCard() + '<div class="chatwrap">';
     if (!msgs.length) h += '<p class="empty">' + esc(t('chatEmpty')) + '</p>';
     h += msgs.map(function (m) {
       var tm = new Date(m.created_at); var lbl = tm.toLocaleDateString(lang, { day: '2-digit', month: '2-digit' }) + ' ' + ('0' + tm.getHours()).slice(-2) + ':' + ('0' + tm.getMinutes()).slice(-2);
@@ -1004,6 +1088,7 @@
     else if (a === 'sheet') { sheet = true; render(); }
     else if (a === 'closesheet') { sheet = false; render(); }
     else if (a === 'push') enablePush();
+    else if (a === 'pushlater') { try { localStorage.setItem('lp_push_later', String(Date.now())); } catch (x) {} render(); }
     else if (a === 'trorig') { showOrig = !showOrig; applyTr(); render(); }
     else if (a === 'trmsg') {
       var mid = id, mm = msgs.filter(function (q) { return String(q.id) === mid; })[0];
@@ -1099,11 +1184,16 @@
         if (qs.get('paid') || qs.get('tip')) history.replaceState(null, '', location.pathname + location.hash);
         checkCall(); render(); if (view === 'chat') scrollChat();
         clearInterval(pollTimer);
-        pollTimer = setInterval(function () { if (document.visibilityState === 'visible') loadMsgs(); }, 8000);
+        pollTimer = setInterval(function () { if (document.visibilityState === 'visible') refreshAll(); }, 10000);
+        live(); autoPush(); refreshAll();
       });
     });
   }
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && link) loadMsgs(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && link) { refreshAll(); if (liveCh && liveCh.state !== 'joined') live(); } });
+  window.addEventListener('focus', function () { if (link) refreshAll(); });
+  window.addEventListener('pageshow', function () { if (link) refreshAll(); });
+  window.addEventListener('online', function () { if (link) { live(); refreshAll(); } });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'pp-push' && link) kick(); });
   window.addEventListener('hashchange', function () { if (location.hash === '#chat' && link) { view = 'chat'; markRead(); render(); scrollChat(); } });
 
   // ── Start ──
@@ -1113,7 +1203,7 @@
   sb.auth.onAuthStateChange(function (ev, session) {
     if (ev === 'PASSWORD_RECOVERY') { user = null; authMode = 'reset'; booting = false; render(); return; }
     var u = session ? session.user : null;
-    if (ev === 'SIGNED_OUT' || !u) { user = null; link = null; links = []; view = 'home'; booting = false; clearInterval(pollTimer); render(); return; }
+    if (ev === 'SIGNED_OUT' || !u) { user = null; link = null; links = []; view = 'home'; booting = false; clearInterval(pollTimer); try { if (liveCh) sb.removeChannel(liveCh); } catch (x) {} liveCh = null; otherUnread = 0; updateBadge(); render(); return; }
     if (!user || user.id !== u.id) { user = u; if (authMode !== 'reset') { claim(); instAuto(); } }
   });
   sb.auth.getSession().then(function (r) { if (!r.data || !r.data.session) { booting = false; render(); } });

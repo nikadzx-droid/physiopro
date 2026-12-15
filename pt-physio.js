@@ -98,12 +98,28 @@
     c.from('pt_plans').select('items, note, updated_at').eq('link_id', l.id).maybeSingle().then(function (r) {
       var n = document.getElementById('pta-note'); if (n && r.data && r.data.note) n.value = r.data.note;
       var cnt = r.data && r.data.items ? r.data.items.length : 0;
+      var items = (r.data && Array.isArray(r.data.items)) ? r.data.items : [];
       var since = new Date(); since.setDate(since.getDate() - 6);
-      c.from('pt_logs').select('day, pain').eq('link_id', l.id).gte('day', dkey(since)).then(function (q) {
-        var days = {}, last = null; (q.data || []).forEach(function (x) { days[x.day] = 1; if (x.pain != null) last = x.pain; });
-        var s = document.getElementById('pta-stats');
-        if (s) s.innerHTML = cnt + ' Übungen gesendet' + (r.data && r.data.updated_at ? ' (' + new Date(r.data.updated_at).toLocaleDateString('de-DE') + ')' : '') +
-          ' · aktiv an <b>' + Object.keys(days).length + '/7</b> Tagen' + (last != null ? ' · letzter Schmerz <b>' + last + '/10</b>' : '');
+      c.from('pt_logs').select('day, item_id, pain').eq('link_id', l.id).gte('day', dkey(since)).then(function (q) {
+        var days = {}, last = null, by = {}; (q.data || []).forEach(function (x) { days[x.day] = 1; if (x.pain != null) last = x.pain; (by[x.day] = by[x.day] || {})[x.item_id] = 1; });
+        var s = document.getElementById('pta-stats'); if (!s) return;
+        var ds = []; for (var i = 6; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); ds.push(d); }
+        var td = dkey(new Date()), doneT = items.filter(function (it) { return by[td] && by[td][String(it.id)]; }).length;
+        var col = !items.length ? '#64748b' : doneT >= items.length ? '#11603A' : doneT ? '#8A4B00' : '#B42318';
+        var h = '<div style="margin:6px 0 4px"><b style="color:' + col + '">Heute: ' + doneT + '/' + items.length + ' Übungen erledigt</b> · aktiv an <b>' + Object.keys(days).length + '/7</b> Tagen' + (last != null ? ' · letzter Schmerz <b>' + last + '/10</b>' : '') +
+          (r.data && r.data.updated_at ? ' · Plan vom ' + new Date(r.data.updated_at).toLocaleDateString('de-DE') : '') + '</div>';
+        if (items.length) {
+          var WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+          h += '<div style="overflow-x:auto;margin-bottom:8px"><table style="border-collapse:collapse;font-size:.82rem;width:100%"><thead><tr><th style="text-align:left;padding:4px 6px;font-weight:800">Übung</th>' +
+            ds.map(function (d) { var t = dkey(d) === td; return '<th style="padding:4px 3px;font-weight:' + (t ? 900 : 700) + ';text-align:center">' + (t ? 'Heute' : WD[d.getDay()]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+            items.map(function (it) {
+              return '<tr><td style="padding:4px 6px;border-top:1px solid var(--border);white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis">' + esc(it.name) + '</td>' + ds.map(function (d) {
+                var ok = by[dkey(d)] && by[dkey(d)][String(it.id)];
+                return '<td style="text-align:center;border-top:1px solid var(--border);padding:4px 3px"><span title="' + (ok ? 'erledigt' : 'nicht erledigt') + '" style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:' + (ok ? 'var(--primary)' : 'var(--border)') + ';color:#fff">' + (ok ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</span></td>';
+              }).join('') + '</tr>';
+            }).join('') + '</tbody></table></div>';
+        }
+        s.innerHTML = h;
       });
     });
   }

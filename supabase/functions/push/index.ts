@@ -73,6 +73,11 @@ Deno.serve(async (req) => {
         ? { title: TITLE[l.lang] || TITLE.de, body: "PhysioPro", url: "/app/#chat" }
         : { title: "Nachricht von " + l.patient_name, body: "Patienten-App", url: "/?chat=" + m.link_id };
 
+    // Zahl ungelesener Nachrichten → roter Zähler auf dem App-Symbol des Patienten
+    if (m.from_physio && !isCall) {
+      const { count } = await admin.from("pt_messages").select("id", { count: "exact", head: true }).eq("link_id", m.link_id).eq("from_physio", true).is("read_at", null);
+      if (count) (payload as Record<string, unknown>).unread = count;
+    }
     const { data: subs } = await admin.from("push_subs").select("endpoint, sub").in("user_id", targets);
     let sent = 0;
     for (const s of subs || []) {
