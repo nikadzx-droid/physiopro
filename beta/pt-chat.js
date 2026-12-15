@@ -107,7 +107,7 @@
       '<button type="button" data-x="video" title="Videoanruf" aria-label="Videoanruf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg></button>' +
       '<button type="button" data-x="close" aria-label="Schließen">✕</button></div>' +
       '<div class="ms" id="ppc-ms"><div class="em">Lädt…</div></div>' +
-      '<div class="in"><button type="button" class="att" data-emo-btn data-x="emo" aria-label="Emoji">😊</button><label class="att" title="Foto oder Video senden" aria-label="Foto oder Video senden">📎<input type="file" id="ppc-f" accept="image/*,video/*" style="display:none"></label><textarea id="ppc-t" placeholder="Nachricht schreiben…"></textarea><button type="button" data-x="send" aria-label="Senden">➤</button></div>';
+      '<div class="in"><button type="button" class="att" data-emo-btn data-x="emo" aria-label="Emoji">'+(window.ppIco?ppIco('smile'):'☺')+'</button><label class="att" title="Foto oder Video senden" aria-label="Foto oder Video senden">📎<input type="file" id="ppc-f" accept="image/*,video/*" style="display:none"></label><textarea id="ppc-t" placeholder="Nachricht schreiben…"></textarea><button type="button" data-x="send" aria-label="Senden">'+(window.ppIco?ppIco('send'):'➤')+'</button></div>';
     load();
     clearInterval(msgTimer); msgTimer = setInterval(function () { if (open && pan.classList.contains('show')) load(); else clearInterval(msgTimer); }, 8000);
     setTimeout(function () { var t = document.getElementById('ppc-t'); if (t && window.innerWidth > 760) t.focus(); }, 50);

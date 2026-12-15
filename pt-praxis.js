@@ -333,7 +333,7 @@
     'html.pp-ther #pph-tip,html.pp-ther #pp-start-extra,html.pp-ther .dc-new,html.pp-ther .dc-fc,html.pp-ther .dc-btn.dc-pri,html.pp-ther [onclick*="abwOpen"],html.pp-ther [onclick*="dcHours"],html.pp-ther .dc-sbtn[data-a="abw"],html.pp-ther .dc-sbtn[data-a="hrs"],' +
     'html.pp-ther [onclick*="dwNew"],html.pp-ther [onclick*="openPatientModal"],html.pp-ther [onclick*="lexware"],html.pp-ther [onclick*="showPage(\'rechnungen\')"],html.pp-ther [onclick*="showPage(\'rverwaltung\')"],' +
     'html.pp-ther [onclick*="terminFromDetail"],html.pp-ther [onclick*="editPatientFromDetail"],html.pp-ther [onclick*="addRezeptToPatient"],html.pp-ther [onclick*="createRechnungFromDetail"],html.pp-ther #pd-rechnungen,' +
-    'html.pp-ther #pd-rezepte button,html.pp-ther #patient-detail-overlay .card:has(.card-title),html.pp-ther .topext,html.pp-ther #qm-delete-btn{display:none!important}' +
+    'html.pp-ther #pd-rezepte button,html.pp-ther [onclick*="createRechnungFromPatient"],html.pp-ther [onclick*="openAddressLabelForPatient"],html.pp-ther [onclick*="deletePatient"],html.pp-ther #patient-detail-overlay .card:has(.card-title),html.pp-ther .topext,html.pp-ther #qm-delete-btn{display:none!important}' +
     'html.pp-ther #patient-detail-overlay div:has(> button[onclick*="createRechnungFromDetail"]){display:none!important}' +
     'html.pp-ther #patient-detail-overlay div:has(> #pd-rechnungen){display:none!important}' +
     'html[data-theme="dark"] .prx-box{background:#1E2438;color:#E8EAF0}html[data-theme="dark"] .prx-btn{background:#8DB0F0;color:#0A1428}html[data-theme="dark"] .prx-btn.ghost{background:transparent;color:#E8EAF0;border-color:#2D3348}html[data-theme="dark"] .prx-btn.danger{background:#B42318;color:#fff}' +

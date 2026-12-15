@@ -1387,7 +1387,7 @@ select{padding-right:30px}
 @media (max-width:760px){#dd-bottom{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
 </style>
 
-<link rel="stylesheet" href="/pp-dark.css?v=1"><link rel="stylesheet" href="/pp-tablet.css?v=1">
+<link rel="stylesheet" href="/pp-dark.css?v=1"><link rel="stylesheet" href="/pp-tablet.css?v=1"><style id="pa-acts-css">.pa-acts{display:flex;gap:6px;flex-wrap:wrap}.pa-act{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 10px;border:1px solid var(--border);background:var(--white);color:var(--navy);border-radius:10px;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap}.pa-act .ppi{width:16px;height:16px;color:var(--muted)}.pa-act:hover{border-color:var(--primary);background:var(--primary-faint)}.pa-act:hover .ppi{color:var(--primary)}.pa-act:focus-visible{outline:2px solid var(--primary);outline-offset:2px}.pa-del{padding:5px 8px}.pa-del:hover{border-color:#b42318;background:#fef3f2}.pa-del:hover .ppi{color:#b42318}.pa-name{background:none;border:0;padding:4px 0;font:inherit;font-weight:700;color:var(--navy);cursor:pointer;text-align:left}.pa-name:hover{color:var(--primary);text-decoration:underline}@media(pointer:coarse){.pa-act{min-height:40px;padding:6px 12px}}@media(max-width:1100px) and (min-width:761px){.pa-act span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.pa-act{padding:6px 9px}}html[data-theme="dark"] .pa-act{background:var(--pd-card,#1E2438);border-color:var(--pd-line,#2D3348);color:var(--pd-text,#E8EAF0)}html[data-theme="dark"] .pa-act .ppi{color:var(--pd-mute,#9AA5B5)}html[data-theme="dark"] .pa-act:hover{border-color:var(--pd-acc,#8DB0F0);background:#1B2B47}html[data-theme="dark"] .pa-act:hover .ppi{color:var(--pd-acc,#8DB0F0)}html[data-theme="dark"] .pa-del:hover{border-color:#FF8A80;background:#3A1E22}html[data-theme="dark"] .pa-del:hover .ppi{color:#FF8A80}html[data-theme="dark"] .pa-name{color:var(--pd-text,#E8EAF0)}</style><script src="/pp-icons.js?v=1"></script>
 </head>
 <body>
 
@@ -1939,7 +1939,6 @@ select{padding-right:30px}
       <div class="card" style="margin-bottom:12px;"><div class="card-header"><div class="card-title">Verlauf &amp; Fortschritt</div><button class="btn btn-primary btn-sm" onclick="addVerlaufEintrag()">+ Eintrag</button></div><div id="verlauf-liste"></div><div id="verlauf-empty" style="font-size:0.82rem;color:var(--muted);padding:8px 0;">Noch kein Verlaufseintrag</div><div id="verlauf-input" style="display:none;border-top:1px solid var(--border);padding-top:12px;margin-top:8px;"><div class="grid-2" style="margin-bottom:10px;"><div><label>Datum</label><input type="date" id="verl-datum"></div><div><label>ROM / Messung</label><input type="text" id="verl-rom" placeholder="z.B. Knie Flex 60"></div><div class="full"><label>Beobachtung</label><textarea id="verl-befund" style="min-height:55px;" placeholder="Veraenderungen..."></textarea></div></div><div class="btn-row"><button class="btn btn-primary btn-sm" onclick="saveVerlaufEintrag()">Speichern</button><button class="btn btn-ghost btn-sm" onclick="document.getElementById('verlauf-input').style.display='none'">Abbrechen</button></div></div></div>
       <!-- Buttons -->
       <div class="btn-row" style="justify-content:center;margin:4px 0 16px;">
-        <button class="btn btn-primary" onclick="generateProtokoll()">Protokoll generieren</button>
         <button class="btn btn-primary" onclick="exportBefundPDF()">Befund PDF</button>
         <button class="btn btn-outline" onclick="savePatientFromForm()">Patient speichern</button>
         <button class="btn btn-ghost" onclick="resetProtoForm()">Zurücksetzen</button>
@@ -5050,7 +5049,7 @@ function exportBackup() {
 function importBackup(input) {
   var file = input.files[0];
   if (!file) return;
-  if (!confirm('⚠️ Alle aktuellen Daten werden überschrieben! Fortfahren?')) { input.value=''; return; }
+  if (!confirm('Alle aktuellen Daten werden überschrieben! Fortfahren?')) { input.value=''; return; }
   var reader = new FileReader();
   reader.onload = function(e) {
     try {
@@ -5880,7 +5879,7 @@ function importStandardBibliothek() {
     alert('Alle Standardübungen sind bereits in deiner Bibliothek vorhanden.');
     return;
   }
-  if (!confirm('📚 ' + neu.length + ' Übungen zur Bibliothek hinzufügen?\n\n(Bereits vorhandene werden übersprungen)')) return;
+  if (!confirm( neu.length + ' Übungen zur Bibliothek hinzufügen?\n\n(Bereits vorhandene werden übersprungen)')) return;
   neu.forEach(function(u) {
     uebungen.push({ name:u.name, cat:u.cat, sets:u.sets, desc:u.desc, kontra:u.kontra||'', foto:'', id:Date.now()+Math.random() });
   });
@@ -5911,18 +5910,20 @@ function renderPatienten() {
   var filtered = patienten.filter(function(p) {
     return !search || (p.vorname+' '+p.nachname+' '+(p.diagnose||'')).toLowerCase().includes(search);
   });
+  function _e(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function I(n){return window.ppIco?ppIco(n):'';}
   tbody.innerHTML = filtered.map(function(p, i) {
     var ri = patienten.indexOf(p);
     return '<tr>'
-      + '<td><strong>' + (p.vorname||'') + ' ' + (p.nachname||'') + '</strong></td>'
-      + '<td style="font-size:0.8rem;">' + (p.diagnose||'–') + '</td>'
-      + '<td style="font-size:0.8rem;">' + (p.telefon||'–') + '</td>'
-      + '<td><div style="display:flex;gap:4px;flex-wrap:wrap;">'
-      + '<button class="btn btn-outline btn-xs" onclick="openPatientDetail(' + ri + ')">Akte</button>'
-      + '<button class="btn btn-outline btn-xs" onclick="loadPatientToForm(' + ri + ')">Protokoll</button>'
-      + '<button class="btn btn-outline btn-xs" onclick="createRechnungFromPatient(' + ri + ')">Rechnung</button>'
-      + '<button class="btn btn-outline btn-xs" onclick="openAddressLabelForPatient(' + ri + ')">Etikett</button>'
-      + '<button class="btn btn-danger btn-xs" onclick="deletePatient(' + ri + ')">&times;</button>'
+      + '<td><button type="button" class="pa-name" onclick="openPatientDetail(' + ri + ')">' + _e(p.vorname||'') + ' ' + _e(p.nachname||'') + '</button></td>'
+      + '<td style="font-size:0.8rem;">' + _e(p.diagnose||'–') + '</td>'
+      + '<td style="font-size:0.8rem;">' + _e(p.telefon||'–') + '</td>'
+      + '<td><div class="pa-acts">'
+      + '<button type="button" class="pa-act" onclick="openPatientDetail(' + ri + ')">' + I('folder') + '<span>Akte</span></button>'
+      + '<button type="button" class="pa-act" onclick="loadPatientToForm(' + ri + ')">' + I('notes') + '<span>Protokoll</span></button>'
+      + '<button type="button" class="pa-act" onclick="createRechnungFromPatient(' + ri + ')">' + I('euro') + '<span>Rechnung</span></button>'
+      + '<button type="button" class="pa-act" onclick="openAddressLabelForPatient(' + ri + ')">' + I('tag') + '<span>Etikett</span></button>'
+      + '<button type="button" class="pa-act pa-del" onclick="deletePatient(' + ri + ')" aria-label="' + _e((p.vorname||'') + ' ' + (p.nachname||'')) + ' löschen" title="Löschen">' + I('trash') + '</button>'
       + '</div></td>'
       + '</tr>';
   }).join('');
@@ -7021,11 +7022,11 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pp-emoji.js?v=1"></script>
 <script src="/pt-termin.js?v=1"></script>
 <script src="/pt-tkarte.js?v=2"></script>
-<script src="/pt-praxis.js?v=2"></script>
+<script src="/pt-praxis.js?v=3"></script>
 <script src="pt-dash.js?v=5"></script>
 <script src="/pt-print.js?v=2"></script>
 <script src="pt-pro.js?v=12"></script>
-<script src="pt-chat.js?v=10"></script>
+<script src="pt-chat.js?v=11"></script>
 <script src="pt-cal.js?v=5"></script>
 <script src="pt-hub.js?v=9"></script>
 <script src="/pp-lock.js?v=2"></script>
