@@ -211,9 +211,9 @@
     var ov = document.getElementById('pta-pick');
     if (!ov) { ov = document.createElement('div'); ov.id = 'pta-pick'; ov.className = 'pta-ov'; document.body.appendChild(ov); }
     ov.innerHTML = '<div class="pta-pk"><div class="pta-pk-h"><b>Übungen für ' + esc(p.vorname || '') + '</b><button class="modal-close" onclick="ptPickClose()">×</button></div>' +
-      '<input id="pta-q" type="search" placeholder="Suchen …" oninput="ptPickFilter(this.value)">' +
+      catChips(lib) +
       '<div class="pta-grid" id="pta-grid">' + (lib.length ? lib.map(function (u, i) {
-        return '<button type="button" class="pta-it' + (pick[u.name] ? ' on' : '') + '" data-n="' + esc((u.name || '').toLowerCase() + ' ' + (u.cat || '').toLowerCase()) + '" onclick="ptPickToggle(' + i + ',this)">' +
+        return '<button type="button" class="pta-it' + (pick[u.name] ? ' on' : '') + '" data-c="' + esc(u.cat || '') + '" onclick="ptPickToggle(' + i + ',this)">' +
           '<span class="pta-img">' + (u.foto ? '<img src="' + esc(u.foto) + '" alt="" loading="lazy">' : '') + '<i>✓</i></span><b>' + esc(u.name) + '</b><small>' + esc(u.sets || '') + '</small></button>';
       }).join('') : '<p class="pta-mu">Noch keine Übungen in der Bibliothek (Mehr › Übungen).</p>') + '</div>' +
       '<div class="pta-pk-f"><span id="pta-cnt"></span><button class="btn btn-primary" onclick="ptPickSave()">Speichern &amp; an Patient senden</button></div></div>';
@@ -225,10 +225,32 @@
     if (pick[u.name]) { delete pick[u.name]; el.classList.remove('on'); } else { pick[u.name] = 1; el.classList.add('on'); }
     cnt();
   };
-  window.ptPickFilter = function (q) {
-    q = (q || '').toLowerCase();
-    document.querySelectorAll('#pta-grid .pta-it').forEach(function (b) { b.style.display = !q || b.getAttribute('data-n').indexOf(q) >= 0 ? '' : 'none'; });
+  // Körperregion wählen statt suchen (LWS, Knie, Schulter …)
+  var CATS = [['LWS / Rücken', 'LWS'], ['HWS / Nacken', 'HWS'], ['BWS / Brustwirbelsäule', 'BWS'], ['Schulter', 'Schulter'], ['Hand & Ellenbogen', 'Hand / Ellenbogen'], ['Hüfte', 'Hüfte'], ['Knie', 'Knie'], ['Sprunggelenk', 'Fuß / OSG'], ['Beckenboden', 'Beckenboden'], ['Allgemein / Kraft', 'Kraft'], ['Kraft & Ausdauer', 'Ausdauer'], ['Gleichgewicht & Sturzprävention', 'Balance'], ['Neurologie & Koordination', 'Neuro'], ['Atemtherapie', 'Atmung'], ['Fasziendehnung', 'Faszien'], ['Yoga & Entspannung', 'Entspannung']];
+  var pickCat = '';
+  function catChips(lib) {
+    var have = {}; lib.forEach(function (u) { if (u.cat) have[u.cat] = (have[u.cat] || 0) + 1; });
+    var list = CATS.filter(function (c) { return have[c[0]]; });
+    Object.keys(have).forEach(function (k) { if (!CATS.some(function (c) { return c[0] === k; })) list.push([k, k]); });
+    pickCat = '';
+    var chip = function (v, lab, n) { return '<button type="button" class="pta-cat' + (v === pickCat ? ' on' : '') + '" data-v="' + esc(v) + '" onclick="ptPickCat(this)">' + esc(lab) + (n ? ' <small>' + n + '</small>' : '') + '</button>'; };
+    return '<div class="pta-cats">' + chip('', 'Alle', lib.length) + list.map(function (c) { return chip(c[0], c[1], have[c[0]]); }).join('') + '</div>';
+  }
+  window.ptPickCat = function (b) {
+    pickCat = b.getAttribute('data-v') || '';
+    document.querySelectorAll('.pta-cats .pta-cat').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.querySelectorAll('#pta-grid .pta-it').forEach(function (it) { it.style.display = !pickCat || it.getAttribute('data-c') === pickCat ? '' : 'none'; });
+    var g = document.getElementById('pta-grid'); if (g) g.scrollTop = 0;
   };
+  window.ptPickFilter = function () {};
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '.pta-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;flex-wrap:nowrap}.pta-cats::-webkit-scrollbar{display:none}' +
+      '.pta-cat{flex:0 0 auto;border:1.5px solid var(--border);background:var(--white,#fff);color:var(--text,#0F1B2D);border-radius:999px;padding:10px 16px;min-height:44px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;white-space:nowrap}' +
+      '.pta-cat small{font-weight:700;color:var(--muted);margin-left:2px}.pta-cat.on{background:var(--primary);border-color:var(--primary);color:#fff}.pta-cat.on small{color:rgba(255,255,255,.75)}' +
+      '@media (min-width:761px){.pta-cats{flex-wrap:wrap;overflow:visible}}';
+    document.head.appendChild(st);
+  })();
   window.ptPickClose = function () { var ov = document.getElementById('pta-pick'); if (ov) ov.classList.remove('show'); };
   window.ptPickSave = function () {
     var p = patienten[cur.idx]; if (!p) return;
