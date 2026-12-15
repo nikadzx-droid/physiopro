@@ -1051,7 +1051,7 @@
     }
     if (a === 'forgot') {
       if (!em) { setAuthMsg(t('required')); return; }
-      sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/app/' }).then(function () { setAuthMsg(t('resetSent'), true); });
+      sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/app/' }).then(function (r) { if (r && r.error) setAuthMsg(r.error.message); else setAuthMsg(t('resetSent'), true); });
       return;
     }
     if (a === 'resend') {

@@ -2412,8 +2412,8 @@ select{padding-right:30px}
       <div><label>Nachname</label><input type="text" id="pm-nachname"></div>
       <div><label>Geburtsdatum</label><input type="date" id="pm-geb"></div>
       <div><label>Geschlecht</label><select id="pm-geschlecht"><option>–</option><option>männlich</option><option>weiblich</option><option>divers</option></select></div>
-      <div><label>Telefon Patient</label><input type="text" id="pm-telefon"></div>
-      <div><label>E-Mail Patient</label><input type="email" id="pm-email" placeholder="fuer Terminbestaetigungen"></div>
+      <div><label for="pm-telefon">Handy Patient *</label><input type="tel" id="pm-telefon" inputmode="tel" autocomplete="off" required placeholder="+49 …"></div>
+      <div><label for="pm-email">E-Mail Patient *</label><input type="email" id="pm-email" required placeholder="für Terminbestätigungen"></div>
       <div><label>Therapeut/in</label><input type="text" id="pm-therapeut"></div>
       <div><label>Behandlungsart</label><input type="hidden" id="pm-art"><div class="art-chips" data-for="pm-art"></div></div>
       <div><label>Ort der Behandlung</label><label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-weight:500;margin-top:8px;"><input type="checkbox" id="pm-haus" style="width:auto;"> 🏠 Hausbesuch</label></div>
@@ -4951,6 +4951,9 @@ function openEditPatient(i) {
 function savePatient() {
   var vorname = document.getElementById('pm-vorname').value.trim();
   if (!vorname) { alert('Vorname eingeben.'); return; }
+  var _tel = document.getElementById('pm-telefon').value.trim(), _em = document.getElementById('pm-email').value.trim();
+  if (_tel.replace(/[^0-9]/g, '').length < 6) { alert('Bitte die Handynummer der Patientin / des Patienten eintragen (Pflichtfeld).'); document.getElementById('pm-telefon').focus(); return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(_em)) { alert('Bitte eine gültige E-Mail-Adresse eintragen (Pflichtfeld – für Terminbestätigungen).'); document.getElementById('pm-email').focus(); return; }
   var idx = parseInt(document.getElementById('pm-edit-idx').value);
   var _tOn = idx < 0 && document.getElementById('pm-termin-on').checked;
   if (_tOn && !document.getElementById('pm-termin-datum').value) { alert('Datum für den Termin eingeben.'); return; }
@@ -6561,6 +6564,7 @@ function pmTerminToggle(){
     '<input id="sy-pass" type="password" autocomplete="current-password" placeholder="Passwort" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:1rem;">' +
     '<div id="sy-msg" style="min-height:18px;font-size:.8rem;color:#b91c1c;margin-bottom:8px;"></div>' +
     '<button id="sy-login" style="width:100%;padding:10px;border:0;border-radius:12px;background:#13315C;color:#fff;font-weight:700;cursor:pointer;">Anmelden</button>' +
+    '<button id="sy-forgot" type="button" style="display:block;margin:10px auto 0;padding:6px;border:0;background:none;color:#13315C;font-weight:700;text-decoration:underline;cursor:pointer;font-size:.88rem;">Passwort vergessen?</button>' +
     '<button id="sy-reg" style="width:100%;margin-top:8px;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;cursor:pointer;">Konto erstellen (nur beim ersten Mal)</button>' +
     '<a href="/app/" onclick="try{localStorage.setItem(\'pp_role\',\'patient\')}catch(e){}" style="display:block;margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0;text-align:center;color:#13315C;font-weight:800;text-decoration:none;">Du bist Patient:in? → Zur Patienten-App</a>' +
     '</div>';
@@ -6573,6 +6577,48 @@ function pmTerminToggle(){
     sb.auth.signInWithPassword({ email: overlay.querySelector('#sy-mail').value.trim(), password: overlay.querySelector('#sy-pass').value })
       .then(function (r) { if (r.error) msg('Anmeldung fehlgeschlagen: ' + r.error.message); else begin(r.data.session); });
   };
+  var recovering = /type=recovery/.test(location.hash || '') || /type=recovery/.test(location.search || '');
+  overlay.querySelector('#sy-forgot').onclick = function () {
+    var em = overlay.querySelector('#sy-mail').value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { msg('Bitte oben deine E-Mail-Adresse eintragen, dann noch einmal tippen.'); overlay.querySelector('#sy-mail').focus(); return; }
+    msg('Wird gesendet …', true);
+    sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/' }).then(function (r) {
+      if (r.error) msg('Konnte nicht gesendet werden: ' + r.error.message);
+      else msg('E-Mail ist unterwegs. Öffne den Link darin und lege ein neues Passwort fest.', true);
+    });
+  };
+  function showReset() {
+    recovering = true;
+    var d = document.getElementById('sy-reset');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'sy-reset';
+      d.style.cssText = 'position:fixed;inset:0;z-index:100000;background:linear-gradient(160deg,#0B2545,#13315C 60%,#1D4E89);display:flex;align-items:center;justify-content:center;font-family:Nunito,system-ui,sans-serif;';
+      d.innerHTML = '<form style="background:#fff;border-radius:22px;padding:30px 26px;width:min(380px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.3);">' +
+        '<div style="font-weight:900;color:#13315C;font-size:1.5rem;">PhysioPro</div><h2 style="margin:6px 0 14px;font-size:1.1rem;color:#0B2545;">Neues Passwort festlegen</h2>' +
+        '<label style="display:block;font-size:.8rem;font-weight:700;color:#334155;margin-bottom:4px;" for="sy-np1">Neues Passwort (mind. 8 Zeichen)</label>' +
+        '<input id="sy-np1" type="password" autocomplete="new-password" minlength="8" required style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:1rem;">' +
+        '<label style="display:block;font-size:.8rem;font-weight:700;color:#334155;margin-bottom:4px;" for="sy-np2">Passwort wiederholen</label>' +
+        '<input id="sy-np2" type="password" autocomplete="new-password" minlength="8" required style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:1rem;">' +
+        '<div id="sy-rmsg" role="status" style="min-height:18px;font-size:.85rem;color:#b91c1c;margin-bottom:8px;"></div>' +
+        '<button type="submit" style="width:100%;padding:12px;border:0;border-radius:12px;background:#13315C;color:#fff;font-weight:700;cursor:pointer;font-size:1rem;">Passwort speichern</button></form>';
+      document.body.appendChild(d);
+      d.querySelector('form').onsubmit = function (e) {
+        e.preventDefault();
+        var a = d.querySelector('#sy-np1').value, b = d.querySelector('#sy-np2').value, m = d.querySelector('#sy-rmsg');
+        if (a.length < 8) { m.textContent = 'Mindestens 8 Zeichen.'; return; }
+        if (a !== b) { m.textContent = 'Die Passwörter stimmen nicht überein.'; return; }
+        m.style.color = '#15803d'; m.textContent = 'Wird gespeichert …';
+        sb.auth.updateUser({ password: a }).then(function (r) {
+          if (r.error) { m.style.color = '#b91c1c'; m.textContent = 'Fehler: ' + r.error.message; return; }
+          m.textContent = 'Gespeichert! Du bist angemeldet.';
+          try { history.replaceState(null, '', location.pathname); } catch (x) {}
+          setTimeout(function () { d.remove(); recovering = false; sb.auth.getSession().then(function (s) { if (s.data && s.data.session) begin(s.data.session); else showLogin(); }); }, 900);
+        });
+      };
+    }
+    hideLogin();
+    setTimeout(function () { var i = d.querySelector('#sy-np1'); if (i) i.focus(); }, 50);
+  }
   overlay.querySelector('#sy-reg').onclick = function () {
     msg('');
     sb.auth.signUp({ email: overlay.querySelector('#sy-mail').value.trim(), password: overlay.querySelector('#sy-pass').value })
@@ -6708,8 +6754,8 @@ function pmTerminToggle(){
   s.onload = function () {
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
     window.PhysioSB = sb;
-    sb.auth.getSession().then(function (r) { if (r.data && r.data.session) begin(r.data.session); else showLogin(); });
-    sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') showLogin(); });
+    sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') { showReset(); return; } if (ev === 'SIGNED_OUT' && !recovering) showLogin(); });
+    sb.auth.getSession().then(function (r) { if (recovering) { if (r.data && r.data.session) showReset(); else { msg('Der Link ist abgelaufen. Bitte noch einmal „Passwort vergessen?“ tippen.'); showLogin(); } return; } if (r.data && r.data.session) begin(r.data.session); else showLogin(); });
   };
   s.onerror = function () { status('⚠ Cloud nicht erreichbar', '#b45309'); };
   document.head.appendChild(s);
