@@ -42,13 +42,24 @@ Deno.serve(async (req) => {
     const { message_id } = await req.json();
     const { data: m } = await admin.from("pt_messages").select("id, link_id, from_physio, body, created_at").eq("id", message_id).single();
     if (!m) return json({ error: "Nachricht nicht gefunden" }, 404);
-    const { data: l } = await admin.from("pt_links").select("physio_id, patient_uid, patient_name, lang, active").eq("id", m.link_id).single();
+    const { data: l } = await admin.from("pt_links").select("physio_id, patient_uid, patient_name, patient_key, lang, active").eq("id", m.link_id).single();
     if (!l || !l.active) return json({ ok: true, sent: 0 });
-    const sender = m.from_physio ? l.physio_id : l.patient_uid;
-    if (sender !== u.user.id) return json({ error: "nicht erlaubt" }, 403);
+    // Praxis: zugewiesene:r Therapeut:in dieser Patientin / dieses Patienten
+    let ther: string | null = null;
+    const { data: pr } = await admin.from("praxen").select("id").eq("owner", l.physio_id).maybeSingle();
+    if (pr) {
+      const { data: it } = await admin.from("praxis_items").select("therapeut_id").eq("praxis_id", pr.id).eq("kind", "patient").eq("patient_key", l.patient_key).eq("deleted", false).not("therapeut_id", "is", null).maybeSingle();
+      if (it && it.therapeut_id) {
+        const { data: mem } = await admin.from("praxis_mitglieder").select("status").eq("praxis_id", pr.id).eq("user_id", it.therapeut_id).maybeSingle();
+        if (mem && mem.status === "aktiv") ther = it.therapeut_id;
+      }
+    }
+    const okSender = m.from_physio ? (u.user.id === l.physio_id || u.user.id === ther) : u.user.id === l.patient_uid;
+    if (!okSender) return json({ error: "nicht erlaubt" }, 403);
     if (Date.now() - new Date(m.created_at).getTime() > 5 * 60 * 1000) return json({ error: "zu alt" }, 400);
-    const to = m.from_physio ? l.patient_uid : l.physio_id;
-    if (!to || !pub) return json({ ok: true, sent: 0 });
+    // Nachricht von Patient:in → Praxisleitung und zugewiesene:r Therapeut:in
+    const targets = (m.from_physio ? [l.patient_uid] : [l.physio_id, ther]).filter((x): x is string => !!x);
+    if (!targets.length || !pub) return json({ ok: true, sent: 0 });
 
     webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT") || "mailto:info@physiopro.website", pub, Deno.env.get("VAPID_PRIVATE_KEY")!);
     // Bewusst ohne Nachrichtentext (Datenschutz auf dem Sperrbildschirm)
@@ -62,7 +73,7 @@ Deno.serve(async (req) => {
         ? { title: TITLE[l.lang] || TITLE.de, body: "PhysioPro", url: "/app/#chat" }
         : { title: "Nachricht von " + l.patient_name, body: "Patienten-App", url: "/?chat=" + m.link_id };
 
-    const { data: subs } = await admin.from("push_subs").select("endpoint, sub").eq("user_id", to);
+    const { data: subs } = await admin.from("push_subs").select("endpoint, sub").in("user_id", targets);
     let sent = 0;
     for (const s of subs || []) {
       try { await webpush.sendNotification(s.sub, JSON.stringify(payload), { TTL: isCall ? 120 : 86400, urgency: isCall ? "high" : "normal" }); sent++; }
