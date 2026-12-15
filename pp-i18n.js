@@ -10,6 +10,7 @@
     try { var l = localStorage.getItem('physio_uilang') || ''; if (l.charAt(0) === '"') l = JSON.parse(l); return LANGS[l] ? l : 'de'; } catch (e) { return 'de'; }
   }
   var lang = getLang();
+  try { var ql = new URLSearchParams(location.search).get('lang'); if (ql && LANGS[ql]) lang = ql; } catch (e) {}
   var api = window.ppLang = {
     lang: lang, names: LANGS, locale: LOC[lang],
     set: function (l) {
