@@ -88,6 +88,39 @@
   }
   document.addEventListener('DOMContentLoaded', function () { addMenu(); setTimeout(addMenu, 1500); setTimeout(addMenu, 4000); });
 
+  // ── Nachrichten von Patienten übersetzen (in die Sprache der Physio-App) ──
+  var BTN = { de: ['Übersetzen', 'Original'], en: ['Translate', 'Original'], es: ['Traducir', 'Original'], tr: ['Çevir', 'Orijinal'], uk: ['Перекласти', 'Оригінал'], ru: ['Перевести', 'Оригинал'], pl: ['Przetłumacz', 'Oryginał'] }[lang];
+  var trc = null, shown = {};
+  function trcLoad() { if (!trc) { try { trc = JSON.parse(localStorage.getItem('pp_trc_' + lang) || '{}') || {}; } catch (e) { trc = {}; } } return trc; }
+  function trcSave() { try { var k = Object.keys(trc); if (k.length > 500) k.slice(0, k.length - 500).forEach(function (x) { delete trc[x]; }); localStorage.setItem('pp_trc_' + lang, JSON.stringify(trc)); } catch (e) {} }
+  window.ppTr = {
+    can: function (m) { return m && !m.from_physio && m.body && !m.file_type && !/^(📹|📅|✅|💝|📷|🎬|📎)/.test(m.body); },
+    text: function (m) { var c = trcLoad(); return shown[m.id] && c[m.body] != null ? c[m.body] : m.body; },
+    btn: function (m) { if (!window.ppTr.can(m)) return ''; return '<button type="button" class="pptr" data-notr="1" data-id="' + String(m.id).replace(/"/g, '') + '">🌐 ' + (shown[m.id] ? BTN[1] : BTN[0]) + '</button>'; },
+    wrap: function (m, html) { return '<span class="pptx" data-notr="1" data-id="' + String(m.id).replace(/"/g, '') + '">' + html + '</span>'; }
+  };
+  var bodies = {};
+  window.ppTr.remember = function (m) { if (m && m.id != null) bodies[m.id] = m.body; };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.pptr'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var id = b.getAttribute('data-id'), body = bodies[id]; if (body == null) return;
+    var spans = document.querySelectorAll('.pptx[data-id="' + id + '"]'), c = trcLoad();
+    function show() {
+      spans.forEach(function (sp) { sp.textContent = shown[id] ? c[body] : body; });
+      document.querySelectorAll('.pptr[data-id="' + id + '"]').forEach(function (x) { x.textContent = '🌐 ' + (shown[id] ? BTN[1] : BTN[0]); });
+    }
+    if (shown[id]) { delete shown[id]; show(); return; }
+    if (c[body] != null) { shown[id] = 1; show(); return; }
+    b.textContent = '…';
+    var sb = window.PhysioSB; if (!sb) return;
+    sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: [body] } }).then(function (r) {
+      var out = r.data && r.data.texts; if (out && out[0] != null) { c[body] = out[0]; trcSave(); shown[id] = 1; }
+      show();
+    }, function () { show(); });
+  }, true);
+  (function () { var st = document.createElement('style'); st.textContent = '.pptr{display:block;background:none;border:0;padding:4px 0 0;font:inherit;font-size:.75rem;font-weight:800;color:inherit;opacity:.75;text-decoration:underline;cursor:pointer;min-height:28px;text-align:left}.pptx{white-space:pre-wrap}'; (document.head || document.documentElement).appendChild(st); })();
+
   if (lang === 'de') return;
 
   // ── Übersetzungspaket ──

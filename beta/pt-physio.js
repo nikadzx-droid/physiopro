@@ -117,7 +117,7 @@
         if (m.file_type === 'tip') return '<div class="pta-b them" style="background:linear-gradient(135deg,#FFB86B,#F28C28 55%,#E5484D);color:#fff"><b>💝 Trinkgeld ' + esc(m.file_name) + ' €</b><small>' + fmt(m.created_at) + '</small></div>';
         if (m.file_type === 'sticker' && window.PP_EMO && PP_EMO.has(m.file_name)) return '<div class="pta-b ' + (m.from_physio ? 'me' : 'them') + '" style="background:none;border:0;box-shadow:none">' + PP_EMO.sticker(m.file_name, 'de') + '<small>' + fmt(m.created_at) + '</small></div>';
         var med = m.file_path && window.PP_MEDIA ? PP_MEDIA.html(m, '⬇ Herunterladen') : '';
-        return '<div class="pta-b ' + (m.from_physio ? 'me' : 'them') + '">' + med + (med && /^(📷|🎬|📎)/.test(m.body) ? '' : linkify(esc(m.body))) + '<small>' + fmt(m.created_at) + '</small></div>';
+        return '<div class="pta-b ' + (m.from_physio ? 'me' : 'them') + '">' + med + (med && /^(📷|🎬|📎)/.test(m.body) ? '' : (window.ppTr ? (ppTr.remember(m), ppTr.wrap(m, linkify(esc(ppTr.text(m)))) + ppTr.btn(m)) : linkify(esc(m.body)))) + '<small>' + fmt(m.created_at) + '</small></div>';
       }).join('') : '<p class="pta-mu">Noch keine Nachrichten.</p>';
       if (window.PP_MEDIA) PP_MEDIA.hydrate(c, el);
       el.scrollTop = el.scrollHeight;

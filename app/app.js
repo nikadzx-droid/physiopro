@@ -81,12 +81,50 @@
     ]).then(function (r) {
       signed = (r[4] && r[4].data) || [];
       appts = (r[3] && r[3].data) || [];
-      items = (r[0].data && Array.isArray(r[0].data.items)) ? r[0].data.items : [];
-      note = (r[0].data && r[0].data.note) || '';
+      itemsOrig = (r[0].data && Array.isArray(r[0].data.items)) ? r[0].data.items : [];
+      noteOrig = (r[0].data && r[0].data.note) || '';
+      trItems();
       logs = r[1].data || [];
       msgs = r[2].data || [];
     });
   }
+  // ── Übersetzen: Übungen, Notiz, Nachrichten, Dokumente (in die Sprache des Patienten) ──
+  var itemsOrig = [], noteOrig = '', trMap = {}, trLang = '', showOrig = false, msgTr = {};
+  function trLoad() { if (trLang === lang) return; trLang = lang; try { trMap = JSON.parse(localStorage.getItem('lp_tr_' + lang) || '{}') || {}; } catch (e) { trMap = {}; } }
+  function trSave() { try { var k = Object.keys(trMap); if (k.length > 600) k.slice(0, k.length - 600).forEach(function (x) { delete trMap[x]; }); localStorage.setItem('lp_tr_' + lang, JSON.stringify(trMap)); } catch (e) {} }
+  function trOn() { return lang !== 'de'; }
+  function applyTr() {
+    trLoad();
+    var use = trOn() && !showOrig;
+    items = itemsOrig.map(function (x) {
+      if (!use) return x;
+      var y = {}; for (var k in x) y[k] = x[k];
+      ['name', 'desc', 'sets'].forEach(function (f) { if (y[f] && trMap[y[f]] != null) y[f] = trMap[y[f]]; });
+      return y;
+    });
+    note = use && noteOrig && trMap[noteOrig] != null ? trMap[noteOrig] : noteOrig;
+  }
+  function trFetch(texts) {
+    trLoad();
+    var seen = {}, need = texts.filter(function (x) { if (!x || !String(x).trim() || trMap[x] != null || seen[x]) return false; seen[x] = 1; return true; });
+    if (!need.length || !sb || !user) return Promise.resolve(false);
+    var L = lang, chunks = [];
+    for (var i = 0; i < need.length; i += 25) chunks.push(need.slice(i, i + 25));
+    return Promise.all(chunks.map(function (c) {
+      return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: L, texts: c } }).then(function (r) {
+        var out = r.data && r.data.texts; if (!out || L !== lang) return;
+        c.forEach(function (src, k) { trMap[src] = out[k]; });
+      });
+    })).then(function () { trSave(); return true; }).catch(function () { return false; });
+  }
+  function trItems() {
+    applyTr();
+    if (!trOn()) return;
+    var texts = [noteOrig];
+    itemsOrig.forEach(function (x) { texts.push(x.name, x.desc, x.sets); });
+    trFetch(texts).then(function (ch) { if (ch) { applyTr(); render(); } });
+  }
+  function trBody(m) { return trOn() && msgTr[m.id] && trMap[m.body] != null ? trMap[m.body] : null; }
   function loadMsgs() {
     if (!link) return Promise.resolve();
     return sb.from('pt_messages').select('id, from_physio, body, created_at, read_at, file_path, file_type, file_name').eq('link_id', link.id).order('created_at').limit(300)
@@ -669,7 +707,7 @@
     el.innerHTML = '<div class="sg"><div class="sg-top"><button class="sg-x" data-sg="x" aria-label="' + esc(t('close')) + '">' + icon('x', 22) + '</button><div class="sg-prog"><i style="width:' + Math.round((sgs.i) / n * 100) + '%"></i></div><b>' + (sgs.i + 1) + '/' + n + '</b></div>' +
       '<div class="sg-in">' + (sgs.i === 0 ? '<div class="sg-intro">' + icon('pen', 22) + '<span>' + esc(t('docIntro').replace('{n}', n)) + '</span></div>' : '') +
       '<p class="sg-step"><span>1</span>' + esc(t('docStep1')) + '</p><h2>' + esc(d.title) + '</h2>' + (lang !== 'de' ? '<p class="mu" style="font-weight:700;margin:0 0 8px">' + esc(t('docLang')) + '</p>' : '') +
-      '<div class="sg-doc">' + esc(d.body) + '</div>' +
+      '<div class="sg-doc">' + esc(d.body) + '</div>' + (lang !== 'de' ? '<button type="button" class="trl sg-trb" data-sg="trdoc">🌐 ' + esc(t('trDoc')) + '</button><div id="sg-tr"></div>' : '') +
       '<p class="sg-step"><span>2</span>' + esc(t('docStep2')) + '</p>' +
       '<div class="sg-padw"><canvas id="sg-pad"></canvas><span class="sg-hint" id="sg-hint">' + icon('pen', 18) + ' ' + esc(t('docSignHere')) + '</span><span class="sg-line"></span><button type="button" class="sg-clr" data-sg="clr">' + esc(t('docClear')) + '</button></div>' +
       '<label class="field">' + esc(t('docName')) + '<input id="sg-nm" value="' + esc(pname()) + '" autocomplete="name"></label>' +
@@ -728,6 +766,14 @@
     if (a === 'x') { sgClose(); render(); }
     else if (a === 'clr') { var c = document.getElementById('sg-pad'); if (c) { c.getContext('2d').clearRect(0, 0, c.width * 4, c.height * 4); sgInk = false; var h = document.getElementById('sg-hint'); if (h) h.style.display = ''; } }
     else if (a === 'go') sgSubmit(b);
+    else if (a === 'trdoc') {
+      var dd = sgs && sgs.docs && sgs.docs[sgs.i], box = document.getElementById('sg-tr'); if (!dd || !box) return;
+      b.textContent = '…';
+      trFetch([dd.body]).then(function () {
+        b.style.display = 'none';
+        box.innerHTML = '<div class="sg-trbox"><b>' + esc(t('trDocNote')) + '</b><div>' + esc(trMap[dd.body] || dd.body) + '</div></div>';
+      });
+    }
     else if (a === 'fin') { var af = sgs && sgs.after; sgClose(); render(); if (af) af(); }
   });
 
@@ -805,7 +851,7 @@
     var h = '<div class="wrap"><div class="top"><button class="icon-btn" data-a="nav" data-v="home" aria-label="' + esc(t('back')) + '">' + icon('back', 22) + '</button><h1 style="font-size:1.3rem;flex:1">' + esc(x.name) + '</h1></div>' +
       '<div class="photo">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="' + esc(x.name) + '">' : icon('dumb', 48)) + '</div>' +
       (x.sets ? '<div class="chips"><span>' + esc(x.sets) + '</span></div>' : '') +
-      (x.desc ? '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('how')) + '</h2><p class="desc">' + esc(x.desc) + '</p></div>' : '') +
+      (x.desc ? '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('how')) + '</h2><p class="desc">' + esc(x.desc) + '</p>' + (trOn() ? '<button type="button" class="trl" data-a="trorig">🌐 ' + esc(showOrig ? t('trShow') : t('trAuto') + ' · ' + t('trOrig')) + '</button>' : '') + '</div>' : '') +
       '<div style="display:flex;flex-direction:column;gap:8px"><h2>' + esc(t('painQ')) + ' <span class="mu">(0–10)</span></h2><div class="pain">';
     for (var i = 0; i <= 10; i++) {
       var sel = pain === i, base = i <= 3 ? '#E6ECF5' : i <= 6 ? '#FFE8D1' : '#FBE0DD', strong = i <= 3 ? '#1D3A6B' : i <= 6 ? '#B45309' : '#B42318';
@@ -853,7 +899,8 @@
       if (m.file_type === 'tip') return '<div class="bub tipb ' + (m.from_physio ? 'them' : 'me') + '"><span class="tipi">💝</span><span><b>' + esc(t('tipCard')) + ' ' + esc(m.file_name) + ' €</b><br>' + esc(t('tipThanks')) + '</span><small>' + esc(lbl) + '</small></div>';
       if (m.file_type === 'sticker' && window.PP_EMO && PP_EMO.has(m.file_name)) return '<div class="bub stk ' + (m.from_physio ? 'them' : 'me') + '">' + PP_EMO.sticker(m.file_name, lang) + '<small>' + esc(lbl) + '</small></div>';
       var med = m.file_path && window.PP_MEDIA ? PP_MEDIA.html(m, '⬇ ' + t('download')) : m.uploading ? '<div class="mu" style="font-weight:800">' + esc(t('sending')) + '</div>' : '';
-      return '<div class="bub ' + (m.from_physio ? 'them' : 'me') + '">' + med + (med && /^(📷|🎬|📎)/.test(m.body) ? '' : linkify(esc(m.body))) + '<small>' + esc(lbl) + '</small></div>';
+      var tb = trBody(m), canTr = trOn() && m.from_physio && !med && m.body && !/^(📹|📅|✅|💝)/.test(m.body);
+      return '<div class="bub ' + (m.from_physio ? 'them' : 'me') + '">' + med + (med && /^(📷|🎬|📎)/.test(m.body) ? '' : linkify(esc(tb != null ? tb : m.body))) + (canTr ? '<button type="button" class="trl" data-a="trmsg" data-id="' + esc(m.id) + '">🌐 ' + esc(tb != null ? t('trOrig') : t('trBtn')) + '</button>' : '') + '<small>' + esc(lbl) + '</small></div>';
     }).join('');
     h += '</div></div><div class="compose"><div><label for="cmsg" class="sr">' + esc(t('chatPh')) + '</label><textarea id="cmsg" rows="1" maxlength="2000" placeholder="' + esc(t('chatPh')) + '"></textarea>' +
       '<button class="attach" type="button" data-a="emo" data-emo-btn aria-label="Emoji" style="font-size:1.35rem">😊</button>' +
@@ -921,6 +968,7 @@
     if (e.target && e.target.getAttribute('data-a') === 'lang') {
       lang = e.target.value; try { localStorage.setItem('lp_lang', lang); } catch (x) {}
       if (link) sb.rpc('pt_set_lang', { l: lang }).then(function () {});
+      msgTr = {}; trItems();
       render();
     }
   });
@@ -956,6 +1004,14 @@
     else if (a === 'sheet') { sheet = true; render(); }
     else if (a === 'closesheet') { sheet = false; render(); }
     else if (a === 'push') enablePush();
+    else if (a === 'trorig') { showOrig = !showOrig; applyTr(); render(); }
+    else if (a === 'trmsg') {
+      var mid = id, mm = msgs.filter(function (q) { return String(q.id) === mid; })[0];
+      if (!mm) return;
+      if (msgTr[mid]) { delete msgTr[mid]; render(); return; }
+      el.textContent = '…';
+      trFetch([mm.body]).then(function () { msgTr[mid] = 1; render(); });
+    }
     else if (a === 'install') { sheet = false; render(); instOpen(); }
     else if (a === 'logout') { sheet = false; sb.auth.signOut(); }
     else if (a === 'retry') claim();
