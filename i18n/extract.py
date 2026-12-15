@@ -1,7 +1,7 @@
 import re, json, html, sys
 from html.parser import HTMLParser
 BASE='./'
-FILES_JS=['pt-physio.js','pt-pro.js','pt-chat.js','pt-cal.js','pt-hub.js','pt-dash.js','pp-media.js','pp-update.js','pt-photos.js','pp-emoji.js']
+FILES_JS=['pt-physio.js','pt-pro.js','pt-chat.js','pt-cal.js','pt-hub.js','pt-dash.js','pp-media.js','pp-update.js','pt-photos.js','pp-emoji.js','pt-print.js']
 out=set()
 LET=re.compile(r'[A-Za-zÄÖÜäöüß]')
 def ok(t):
