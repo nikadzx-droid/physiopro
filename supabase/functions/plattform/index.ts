@@ -1,5 +1,5 @@
 // Supabase Edge Function "plattform" (Verify JWT aus): KI-Prüfung der Berufsurkunde, Stripe-Konto für Physios.
-// Secrets: ANTHROPIC_API_KEY (KI-Prüfung), AI_MODEL (optional), STRIPE_SECRET_KEY (Zahlungen)
+// Secrets: ANTHROPIC_API_KEY (KI-Prüfung + Übersetzen), AI_MODEL / AI_MODEL_TRANSLATE (optional), STRIPE_SECRET_KEY (Zahlungen)
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -35,6 +35,69 @@ async function stripe2(method: string, path: string, body?: unknown) {
 }
 function b64(buf: ArrayBuffer) { let s = ""; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode(...a.subarray(i, i + 0x8000)); return btoa(s); }
 
+
+// ── Übersetzen (Oberfläche + Inhalte wie Übungen und Nachrichten) ──
+const LANGS: Record<string, string> = { de: "German", en: "English", es: "Spanish (Spain)", tr: "Turkish", uk: "Ukrainian", ru: "Russian", pl: "Polish" };
+async function sha(s: string) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 40); }
+async function uiBundle(lang: string) {
+  if (!LANGS[lang] || lang === "de") return { ok: true, map: {} };
+  const map: Record<string, string> = {};
+  for (let off = 0; off < 20000; off += 1000) {
+    const rows = await rest(`tr_cache?select=src,dst&lang=eq.${lang}&kind=eq.ui&order=h&limit=1000&offset=${off}`);
+    (rows || []).forEach((r: { src: string; dst: string }) => { map[r.src] = r.dst; });
+    if (!rows || rows.length < 1000) break;
+  }
+  return { ok: true, map };
+}
+async function aiTranslate(texts: string[], lang: string, kind: string): Promise<string[]> {
+  const key = Deno.env.get("ANTHROPIC_API_KEY"); if (!key) throw new Error("ANTHROPIC_API_KEY fehlt");
+  const sys = kind === "ui"
+    ? `You translate the user interface of "PhysioPro", a German app for physiotherapists (calendar, patients, invoices, exercises, chat). Translate each German UI string into ${LANGS[lang]}. Keep it as short and natural as a native app would. Use the informal "you" form where the language has one. Keep unchanged: placeholders like {0} {NAME} {PHYSIO} {PATIENT} {DATUM}, emojis, symbols, arrows, numbers, line breaks, leading/trailing punctuation, brand and product names (PhysioPro, Lexware, Stripe, ELSTER, Jitsi, Google, Doctolib), and German legal/insurance terms only when there is no common equivalent (you may add the translation in brackets, e.g. "GKV" stays "GKV"). If a string is not German or cannot be translated (codes, names), return it unchanged.`
+    : `You translate texts written in a physiotherapy context (exercise names and instructions, therapist notes, chat messages) into ${LANGS[lang]}. The source language may be anything. Translate faithfully and clearly, medically accurate, natural and friendly. Keep numbers, units, emojis, line breaks, lists and formatting. If a text is already in ${LANGS[lang]}, return it unchanged.`;
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({
+      model: Deno.env.get("AI_MODEL_TRANSLATE") || "claude-haiku-5-5", max_tokens: 16000, system: sys,
+      messages: [{ role: "user", content: "Translate every item of this JSON array. Answer ONLY with a JSON array of strings with exactly " + texts.length + " items in the same order.\n\n" + JSON.stringify(texts) }],
+    }),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error("KI: " + (j.error && j.error.message || r.status));
+  const out = String((j.content || []).map((c: { text?: string }) => c.text || "").join(""));
+  const arr = JSON.parse(out.slice(out.indexOf("["), out.lastIndexOf("]") + 1));
+  if (!Array.isArray(arr) || arr.length !== texts.length) throw new Error("KI: falsche Anzahl");
+  return arr.map((x: unknown, i: number) => (typeof x === "string" && x.trim() ? x : texts[i]));
+}
+async function translate(body: { texts?: unknown; lang?: string; kind?: string }) {
+  const lang = String(body.lang || ""), kind = body.kind === "ui" ? "ui" : "content";
+  if (!LANGS[lang]) return { error: "Sprache?" };
+  const texts = (Array.isArray(body.texts) ? body.texts : []).map((x) => String(x == null ? "" : x)).slice(0, 300);
+  if (texts.reduce((n, x) => n + x.length, 0) > 80000) return { error: "Zu viel Text" };
+  const out: string[] = texts.slice();
+  if (kind === "ui" && lang === "de") return { ok: true, texts: out };
+  const hs = await Promise.all(texts.map((x) => sha(kind + "|" + x)));
+  const have: Record<string, string> = {};
+  const uniq = [...new Set(hs)];
+  for (let i = 0; i < uniq.length; i += 60) {
+    const rows = await rest(`tr_cache?select=h,dst&lang=eq.${lang}&kind=eq.${kind}&h=in.(${uniq.slice(i, i + 60).join(",")})`);
+    (rows || []).forEach((r: { h: string; dst: string }) => { have[r.h] = r.dst; });
+  }
+  const miss: number[] = [];
+  const seen = new Set<string>();
+  texts.forEach((x, i) => { if (!x.trim() || x.length > 4000) return; if (have[hs[i]] != null) out[i] = have[hs[i]]; else if (!seen.has(hs[i])) { seen.add(hs[i]); miss.push(i); } });
+  const per = kind === "ui" ? 60 : 20;
+  for (let i = 0; i < miss.length; i += per) {
+    const part = miss.slice(i, i + per);
+    const tr = await aiTranslate(part.map((k) => texts[k]), lang, kind);
+    const rows = part.map((k, n) => ({ lang, kind, h: hs[k], src: texts[k], dst: tr[n] }));
+    part.forEach((k, n) => { have[hs[k]] = tr[n]; });
+    await rest("tr_cache?on_conflict=lang,kind,h", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(rows) });
+  }
+  texts.forEach((x, i) => { if (have[hs[i]] != null) out[i] = have[hs[i]]; });
+  return { ok: true, texts: out };
+}
+
 const PROMPT = `Du prüfst für eine Plattform für Physiotherapie, ob dieses Dokument eine deutsche Erlaubnisurkunde zum Führen der Berufsbezeichnung "Physiotherapeutin/Physiotherapeut" (oder "Krankengymnastin/Krankengymnast") ist, ausgestellt von einer zuständigen Behörde (z. B. Bezirksregierung, Landesamt, Regierungspräsidium), oder eine vergleichbare staatliche Anerkennung.
 Angegebener Name der Person: "{NAME}".
 Antworte NUR mit JSON in genau dieser Form:
@@ -45,10 +108,18 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const tok = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    const body0 = await req.clone().json().catch(() => ({}));
+    // Übersetzungen der Oberfläche: öffentlich (nur UI-Texte, keine persönlichen Daten)
+    if (body0.action === "ui_bundle") return json(await uiBundle(String(body0.lang || "")));
     const ur = await fetch(SB + "/auth/v1/user", { headers: { apikey: KEY, Authorization: "Bearer " + tok } });
     const u = ur.ok ? await ur.json() : null;
     if (!u || !u.id) return json({ error: "Nicht angemeldet" }, 401);
     const body = await req.json().catch(() => ({}));
+    if (body.action === "translate") {
+      // Oberflächen-Texte landen im öffentlichen Paket: nur Admins dürfen sie erzeugen
+      if (body.kind === "ui") { const adm = await rest(`app_admins?select=user_id&user_id=eq.${u.id}`); if (!adm || !adm[0]) return json({ error: "Nur für Admins" }, 403); }
+      return json(await translate(body));
+    }
     let t = (await rest(`therapists?select=*&id=eq.${u.id}`) || [])[0];
     // Admin darf die KI-Prüfung für andere Physios starten
     if (body.action === "verify_diploma" && body.therapist_id && body.therapist_id !== u.id) {
