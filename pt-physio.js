@@ -264,7 +264,7 @@
     var c = sb(); if (!c || typeof termine === 'undefined') return;
     c.auth.getSession().then(function (s) {
       if (!s.data || !s.data.session) return;
-      c.from('pt_links').select('id, patient_key, patient_name, ended_at').eq('physio_id', s.data.session.user.id).eq('active', false).not('ended_at', 'is', null).then(function (r) {
+      c.from('pt_links').select('id, patient_key, patient_name, ended_at').eq('physio_id', (window.ppPraxisOwner && ppPraxisOwner()) || s.data.session.user.id).eq('active', false).not('ended_at', 'is', null).then(function (r) {
         if (!r.data || !r.data.length) return;
         var now = new Date(), today = dkey(now), hm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2), removed = [];
         r.data.forEach(function (l) {
@@ -301,7 +301,7 @@
     var c = sb(); if (!c) return;
     c.auth.getSession().then(function (s) {
       if (!s.data || !s.data.session) return;
-      c.from('pt_links').select('id, patient_key').eq('physio_id', s.data.session.user.id).eq('active', true).then(function (lr) {
+      c.from('pt_links').select('id, patient_key').eq('physio_id', (window.ppPraxisOwner && ppPraxisOwner()) || s.data.session.user.id).eq('active', true).then(function (lr) {
         if (lr.error || !lr.data || !lr.data.length) return;
         var today = new Date(); var d0 = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
         var all = []; try { all = DB.get('termine') || []; } catch (e) {}
@@ -354,7 +354,7 @@
     if (linkIds) return go();
     c.auth.getSession().then(function (s) {
       if (!s.data || !s.data.session) return;
-      c.from('pt_links').select('id, patient_name').eq('physio_id', s.data.session.user.id).then(function (lr) {
+      c.from('pt_links').select('id, patient_name').eq('physio_id', (window.ppPraxisOwner && ppPraxisOwner()) || s.data.session.user.id).then(function (lr) {
         linkIds = (lr.data || []).map(function (l) { linkNames[l.id] = l.patient_name; return l.id; }); go();
       });
     });
@@ -373,7 +373,7 @@
     var c = sb(); if (!c) return;
     c.auth.getSession().then(function (s) {
       if (!s.data || !s.data.session) return;
-      c.from('pt_links').select('id, patient_name, patient_key').eq('physio_id', s.data.session.user.id).then(function (lr) {
+      c.from('pt_links').select('id, patient_name, patient_key').eq('physio_id', (window.ppPraxisOwner && ppPraxisOwner()) || s.data.session.user.id).then(function (lr) {
         if (lr.error || !lr.data || !lr.data.length) return;
         var names = {}; lr.data.forEach(function (x) { names[x.id] = x; });
         c.from('pt_messages').select('id, link_id, body, created_at').eq('from_physio', false).is('read_at', null).in('link_id', Object.keys(names)).order('created_at', { ascending: false }).limit(20).then(function (r) {

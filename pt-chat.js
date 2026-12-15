@@ -67,7 +67,7 @@
       var u = s.data && s.data.session && s.data.session.user;
       if (!u) { uid = null; bub.classList.remove('on'); pan.classList.remove('show'); return; }
       uid = u.id; bub.classList.add('on');
-      return c.from('pt_links').select('id, patient_name, patient_key, active').eq('physio_id', uid).then(function (lr) {
+      return c.from('pt_links').select('id, patient_name, patient_key, active').eq('physio_id', (window.ppPraxisOwner && ppPraxisOwner()) || uid).then(function (lr) {
         links = (lr.data || []).filter(function (l) { return l.active !== false; });
         if (!links.length) { last = {}; unread = {}; badge(); return; }
         var ids = links.map(function (l) { return l.id; });

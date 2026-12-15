@@ -37,7 +37,7 @@
     c.auth.getSession().then(function (s) {
       if (!s.data || !s.data.session) { app.busy = false; return; }
       var uid = s.data.session.user.id;
-      return c.from('pt_links').select('id, patient_name, patient_key, active, ended_at').eq('physio_id', uid).then(function (lr) {
+      return c.from('pt_links').select('id, patient_name, patient_key, active, ended_at').eq('physio_id', (window.ppPraxisOwner && ppPraxisOwner()) || uid).then(function (lr) {
         var links = lr.data || [], ids = links.map(function (l) { return l.id; }), by = {};
         links.forEach(function (l) { by[l.id] = l; });
         var since = new Date(); since.setDate(since.getDate() - 7);

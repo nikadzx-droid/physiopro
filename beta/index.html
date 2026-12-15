@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head>
-<script id="pp-theme-early">try{var _t=localStorage.getItem("physio_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<script id="pp-theme-early">try{var _t=localStorage.getItem("physio_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);var _px=JSON.parse(localStorage.getItem("pp_praxis")||"null");if(_px&&_px.role==="therapeut")document.documentElement.classList.add("pp-ther");}catch(e){}</script>
 <script src="/pp-i18n.js?v=6"></script>
 <script>try{var _pp=sessionStorage.getItem("pp_page");if(_pp&&_pp!=="start")document.documentElement.setAttribute("data-pp-restore",_pp);setTimeout(function(){document.documentElement.removeAttribute("data-pp-restore")},4000);}catch(e){}</script><style>html[data-pp-restore] body{visibility:hidden}</style><meta charset="UTF-8">
 
@@ -6583,7 +6583,7 @@ function pmTerminToggle(){
   };
 
   // ── Schreiben in die Cloud ──
-  function push(key) {
+  function push(key) { if (ppPraxisSkip(key)) return Promise.resolve();
     var raw = rawGet('physio_' + key);
     if (raw === null) return Promise.resolve();
     var val; try { val = JSON.parse(raw); } catch (e) { return Promise.resolve(); }
@@ -6601,9 +6601,10 @@ function pmTerminToggle(){
         .catch(function () { status('⚠ nicht gespeichert – wird erneut versucht', '#b45309'); });
     }, 1500);
   }
+  function ppPraxisSkip(k) { try { var x = JSON.parse(LS.getItem('pp_praxis') || 'null'); return !!(x && x.role === 'therapeut' && (k === 'patienten' || k === 'termine' || k === 'protokolle')); } catch (e) { return false; } }
   Storage.prototype.setItem = function (k, v) {
     protoSet.call(this, k, v);
-    if (this === LS && typeof k === 'string' && k.indexOf('physio_') === 0 && SYNC_KEYS.indexOf(k.slice(7)) >= 0) schedulePush(k.slice(7));
+    if (this === LS && typeof k === 'string' && k.indexOf('physio_') === 0 && SYNC_KEYS.indexOf(k.slice(7)) >= 0 && !ppPraxisSkip(k.slice(7))) schedulePush(k.slice(7));
   };
 
   // ── Lesen aus der Cloud ──
@@ -6614,6 +6615,7 @@ function pmTerminToggle(){
       var remote = {}; r.data.forEach(function (x) { remote[x.key] = x; });
       var changed = false, needPush = [], conflicts = [];
       SYNC_KEYS.forEach(function (k) {
+        if (ppPraxisSkip(k)) return;
         var rem = remote[k], raw = rawGet('physio_' + k), has = nonEmpty(raw), meta = getMeta(k), dirty = isDirty(k);
         if (!rem) { if (has) needPush.push(k); return; }
         if (!has) { applyRemote(k, rem); changed = true; return; }
@@ -6972,6 +6974,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pp-media.js?v=1"></script>
 <script src="/pp-emoji.js?v=1"></script>
 <script src="/pt-termin.js?v=1"></script>
+<script src="/pt-praxis.js?v=2"></script>
 <script src="pt-dash.js?v=3"></script>
 <script src="/pt-print.js?v=2"></script>
 <script src="pt-pro.js?v=12"></script>
