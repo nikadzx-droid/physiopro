@@ -127,9 +127,9 @@
   // ── Übersetzungspaket ──
   var cache = null;
   try { cache = JSON.parse(localStorage.getItem('pp_i18n_' + lang) || 'null'); } catch (e) {}
-  var MAP = {}, PAT = {};
+  var MAP = {}, PAT = {}, HAS = false;
   function setMap(m) {
-    MAP = m || {}; PAT = {};
+    MAP = m || {}; PAT = {}; HAS = Object.keys(MAP).length > 0;
     Object.keys(MAP).forEach(function (k) {
       if (/\d/.test(k)) PAT[k.replace(/\d+(?:[.,:]\d+)*/g, '{#}')] = MAP[k].replace(/\d+(?:[.,:]\d+)*/g, '{#}');
     });
@@ -192,6 +192,7 @@
     return false;
   }
   function doText(n) {
+    if (!HAS) return;
     var v = n.data; if (done.get(n) === v) return;
     var p = n.parentNode; if (!p || skipEl(p)) return;
     var r = tr(v);
@@ -199,7 +200,7 @@
     done.set(n, n.data);
   }
   function doAttrs(el) {
-    if (el.hasAttribute('data-notr')) return;
+    if (!HAS || el.hasAttribute('data-notr')) return;
     for (var i = 0; i < ATTRS.length; i++) {
       var a = ATTRS[i]; if (!el.hasAttribute(a)) continue;
       var v = el.getAttribute(a), k = '__tr_' + a;
