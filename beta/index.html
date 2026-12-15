@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head>
-<script src="/pp-i18n.js?v=5"></script>
+<script id="pp-theme-early">try{var _t=localStorage.getItem("physio_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<script src="/pp-i18n.js?v=6"></script>
 <script>try{var _pp=sessionStorage.getItem("pp_page");if(_pp&&_pp!=="start")document.documentElement.setAttribute("data-pp-restore",_pp);setTimeout(function(){document.documentElement.removeAttribute("data-pp-restore")},4000);}catch(e){}</script><style>html[data-pp-restore] body{visibility:hidden}</style><meta charset="UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -1386,6 +1387,7 @@ select{padding-right:30px}
 @media (max-width:760px){#dd-bottom{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
 </style>
 
+<link rel="stylesheet" href="/pp-dark.css?v=1">
 </head>
 <body>
 
@@ -5120,7 +5122,8 @@ function toggleTheme() {
   applyTheme(current === 'dark' ? 'light' : 'dark');
 }
 
-function initTheme() {
+function initTheme() {
+  try { var _ic = document.getElementById('theme-icon'); if (_ic) _ic.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙'; } catch (e) {}
   var saved = localStorage.getItem('physio_theme');
   if (saved) {
     applyTheme(saved);
@@ -6963,14 +6966,14 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 })();
 </script>
 
-<script src="pt-physio.js?v=15"></script>
+<script src="pt-physio.js?v=16"></script>
 <script src="/pp-docs.js?v=1"></script>
 <script src="/pp-media.js?v=1"></script>
 <script src="/pp-emoji.js?v=1"></script>
 <script src="pt-dash.js?v=3"></script>
 <script src="/pt-print.js?v=2"></script>
 <script src="pt-pro.js?v=12"></script>
-<script src="pt-chat.js?v=7"></script>
+<script src="pt-chat.js?v=8"></script>
 <script src="pt-cal.js?v=5"></script>
 <script src="pt-hub.js?v=9"></script>
 <script src="/pp-lock.js?v=2"></script>

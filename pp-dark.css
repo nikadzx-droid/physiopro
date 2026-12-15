@@ -1,0 +1,145 @@
+/* PhysioPro – Dunkelmodus für alle Bereiche (Physio-App).
+   Gilt nur, wenn <html data-theme="dark"> gesetzt ist. Spezifischer als die Komponenten-Stile. */
+html[data-theme="dark"] {
+  --pd-bg: #111622;        /* Seite */
+  --pd-panel: #161B2B;     /* große Flächen (Menüs, Fenster) */
+  --pd-card: #1E2438;      /* Karten */
+  --pd-raised: #252D42;    /* Kacheln, Felder, Hover */
+  --pd-line: #2D3348;
+  --pd-text: #E8EAF0;
+  --pd-soft: #C9D3E3;      /* Nebentexte */
+  --pd-mute: #9AA5B5;      /* leise Texte (≥ 4,5:1 auf Karten) */
+  --pd-acc: #8DB0F0;       /* Akzent-Fläche */
+  --pd-on-acc: #0A1428;    /* Text auf Akzent */
+  --pd-red: #FF8A80;
+  --pd-green: #6EE7A8;
+  --pd-orange: #FDBA74;
+}
+
+/* ── Allgemein ── */
+html[data-theme="dark"] .topbtn.on { background: var(--pd-acc) !important; border-color: var(--pd-acc) !important; color: var(--pd-on-acc) !important; }
+html[data-theme="dark"] .topbtn.on span { color: var(--pd-on-acc) !important; }
+html[data-theme="dark"] .topbtn.on svg { color: var(--pd-on-acc) !important; background: rgba(10, 20, 40, .12) !important; }
+html[data-theme="dark"] table thead th { color: #B4C0DA !important; }
+html[data-theme="dark"] .btn-primary[style*="7c3aed"] { color: #fff !important; }
+html[data-theme="dark"] [style*="color:#ea580c"] { color: var(--pd-orange) !important; }
+html[data-theme="dark"] .btn-danger { background: #3A1E22 !important; color: var(--pd-red) !important; border-color: #5A2A30 !important; }
+html[data-theme="dark"] #sync-badge, html[data-theme="dark"] #sync-badge.sy-warn { background: var(--pd-card) !important; border-color: var(--pd-line) !important; color: var(--pd-soft) !important; }
+html[data-theme="dark"] #sync-badge.sy-warn { border-color: #8A6A1E !important; color: #FCD34D !important; }
+
+/* ── Startseite (Dashboard) ── */
+html[data-theme="dark"] .db-card, html[data-theme="dark"] .db-kpi { background: var(--pd-card); border-color: var(--pd-line); color: var(--pd-text); }
+html[data-theme="dark"] .db-kpi span, html[data-theme="dark"] .db-kpi b small, html[data-theme="dark"] .db-k,
+html[data-theme="dark"] .db-who .sub, html[data-theme="dark"] .db-ap .tm small, html[data-theme="dark"] .db-ap .tx small,
+html[data-theme="dark"] .db-ev small, html[data-theme="dark"] .db-h > span:not(.db-pill), html[data-theme="dark"] .db-empty,
+html[data-theme="dark"] .db-chart em { color: var(--pd-mute) !important; }
+html[data-theme="dark"] .db-kpi .blue { color: var(--pd-acc) !important; }
+html[data-theme="dark"] .db-kpi .green { color: var(--pd-green) !important; }
+html[data-theme="dark"] .db-kpi .red, html[data-theme="dark"] .db-kpi b.red { color: var(--pd-red) !important; }
+html[data-theme="dark"] .db-kpi .orange { color: var(--pd-orange) !important; }
+html[data-theme="dark"] .db-kpi .grey { color: var(--pd-mute) !important; }
+html[data-theme="dark"] .db-kpi.warn { border-color: #5A2A30; }
+html[data-theme="dark"] .db-qa button.pri { background: #E6ECF5; border-color: #E6ECF5; color: #13315C; }
+html[data-theme="dark"] .db-who .av { background: #2A3A5C; color: #C9D8F5; }
+html[data-theme="dark"] .db-who .nm, html[data-theme="dark"] .db-ap, html[data-theme="dark"] .db-ev, html[data-theme="dark"] .db-todo,
+html[data-theme="dark"] .db-h h2, html[data-theme="dark"] .db-chart small { color: var(--pd-text) !important; }
+html[data-theme="dark"] .db-note { background: var(--pd-raised); color: var(--pd-soft); }
+html[data-theme="dark"] .db-btns .b1 { background: var(--pd-acc); color: var(--pd-on-acc); }
+html[data-theme="dark"] .db-btns .b2 { background: transparent; color: var(--pd-text); border-color: #4A5570; }
+html[data-theme="dark"] .db-pill { background: #2A3A5C; color: #C9D8F5; }
+html[data-theme="dark"] .db-pill.orange { background: #3D2A14; color: var(--pd-orange); }
+html[data-theme="dark"] .db-pill.grey { background: var(--pd-raised); color: var(--pd-mute); }
+html[data-theme="dark"] .db-pill.blue { background: var(--pd-acc); color: var(--pd-on-acc); }
+html[data-theme="dark"] .db-ap { border-color: var(--pd-line); }
+html[data-theme="dark"] .db-mini span, html[data-theme="dark"] .db-chart span { background: #3A4A6B; }
+html[data-theme="dark"] .db-mini span.on, html[data-theme="dark"] .db-chart span.on { background: var(--pd-acc); }
+html[data-theme="dark"] .db-off { background: var(--pd-raised); color: var(--pd-soft); }
+html[data-theme="dark"] .db-h button { color: var(--pd-acc); }
+html[data-theme="dark"] .pp-banner .btn { background: #E6ECF5 !important; color: #13315C !important; }
+
+/* ── Oben rechts + Kachel-Menü ── */
+html[data-theme="dark"] .pph-tip, html[data-theme="dark"] .pph-lang, html[data-theme="dark"] .pph-gear, html[data-theme="dark"] .pph-av { background: var(--pd-card); border-color: var(--pd-line); color: var(--pd-text); }
+html[data-theme="dark"] .pph-tip.ok { background: #0F2E22; border-color: #1F5A40; color: var(--pd-green); }
+html[data-theme="dark"] .pph-lang svg { color: var(--pd-acc); }
+html[data-theme="dark"] #pph .pph-in { background: var(--pd-panel) !important; color: var(--pd-text); }
+html[data-theme="dark"] #pph .pph-hd h2 { color: var(--pd-text) !important; }
+html[data-theme="dark"] #pph .pph-x { background: var(--pd-raised); color: var(--pd-text); border-color: var(--pd-line); }
+html[data-theme="dark"] #pph .pph-card { background: var(--pd-card) !important; border-color: var(--pd-line) !important; color: var(--pd-text); }
+html[data-theme="dark"] #pph .pph-card h3, html[data-theme="dark"] #pph .pph-card h3 span { color: var(--pd-mute) !important; }
+html[data-theme="dark"] #pph .pph-tile, html[data-theme="dark"] #pph .pph-gt { background: var(--pd-raised) !important; border-color: var(--pd-line) !important; color: var(--pd-text) !important; }
+html[data-theme="dark"] #pph .pph-tile svg, html[data-theme="dark"] #pph .pph-gt svg { color: var(--pd-acc) !important; }
+html[data-theme="dark"] #pph .pph-tile:hover, html[data-theme="dark"] #pph .pph-gt:hover, html[data-theme="dark"] #pph .pph-it:hover { background: #2E3852 !important; }
+html[data-theme="dark"] #pph .pph-gt .tx b { color: var(--pd-text) !important; }
+html[data-theme="dark"] #pph .pph-gt .tx small { color: var(--pd-mute) !important; }
+html[data-theme="dark"] #pph .pph-it { color: var(--pd-text) !important; }
+html[data-theme="dark"] #pph .pph-it svg { color: var(--pd-mute); }
+html[data-theme="dark"] #pph .pph-it.out { color: var(--pd-red) !important; border-color: #5A2A30 !important; background: transparent !important; }
+html[data-theme="dark"] #pph .pph-back { color: var(--pd-text); background: var(--pd-raised); }
+
+/* ── Kalender ── */
+html[data-theme="dark"] .dc-seg { background: var(--pd-raised) !important; }
+html[data-theme="dark"] .dc-seg button { color: var(--pd-soft) !important; }
+html[data-theme="dark"] .dc-seg button.on { background: var(--pd-acc) !important; color: var(--pd-on-acc) !important; }
+html[data-theme="dark"] .dc-new, html[data-theme="dark"] .dc-fc, html[data-theme="dark"] .dc-btn.dc-pri { background: var(--pd-acc) !important; color: var(--pd-on-acc) !important; border-color: var(--pd-acc) !important; }
+html[data-theme="dark"] .dc-new *, html[data-theme="dark"] .dc-fc * { color: var(--pd-on-acc) !important; }
+html[data-theme="dark"] .dc-fh { background: var(--pd-card) !important; color: var(--pd-text) !important; border-color: var(--pd-line) !important; }
+html[data-theme="dark"] .dc-mg button.o { color: #8D98AD !important; opacity: 1 !important; }
+html[data-theme="dark"] .dc-mg button.t { color: var(--pd-on-acc) !important; }
+html[data-theme="dark"] .dc-mc.t .dc-mn { color: var(--pd-on-acc) !important; }
+html[data-theme="dark"] .dc-mc.o .dc-mn { opacity: 1 !important; color: #8D98AD !important; }
+html[data-theme="dark"] .dc-cats label, html[data-theme="dark"] #dc-cats label { color: var(--pd-soft) !important; }
+html[data-theme="dark"] .dw-dh.today span { color: var(--pd-on-acc) !important; }
+html[data-theme="dark"] .dw-dh.today small { color: var(--pd-soft) !important; }
+html[data-theme="dark"] .cal-event { color: var(--pd-on-acc) !important; }
+html[data-theme="dark"] #abw-box { background: var(--pd-card) !important; color: var(--pd-text) !important; border-color: var(--pd-line) !important; }
+html[data-theme="dark"] #abw-box h3, html[data-theme="dark"] #abw-box > div, html[data-theme="dark"] #abw-list > div { color: var(--pd-text) !important; }
+html[data-theme="dark"] #abw-box label { color: var(--pd-soft) !important; }
+html[data-theme="dark"] #abw-box .btn-ghost { color: var(--pd-soft) !important; }
+html[data-theme="dark"] .dr-box { background: var(--pd-card) !important; color: var(--pd-text) !important; }
+html[data-theme="dark"] .dr-box label, html[data-theme="dark"] .dr-auto, html[data-theme="dark"] .dr-p { color: var(--pd-soft) !important; }
+html[data-theme="dark"] .dr-q button { background: var(--pd-raised) !important; border-color: var(--pd-line) !important; color: var(--pd-text) !important; }
+html[data-theme="dark"] .dr-q button small { color: var(--pd-mute) !important; }
+html[data-theme="dark"] .dr-c { color: var(--pd-text) !important; border-color: var(--pd-line) !important; }
+html[data-theme="dark"] .dr-s { background: var(--pd-acc) !important; color: var(--pd-on-acc) !important; }
+html[data-theme="dark"] .dr-err { color: var(--pd-red) !important; }
+
+/* ── Profil-Assistent ── */
+html[data-theme="dark"] .ppw-chip.on { color: var(--pd-on-acc) !important; }
+
+/* ── Sprache, Drucken, Chat ── */
+html[data-theme="dark"] .plp-box, html[data-theme="dark"] .ppd-box { background: var(--pd-card) !important; color: var(--pd-text) !important; }
+html[data-theme="dark"] .plp-x, html[data-theme="dark"] .ppd-x { color: var(--pd-text) !important; }
+html[data-theme="dark"] .plp-l { background: var(--pd-raised) !important; border-color: var(--pd-line) !important; color: var(--pd-text) !important; }
+html[data-theme="dark"] .plp-l.on { background: #2A3A5C !important; border-color: var(--pd-acc) !important; }
+html[data-theme="dark"] .plp-n, html[data-theme="dark"] .ppd-n { color: var(--pd-mute) !important; }
+html[data-theme="dark"] .ppd-box label { color: var(--pd-soft) !important; }
+html[data-theme="dark"] .ppd-c { color: var(--pd-text) !important; border-color: var(--pd-line) !important; }
+html[data-theme="dark"] .ppd-p { background: var(--pd-acc) !important; color: var(--pd-on-acc) !important; }
+html[data-theme="dark"] #ppc .mt { color: var(--pd-mute) !important; }
+html[data-theme="dark"] #ppc-bub .n, html[data-theme="dark"] #ppc .mt i { background: #C62828 !important; color: #fff !important; }
+html[data-theme="dark"] #pp-langbtn { background: var(--pd-card); color: var(--pd-text); border-color: var(--pd-line); }
+
+/* ── Patientenakte ── */
+html[data-theme="dark"] #pd-rezepte [style*="background:#e5e7eb"], html[data-theme="dark"] #pd-rezepte [style*="background: #e5e7eb"] { background: var(--pd-line) !important; }
+
+html[data-theme="dark"] .pta-mu [style*="#B45309"], html[data-theme="dark"] .pta-mu [style*="#b45309"] { color: var(--pd-orange) !important; }
+
+/* ── Chat-Fenster, Übungsplan, Anmeldung ── */
+html[data-theme="dark"] #ppc .ms { background: var(--pd-panel) !important; }
+html[data-theme="dark"] #up-count { color: var(--pd-on-acc) !important; }
+html[data-theme="dark"] div:has(> #sy-login) { background: var(--pd-card) !important; color: var(--pd-text) !important; }
+html[data-theme="dark"] div:has(> #sy-login) > div, html[data-theme="dark"] div:has(> #sy-login) > h2 { color: var(--pd-text) !important; }
+html[data-theme="dark"] div:has(> #sy-login) > p { color: var(--pd-mute) !important; }
+html[data-theme="dark"] div:has(> #sy-login) > a { color: var(--pd-acc) !important; border-color: var(--pd-line) !important; }
+html[data-theme="dark"] #sy-login { background: var(--pd-acc) !important; color: var(--pd-on-acc) !important; }
+html[data-theme="dark"] #sy-reg { background: transparent !important; color: var(--pd-text) !important; border-color: var(--pd-line) !important; }
+html[data-theme="dark"] #sy-msg { color: var(--pd-red) !important; }
+
+/* ── Symbole in der oberen Leiste ── */
+html[data-theme="dark"] .topbtn:not(.on):not(.topext) svg { color: var(--pd-acc) !important; background: rgba(141, 176, 240, .14) !important; }
+html[data-theme="dark"] .topbtn:not(.on) { color: var(--pd-text) !important; }
+
+/* ── Kalender-Einstellungen (Handy) ── */
+html[data-theme="dark"] .dc-cats-m label { color: var(--pd-soft) !important; }
+html[data-theme="dark"] .dc-done { background: var(--pd-acc) !important; color: var(--pd-on-acc) !important; }
+html[data-theme="dark"] .dc-hint { background: #2A3A5C !important; color: #C9D8F5 !important; border-color: #3A4A6B !important; }

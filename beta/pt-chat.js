@@ -123,7 +123,7 @@
       var ms = r.data || [], el = document.getElementById('ppc-ms'); if (!el) return;
       var atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
       el.innerHTML = ms.length ? ms.map(function (m) {
-        if (m.file_type === 'tip') return '<div class="b th" style="background:linear-gradient(135deg,#FFB86B,#F28C28 55%,#E5484D);color:#fff;border:0"><b style="font-size:1.05rem">💝 Trinkgeld ' + esc(m.file_name) + ' €</b><br>Danke für die tolle Behandlung!<small>' + esc(when(m.created_at, 1)) + '</small></div>';
+        if (m.file_type === 'tip') return '<div class="b th" style="background:linear-gradient(135deg,#C2410C,#B42318 55%,#9F1239);color:#fff;border:0"><b style="font-size:1.05rem">💝 Trinkgeld ' + esc(m.file_name) + ' €</b><br>Danke für die tolle Behandlung!<small style="opacity:.92">' + esc(when(m.created_at, 1)) + '</small></div>';
         if (m.file_type === 'sticker' && window.PP_EMO && PP_EMO.has(m.file_name)) return '<div class="b stk ' + (m.from_physio ? 'me' : 'th') + '">' + PP_EMO.sticker(m.file_name, 'de') + '<small>' + esc(when(m.created_at, 1)) + '</small></div>';
         var med = m.file_path && window.PP_MEDIA ? PP_MEDIA.html(m, '⬇ Herunterladen') : '';
         return '<div class="b ' + (m.from_physio ? 'me' : 'th') + '">' + med + (med && /^(📷|🎬|📎)/.test(m.body) ? '' : (window.ppTr ? (ppTr.remember(m), ppTr.wrap(m, linkify(esc(ppTr.text(m)))) + ppTr.btn(m)) : linkify(esc(m.body)))) + '<small>' + esc(when(m.created_at, 1)) + '</small></div>';

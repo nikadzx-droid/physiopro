@@ -70,7 +70,15 @@
     o.classList.add('show');
   }
   window.ppLangPick = picker;
+  function baseCss() {
+    if (document.getElementById('pp-langbtn-css')) return;
+    var st = document.createElement('style'); st.id = 'pp-langbtn-css';
+    st.textContent = '#pp-langbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 12px;font:700 .85rem Nunito,system-ui,sans-serif;color:#13315C;cursor:pointer;margin-bottom:12px}' +
+      'html[data-theme="dark"] #pp-langbtn{background:#252D42;color:#E8EAF0;border-color:#2D3348}';
+    (document.head || document.documentElement).appendChild(st);
+  }
   function addMenu() {
+    baseCss();
     var dd = document.getElementById('dd-settings');
     if (dd && !document.getElementById('dd-lang')) {
       var b = document.createElement('button');
