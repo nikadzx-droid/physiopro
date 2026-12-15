@@ -322,11 +322,11 @@ body { font-family: 'Inter', sans-serif; background: var(--silver); color: var(-
   padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
   position: sticky; top: 0; z-index: 50; height: 56px;
 }
-.topbtns{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;padding:0 10px;scrollbar-width:none;align-items:center;}
+.topbtns{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;padding:8px 10px;margin:-8px 0;scrollbar-width:none;align-items:center;align-self:stretch;}
 .topbtns::-webkit-scrollbar{display:none;}
 .topbtn{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--white);color:inherit;border-radius:12px;padding:5px 10px 5px 6px;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:transform .12s,box-shadow .12s,background .12s;}
 .topbtn svg{color:var(--c,#2563eb);background:color-mix(in srgb,var(--c,#2563eb) 14%,transparent);border-radius:8px;padding:4px;box-sizing:content-box;width:16px;height:16px;}
-.topbtn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.12);border-color:var(--c,#2563eb);}
+@media(hover:hover){.topbtn:hover{box-shadow:0 2px 8px rgba(0,0,0,.10);border-color:var(--c,#2563eb);background:color-mix(in srgb,var(--c,#2563eb) 6%,var(--white));}.topbtn.on:hover{background:var(--c,#2563eb);}}.topbtn:focus-visible{outline:2px solid var(--c,#2563eb);outline-offset:2px;}
 .topbtn.on{background:var(--c,#2563eb);border-color:var(--c,#2563eb);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--c,#2563eb) 40%,transparent);}
 .topbtn.on svg{color:#fff;background:rgba(255,255,255,.22);}
 .topsep{flex:none;width:1px;height:26px;background:var(--border);margin:0 6px;}
@@ -1387,7 +1387,7 @@ select{padding-right:30px}
 @media (max-width:760px){#dd-bottom{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
 </style>
 
-<link rel="stylesheet" href="/pp-dark.css?v=1">
+<link rel="stylesheet" href="/pp-dark.css?v=1"><link rel="stylesheet" href="/pp-tablet.css?v=1">
 </head>
 <body>
 
@@ -6914,12 +6914,12 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
     ueb: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><path d="M8 12h8"/></svg>'
   };
   function item(x, nowM, isToday){
-    var t = x.t, done = t.status === 'erledigt' || (isToday && mins(t) + (parseInt(t.dauer, 10) || 30) < nowM);
+    var t = x.t, done = t.status === 'erledigt' || t.status === 'abgeschlossen' || (isToday && mins(t) + (parseInt(t.dauer, 10) || 30) < nowM);
     var tags = '';
     if (t.online) tags += '<span class="tg-on">Online</span>';
     if (t.hausbesuch) tags += '<span class="tg-home">Hausbesuch</span>';
     if (t.video_room) tags += '<span class="tg-vid">Video</span>';
-    if (t.status === 'erledigt') tags += '<span class="tg-done">Erledigt</span>';
+    if (t.status === 'erledigt' || t.status === 'abgeschlossen') tags += '<span class="tg-done">Erledigt</span>';
     return '<button type="button" class="st-item' + (done ? ' done' : '') + '" onclick="openEditTermin(' + x.i + ')">' +
       '<div class="t">' + esc(t.uhrzeit || '') + '</div>' +
       '<div class="c" style="--ac:' + esc(color(t.art)) + '"><div class="n">' + esc(t.patient) + '</div>' +
@@ -6937,7 +6937,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
     all.sort(function(a, b){ return a.t.datum < b.t.datum ? -1 : a.t.datum > b.t.datum ? 1 : mins(a.t) - mins(b.t); });
     var today = all.filter(function(x){ return x.t.datum === d0; });
     var tomorrow = all.filter(function(x){ return x.t.datum === d1; });
-    var next = all.filter(function(x){ return x.t.status !== 'erledigt' && (x.t.datum > d0 || (x.t.datum === d0 && mins(x.t) + (parseInt(x.t.dauer, 10) || 30) > nowM)); })[0];
+    var next = all.filter(function(x){ return x.t.status !== 'erledigt' && x.t.status !== 'abgeschlossen' && x.t.status !== 'abgesagt' && (x.t.datum > d0 || (x.t.datum === d0 && mins(x.t) + (parseInt(x.t.dauer, 10) || 30) > nowM)); })[0];
     var onlineN = all.filter(function(x){ return x.t.online && x.t.datum >= d0; }).length;
     var open = arr('rechnungen').filter(function(r){ return r && !r.bezahlt; });
     var openSum = open.reduce(function(s, r){ return s + (Number(r.total) || 0); }, 0);
@@ -7020,9 +7020,9 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pp-media.js?v=1"></script>
 <script src="/pp-emoji.js?v=1"></script>
 <script src="/pt-termin.js?v=1"></script>
-<script src="/pt-tkarte.js?v=1"></script>
+<script src="/pt-tkarte.js?v=2"></script>
 <script src="/pt-praxis.js?v=2"></script>
-<script src="pt-dash.js?v=4"></script>
+<script src="pt-dash.js?v=5"></script>
 <script src="/pt-print.js?v=2"></script>
 <script src="pt-pro.js?v=12"></script>
 <script src="pt-chat.js?v=10"></script>

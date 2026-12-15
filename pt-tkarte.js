@@ -121,6 +121,7 @@
     ov.classList.toggle('tk-new', m === 'new');
     el('tk-title').textContent = m === 'new' ? 'Neuer Termin' : 'Details zum Termin';
     var t = m === 'edit' ? T()[idx] : null;
+    if (t && t.status === 'erledigt') el('qm-status').value = 'abgeschlossen';
     el('tk-notes-in').value = t ? (t.notizen || '') : '';
     var hb = el('qm-haus'); if (hb && t) hb.checked = !!t.hausbesuch; else if (hb && m === 'new') hb.checked = false;
     left(); right();

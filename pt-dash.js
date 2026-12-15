@@ -97,7 +97,7 @@
     var all = arr('termine').map(function (t, i) { return { t: t, i: i }; }).filter(function (x) { return x.t && x.t.datum && x.t.status !== 'abgesagt'; });
     all.sort(function (a, b) { return a.t.datum < b.t.datum ? -1 : a.t.datum > b.t.datum ? 1 : mins(a.t) - mins(b.t); });
     var today = all.filter(function (x) { return x.t.datum === d0; });
-    var next = all.filter(function (x) { return x.t.status !== 'erledigt' && (x.t.datum > d0 || (x.t.datum === d0 && mins(x.t) + dur(x.t) > nowM)); })[0];
+    var next = all.filter(function (x) { return x.t.status !== 'erledigt' && x.t.status !== 'abgeschlossen' && x.t.status !== 'abgesagt' && (x.t.datum > d0 || (x.t.datum === d0 && mins(x.t) + dur(x.t) > nowM)); })[0];
 
     // Woche (Mo–So)
     var mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
@@ -179,9 +179,9 @@
     var listDay = today, listTitle = 'Heute';
     if (!today.length && !off) { var tmr = all.filter(function (x) { return x.t.datum === d1; }); if (tmr.length) { listDay = tmr; listTitle = 'Morgen'; } }
     function row(x) {
-      var t = x.t, isT = t.datum === d0, done = t.status === 'erledigt' || (isT && mins(t) + dur(t) < nowM);
+      var t = x.t, isT = t.datum === d0, done = t.status === 'erledigt' || t.status === 'abgeschlossen' || (isT && mins(t) + dur(t) < nowM);
       var e = mins(t) + dur(t), end = ('0' + Math.floor(e / 60) % 24).slice(-2) + ':' + ('0' + e % 60).slice(-2);
-      var tag = next && x.i === next.i ? '<span class="db-pill orange">als Nächstes</span>' : t.status === 'erledigt' ? '<span class="db-pill grey">erledigt</span>' : t.video_room || t.online ? '<span class="db-pill">Online</span>' : t.hausbesuch ? '<span class="db-pill">Hausbesuch</span>' : '';
+      var tag = next && x.i === next.i ? '<span class="db-pill orange">als Nächstes</span>' : t.status === 'erledigt' || t.status === 'abgeschlossen' ? '<span class="db-pill grey">erledigt</span>' : t.status === 'abgesagt' ? '<span class="db-pill grey">abgesagt</span>' : t.video_room || t.online ? '<span class="db-pill">Online</span>' : t.hausbesuch ? '<span class="db-pill">Hausbesuch</span>' : '';
       return '<button type="button" class="db-ap' + (done ? ' done' : '') + '" onclick="openEditTermin(' + x.i + ')"><div class="tm"><b>' + esc(t.uhrzeit || '') + '</b><small>' + end + '</small></div><span class="bar" style="background:' + esc(color(t.art)) + '"></span><div class="tx">' + split(t.patient) + '<small>' + esc(t.art || 'Termin') + (t.hausbesuch ? ' · Hausbesuch' : '') + '</small></div>' + tag + '</button>';
     }
     var todayHtml = '<section class="db-card"><div class="db-h"><h2>' + listTitle + '</h2><button type="button" onclick="showPage(\'dashboard\')">Kalender öffnen</button></div>' +
