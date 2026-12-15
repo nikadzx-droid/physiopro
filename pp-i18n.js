@@ -1,0 +1,204 @@
+/* PhysioPro – Sprache der Physio-App (Deutsch + 6 Übersetzungen).
+   Läuft früh im <head>: übersetzt jeden Text, bevor er angezeigt wird.
+   Nur Oberflächen-Texte aus dem fertigen Übersetzungspaket – keine Patientendaten verlassen das Gerät. */
+(function () {
+  var LANGS = { de: 'Deutsch', en: 'English', es: 'Español', tr: 'Türkçe', uk: 'Українська', ru: 'Русский', pl: 'Polski' };
+  var LOC = { de: 'de-DE', en: 'en-GB', es: 'es-ES', tr: 'tr-TR', uk: 'uk-UA', ru: 'ru-RU', pl: 'pl-PL' };
+  var FN = 'https://unqodusmfnioetpcexab.supabase.co/functions/v1/plattform';
+  var ANON = 'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8';
+  function getLang() {
+    try { var l = localStorage.getItem('physio_uilang') || ''; if (l.charAt(0) === '"') l = JSON.parse(l); return LANGS[l] ? l : 'de'; } catch (e) { return 'de'; }
+  }
+  var lang = getLang();
+  var api = window.ppLang = {
+    lang: lang, names: LANGS, locale: LOC[lang],
+    set: function (l) {
+      if (!LANGS[l]) return;
+      try { localStorage.setItem('physio_uilang', JSON.stringify(l)); } catch (e) {}
+      if (l === 'de') { location.reload(); return; }
+      fetchBundle(l).then(function () { location.reload(); }, function () { location.reload(); });
+    },
+    t: function (s) { return s; }
+  };
+  document.documentElement.lang = lang;
+
+  function fetchBundle(l) {
+    return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + ANON }, body: JSON.stringify({ action: 'ui_bundle', lang: l }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.map) throw new Error('bundle');
+        try { localStorage.setItem('pp_i18n_' + l, JSON.stringify({ at: Date.now(), map: j.map })); } catch (e) {}
+        return j.map;
+      });
+  }
+
+  // ── Datum: Wochentage und Monatsnamen in der gewählten Sprache ──
+  if (lang !== 'de') {
+    ['toLocaleDateString', 'toLocaleString', 'toLocaleTimeString'].forEach(function (fn) {
+      var orig = Date.prototype[fn];
+      Date.prototype[fn] = function (loc, opt) {
+        if ((loc === 'de-DE' || loc === 'de') && opt && (opt.weekday || opt.month === 'long' || opt.month === 'short' || opt.month === 'narrow' || opt.era)) loc = LOC[lang];
+        return orig.call(this, loc, opt);
+      };
+    });
+  }
+
+  // ── Sprachauswahl (Menü + Anmeldung) ──
+  function picker() {
+    var o = document.getElementById('pp-langpick');
+    if (!o) {
+      o = document.createElement('div'); o.id = 'pp-langpick'; o.setAttribute('data-notr', '1');
+      o.innerHTML = '<div class="plp-box" role="dialog" aria-label="Sprache / Language"><div class="plp-h"><b>Sprache · Language</b><button type="button" class="plp-x" aria-label="Schließen">✕</button></div>' +
+        Object.keys(LANGS).map(function (k) { return '<button type="button" class="plp-l' + (k === lang ? ' on' : '') + '" data-l="' + k + '">' + LANGS[k] + (k === lang ? ' ✓' : '') + '</button>'; }).join('') +
+        '<p class="plp-n">' + (lang === 'de' ? 'Übungen und Nachrichten deiner Patienten kannst du im Chat mit „Übersetzen“ in deine Sprache holen.' : '') + '</p></div>';
+      document.body.appendChild(o);
+      o.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-l]');
+        if (b) { b.textContent = '…'; api.set(b.getAttribute('data-l')); return; }
+        if (e.target === o || e.target.closest('.plp-x')) o.classList.remove('show');
+      });
+      var st = document.createElement('style');
+      st.textContent = '#pp-langpick{position:fixed;inset:0;z-index:100000;background:rgba(11,37,69,.5);display:none;align-items:center;justify-content:center;padding:16px}#pp-langpick.show{display:flex}' +
+        '.plp-box{background:#fff;color:#0B2545;border-radius:20px;width:100%;max-width:360px;padding:18px;display:flex;flex-direction:column;gap:8px;font-family:Nunito,system-ui,sans-serif}' +
+        '.plp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.plp-h b{font-size:1.1rem}.plp-x{width:40px;height:40px;border:0;background:none;font-size:1.1rem;cursor:pointer}' +
+        '.plp-l{min-height:46px;border:1px solid #D6DEE9;border-radius:12px;background:#fff;font:inherit;font-weight:800;font-size:1rem;text-align:left;padding:0 16px;cursor:pointer;color:#0B2545}.plp-l.on{border-color:#13315C;background:#EEF3FA}.plp-l:hover{border-color:#13315C}' +
+        '.plp-n{margin:4px 0 0;font-size:.8rem;color:#5B6B82}.plp-n:empty{display:none}' +
+        '#pp-langbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 12px;font:700 .85rem Nunito,system-ui,sans-serif;color:#13315C;cursor:pointer;margin-bottom:12px}';
+      document.head.appendChild(st);
+    }
+    o.classList.add('show');
+  }
+  window.ppLangPick = picker;
+  function addMenu() {
+    var dd = document.getElementById('dd-settings');
+    if (dd && !document.getElementById('dd-lang')) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'dd-lang'; b.className = 'dropdown-item'; b.setAttribute('data-notr', '1');
+      b.textContent = '🌐 Sprache · Language: ' + LANGS[lang];
+      b.setAttribute('onclick', 'try{closeDropdown()}catch(e){}ppLangPick()');
+      dd.insertBefore(b, dd.firstChild);
+    }
+    var lg = document.getElementById('sy-login');
+    if (lg && !document.getElementById('pp-langbtn')) {
+      var card = lg.parentNode, c = document.createElement('button');
+      c.type = 'button'; c.id = 'pp-langbtn'; c.setAttribute('data-notr', '1');
+      c.textContent = '🌐 ' + LANGS[lang];
+      c.onclick = picker; card.insertBefore(c, card.firstChild);
+    }
+  }
+  document.addEventListener('DOMContentLoaded', function () { addMenu(); setTimeout(addMenu, 1500); setTimeout(addMenu, 4000); });
+
+  if (lang === 'de') return;
+
+  // ── Übersetzungspaket ──
+  var cache = null;
+  try { cache = JSON.parse(localStorage.getItem('pp_i18n_' + lang) || 'null'); } catch (e) {}
+  var MAP = {}, PAT = {};
+  function setMap(m) {
+    MAP = m || {}; PAT = {};
+    Object.keys(MAP).forEach(function (k) {
+      if (/\d/.test(k)) PAT[k.replace(/\d+(?:[.,:]\d+)*/g, '{#}')] = MAP[k].replace(/\d+(?:[.,:]\d+)*/g, '{#}');
+    });
+  }
+  if (cache && cache.map) setMap(cache.map);
+  var hidden = false;
+  if (!cache || !cache.map || !Object.keys(cache.map).length) {
+    // Erstes Mal: kurz verbergen, bis die Übersetzung da ist
+    hidden = true; document.documentElement.style.visibility = 'hidden';
+    var reveal = function () { if (hidden) { hidden = false; document.documentElement.style.visibility = ''; } };
+    setTimeout(reveal, 5000);
+    fetchBundle(lang).then(function (m) { setMap(m); if (document.body) walk(document.body); document.title = tr(document.title); reveal(); }, reveal);
+  } else if (Date.now() - (cache.at || 0) > 864e5) {
+    setTimeout(function () { fetchBundle(lang).then(setMap, function () {}); }, 8000);
+  }
+
+  var SEP = /(\s*[·•|–—]\s+|\s*:\s+|\s*\d+(?:[.,:]\d+)*\s*|\s*[()[\]„“"«»]\s*|\s*[✓✕×→←›‹…!?/]\s*)/;
+  function look(core) {
+    var r = MAP[core]; if (r != null) return r;
+    var c = core.replace(/\s+/g, ' ');
+    if (c !== core) { r = MAP[c]; if (r != null) return r; }
+    if (/\d/.test(c)) {
+      var nums = [], pat = c.replace(/\d+(?:[.,:]\d+)*/g, function (x) { nums.push(x); return '{#}'; });
+      r = PAT[pat];
+      if (r != null) { var i = 0; return r.replace(/\{#\}/g, function () { return nums[i++] || ''; }); }
+    }
+    var parts = c.split(SEP);
+    if (parts.length > 1) {
+      var any = false;
+      var o = parts.map(function (p, i) {
+        if (i % 2) return p;
+        var t = p.trim(); if (!t) return p;
+        var x = MAP[t]; if (x != null) { any = true; return p.replace(t, x); }
+        return p;
+      }).join('');
+      if (any) return o;
+    }
+    return null;
+  }
+  function tr(s) {
+    if (!s || typeof s !== 'string') return s;
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), core = m[2];
+    if (!core || !/[A-Za-zÄÖÜäöüß]/.test(core)) return s;
+    var r = look(core);
+    if (r == null && core.indexOf('\n') > -1) {
+      var any = false, lines = core.split('\n').map(function (l) { var x = l.trim() ? look(l.trim()) : null; if (x != null) { any = true; return l.replace(l.trim(), x); } return l; });
+      if (any) r = lines.join('\n');
+    }
+    return r == null ? s : m[1] + r + m[3];
+  }
+  api.t = tr;
+
+  var done = new WeakMap();
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1, CODE: 1, PRE: 1, svg: 1, SVG: 1 };
+  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+  function skipEl(el) {
+    for (var e = el; e && e.nodeType === 1; e = e.parentNode) {
+      if (SKIP[e.nodeName] || e.isContentEditable || (e.hasAttribute && e.hasAttribute('data-notr'))) return true;
+    }
+    return false;
+  }
+  function doText(n) {
+    var v = n.data; if (done.get(n) === v) return;
+    var p = n.parentNode; if (!p || skipEl(p)) return;
+    var r = tr(v);
+    if (r !== v) n.data = r;
+    done.set(n, n.data);
+  }
+  function doAttrs(el) {
+    if (el.hasAttribute('data-notr')) return;
+    for (var i = 0; i < ATTRS.length; i++) {
+      var a = ATTRS[i]; if (!el.hasAttribute(a)) continue;
+      var v = el.getAttribute(a), k = '__tr_' + a;
+      if (el[k] === v) continue;
+      var r = tr(v); if (r !== v) el.setAttribute(a, r);
+      el[k] = el.getAttribute(a);
+    }
+    if (el.nodeName === 'INPUT' && (el.type === 'button' || el.type === 'submit') && el.value && el.__trv !== el.value) { var rv = tr(el.value); if (rv !== el.value) el.value = rv; el.__trv = el.value; }
+    if (el.nodeName === 'OPTION' && el.label !== el.textContent) { /* Text wird über Textknoten übersetzt */ }
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1 && root.nodeType !== 11) return;
+    if (root.nodeType === 1) { if (skipEl(root)) return; doAttrs(root); }
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) { if (n.nodeType === 1 && (SKIP[n.nodeName] || n.isContentEditable || n.hasAttribute('data-notr'))) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT; }
+    });
+    var n; while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else doAttrs(n); }
+  }
+  new MutationObserver(function (ms) {
+    for (var i = 0; i < ms.length; i++) {
+      var m = ms[i];
+      if (m.type === 'characterData') doText(m.target);
+      else if (m.type === 'attributes') { if (m.target.nodeType === 1 && !skipEl(m.target)) doAttrs(m.target); }
+      else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS.concat(['value']) });
+  document.addEventListener('DOMContentLoaded', function () { walk(document.body); document.title = tr(document.title); });
+
+  // Meldungen und Rückfragen
+  ['alert', 'confirm', 'prompt'].forEach(function (fn) {
+    var o = window[fn]; if (!o) return;
+    window[fn] = function (msg, def) { return fn === 'prompt' ? o.call(window, tr(String(msg == null ? '' : msg)), def) : o.call(window, tr(String(msg == null ? '' : msg))); };
+  });
+})();
