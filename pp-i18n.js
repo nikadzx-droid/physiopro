@@ -146,7 +146,7 @@
     setTimeout(function () { fetchBundle(lang).then(setMap, function () {}); }, 8000);
   }
 
-  var SEP = /(\s*[·•|–—]\s+|\s*:\s+|\s*\d+(?:[.,:]\d+)*\s*|\s*[()[\]„“"«»]\s*|\s*[✓✕×→←›‹…!?/]\s*)/;
+  var SEP = /(\s*[·•|–—]\s+|\s*[:,]\s+|^\+\s*|\s*\d+(?:[.,:]\d+)*\s*|\s*[()[\]„“"«»]\s*|\s*[✓✕×→←›‹…!?/]\s*)/;
   function look(core) {
     var r = MAP[core]; if (r != null) return r;
     var c = core.replace(/\s+/g, ' ');
@@ -215,9 +215,9 @@
     if (!root) return;
     if (root.nodeType === 3) { doText(root); return; }
     if (root.nodeType !== 1 && root.nodeType !== 11) return;
-    if (root.nodeType === 1) { if (skipEl(root)) return; doAttrs(root); }
+    if (root.nodeType === 1) { if (root.nodeName === 'TEXTAREA') { if (!skipEl(root.parentNode)) doAttrs(root); return; } if (skipEl(root)) return; doAttrs(root); }
     var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
-      acceptNode: function (n) { if (n.nodeType === 1 && (SKIP[n.nodeName] || n.isContentEditable || n.hasAttribute('data-notr'))) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT; }
+      acceptNode: function (n) { if (n.nodeType === 1 && (SKIP[n.nodeName] || n.isContentEditable || n.hasAttribute('data-notr'))) { if (n.nodeName === 'TEXTAREA') doAttrs(n); return NodeFilter.FILTER_REJECT; } return NodeFilter.FILTER_ACCEPT; }
     });
     var n; while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else doAttrs(n); }
   }
@@ -225,7 +225,7 @@
     for (var i = 0; i < ms.length; i++) {
       var m = ms[i];
       if (m.type === 'characterData') doText(m.target);
-      else if (m.type === 'attributes') { if (m.target.nodeType === 1 && !skipEl(m.target)) doAttrs(m.target); }
+      else if (m.type === 'attributes') { var tg = m.target; if (tg.nodeType === 1 && (tg.nodeName === 'TEXTAREA' ? !skipEl(tg.parentNode) : !skipEl(tg))) doAttrs(tg); }
       else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
     }
   }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS.concat(['value']) });

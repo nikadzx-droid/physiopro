@@ -53,7 +53,7 @@
           (r[0].data || []).forEach(function (m) {
             var l = by[m.link_id]; if (!l || m.from_physio) return;
             var b = String(m.body || '');
-            if (m.file_type === 'tip') feed.push({ at: m.created_at, k: 'tip', l: l, t: 'hat dir ' + esc(m.file_name || '') + ' € Trinkgeld gegeben' });
+            if (m.file_type === 'tip') { var amt = esc(m.file_name || ''); feed.push({ at: m.created_at, k: 'tip', l: l, t: 'hat dir ' + amt + ' € Trinkgeld gegeben' }); }
             else if (b.indexOf('✅') === 0) feed.push({ at: m.created_at, k: 'done', l: l, t: 'hat alle Übungen von heute geschafft' });
             else if (b.indexOf('📅') === 0) return;
             else if (!m.read_at && !seenMsg[m.link_id]) { seenMsg[m.link_id] = 1; feed.push({ at: m.created_at, k: 'msg', l: l, t: 'schreibt: „' + esc(b.length > 60 ? b.slice(0, 60) + '…' : (b || 'Datei')) + '“' }); }
@@ -63,7 +63,7 @@
             signed[x.link_id] = 1;
             if (x.accepted_at && new Date(x.accepted_at) >= since) { var k2 = x.link_id + '|' + String(x.accepted_at).slice(0, 10); sg[k2] = sg[k2] || { n: 0, at: x.accepted_at, l: by[x.link_id] }; sg[k2].n++; if (x.accepted_at > sg[k2].at) sg[k2].at = x.accepted_at; }
           });
-          Object.keys(sg).forEach(function (k2) { var g = sg[k2]; if (g.l) feed.push({ at: g.at, k: 'sign', l: g.l, t: 'hat ' + (g.n === 1 ? '1 Dokument' : g.n + ' Dokumente') + ' unterschrieben' }); });
+          Object.keys(sg).forEach(function (k2) { var g = sg[k2]; if (g.l) feed.push({ at: g.at, k: 'sign', l: g.l, t: g.n === 1 ? 'hat 1 Dokument unterschrieben' : 'hat ' + g.n + ' Dokumente unterschrieben' }); });
           var pain = {};
           (r[2].data || []).forEach(function (x) { var p = pain[x.link_id]; if (!p || x.day > p.day || (x.day === p.day && x.pain > p.pain)) pain[x.link_id] = x; });
           app.pain = Object.keys(pain).map(function (id) { return { l: by[id], pain: pain[id].pain, day: pain[id].day }; }).filter(function (x) { return x.l && x.l.active !== false; });
@@ -128,7 +128,7 @@
     // Zusammenfassung
     var parts = [today.length === 1 ? '1 Termin' : today.length + ' Termine'];
     if (un.length) parts.push(un.length === 1 ? '1 ungelesene Nachricht' : un.length + ' ungelesene Nachrichten');
-    if (doneToday) parts.push(doneToday === 1 ? '1 Patient hat alle Übungen geschafft' : doneToday + ' Patienten haben alle Übungen geschafft');
+    if (doneToday) parts.push(doneToday === 1 ? '1 Patient hat alle Übungen geschafft' : 'Alle Übungen geschafft: ' + doneToday + ' Patienten');
     var summary = 'Heute: ' + parts.join(' · ');
 
     // ── Hero ──
@@ -164,13 +164,14 @@
     var wmax = Math.max.apply(null, week.slice(0, 5).map(function (w) { return w.n; }).concat([1]));
     var bars = week.slice(0, 5).map(function (w) { return '<span style="height:' + Math.max(12, Math.round(w.n / wmax * 100)) + '%"' + (w.k === d0 ? ' class="on"' : '') + '></span>'; }).join('');
     var delta = umsatzV > 0 ? Math.round((umsatz - umsatzV) / umsatzV * 100) : null;
+    var ratingTxt = app.rating ? String(app.rating.avg).replace('.', ',') : '';
     var activeApp = app.links.filter(function (l) { return l.active !== false && !l.ended_at; }).length;
     var kpi = '<section class="db-kpis">' +
       '<button type="button" class="db-kpi" onclick="showPage(\'dashboard\')"><span>Termine heute</span><b>' + today.length + '</b><i class="blue">' + (onlineToday ? 'davon ' + onlineToday + ' online' : 'im Kalender') + '</i></button>' +
       '<button type="button" class="db-kpi k-week" onclick="showPage(\'dashboard\')"><span>Diese Woche</span><b>' + wn + '</b><div class="db-mini">' + bars + '</div></button>' +
-      '<button type="button" class="db-kpi" onclick="showPage(\'rverwaltung\')"><span>Umsatz ' + esc(monat) + '</span><b>' + euro(umsatz) + '</b><i class="' + (delta == null ? 'grey' : delta >= 0 ? 'green' : 'red') + '">' + (delta == null ? 'aus PhysioPro-Rechnungen' : (delta >= 0 ? '+' : '') + delta + ' % zum Vormonat') + '</i></button>' +
+      '<button type="button" class="db-kpi" onclick="showPage(\'rverwaltung\')"><span>Umsatz diesen Monat</span><b>' + euro(umsatz) + '</b><i class="' + (delta == null ? 'grey' : delta >= 0 ? 'green' : 'red') + '">' + (delta == null ? 'aus PhysioPro-Rechnungen' : (delta >= 0 ? '+' : '') + delta + ' % zum Vormonat') + '</i></button>' +
       '<button type="button" class="db-kpi' + (overdue.length ? ' warn' : '') + '" onclick="showPage(\'rechnungen\')"><span>Offene Rechnungen</span><b' + (open.length ? ' class="red"' : '') + '>' + euro(openSum) + '</b><i class="' + (overdue.length ? 'red' : 'grey') + '">' + (open.length ? open.length + (open.length === 1 ? ' Rechnung' : ' Rechnungen') + (overdue.length ? ' · ' + overdue.length + ' überfällig' : '') : 'alles bezahlt') + '</i></button>' +
-      '<button type="button" class="db-kpi" onclick="showPage(\'patienten\')"><span>App-Patienten</span><b>' + (app.ok ? activeApp : '–') + ' <small>aktiv</small></b><i class="orange">' + (app.rating ? 'Bewertung ' + String(app.rating.avg).replace('.', ',') + ' von 5' : 'noch keine Bewertung') + '</i></button>' +
+      '<button type="button" class="db-kpi" onclick="showPage(\'patienten\')"><span>App-Patienten</span><b>' + (app.ok ? activeApp : '–') + ' <small>aktiv</small></b><i class="orange">' + (app.rating ? 'Bewertung ' + ratingTxt + ' von 5' : 'noch keine Bewertung') + '</i></button>' +
       '</section>';
 
     // ── Heute ──
@@ -205,10 +206,10 @@
 
     // ── Zu erledigen ──
     var dm = doneMap(), todos = [];
-    overdue.forEach(function (r) { var n = Math.floor((now - new Date(r.datum + 'T00:00:00')) / 864e5); todos.push({ id: 'r' + (r.id || r.nr), t: 'Rechnung ' + esc(r.nr || '') + (r.patient ? ' (' + esc(r.patient) + ')' : '') + ' ist seit ' + n + ' Tagen offen' }); });
-    app.pain.forEach(function (x) { todos.push({ id: 'p' + x.l.id + x.day, t: esc(x.l.patient_name) + ': Übungsplan prüfen (Schmerz ' + x.pain + '/10)' }); });
-    pats.forEach(function (p) { (p.rezepte || []).forEach(function (r, ri) { var tot = parseInt(r.einheiten, 10) || 10, rest = tot - (r.sitzungen || 0); if (rest > 0 && rest <= 2) todos.push({ id: 'z' + (p.id || pnameOf(p)) + '-' + ri + '-' + (r.sitzungen || 0), t: 'Rezept von ' + esc(pnameOf(p)) + ': nur noch ' + rest + (rest === 1 ? ' Einheit' : ' Einheiten') + ' – Folgerezept anfragen' }); }); });
-    if (app.unsigned.length) todos.push({ id: 'u' + app.unsigned.map(function (l) { return l.id.slice(0, 4); }).join(''), t: (app.unsigned.length === 1 ? esc(app.unsigned[0].patient_name) + ' hat' : app.unsigned.length + ' Patienten haben') + ' die Dokumente noch nicht unterschrieben' });
+    overdue.forEach(function (r) { var n = Math.floor((now - new Date(r.datum + 'T00:00:00')) / 864e5); todos.push({ id: 'r' + (r.id || r.nr), t: '<b>' + esc(r.nr || '') + (r.patient ? ' · ' + esc(r.patient) : '') + '</b> ' + 'Rechnung seit ' + n + ' Tagen offen' }); });
+    app.pain.forEach(function (x) { todos.push({ id: 'p' + x.l.id + x.day, t: '<b>' + esc(x.l.patient_name) + '</b> ' + 'Übungsplan prüfen (Schmerz ' + x.pain + '/10)' }); });
+    pats.forEach(function (p) { (p.rezepte || []).forEach(function (r, ri) { var tot = parseInt(r.einheiten, 10) || 10, rest = tot - (r.sitzungen || 0); if (rest > 0 && rest <= 2) todos.push({ id: 'z' + (p.id || pnameOf(p)) + '-' + ri + '-' + (r.sitzungen || 0), t: '<b>' + esc(pnameOf(p)) + '</b> ' + (rest === 1 ? 'Rezept: nur noch 1 Einheit – Folgerezept anfragen' : 'Rezept: nur noch ' + rest + ' Einheiten – Folgerezept anfragen') }); }); });
+    if (app.unsigned.length) todos.push({ id: 'u' + app.unsigned.map(function (l) { return l.id.slice(0, 4); }).join(''), t: app.unsigned.length === 1 ? '<b>' + esc(app.unsigned[0].patient_name) + '</b> ' + 'hat die Dokumente noch nicht unterschrieben' : 'Dokumente noch nicht unterschrieben: ' + app.unsigned.length + ' Patienten' });
     todos.forEach(function (x) { x.id = String(x.id).replace(/[^\w-]/g, ''); });
     todos = todos.filter(function (x) { return !dm[x.id]; });
     var todoHtml = '<section class="db-card"><div class="db-h"><h2>Zu erledigen</h2>' + (todos.length ? '<span class="db-pill">' + todos.length + '</span>' : '') + '</div>' +
