@@ -13,7 +13,7 @@
   var links = [], tinfo = {}, disc = { q: '', all: null, list: null, geo: null, busy: false, msg: '' }, tprof = null, consent = null;
   function role() { try { return localStorage.getItem('pp_role'); } catch (e) { return null; } }
   function setRole(r) { try { if (r) localStorage.setItem('pp_role', r); else localStorage.removeItem('pp_role'); } catch (e) {} }
-  var view = (function () { try { var v = sessionStorage.getItem('lp_view'); return /^(home|appts|progress|chat)$/.test(v || '') ? v : 'home'; } catch (e) { return 'home'; } })(), exId = null, pain = null, celebrate = null, sheet = false, authMode = 'login', authMsg = '', authOk = false;
+  var view = (function () { try { var v = sessionStorage.getItem('lp_view'); return /^(home|appts|progress|chat|avatar)$/.test(v || '') ? v : 'home'; } catch (e) { return 'home'; } })(), exId = null, pain = null, celebrate = null, sheet = false, authMode = 'login', authMsg = '', authOk = false;
   var toastTimer = null, pollTimer = null, booting = true;
 
   // ── Hilfen ──
@@ -939,15 +939,19 @@
   // ── Avatar, Wolke & Level (Redesign) ──
   var IMG = '/app/img/', avPick = null, waved = false, waveT = null;
   var AV_KEYS = (function () { var r = []; ['w1', 'm1', 'w2', 'm2', 'w3', 'm3', 'w4', 'm4'].forEach(function (k) { ['', 'c', 'd', 'e', 'b'].forEach(function (x) { r.push(x + k); }); }); return r; })();
+  // Figuren mit je 6 Outfits (Bilder in /app/img/av/), sortiert nach Alter
+  var CHARS = (function () { var r = [], G = [['a', [0, 1, 3]], ['b', [0, 1, 3]], ['c', [2, 4]], ['d', [2, 4]]]; G.forEach(function (g) { g[1].forEach(function (sh) { r.push('s' + sh + 'w' + g[0], 's' + sh + 'm' + g[0]); }); }); return r; })();
+  function isS(a) { return /^s\d[wm][a-d][1-6]$/.test(a || ''); }
   var AV_FR = ['#2F66F0', '#22A06B', '#F08A24', '#8B5CF6', '#E5B52E'];
   var LV_T = [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
   var missed = (function () { try { var p = Number(localStorage.getItem('lp_last') || 0); localStorage.setItem('lp_last', String(Date.now())); return p > 0 && Date.now() - p > 2 * 864e5; } catch (e) { return false; } })();
-  function myAv() { var m = (user && user.user_metadata) || {}, a = m.avatar; if (!a) try { a = localStorage.getItem('lp_av'); } catch (e) {} return AV_KEYS.indexOf(a) >= 0 ? a : ''; }
+  function myAv() { var m = (user && user.user_metadata) || {}, a = m.avatar; if (!a) try { a = localStorage.getItem('lp_av'); } catch (e) {} return AV_KEYS.indexOf(a) >= 0 || isS(a) ? a : ''; }
+  function avHead(a) { return isS(a) ? IMG + 'av/' + a + 'h.webp' : IMG + a + '.webp'; }
   function myFrI() { var m = (user && user.user_metadata) || {}, f = m.aframe; if (f == null) try { f = localStorage.getItem('lp_avf'); } catch (e) {} f = parseInt(f, 10); return f >= 0 && f < AV_FR.length ? f : 0; }
   function meAv(size, edit) {
     var a = myAv();
     return '<button type="button" class="meav" data-a="avatar" aria-label="' + esc(t('avT')) + '" style="width:' + size + 'px;height:' + size + 'px;box-shadow:0 0 0 3px ' + AV_FR[myFrI()] + '">' +
-      (a ? '<img src="' + IMG + a + '.webp" alt="">' : '<span>' + esc((pname() || '?').charAt(0).toUpperCase()) + '</span>') + (edit ? '<i>' + icon('pen', 12) + '</i>' : '') + '</button>';
+      (a ? '<img src="' + avHead(a) + '" alt="">' : '<span>' + esc((pname() || '?').charAt(0).toUpperCase()) + '</span>') + (edit ? '<i>' + icon('pen', 12) + '</i>' : '') + '</button>';
   }
   function lvTier(lv) { var r = 1; LV_T.forEach(function (x) { if (lv >= x) r = x; }); return r; }
   function lvImg(lv, size) { return '<img src="' + IMG + 'lv' + lvTier(lv) + '.webp" alt="" width="' + size + '" height="' + size + '" style="object-fit:contain">'; }
@@ -985,7 +989,7 @@
     var a = avPick.a, f = avPick.f; avPick = null;
     try { localStorage.setItem('lp_av', a); localStorage.setItem('lp_avf', String(f)); } catch (e) {}
     if (user) { user.user_metadata = Object.assign({}, user.user_metadata, { avatar: a, aframe: f }); sb.auth.updateUser({ data: { avatar: a, aframe: f } }).then(function (r) { if (r.data && r.data.user) user = r.data.user; }); }
-    render(); toast(t('avSaved'));
+    avPick = null; render(); toast(t('avSaved'));
   }
   function routeUrl(x) { var d = x && x.lat && x.lng ? x.lat + ',' + x.lng : [x && x.name, x && x.zip, x && x.city].filter(Boolean).join(' '); return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(d); }
   function mascot(mood) {
@@ -1144,7 +1148,6 @@
         '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" data-a="acceptcall" href="' + esc(incoming.url) + '">' + esc(t('accept')) + '</a><button class="btn ghost" data-a="declinecall">' + esc(t('decline')) + '</button></div></div>';
     }
     if (consent) h += consentView();
-    if (avPick) h += avSheet();
     if (sheet) {
       h += '<div class="ov" data-a="closesheet"><div class="sheet" data-stop="1"><h2>' + esc(t('settings')) + '</h2>' +
         (links.length > 1 ? links.map(function (l) { var ti = tinfo[l.physio_id] || {}; return '<button class="btn ghost" style="justify-content:flex-start;gap:12px' + (link && l.id === link.id ? ';border-color:var(--g)' : '') + '" data-a="swlink" data-id="' + esc(l.id) + '">' + avatar(ti, 32) + esc(ti.name || 'Physio') + '</button>'; }).join('') : '') +
@@ -1162,16 +1165,16 @@
     if (view === 'chat' && user && link && [].some.call(document.querySelectorAll('.ppm video'), function (v) { return !v.paused; })) return;
     if (!user) { app.innerHTML = (role() === 'patient' || authMode === 'reset') ? authView() : roleView(); return; }
     if (!link || view === 'find' || view === 'tprof' || (view === 'book' && bk && bk.pre)) {
-      if (!link && view !== 'tprof' && !(view === 'book' && bk && bk.pre)) view = 'find';
+      if (!link && !/^(tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find';
       if (!disc.list && !disc.busy) { disc.busy = true; loadTherapists().then(function () { sortByGeo(); disc.busy = false; render(); }); }
-      app.innerHTML = (view === 'tprof' ? tprofView() : view === 'book' ? bookView() : findView()) + (link ? navHtml() : '') + overlays();
+      app.innerHTML = (view === 'tprof' ? tprofView() : view === 'book' ? bookView() : view === 'avatar' ? avatarView() : (!link && /^(appts|chat|progress)$/.test(view)) ? needLinkView() : findView()) + navHtml() + overlays();
       var dq = document.getElementById('dq'); if (dq) dq.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
       return;
     }
-    try { if (/^(home|appts|progress|chat)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
+    try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
     var keepDraft = document.getElementById('cmsg'); var draft = keepDraft ? keepDraft.value : '';
     var enter = view !== lastView; lastView = view;
-    var body = view === 'progress' ? progressView() : view === 'chat' ? chatView() : view === 'ex' ? exView() : view === 'appts' ? apptsView() : view === 'book' && bk ? bookView() : homeView();
+    var body = view === 'avatar' ? avatarView() : view === 'progress' ? progressView() : view === 'chat' ? chatView() : view === 'ex' ? exView() : view === 'appts' ? apptsView() : view === 'book' && bk ? bookView() : homeView();
     app.innerHTML = body + navHtml() + overlays();
     if (enter) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); setTimeout(function () { app.classList.remove('enter'); }, 900); }
     var ta = document.getElementById('cmsg'); if (ta && draft) { ta.value = draft; ta.style.height = '48px'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; ta.style.overflowY = ta.scrollHeight > 120 ? 'auto' : 'hidden'; }
@@ -1314,7 +1317,7 @@
       '<div class="p-card"><div class="p-row"><span class="p-av">' + (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="">' : esc(initials(x.name))) + '<i>' + I('check', 11, 3.5) + '</i></span>' +
       '<div class="p-nm"><b>' + esc(x.name) + '</b><small>' + esc(x.title || '') + '</small></div><button class="p-chat" data-a="tmsg" data-id="' + esc(x.id) + '" aria-label="' + esc(t('writeMsg')) + '">' + I('chat', 20) + '</button></div>' +
       '<div class="p-st"><div><b>' + (q.n ? String(q.avg).replace('.', ',') : '–') + '</b><small>' + esc(t('ratingT')) + '</small></div><div><b>' + (q.n || 0) + '</b><small>' + esc(t('votesT')) + '</small></div><div><b>' + (x.services || []).length + '</b><small>' + esc(t('servT')) + '</small></div><div><b>' + Math.max(1, (x.languages || []).length) + '</b><small>' + esc(t('langsT')) + '</small></div></div></div>' +
-      '<div class="p-wrap' + (link ? ' wn' : '') + '">';
+      '<div class="p-wrap wn">';
     if (opts.length > 1) h += '<div><div class="p-lbl">' + esc(t('whereT')) + '</div><div class="p-where">' + opts.map(function (o) { return '<button data-a="pwhere" data-k="' + o[0] + '" class="' + (wantWhere === o[0] ? 'on' : '') + '">' + esc(o[1]) + '</button>'; }).join('') + '</div></div>';
     if (disc.msg) h += '<div class="msg">' + esc(disc.msg) + '</div>';
     if (x.bio) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('about')) + '</h2><p class="desc">' + esc(x.bio) + '</p></div>';
@@ -1330,7 +1333,7 @@
         ((r.tags || []).length ? '<div class="revtags">' + r.tags.map(function (g) { return '<span>' + esc(t(g) || g) + '</span>'; }).join('') + '</div>' : '') + (r.comment ? '<p class="desc" style="margin:4px 0 0">' + esc(r.comment) + '</p>' : '') + '</div>';
     }).join('') + '</div>';
     var mp = minPrice(x);
-    h += '</div><div class="p-bar' + (link ? ' wn' : '') + '"><div><small>' + esc(mp ? t('fromPrice').replace('{p}', mp) : (x.city || '')) + '</small><b>' + esc(sv0 ? sv0.name + ' · ' + sv0.min + ' Min.' : x.name) + '</b></div><button data-a="tbook" data-id="' + esc(x.id) + '">' + esc(t('bookNow')) + '</button></div>';
+    h += '</div><div class="p-bar wn"><div><small>' + esc(mp ? t('fromPrice').replace('{p}', mp) : (x.city || '')) + '</small><b>' + esc(sv0 ? sv0.name + ' · ' + sv0.min + ' Min.' : x.name) + '</b></div><button data-a="tbook" data-id="' + esc(x.id) + '">' + esc(t('bookNow')) + '</button></div>';
     return h;
   }
 
@@ -1366,7 +1369,7 @@
             h += '<label class="field">' + esc(t('note')) + '<input id="bnote" maxlength="300" value="' + esc(bk.note || '') + '"></label><div class="msg">' + esc(bk.err || '') + '</div>';
             if (!video && !bk.haus && ti.in_praxis !== false && (ti.lat || ti.city)) h += mapCard(ti);
             var dl = new Date(bk.day + 'T12:00:00');
-            bar = '<div class="p-bar' + (link ? ' wn' : '') + '"><div><small>' + esc(bk.time) + ' · ' + esc(dl.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })) + '</small><b>' + esc(bk.art) + ' · ' + esc(bk.arten[bk.art]) + ' Min.</b></div><button data-a="bconfirm"' + (bk.busy ? ' disabled' : '') + '>' + esc(t('confirmBook')) + '</button></div>';
+            bar = '<div class="p-bar wn"><div><small>' + esc(bk.time) + ' · ' + esc(dl.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })) + '</small><b>' + esc(bk.art) + ' · ' + esc(bk.arten[bk.art]) + ' Min.</b></div><button data-a="bconfirm"' + (bk.busy ? ' disabled' : '') + '>' + esc(t('confirmBook')) + '</button></div>';
           }
         }
       }
@@ -1389,7 +1392,7 @@
       '<div class="h-hi">' + meAv(60, true) + '<div><h1>' + esc(t('dHello')) + ', ' + esc(first()) + '</h1><p>' + esc(t('readyQ')) + '</p></div></div>';
     var av = myAv();
     h += '<div class="h-hero"><i class="o"></i>' + (n > 0 ? '<span class="h-super">' + esc(t('superT')) + '</span>' : '') +
-      (av ? '<img class="h-av" src="' + IMG + av + '.webp" alt="">' : '<button class="h-av h-avc" data-a="avatar" aria-label="' + esc(t('avPickT')) + '"><img src="' + IMG + 'n_front.webp" alt=""></button>') +
+      (av ? '<img class="h-av" src="' + avHead(av) + '" alt="">' : '<button class="h-av h-avc" data-a="avatar" aria-label="' + esc(t('avPickT')) + '"><img src="' + IMG + 'n_front.webp" alt=""></button>') +
       '<div class="h-hin"><small>' + esc(!items.length ? t('dHow') : left === 0 ? t('goalDone') : n > 0 ? t('contT') : t('todayPlan')) + '</small><b>' + esc(t('progOf').replace('{name}', first2(ti.name) || 'PhysioPro')) + '</b>' +
       (items.length ? '<div class="h-bar"><i style="width:' + pct + '%"></i></div><small>' + esc(t('exOf').replace('{n}', n).replace('{m}', items.length).replace('{p}', pct)) + '</small>' : '<small>' + esc(t('emptyPlan')) + '</small>') +
       (left > 0 ? '<button class="h-go" data-a="open" data-id="' + esc(items[nextIdx].id) + '">' + esc(n > 0 ? t('keepGo') : t('start')) + '<span>' + I('chev', 12, 3.4) + '</span></button>' : '') + '</div></div>';
@@ -1465,13 +1468,36 @@
 
   // ── Navigation ──
   function navHtml() {
-    var u = unread();
+    var u = link ? unread() : 0;
     function b(v, ic, label) {
-      var on = view === v || (v === 'home' && view === 'ex') || (v === 'appts' && view === 'book');
+      var on = view === v || (v === 'home' && /^(ex|find|tprof)$/.test(view)) || (v === 'appts' && view === 'book');
       return '<button type="button" data-a="nav" data-v="' + v + '" class="' + (on ? 'on' : '') + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + I(ic, on ? 20 : 22) + (on ? '<span>' + esc(label) + '</span>' : '') + (v === 'chat' && u ? '<span class="dot">' + u + '</span>' : '') + '</button>';
     }
-    return '<nav class="nav2" aria-label="Navigation">' + b('home', 'home', t('navToday')) + b('appts', 'cal', t('navAppts')) + b('chat', 'chat', t('navChat')) + b('progress', 'chart', t('navProgress')) +
-      '<button type="button" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + I('user', 22) + '</button></nav>';
+    return '<nav class="nav2" aria-label="Navigation">' + b('home', 'home', t('navToday')) + b('appts', 'cal', t('navAppts')) + b('chat', 'chat', t('navChat')) + b('progress', 'chart', t('navProgress')) + b('avatar', 'user', t('navAvatar')) +
+      '<button type="button" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + icon('gear', 22) + '</button></nav>';
+  }
+  function needLinkView() {
+    var tt = view === 'chat' ? t('navChat') : view === 'progress' ? t('navProgress') : t('navAppts');
+    return '<div class="h-wrap"><div class="f-top"><h1>' + esc(tt) + '</h1></div><div class="h-tip nl">' + cloud('tipp', 104) + '<div class="h-bub"><b class="mood">' + esc(t('nlT')) + '</b><div>' + esc(t('nlS')) + '</div></div></div>' +
+      '<button class="g-btn" data-a="nav" data-v="home">' + esc(t('findCardT')) + '<span>' + I('arrow', 20, 2.4) + '</span></button></div>';
+  }
+  // ── Avatar-Seite: Figur + Outfit wählen ──
+  function avatarView() {
+    if (!avPick) avPick = { a: myAv() || 's0wa1', f: myFrI() };
+    var cur = avPick.a, fr = avPick.f, s0 = isS(cur), ch = s0 ? cur.slice(0, -1) : '', saved = myAv(), dirty = cur !== saved || fr !== myFrI();
+    var h = '<div class="h-wrap av-wrap"><div class="f-top"><h1>' + esc(t('avT')) + '</h1></div>' +
+      '<div class="av-prev">' + (s0 ? '<img class="av-fig" src="' + IMG + 'av/' + cur + '.webp" alt="' + esc(t('avT')) + '">' : '<span class="av-circ" style="box-shadow:0 0 0 5px ' + AV_FR[fr] + '"><img src="' + IMG + cur + '.webp" alt="' + esc(t('avT')) + '"></span>') + '</div>' +
+      '<div class="d-sec"><h2>' + esc(t('avFig')) + '</h2></div><div class="av-chars">' + CHARS.map(function (k) {
+        return '<button type="button" data-a="avchar" data-k="' + k + '" class="' + (k === ch ? 'on' : '') + '" aria-pressed="' + (k === ch) + '" aria-label="' + esc(t('avFig')) + '"><img src="' + IMG + 'av/' + k + '1h.webp" alt="" loading="lazy"></button>';
+      }).join('') + '</div>';
+    if (s0) h += '<div class="d-sec"><h2>' + esc(t('avOutfit')) + '</h2></div><div class="av-outs">' + [1, 2, 3, 4, 5, 6].map(function (n) {
+      var k = ch + n; return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-pressed="' + (k === cur) + '" aria-label="' + esc(t('avOutfit')) + ' ' + n + '"><img src="' + IMG + 'av/' + k + '.webp" alt="" loading="lazy"></button>';
+    }).join('') + '</div>';
+    h += '<div class="d-sec"><h2>' + esc(t('avPortrait')) + '</h2></div><div class="avgrid av-faces">' + AV_KEYS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-label="' + esc(t('avPortrait')) + '"><img src="' + IMG + k + '.webp" alt="" loading="lazy"></button>'; }).join('') + '</div>';
+    if (!s0) h += '<div class="d-sec"><h2>' + esc(t('avFrame')) + '</h2></div><div class="avfr">' + AV_FR.map(function (c, i) { return '<button type="button" data-a="avfr" data-n="' + i + '" class="' + (i === fr ? 'on' : '') + '" style="background:' + c + '" aria-label="' + esc(t('avFrame')) + ' ' + (i + 1) + '"></button>'; }).join('') + '</div>';
+    h += '</div>';
+    if (dirty) h += '<div class="p-bar wn"><div><small>' + esc(t('avT')) + '</small><b>' + esc(t('avChanged')) + '</b></div><button data-a="avsave">' + esc(t('avSave')) + '</button></div>';
+    return h;
   }
 
   // ── Ereignisse ──
@@ -1495,10 +1521,11 @@
     if (a === 'lang') return;
     if (a === 'nav') { view = el.getAttribute('data-v'); pain = null; if (view === 'chat') { markRead(); render(); scrollChat(); return; } render(); window.scrollTo(0, 0); }
     else if (a === 'open') { exId = id; pain = null; view = 'ex'; render(); window.scrollTo(0, 0); }
-    else if (a === 'avatar') { avPick = { a: myAv() || 'w1', f: myFrI() }; render(); }
+    else if (a === 'avatar') { avPick = null; view = 'avatar'; render(); window.scrollTo(0, 0); }
+    else if (a === 'avchar') { avPick.a = el.getAttribute('data-k') + (isS(avPick.a) ? avPick.a.slice(-1) : '1'); var yc = window.scrollY; render(); window.scrollTo(0, yc); }
     else if (a === 'avclose') { if (el.classList.contains('ov') && e.target.closest('[data-stop]') && !e.target.closest('.icon-btn')) return; avPick = null; render(); }
-    else if (a === 'avsel') { avPick.a = el.getAttribute('data-k'); var bi = document.querySelector('.avbig img'); if (bi) bi.src = IMG + avPick.a + '.webp'; document.querySelectorAll('.avgrid button').forEach(function (b) { b.classList.toggle('on', b === el); }); }
-    else if (a === 'avfr') { avPick.f = parseInt(el.getAttribute('data-n'), 10); var bb = document.querySelector('.avbig'); if (bb) bb.style.boxShadow = '0 0 0 5px ' + AV_FR[avPick.f]; document.querySelectorAll('.avfr button').forEach(function (b) { b.classList.toggle('on', b === el); }); }
+    else if (a === 'avsel') { avPick.a = el.getAttribute('data-k'); var ys = window.scrollY; render(); window.scrollTo(0, ys); }
+    else if (a === 'avfr') { avPick.f = parseInt(el.getAttribute('data-n'), 10); var yf = window.scrollY; render(); window.scrollTo(0, yf); }
     else if (a === 'avsave') avSave();
     else if (a === 'cloudtap') { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); var bu = el.parentNode && el.parentNode.querySelector('.bubble'), cs = t('mTap'); if (bu && cs && cs.length) bu.textContent = cs[Math.floor(Math.random() * cs.length)]; }
     else if (a === 'peye') { var pf = document.getElementById('pw'); if (pf) { var sh = pf.type === 'password'; pf.type = sh ? 'text' : 'password'; el.innerHTML = I(sh ? 'eye' : 'eyeoff', 20); } }
