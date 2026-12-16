@@ -270,8 +270,9 @@ Deno.serve(async (req) => {
 
     if (body.action === "slots") {
       const s = svc(body.art); const dur = s ? s.min : 40;
-      const arten: Record<string, number> = {}; cfg.services.forEach((x) => { if (link || !x.online) arten[x.name] = x.min; });
-      return json({ arten, services: cfg.services.filter((x) => link || !x.online), dauer: dur, pays_online: cfg.ready, slots: slotsFor(cfg, await loadBusy(uid, from, to), from, to, dur) });
+      const app = !!body.app; // Patienten-App ohne Verbindung (Vorschau): Online-Leistungen trotzdem zeigen
+      const arten: Record<string, number> = {}; cfg.services.forEach((x) => { if (link || app || !x.online) arten[x.name] = x.min; });
+      return json({ arten, services: cfg.services.filter((x) => link || app || !x.online), dauer: dur, pays_online: cfg.ready, slots: slotsFor(cfg, await loadBusy(uid, from, to), from, to, dur) });
     }
 
     if (body.action === "tip") {

@@ -571,7 +571,7 @@
   }
   function loadSlots() {
     bk.slots = null; bk.day = null; bk.time = null; render();
-    sb.functions.invoke('buchung', { body: { action: 'slots', art: bk.art, link_id: link.id } }).then(function (r) {
+    sb.functions.invoke('buchung', { body: bk.pre ? { action: 'slots', art: bk.art, therapist_id: bk.tid, app: true } : { action: 'slots', art: bk.art, link_id: link.id } }).then(function (r) {
       bk.slots = (r.data && r.data.slots) || {}; var d = Object.keys(bk.slots).sort(); bk.day = d[0] || null; render();
     });
   }
@@ -581,9 +581,24 @@
     view = 'book'; render(); window.scrollTo(0, 0);
     sb.functions.invoke('buchung', { body: { action: 'slots', link_id: link.id } }).then(function (r) { bk.arten = (r.data && r.data.arten) || {}; bk.services = (r.data && r.data.services) || []; bk.pay = !!(r.data && r.data.pays_online); render(); });
   }
+  // Termin bei einer Physio, mit der man noch nicht verbunden ist: erst beim Bestätigen verbinden
+  function openBookingPre(tid) {
+    bk = { arten: null, art: null, slots: null, day: null, time: null, haus: wantWhere === 'haus', adr: '', note: '', err: '', busy: false, pre: true, tid: tid };
+    view = 'book'; render(); window.scrollTo(0, 0);
+    sb.functions.invoke('buchung', { body: { action: 'slots', therapist_id: tid, app: true } }).then(function (r) { if (!bk) return; bk.arten = (r.data && r.data.arten) || {}; bk.services = (r.data && r.data.services) || []; bk.pay = !!(r.data && r.data.pays_online); render(); });
+  }
   function confirmBooking() {
     var adr = document.getElementById('badr'), nt = document.getElementById('bnote');
     if (adr) bk.adr = adr.value; if (nt) bk.note = nt.value;
+    if (bk.pre) {
+      bk.busy = true; bk.err = ''; render();
+      var keep = bk;
+      connectTo(keep.tid).then(function () {
+        bk = keep; bk.pre = false; bk.busy = false; view = 'book';
+        if (pendingDocs().length) { render(); openSign(function () { confirmBooking(); }); } else confirmBooking();
+      }).catch(function () { bk = keep; bk.busy = false; bk.err = t('bookErr'); render(); });
+      return;
+    }
     bk.busy = true; bk.err = ''; render();
     sb.functions.invoke('buchung', { body: { action: 'book', link_id: link.id, art: bk.art, datum: bk.day, zeit: bk.time, hausbesuch: !!bk.haus, adresse: bk.adr, notiz: bk.note } }).then(function (r) {
       var ctx = r.error && r.error.context;
@@ -1146,10 +1161,10 @@
     if (booting) return;
     if (view === 'chat' && user && link && [].some.call(document.querySelectorAll('.ppm video'), function (v) { return !v.paused; })) return;
     if (!user) { app.innerHTML = (role() === 'patient' || authMode === 'reset') ? authView() : roleView(); return; }
-    if (!link || view === 'find' || view === 'tprof') {
-      if (!link && view !== 'tprof') view = 'find';
+    if (!link || view === 'find' || view === 'tprof' || (view === 'book' && bk && bk.pre)) {
+      if (!link && view !== 'tprof' && !(view === 'book' && bk && bk.pre)) view = 'find';
       if (!disc.list && !disc.busy) { disc.busy = true; loadTherapists().then(function () { sortByGeo(); disc.busy = false; render(); }); }
-      app.innerHTML = (view === 'tprof' ? tprofView() : findView()) + (link ? navHtml() : '') + overlays();
+      app.innerHTML = (view === 'tprof' ? tprofView() : view === 'book' ? bookView() : findView()) + (link ? navHtml() : '') + overlays();
       var dq = document.getElementById('dq'); if (dq) dq.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
       return;
     }
@@ -1321,8 +1336,8 @@
 
   // ── Termin buchen ──
   function bookView() {
-    var ti = (link && tinfo[link.physio_id]) || {};
-    var h = '<div class="b-wrap"><div class="b-top"><button class="d-ib" data-a="nav" data-v="appts" aria-label="' + esc(t('back')) + '">' + I('back', 20, 2.2) + '</button><div><small>' + esc(ti.name || '') + '</small><h1>' + esc(t('book')) + '</h1></div></div>';
+    var ti = (bk.tid ? tinfo[bk.tid] : link && tinfo[link.physio_id]) || {};
+    var h = '<div class="b-wrap"><div class="b-top"><button class="d-ib" data-a="bback" aria-label="' + esc(t('back')) + '">' + I('back', 20, 2.2) + '</button><div><small>' + esc(ti.name || '') + '</small><h1>' + esc(t('book')) + '</h1></div></div>';
     if (!bk.arten) return h + '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p></div>';
     h += '<div class="p-lbl">' + esc(t('chooseService')) + '</div><div class="b-arts">' + Object.keys(bk.arten).map(function (k, i) {
       return '<button data-a="bart" data-n="' + i + '" class="' + (bk.art === k ? 'on' : '') + '"><b>' + esc(k) + '</b><small>' + bk.arten[k] + ' min</small></button>';
@@ -1351,7 +1366,7 @@
             h += '<label class="field">' + esc(t('note')) + '<input id="bnote" maxlength="300" value="' + esc(bk.note || '') + '"></label><div class="msg">' + esc(bk.err || '') + '</div>';
             if (!video && !bk.haus && ti.in_praxis !== false && (ti.lat || ti.city)) h += mapCard(ti);
             var dl = new Date(bk.day + 'T12:00:00');
-            bar = '<div class="p-bar wn"><div><small>' + esc(bk.time) + ' · ' + esc(dl.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })) + '</small><b>' + esc(bk.art) + ' · ' + esc(bk.arten[bk.art]) + ' Min.</b></div><button data-a="bconfirm"' + (bk.busy ? ' disabled' : '') + '>' + esc(t('confirmBook')) + '</button></div>';
+            bar = '<div class="p-bar' + (link ? ' wn' : '') + '"><div><small>' + esc(bk.time) + ' · ' + esc(dl.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })) + '</small><b>' + esc(bk.art) + ' · ' + esc(bk.arten[bk.art]) + ' Min.</b></div><button data-a="bconfirm"' + (bk.busy ? ' disabled' : '') + '>' + esc(t('confirmBook')) + '</button></div>';
           }
         }
       }
@@ -1540,7 +1555,9 @@
     else if (a === 'gofind') { sheet = false; view = 'find'; render(); window.scrollTo(0, 0); }
     else if (a === 'tprof') { tprof = id; disc.msg = ''; view = 'tprof'; render(); window.scrollTo(0, 0); }
     else if (a === 'back2find') { view = 'find'; render(); }
-    else if (a === 'tmsg' || a === 'tbook') { connectTo(id).then(function () { if (a === 'tmsg') { view = 'chat'; render(); scrollChat(); } else { openBooking(); if (bk && wantWhere === 'haus') bk.haus = true; } }).catch(function () {}); }
+    else if (a === 'tbook') openBookingPre(id);
+    else if (a === 'bback') { if (bk && bk.tid) { tprof = bk.tid; view = 'tprof'; } else view = 'appts'; bk = null; render(); window.scrollTo(0, 0); }
+    else if (a === 'tmsg') { connectTo(id).then(function () { if (a === 'tmsg') { view = 'chat'; render(); scrollChat(); } }).catch(function () {}); }
     else if (a === 'csign') signConsent();
     else if (a === 'cclose') { consent = null; render(); }
     else if (a === 'swlink') { var l2 = links.filter(function (x) { return x.id === id; })[0]; if (l2) { sheet = false; useLink(l2).then(function () { view = 'home'; render(); }); } }

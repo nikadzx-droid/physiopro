@@ -31,8 +31,8 @@
   var CAM = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
   var UP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
   function card() {
-    return '<div class="rzk" id="rzk-card"><h3>Rezept fotografieren oder scannen</h3><p>Die KI liest Name, Geburtsdatum, Adresse, Krankenkasse, Arzt, Diagnose und Heilmittel aus. Du prüfst alles kurz – dann wird der Patient angelegt und Rezept + Foto liegen in seiner Akte.</p>' +
-      '<div class="rzk-b"><label>' + CAM + 'Foto aufnehmen<input type="file" accept="image/*" capture="environment" data-rzk="1"></label>' +
+    return '<div class="rzk" id="rzk-card"><h3>Rezept fotografieren oder scannen</h3><p>Halte das Rezept vor die Kamera (Handy, Tablet oder Webcam) – die Ränder werden automatisch gefunden und das Blatt wie ein Scan aufgehellt. Die KI liest Name, Geburtsdatum, Adresse, Krankenkasse, Arzt, Diagnose und Heilmittel aus. Du prüfst alles kurz – dann wird der Patient angelegt und Rezept + Foto liegen in seiner Akte.</p>' +
+      '<div class="rzk-b"><label role="button" tabindex="0" data-rzscan="1">' + CAM + 'Jetzt scannen (Kamera)</label>' +
       '<label class="g">' + UP + 'Scan / Datei hochladen<input type="file" accept="image/*,application/pdf" multiple data-rzk="1"></label></div></div>';
   }
   function mount() {
@@ -40,7 +40,14 @@
     if (!document.getElementById('rzk-card')) pg.insertAdjacentHTML('afterbegin', card());
   }
   mount();
-  window.ppRezeptScan = function () { try { showPage('rezepte'); } catch (e) {} setTimeout(function () { var i = document.querySelector('#rzk-card input'); if (i) i.click(); }, 300); };
+  window.ppRezeptScan = function () { try { showPage('rezepte'); } catch (e) {} setTimeout(function () { var i = document.querySelector('[data-rzscan]'); if (i) i.click(); }, 300); };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-rzscan]'); if (!b) return;
+    if (window.ppPlanGate && !ppPlanGate('ki_rezept', 'Das Rezept-Auslesen mit KI')) return;
+    if (!window.ppDocScan) { alert('Der Scanner lädt noch – bitte gleich noch einmal tippen.'); return; }
+    ppDocScan(function (pages) { files = pages.slice(0, 4); if (files.length) run(); });
+  });
+  document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && e.target.getAttribute('data-rzscan')) { e.preventDefault(); e.target.click(); } });
   document.addEventListener('change', function (e) {
     var inp = e.target; if (!inp || !inp.getAttribute || !inp.getAttribute('data-rzk')) return;
     var list = [].slice.call(inp.files || []).slice(0, 4); inp.value = '';
@@ -153,6 +160,6 @@
   function click(e) {
     var b = e.target.closest('[data-rz]'); if (!b) { if (e.target.id === 'rzk-ov') close(); return; }
     var a = b.getAttribute('data-rz');
-    if (a === 'x') close(); else if (a === 'save') save(); else if (a === 'again') { close(); var i = document.querySelector('#rzk-card input'); if (i) i.click(); }
+    if (a === 'x') close(); else if (a === 'save') save(); else if (a === 'again') { close(); var i = document.querySelector('[data-rzscan]'); if (i) i.click(); }
   }
 })();
