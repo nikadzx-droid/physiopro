@@ -50,6 +50,7 @@
     var o = document.getElementById('pbf'); if (!o) { o = document.createElement('div'); o.id = 'pbf'; o.className = 'ppw'; document.body.appendChild(o); }
     o.classList.add('show'); return o;
   }
+  window.pbfLast = function () { return S && S.res; };
   window.pbfClose = function () { var o = document.getElementById('pbf'); if (o) o.classList.remove('show'); S = null; };
   var TOP = '<div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="pbfClose()">Schließen</button></div>';
   function pat() { try { return patienten[S.idx]; } catch (e) { return null; } }

@@ -11,7 +11,7 @@
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
     pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'
   };
-  var TABS = [['ueb', 'Übersicht'], ['ex', 'Übungen'], ['bef', 'Befund'], ['app', 'App & Chat'], ['dok', 'Dokumente'], ['rech', 'Rechnungen']];
+  var TABS = [['ueb', 'Übersicht'], ['prot', 'Protokoll'], ['ex', 'Übungen'], ['fort', 'Fortschritt'], ['app', 'App & Chat'], ['dok', 'Dokumente'], ['rech', 'Rechnungen']];
   var cur = 'ueb', lastIdx = null, built = false, panes = {};
 
   var css = document.createElement('style');
@@ -65,7 +65,7 @@
     [].forEach.call(document.querySelectorAll('.pda-tabs button'), function (b) { var on = b.getAttribute('data-t') === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     var m = document.querySelector('#patient-detail-overlay .modal'); if (m) m.scrollTop = 0;
   }
-  window.pdaShow = show;
+  window.pdaShow = function (t) { if (t === 'bef') t = 'prot'; show(t); };
   // Chat mit dem Patienten in der App öffnen
   window.pdaChat = function () {
     var p; try { p = patienten[currentPatientDetailIdx]; } catch (e) { return; }
@@ -103,10 +103,11 @@
       (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic(I.mail) + 'E-Mail</a>' : '') +
       '<button type="button" onclick="editPatientFromDetail()">' + ic(I.pen) + 'Bearbeiten</button></div>';
     // Befund-Bereich (von pp-befund.js) in seinen Reiter
-    var bild = document.getElementById('pd-bild'); if (bild && bild.parentNode !== panes.bef) panes.bef.appendChild(bild);
-    if (!bild && !panes.bef.querySelector('.pda-empty')) panes.bef.innerHTML = '<p class="pda-empty">Befund &amp; Bildgebung ist noch nicht geladen.</p>';
+    var bild = document.getElementById('pd-bild'); if (bild && bild.parentNode !== panes.prot) panes.prot.appendChild(bild);
+    try { if (window.ppAkteProt) ppAkteProt(panes.prot, i); if (window.ppAkteFort) ppAkteFort(panes.fort, i); } catch (e) { console.warn(e); }
     var ex = (p.uebungen || []).length, dk = (p.dokumente || []).length, rz = (p.rezepte || []).length, bf = (p.bildgebung || []).length;
-    var cnt = { ex: ex, dok: dk, bef: bf };
+    var np = 0; try { var nmK = ((p.vorname || '') + ' ' + (p.nachname || '')).trim().toLowerCase(); np = (DB.get('protokolle') || []).filter(function (x) { return ((x.vorname || '') + ' ' + (x.nachname || '')).trim().toLowerCase() === nmK; }).length; } catch (e) {}
+    var cnt = { ex: ex, dok: dk, prot: np + bf };
     document.querySelector('.pda-tabs').innerHTML = TABS.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '">' + t[1] + (cnt[t[0]] ? '<i>' + cnt[t[0]] + '</i>' : '') + '</button>'; }).join('');
     show(cur);
   }
