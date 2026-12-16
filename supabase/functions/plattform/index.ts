@@ -200,6 +200,9 @@ async function billingSetup(uid: string) {
     prices[lk] = pr.id; live = !!pr.livemode;
   }
   let whId = cfg.webhook_id, whSecret = cfg.webhook_secret;
+  let portal = cfg.portal_config;
+  // Wechsel Test ↔ Live: Webhook und Kundenportal neu anlegen
+  if (cfg.livemode !== undefined && cfg.livemode !== null && cfg.livemode !== live) { whId = null; whSecret = null; portal = null; }
   if (whId) { try { await bs("GET", "webhook_endpoints/" + whId); } catch { whId = null; whSecret = null; } }
   if (!whId) {
     const wh = await bs("POST", "webhook_endpoints", {
@@ -208,7 +211,6 @@ async function billingSetup(uid: string) {
     });
     whId = wh.id; whSecret = wh.secret;
   }
-  let portal = cfg.portal_config;
   if (!portal) {
     const pc = await bs("POST", "billing_portal/configurations", {
       business_profile: { headline: "PhysioPro – dein Abo" },
@@ -226,6 +228,7 @@ async function planCheckout(u: { id: string; email?: string }, b: { plan?: strin
   const old = ((await rest(`plan_subs?select=*&user_id=eq.${u.id}`)) || [])[0];
   if (old && ["active", "trialing", "past_due"].includes(old.status)) return { ok: false, error: "Du hast schon ein Abo. Ändern kannst du es unter „Abo verwalten“." };
   let customer = old && old.customer;
+  if (customer) { try { const cu = await bs("GET", "customers/" + customer); if (cu.deleted) customer = null; } catch { customer = null; } }
   if (!customer) customer = (await bs("POST", "customers", { email: u.email, metadata: { uid: u.id } })).id;
   const s = await bs("POST", "checkout/sessions", {
     mode: "subscription", customer, client_reference_id: u.id, locale: "de", allow_promotion_codes: true,
@@ -234,7 +237,7 @@ async function planCheckout(u: { id: string; email?: string }, b: { plan?: strin
     subscription_data: { metadata: { uid: u.id, plan } }, metadata: { uid: u.id, plan },
     success_url: "https://physiopro.website/?abo=ok", cancel_url: "https://physiopro.website/?abo=abbruch",
   });
-  await rest("plan_subs?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ user_id: u.id, plan, status: "incomplete", customer, email: u.email }) });
+  await rest("plan_subs?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: u.id, plan, status: old ? old.status : "incomplete", customer, email: u.email }) });
   return { ok: true, url: s.url };
 }
 async function planPortal(uid: string) {
