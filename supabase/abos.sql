@@ -66,3 +66,9 @@ begin
 end $$;
 revoke all on function public.plan_for(uuid) from public, anon, authenticated;
 grant execute on function public.plan_for(uuid) to service_role;
+
+-- ── Tabellenrechte (in diesem Projekt nicht automatisch vergeben) ──
+grant select, insert, update, delete on public.plan_grants to authenticated;
+grant select on public.plan_settings to authenticated;
+grant select on public.plan_subs to authenticated;
+grant all on public.plan_grants, public.plan_settings, public.plan_subs, public.billing_config to service_role;
