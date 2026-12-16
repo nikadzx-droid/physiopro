@@ -83,14 +83,16 @@
   }
   window.ppPlans = function () {
     var p = PLAN || { plan: 'start', source: 'free' };
-    var src = { owner: 'Du bist Inhaberin der Plattform – alles ist freigeschaltet.', grant: 'Du hast einen geschenkten Zugang' + (p.until ? ' bis ' + new Date(p.until).toLocaleDateString('de-DE') : '') + '.', team: 'Du nutzt den Praxis-Plan deiner Praxis.', paid: 'Danke für dein Abo!', beta: '', free: '' }[p.source] || '';
+    var dd = function (x) { return x ? new Date(x).toLocaleDateString('de-DE') : ''; };
+    var src = { owner: 'Du bist Inhaberin der Plattform – alles ist freigeschaltet.', grant: 'Du hast einen geschenkten Zugang' + (p.until ? ' bis ' + new Date(p.until).toLocaleDateString('de-DE') : '') + '.', team: 'Du nutzt den Praxis-Plan deiner Praxis.', paid: (p.status === 'past_due' ? 'Die letzte Zahlung hat nicht geklappt – bitte Zahlungsart prüfen.' : p.cancel_at_end ? 'Gekündigt, läuft noch bis ' + dd(p.until) + '.' : 'Danke für dein Abo! Nächste Abbuchung am ' + dd(p.until) + '.'), beta: '', free: '' }[p.source] || '';
     var y = yearly;
     var per = y ? 'pro Jahr' : 'pro Monat';
     var cta = function (k) {
-      if (RANK[p.plan] >= RANK[k]) return '';
-      return k === 'praxis'
-        ? '<a class="btn btn-outline" href="mailto:nika.dzebisashvili@physiopro.website?subject=' + encodeURIComponent('PhysioPro Praxis-Plan') + '">Praxis anfragen</a>'
-        : '<button class="btn btn-primary" onclick="alert(\'In der Beta ist Pro für alle gratis. Online-Zahlung kommt später.\')">Pro buchen</button>';
+      if (p.source === 'paid') return p.plan === k ? '<button class="btn btn-primary" onclick="ppPortal()">Abo verwalten</button>' : '';
+      if (isAdmin) return '<button class="btn ' + (k === 'pro' ? 'btn-primary' : 'btn-outline') + '" onclick="ppCheckout(\'' + k + '\')">' + NAMES[k] + ' buchen (Test)</button>';
+      if (RANK[p.plan] >= RANK[k] && p.source !== 'beta') return '';
+      if (p.source === 'beta') return k === 'pro' ? '' : '<button class="btn btn-outline" onclick="ppCheckout(\'praxis\')">Praxis buchen</button>';
+      return '<button class="btn ' + (k === 'pro' ? 'btn-primary' : 'btn-outline') + '" onclick="ppCheckout(\'' + k + '\')">' + NAMES[k] + ' buchen</button>';
     };
     var h = '<div class="ppl-in">' + TOP + '<h2>Wähle deinen Plan</h2><p class="ppl-sub">Patient:innen finden dich in jedem Plan. Mehr Werkzeuge für die Behandlung gibt es mit Pro und Praxis.</p>';
     if (p.source === 'beta') h += '<div class="ppl-beta"><div class="i">' + ic('<path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/>') + '</div><div><b>Beta: Pro ist gerade gratis</b><span>Du zahlst erst, wenn die Beta endet. Wir sagen dir vorher Bescheid.</span></div></div>';
@@ -107,6 +109,28 @@
     ov().innerHTML = h;
   };
   window.ppPlanYear = function (v) { yearly = !!v; var o = document.getElementById('ppl'), st = o ? o.scrollTop : 0; ppPlans(); if (o) o.scrollTop = st; };
+
+  function goStripe(action, extra, btnText) {
+    var c = sb(); if (!c) return;
+    var o = document.getElementById('ppl');
+    if (o) o.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+    c.functions.invoke('plattform', { body: Object.assign({ action: action }, extra || {}) }).then(function (r) {
+      var d = r && r.data;
+      if (d && d.ok && d.url) { location.href = d.url; return; }
+      alert((d && d.error) || 'Das hat nicht geklappt. Bitte später erneut versuchen.');
+      if (o) o.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+    });
+  }
+  window.ppCheckout = function (plan) { goStripe('plan_checkout', { plan: plan, yearly: yearly }); };
+  window.ppPortal = function () { goStripe('plan_portal'); };
+  // Rückkehr von Stripe
+  (function () {
+    var m = location.search.match(/[?&]abo=(ok|abbruch)/); if (!m) return;
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    setTimeout(function () {
+      if (m[1] === 'ok') { alert('Danke! Dein Abo ist gebucht. Es kann ein paar Sekunden dauern, bis es freigeschaltet ist.'); setTimeout(function () { load(); }, 4000); }
+    }, 1500);
+  })();
 
   // ── Hinweis-Fenster (Limit erreicht / Funktion gesperrt) ──
   window.ppUpgrade = function (title, text) {
@@ -163,7 +187,22 @@
         return '<div class="ppl-row"><div style="flex:1;min-width:180px"><b>' + esc(g.email) + '</b> <span class="ppl-badge">' + esc(NAMES[g.plan]) + '</span><div style="color:var(--muted);font-size:.85rem">' + esc(g.note || '') + (g.until ? (g.note ? ' · ' : '') + 'bis ' + new Date(g.until).toLocaleDateString('de-DE') : '') + '</div></div>' +
           '<button class="btn btn-outline btn-sm" data-m="' + esc(g.email) + '" onclick="ppGrantDel(this.getAttribute(\'data-m\'))">Entfernen</button></div>';
       }).join('') : '<p class="ppl-sub">Noch keine Gratis-Zugänge.</p>';
+      h += '<h2 style="font-size:1.3rem;margin-top:10px">Bezahlte Abos (Stripe)</h2><p class="ppl-sub">Einmal einrichten: legt in Stripe die Preise (19 € / 49 € pro Monat, 190 € / 490 € pro Jahr), das Kundenportal und die Benachrichtigung an PhysioPro an.</p>' +
+        '<button class="btn btn-outline" id="ppl-bs" onclick="ppBillingSetup()">Stripe-Abos einrichten / prüfen</button><div id="ppl-bs-out" class="ppl-sub"></div><div id="ppl-subs"></div>';
       o.innerHTML = h + '</div>';
+      c.from('plan_subs').select('*').order('updated_at', { ascending: false }).then(function (sr) {
+        var el = document.getElementById('ppl-subs'); if (!el || sr.error) return;
+        el.innerHTML = (sr.data || []).length ? sr.data.map(function (x) {
+          return '<div class="ppl-row"><div style="flex:1;min-width:180px"><b>' + esc(x.email || x.user_id) + '</b> <span class="ppl-badge">' + esc(NAMES[x.plan]) + '</span><div style="color:var(--muted);font-size:.85rem">' + esc(x.status) + (x.billing ? ' · ' + (x.billing === 'year' ? 'jährlich' : 'monatlich') : '') + (x.until ? ' · bis ' + new Date(x.until).toLocaleDateString('de-DE') : '') + (x.cancel_at_end ? ' · gekündigt' : '') + '</div></div></div>';
+        }).join('') : '<p class="ppl-sub">Noch keine Abos.</p>';
+      });
+    });
+  };
+  window.ppBillingSetup = function () {
+    var b = document.getElementById('ppl-bs'), out = document.getElementById('ppl-bs-out'); b.disabled = true; out.textContent = 'Wird eingerichtet …';
+    sb().functions.invoke('plattform', { body: { action: 'billing_setup' } }).then(function (r) {
+      var d = r && r.data; b.disabled = false;
+      out.textContent = d && d.ok ? 'Fertig: ' + d.prices + ' Preise angelegt, Benachrichtigung aktiv. Modus: ' + (d.livemode ? 'LIVE – echte Zahlungen!' : 'Test (keine echten Zahlungen).') : ((d && d.error) || 'Fehler beim Einrichten.');
     });
   };
   window.ppGrantAdd = function () {

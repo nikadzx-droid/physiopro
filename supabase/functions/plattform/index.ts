@@ -154,8 +154,128 @@ async function befund(uid: string, b: { images?: unknown; art?: string; info?: s
   return { ok: true, result: res };
 }
 
+// ── Abos für Physios über Stripe Billing ──
+// Secret: STRIPE_BILLING_KEY (im Testmodus der Sandbox-Schlüssel sk_test_…). Preise und Webhook legt "billing_setup" selbst an.
+const PRICES: Record<string, { plan: string; interval: string; amount: number; name: string }> = {
+  physiopro_pro_month: { plan: "pro", interval: "month", amount: 1900, name: "PhysioPro Pro" },
+  physiopro_pro_year: { plan: "pro", interval: "year", amount: 19000, name: "PhysioPro Pro" },
+  physiopro_praxis_month: { plan: "praxis", interval: "month", amount: 4900, name: "PhysioPro Praxis" },
+  physiopro_praxis_year: { plan: "praxis", interval: "year", amount: 49000, name: "PhysioPro Praxis" },
+};
+function flat(o: Record<string, unknown>, pre = "", out: Record<string, string> = {}) {
+  for (const [k, v] of Object.entries(o)) {
+    if (v === undefined || v === null) continue;
+    const key = pre ? `${pre}[${k}]` : k;
+    if (typeof v === "object") flat(v as Record<string, unknown>, key, out); else out[key] = String(v);
+  }
+  return out;
+}
+async function bs(method: string, path: string, params?: Record<string, unknown>) {
+  const key = Deno.env.get("STRIPE_BILLING_KEY"); if (!key) throw new Error("Abos sind noch nicht eingerichtet (STRIPE_BILLING_KEY fehlt).");
+  const r = await fetch("https://api.stripe.com/v1/" + path, {
+    method, headers: { Authorization: "Bearer " + key, "Content-Type": "application/x-www-form-urlencoded" },
+    body: params ? new URLSearchParams(flat(params)) : undefined,
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error("Stripe: " + (j.error && j.error.message || r.status));
+  return j;
+}
+async function isAdmin(uid: string) { const a = await rest(`app_admins?select=user_id&user_id=eq.${uid}`); return !!(a && a[0]); }
+async function billingCfg() { return ((await rest("billing_config?select=*&id=eq.1")) || [])[0] || null; }
+async function billingSetup(uid: string) {
+  if (!(await isAdmin(uid))) return { ok: false, error: "Nur für Admins" };
+  const cfg = (await billingCfg()) || {};
+  const prices: Record<string, string> = {}; const products: Record<string, string> = {};
+  let live = false;
+  for (const [lk, p] of Object.entries(PRICES)) {
+    const found = await bs("GET", "prices?active=true&lookup_keys[]=" + lk);
+    let pr = found.data && found.data[0];
+    if (!pr) {
+      if (!products[p.plan]) {
+        const ex = await bs("GET", "products/search?query=" + encodeURIComponent(`metadata['physiopro_plan']:'${p.plan}' AND active:'true'`));
+        products[p.plan] = ex.data && ex.data[0] ? ex.data[0].id : (await bs("POST", "products", { name: p.name, metadata: { physiopro_plan: p.plan } })).id;
+      }
+      pr = await bs("POST", "prices", { product: products[p.plan], currency: "eur", unit_amount: p.amount, recurring: { interval: p.interval }, lookup_key: lk, metadata: { physiopro_plan: p.plan } });
+    }
+    prices[lk] = pr.id; live = !!pr.livemode;
+  }
+  let whId = cfg.webhook_id, whSecret = cfg.webhook_secret;
+  if (whId) { try { await bs("GET", "webhook_endpoints/" + whId); } catch { whId = null; whSecret = null; } }
+  if (!whId) {
+    const wh = await bs("POST", "webhook_endpoints", {
+      url: SB + "/functions/v1/plattform", description: "PhysioPro Abos",
+      enabled_events: ["checkout.session.completed", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted"],
+    });
+    whId = wh.id; whSecret = wh.secret;
+  }
+  let portal = cfg.portal_config;
+  if (!portal) {
+    const pc = await bs("POST", "billing_portal/configurations", {
+      business_profile: { headline: "PhysioPro – dein Abo" },
+      features: { invoice_history: { enabled: true }, payment_method_update: { enabled: true }, customer_update: { enabled: true, allowed_updates: ["email", "address", "tax_id"] }, subscription_cancel: { enabled: true, mode: "at_period_end" } },
+    });
+    portal = pc.id;
+  }
+  await rest("billing_config?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: 1, livemode: live, prices, webhook_id: whId, webhook_secret: whSecret, portal_config: portal, updated_at: new Date().toISOString() }) });
+  return { ok: true, livemode: live, prices: Object.keys(prices).length };
+}
+async function planCheckout(u: { id: string; email?: string }, b: { plan?: string; yearly?: boolean }) {
+  const plan = b.plan === "praxis" ? "praxis" : "pro";
+  const cfg = await billingCfg(); if (!cfg || !cfg.prices) return { ok: false, error: "Abos sind noch nicht eingerichtet." };
+  const price = cfg.prices[`physiopro_${plan}_${b.yearly ? "year" : "month"}`]; if (!price) return { ok: false, error: "Preis fehlt" };
+  const old = ((await rest(`plan_subs?select=*&user_id=eq.${u.id}`)) || [])[0];
+  if (old && ["active", "trialing", "past_due"].includes(old.status)) return { ok: false, error: "Du hast schon ein Abo. Ändern kannst du es unter „Abo verwalten“." };
+  let customer = old && old.customer;
+  if (!customer) customer = (await bs("POST", "customers", { email: u.email, metadata: { uid: u.id } })).id;
+  const s = await bs("POST", "checkout/sessions", {
+    mode: "subscription", customer, client_reference_id: u.id, locale: "de", allow_promotion_codes: true,
+    billing_address_collection: "required", tax_id_collection: { enabled: true }, customer_update: { address: "auto", name: "auto" },
+    line_items: [{ price, quantity: 1 }],
+    subscription_data: { metadata: { uid: u.id, plan } }, metadata: { uid: u.id, plan },
+    success_url: "https://physiopro.website/?abo=ok", cancel_url: "https://physiopro.website/?abo=abbruch",
+  });
+  await rest("plan_subs?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ user_id: u.id, plan, status: "incomplete", customer, email: u.email }) });
+  return { ok: true, url: s.url };
+}
+async function planPortal(uid: string) {
+  const sub = ((await rest(`plan_subs?select=customer&user_id=eq.${uid}`)) || [])[0];
+  if (!sub || !sub.customer) return { ok: false, error: "Kein Abo gefunden." };
+  const cfg = await billingCfg();
+  const p = await bs("POST", "billing_portal/sessions", { customer: sub.customer, return_url: "https://physiopro.website/", configuration: cfg && cfg.portal_config || undefined });
+  return { ok: true, url: p.url };
+}
+async function saveSub(sub: Record<string, any>) {
+  const uid = sub.metadata && sub.metadata.uid; if (!uid) return;
+  const item = sub.items && sub.items.data && sub.items.data[0];
+  const end = sub.current_period_end || (item && item.current_period_end);
+  const lk = item && item.price && item.price.lookup_key;
+  const plan = (lk && PRICES[lk] && PRICES[lk].plan) || (sub.metadata.plan === "praxis" ? "praxis" : "pro");
+  await rest("plan_subs?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({
+    user_id: uid, plan, status: sub.status, until: end ? new Date(end * 1000).toISOString() : null, cancel_at_end: !!sub.cancel_at_period_end,
+    billing: item && item.price && item.price.recurring ? item.price.recurring.interval : null, customer: sub.customer, subscription: sub.id, updated_at: new Date().toISOString(),
+  }) });
+}
+async function billingWebhook(req: Request) {
+  const payload = await req.text(), header = req.headers.get("stripe-signature") || "";
+  const cfg = await billingCfg(); const secret = cfg && cfg.webhook_secret;
+  if (!secret) return json({ error: "not configured" }, 400);
+  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=")));
+  const t = parts["t"], v1s = header.split(",").filter((p) => p.startsWith("v1=")).map((p) => p.slice(3));
+  if (!t || !v1s.length || Math.abs(Date.now() / 1000 - parseInt(t)) > 600) return json({ error: "bad signature" }, 400);
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(t + "." + payload)));
+  if (!v1s.includes(Array.from(sig, (x) => x.toString(16).padStart(2, "0")).join(""))) return json({ error: "bad signature" }, 400);
+  const ev = JSON.parse(payload), o = ev.data && ev.data.object;
+  if (ev.type === "checkout.session.completed" && o && o.mode === "subscription" && o.subscription) await saveSub(await bs("GET", "subscriptions/" + o.subscription));
+  else if (ev.type && ev.type.startsWith("customer.subscription.") && o) await saveSub(o);
+  return json({ received: true });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method === "POST" && req.headers.get("stripe-signature")) {
+    try { return await billingWebhook(req); } catch (e) { console.error("billing webhook", e); return json({ error: "webhook" }, 500); }
+  }
   try {
     const tok = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     const body0 = await req.clone().json().catch(() => ({}));
@@ -171,6 +291,9 @@ Deno.serve(async (req) => {
       return json(await translate(body));
     }
     if (body.action === "befund") return json(await befund(u.id, body));
+    if (body.action === "billing_setup") return json(await billingSetup(u.id).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
+    if (body.action === "plan_checkout") return json(await planCheckout(u, body).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
+    if (body.action === "plan_portal") return json(await planPortal(u.id).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
     let t = (await rest(`therapists?select=*&id=eq.${u.id}`) || [])[0];
     // Admin darf die KI-Prüfung für andere Physios starten
     if (body.action === "verify_diploma" && body.therapist_id && body.therapist_id !== u.id) {
