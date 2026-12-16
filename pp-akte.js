@@ -72,11 +72,14 @@
     var name = ((p && p.vorname || '') + ' ' + (p && p.nachname || '')).trim(), c = window.PhysioSB;
     var notYet = function () { show('app'); alert(name + ' nutzt die Patienten-App noch nicht. Lade sie oder ihn hier unter „Patienten-App“ ein – danach könnt ihr chatten.'); };
     if (!c || typeof window.ppChatFor !== 'function') return notYet();
-    c.from('pt_links').select('id, patient_key, patient_name, active').or('patient_key.eq."' + name.replace(/"/g, '') + '",patient_name.eq."' + name.replace(/"/g, '') + '"').then(function (r) {
+    c.auth.getSession().then(function (ss) {
+    var uid = (window.ppPraxisOwner && ppPraxisOwner()) || (ss.data && ss.data.session && ss.data.session.user.id);
+    c.from('pt_links').select('id, patient_key, patient_name, active').eq('physio_id', uid).or('patient_key.eq."' + name.replace(/"/g, '') + '",patient_name.eq."' + name.replace(/"/g, '') + '"').then(function (r) {
       var l = (r.data || []).filter(function (x) { return x.active !== false; })[0];
       if (!l) return notYet();
       try { closePatientDetail(); } catch (e) {}
       window.ppChat ? ppChat(l.id) : ppChatFor(name);
+    });
     });
   };
   function wa(tel) { var d = String(tel || '').replace(/[^\d+]/g, ''); if (!d) return ''; if (d.indexOf('+') === 0) d = d.slice(1); else if (d.indexOf('00') === 0) d = d.slice(2); else if (d.indexOf('0') === 0) d = '49' + d.slice(1); return 'https://wa.me/' + d; }
