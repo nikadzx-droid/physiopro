@@ -2,8 +2,8 @@
    Läuft früh im <head>: übersetzt jeden Text, bevor er angezeigt wird.
    Nur Oberflächen-Texte aus dem fertigen Übersetzungspaket – keine Patientendaten verlassen das Gerät. */
 (function () {
-  var LANGS = { de: 'Deutsch', en: 'English', es: 'Español', tr: 'Türkçe', uk: 'Українська', ru: 'Русский', pl: 'Polski' };
-  var LOC = { de: 'de-DE', en: 'en-GB', es: 'es-ES', tr: 'tr-TR', uk: 'uk-UA', ru: 'ru-RU', pl: 'pl-PL' };
+  var LANGS = { de: 'Deutsch', en: 'English', es: 'Español', tr: 'Türkçe', uk: 'Українська', ru: 'Русский', pl: 'Polski', ka: 'ქართული' };
+  var LOC = { de: 'de-DE', en: 'en-GB', es: 'es-ES', tr: 'tr-TR', uk: 'uk-UA', ru: 'ru-RU', pl: 'pl-PL', ka: 'ka-GE' };
   var FN = 'https://unqodusmfnioetpcexab.supabase.co/functions/v1/plattform';
   var ANON = 'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8';
   function getLang() {
@@ -98,7 +98,7 @@
   document.addEventListener('DOMContentLoaded', function () { addMenu(); setTimeout(addMenu, 1500); setTimeout(addMenu, 4000); });
 
   // ── Nachrichten von Patienten übersetzen (in die Sprache der Physio-App) ──
-  var BTN = { de: ['Übersetzen', 'Original'], en: ['Translate', 'Original'], es: ['Traducir', 'Original'], tr: ['Çevir', 'Orijinal'], uk: ['Перекласти', 'Оригінал'], ru: ['Перевести', 'Оригинал'], pl: ['Przetłumacz', 'Oryginał'] }[lang];
+  var BTN = { de: ['Übersetzen', 'Original'], en: ['Translate', 'Original'], es: ['Traducir', 'Original'], tr: ['Çevir', 'Orijinal'], uk: ['Перекласти', 'Оригінал'], ru: ['Перевести', 'Оригинал'], pl: ['Przetłumacz', 'Oryginał'], ka: ['თარგმნა', 'ორიგინალი'] }[lang];
   var trc = null, shown = {};
   function trcLoad() { if (!trc) { try { trc = JSON.parse(localStorage.getItem('pp_trc_' + lang) || '{}') || {}; } catch (e) { trc = {}; } } return trc; }
   function trcSave() { try { var k = Object.keys(trc); if (k.length > 500) k.slice(0, k.length - 500).forEach(function (x) { delete trc[x]; }); localStorage.setItem('pp_trc_' + lang, JSON.stringify(trc)); } catch (e) {} }

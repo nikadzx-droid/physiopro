@@ -4,7 +4,7 @@
   var SUPABASE_URL = 'https://unqodusmfnioetpcexab.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8';
   var L = window.LP_I18N;
-  var LANGS = ['de', 'en', 'es', 'uk', 'ru', 'tr', 'pl'];
+  var LANGS = ['de', 'en', 'es', 'uk', 'ru', 'tr', 'pl', 'ka'];
 
   var app = document.getElementById('app');
   var ratings = {}, reviews = {}, lastView = null, signed = [], sgs = null, signKasse = '', sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];

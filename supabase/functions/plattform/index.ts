@@ -37,7 +37,7 @@ function b64(buf: ArrayBuffer) { let s = ""; const a = new Uint8Array(buf); for 
 
 
 // ── Übersetzen (Oberfläche + Inhalte wie Übungen und Nachrichten) ──
-const LANGS: Record<string, string> = { de: "German", en: "English", es: "Spanish (Spain)", tr: "Turkish", uk: "Ukrainian", ru: "Russian", pl: "Polish" };
+const LANGS: Record<string, string> = { de: "German", en: "English", es: "Spanish (Spain)", tr: "Turkish", uk: "Ukrainian", ru: "Russian", pl: "Polish", ka: "Georgian" };
 async function sha(s: string) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 40); }
 async function uiBundle(lang: string) {
   if (!LANGS[lang] || lang === "de") return { ok: true, map: {} };
@@ -96,6 +96,27 @@ async function translate(body: { texts?: unknown; lang?: string; kind?: string }
   }
   texts.forEach((x, i) => { if (have[hs[i]] != null) out[i] = have[hs[i]]; });
   return { ok: true, texts: out };
+}
+
+
+// Neue Sprache für die Physio-Oberfläche vorbereiten: übersetzt die bekannten UI-Texte (aus dem englischen Paket) schrittweise
+async function uiSeed(lang: string) {
+  if (!LANGS[lang] || lang === "de" || lang === "en") return { ok: false, error: "Sprache?" };
+  const src: string[] = [];
+  for (let off = 0; off < 20000; off += 1000) {
+    const rows = await rest(`tr_cache?select=src&lang=eq.en&kind=eq.ui&order=h&limit=1000&offset=${off}`);
+    (rows || []).forEach((r: { src: string }) => src.push(r.src));
+    if (!rows || rows.length < 1000) break;
+  }
+  const have = new Set<string>();
+  for (let off = 0; off < 20000; off += 1000) {
+    const rows = await rest(`tr_cache?select=src&lang=eq.${lang}&kind=eq.ui&order=h&limit=1000&offset=${off}`);
+    (rows || []).forEach((r: { src: string }) => have.add(r.src));
+    if (!rows || rows.length < 1000) break;
+  }
+  const todo = src.filter((x) => !have.has(x)).slice(0, 180);
+  if (todo.length) await translate({ texts: todo, lang, kind: "ui" });
+  return { ok: true, total: src.length, done: have.size + todo.length, left: Math.max(0, src.length - have.size - todo.length) };
 }
 
 const PROMPT = `Du prüfst für eine Plattform für Physiotherapie, ob dieses Dokument eine deutsche Erlaubnisurkunde zum Führen der Berufsbezeichnung "Physiotherapeutin/Physiotherapeut" (oder "Krankengymnastin/Krankengymnast") ist, ausgestellt von einer zuständigen Behörde (z. B. Bezirksregierung, Landesamt, Regierungspräsidium), oder eine vergleichbare staatliche Anerkennung.
@@ -319,6 +340,7 @@ Deno.serve(async (req) => {
     const body0 = await req.clone().json().catch(() => ({}));
     // Übersetzungen der Oberfläche: öffentlich (nur UI-Texte, keine persönlichen Daten)
     if (body0.action === "ui_bundle") return json(await uiBundle(String(body0.lang || "")));
+    if (body0.action === "ui_seed") return json(await uiSeed(String(body0.lang || "")).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
     const ur = await fetch(SB + "/auth/v1/user", { headers: { apikey: KEY, Authorization: "Bearer " + tok } });
     const u = ur.ok ? await ur.json() : null;
     if (!u || !u.id) return json({ error: "Nicht angemeldet" }, 401);

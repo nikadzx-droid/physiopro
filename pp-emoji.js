@@ -33,10 +33,11 @@
     tr: { knie: 'Diz ağrısı', ruecken: 'Sırt ağrısı', schulter: 'Omuz ağrısı', nacken: 'Boyun ağrısı', huefte: 'Kalça ağrısı', fuss: 'Ayak / bilek', hand: 'El / el bileği', ellenbogen: 'Dirsek', kopf: 'Baş ağrısı', besser: 'Daha iyiyim', schlimmer: 'Daha kötü oldu', geschafft: 'Egzersizler tamam!', danke: 'Teşekkürler!' },
     uk: { knie: 'Біль у коліні', ruecken: 'Біль у спині', schulter: 'Біль у плечі', nacken: 'Біль у шиї', huefte: 'Біль у стегні', fuss: 'Стопа / гомілка', hand: 'Кисть / зап’ястя', ellenbogen: 'Лікоть', kopf: 'Головний біль', besser: 'Мені краще', schlimmer: 'Стало гірше', geschafft: 'Вправи виконано!', danke: 'Дякую!' },
     ru: { knie: 'Боль в колене', ruecken: 'Боль в спине', schulter: 'Боль в плече', nacken: 'Боль в шее', huefte: 'Боль в бедре', fuss: 'Стопа / голеностоп', hand: 'Кисть / запястье', ellenbogen: 'Локоть', kopf: 'Головная боль', besser: 'Мне лучше', schlimmer: 'Стало хуже', geschafft: 'Упражнения сделаны!', danke: 'Спасибо!' },
+    ka: { knie: 'მუხლის ტკივილი', ruecken: 'ზურგის ტკივილი', schulter: 'მხრის ტკივილი', nacken: 'კისრის ტკივილი', huefte: 'თეძოს ტკივილი', fuss: 'ტერფი / კოჭი', hand: 'ხელი / მაჯა', ellenbogen: 'იდაყვი', kopf: 'თავის ტკივილი', besser: 'უკეთ ვარ', schlimmer: 'უარესადაა', geschafft: 'ვარჯიშები შესრულებულია!', danke: 'მადლობა!' },
     pl: { knie: 'Ból kolana', ruecken: 'Ból pleców', schulter: 'Ból barku', nacken: 'Ból karku', huefte: 'Ból biodra', fuss: 'Stopa / kostka', hand: 'Dłoń / nadgarstek', ellenbogen: 'Łokieć', kopf: 'Ból głowy', besser: 'Czuję się lepiej', schlimmer: 'Jest gorzej', geschafft: 'Ćwiczenia zrobione!', danke: 'Dziękuję!' }
   };
   var TABS = [
-    { k: 'body', ic: '🦵', name: { de: 'Körper', en: 'Body', es: 'Cuerpo', tr: 'Vücut', uk: 'Тіло', ru: 'Тело', pl: 'Ciało' } },
+    { k: 'body', ic: '🦵', name: { de: 'Körper', en: 'Body', es: 'Cuerpo', tr: 'Vücut', uk: 'Тіло', ru: 'Тело', pl: 'Ciało', ka: 'სხეული' } },
     { k: 'feel', ic: '😊', list: '😀 😃 😄 😁 😊 🙂 😉 😍 🥰 😘 😅 😂 🤗 🤔 😐 😕 😟 😢 😭 😣 😖 😫 😩 😴 🥱 😤 😡 🥵 🥶 🤒 🤕 😷 🤢 😮‍💨 🙄 😬 😇 🤩 🥳' },
     { k: 'heart', ic: '❤️', list: '❤️ 🧡 💛 💚 💙 💜 🤍 🖤 🤎 💖 💗 💓 💞 💕 💘 💝 ❣️ ❤️‍🩹 🫶 😻 💐 🌹 🌷 🌸 ✨ ⭐ 🌟 🌈' },
     { k: 'hand', ic: '👍', list: '👍 👎 👌 ✌️ 🤞 🤙 👋 👏 🙌 🙏 💪 🫡 🤝 ☝️ 👆 👇 👉 👈 ✋ 🖐️ 🤚 ✊ 👊' },

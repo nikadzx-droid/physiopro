@@ -1,8 +1,8 @@
 /* PhysioPro – Termine eines Patienten drucken (z. B. wenn er in der Praxis ist). */
 (function () {
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var NAMES = { de: 'Deutsch', en: 'English', es: 'Español', tr: 'Türkçe', uk: 'Українська', ru: 'Русский', pl: 'Polski' };
-  var LOC = { de: 'de-DE', en: 'en-GB', es: 'es-ES', tr: 'tr-TR', uk: 'uk-UA', ru: 'ru-RU', pl: 'pl-PL' };
+  var NAMES = { de: 'Deutsch', en: 'English', es: 'Español', tr: 'Türkçe', uk: 'Українська', ru: 'Русский', pl: 'Polski', ka: 'ქართული' };
+  var LOC = { de: 'de-DE', en: 'en-GB', es: 'es-ES', tr: 'tr-TR', uk: 'uk-UA', ru: 'ru-RU', pl: 'pl-PL', ka: 'ka-GE' };
   var L = {
     de: { t: 'Ihre Termine', for: 'für', date: 'Datum', time: 'Uhrzeit', what: 'Behandlung', dur: 'Dauer', min: 'Min.', home: 'Hausbesuch', video: 'Online (Video)', none: 'Keine Termine geplant.', note: 'Wenn Sie einen Termin nicht wahrnehmen können, sagen Sie ihn bitte rechtzeitig ab.', printed: 'Gedruckt am', past: 'erledigt', tel: 'Tel.', mail: 'E-Mail' },
     en: { t: 'Your appointments', for: 'for', date: 'Date', time: 'Time', what: 'Treatment', dur: 'Duration', min: 'min', home: 'Home visit', video: 'Online (video)', none: 'No appointments planned.', note: 'If you cannot attend an appointment, please cancel it in good time.', printed: 'Printed on', past: 'done', tel: 'Phone', mail: 'Email' },
@@ -10,6 +10,7 @@
     tr: { t: 'Randevularınız', for: '', date: 'Tarih', time: 'Saat', what: 'Tedavi', dur: 'Süre', min: 'dk', home: 'Ev ziyareti', video: 'Online (video)', none: 'Planlanmış randevu yok.', note: 'Bir randevuya gelemeyecekseniz lütfen zamanında iptal edin.', printed: 'Yazdırma tarihi', past: 'tamamlandı', tel: 'Tel.', mail: 'E-posta' },
     uk: { t: 'Ваші записи', for: 'для', date: 'Дата', time: 'Час', what: 'Лікування', dur: 'Тривалість', min: 'хв', home: 'Візит додому', video: 'Онлайн (відео)', none: 'Записів немає.', note: 'Якщо не зможете прийти, скасуйте запис завчасно.', printed: 'Надруковано', past: 'проведено', tel: 'Тел.', mail: 'E-mail' },
     ru: { t: 'Ваши записи', for: 'для', date: 'Дата', time: 'Время', what: 'Лечение', dur: 'Длительность', min: 'мин', home: 'Визит на дом', video: 'Онлайн (видео)', none: 'Записей нет.', note: 'Если не сможете прийти, отмените запись заранее.', printed: 'Напечатано', past: 'проведено', tel: 'Тел.', mail: 'E-mail' },
+    ka: { t: 'თქვენი ვიზიტები', for: '', date: 'თარიღი', time: 'დრო', what: 'მკურნალობა', dur: 'ხანგრძლივობა', min: 'წთ', home: 'ბინაზე ვიზიტი', video: 'ონლაინ (ვიდეო)', none: 'დაგეგმილი ვიზიტები არ არის.', note: 'თუ ვიზიტზე მოსვლას ვერ ახერხებთ, გთხოვთ, დროულად გააუქმოთ.', printed: 'დაბეჭდილია', past: 'ჩატარებული', tel: 'ტელ.', mail: 'ელფოსტა' },
     pl: { t: 'Twoje wizyty', for: 'dla', date: 'Data', time: 'Godzina', what: 'Zabieg', dur: 'Czas', min: 'min', home: 'Wizyta domowa', video: 'Online (wideo)', none: 'Brak zaplanowanych wizyt.', note: 'Jeśli nie możesz przyjść, odwołaj wizytę z wyprzedzeniem.', printed: 'Wydrukowano', past: 'odbyta', tel: 'Tel.', mail: 'E-mail' }
   };
   function arr(k) { try { var a = DB.get(k); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
