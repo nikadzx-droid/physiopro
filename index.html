@@ -12220,29 +12220,53 @@ function pmTerminToggle(){
 
   var overlay = document.createElement('div');
 
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#142A45,#1B2230 60%,#1E3A5F);display:none;align-items:center;justify-content:center;font-family:Plus Jakarta Sans,system-ui,sans-serif;';
-
+  overlay.id = 'sy-ov';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:none;font-family:Plus Jakarta Sans,system-ui,sans-serif;';
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '#sy-ov{flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:auto;background:linear-gradient(180deg,#F7FAFF,#EEF3FF)}' +
+      '#sy-ov .syh{position:relative;overflow:hidden;background:radial-gradient(120% 80% at 80% 0%,#3B6FD8 0%,#1F4FB0 40%,#163A86 100%);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 22px 76px;text-align:center}' +
+      '#sy-ov .syorb{position:absolute;border-radius:50%;pointer-events:none}#sy-ov .o1{width:240px;height:240px;right:-90px;top:-50px;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.22),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18)}#sy-ov .o2{width:160px;height:160px;left:-60px;bottom:-60px;background:radial-gradient(circle,rgba(120,170,255,.45),rgba(120,170,255,0) 70%)}' +
+      '#sy-ov .sytop{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:40px;max-width:440px;margin:0 auto}' +
+      '#sy-ov .syback{display:inline-flex;align-items:center;gap:4px;color:#fff;font-weight:700;text-decoration:none;padding:8px 4px;font-size:.95rem}' +
+      '#sy-ov .sybrand{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;margin:22px 0 0}#sy-ov .sylogo{width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#4C8DFF,#2459E6);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(10,30,90,.35),inset 0 2px 0 rgba(255,255,255,.35)}' +
+      '#sy-ov .sybrand b{font-size:1.9rem;font-weight:800;color:#fff;letter-spacing:-.01em}#sy-ov .sybrand b span{color:#8FB8FF}' +
+      '#sy-ov h2{position:relative;margin:22px 0 6px;font-size:1.55rem;line-height:1.2;color:#fff;font-weight:800}#sy-ov .syh p{position:relative;margin:0;color:#DCE7FF;font-weight:600}' +
+      '#sy-ov .sycard{position:relative;z-index:2;width:100%;max-width:520px;box-sizing:border-box;margin:-44px auto 0;background:linear-gradient(180deg,#FFFFFF,#F7FAFF);border-radius:30px 30px 0 0;padding:26px 22px calc(28px + env(safe-area-inset-bottom));flex:1}' +
+      '#sy-ov .sycard>*{max-width:420px;margin-left:auto;margin-right:auto}' +
+      '#sy-ov label{display:block;font-weight:700;color:#0F1B3D;font-size:.92rem;margin:0 auto 6px}' +
+      '#sy-ov .syin{position:relative;margin-bottom:14px}#sy-ov .syin svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#5A6788;pointer-events:none}' +
+      '#sy-ov .syin input{width:100%;box-sizing:border-box;height:54px;padding:0 46px 0 44px;border:1.5px solid #D5E0FA;border-radius:16px;font:600 1rem Plus Jakarta Sans,system-ui,sans-serif;background:#fff;color:#0F1B3D;outline:none}' +
+      '#sy-ov .syin input:focus{border-color:#2F66F0;box-shadow:0 0 0 3px rgba(47,102,240,.15)}' +
+      '#sy-ov .syeye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:none;color:#5A6788;cursor:pointer;display:flex;align-items:center;justify-content:center}' +
+      '#sy-ov #sy-forgot{display:block;margin:-6px 0 6px auto!important;padding:6px 0;border:0;background:none;color:#2459E6;font-weight:700;cursor:pointer;font-size:.9rem}' +
+      '#sy-ov #sy-msg{min-height:18px;font-size:.85rem;color:#b91c1c;margin-bottom:8px;font-weight:600}' +
+      '#sy-ov #sy-login{display:block;width:100%;height:54px;border:0;border-radius:16px;background:linear-gradient(135deg,#3B7BFF,#2459E6);color:#fff;font:800 1.05rem Plus Jakarta Sans,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 22px rgba(47,102,240,.3)}' +
+      '#sy-ov #sy-reg{display:block;width:100%;height:50px;margin-top:12px;border:1.5px solid #D5E0FA;border-radius:16px;background:#fff;color:#0F1B3D;font:700 .98rem Plus Jakarta Sans,system-ui,sans-serif;cursor:pointer}' +
+      '#sy-ov .sypat{display:block;margin-top:22px;text-align:center;color:#5A6788;font-weight:600;text-decoration:none}#sy-ov .sypat b{color:#2459E6}' +
+      '#sy-ov #pp-langbtn{margin:0;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px)}' +
+      'html[data-theme="dark"] #sy-ov #pp-langbtn{background:rgba(255,255,255,.16);color:#fff}';
+    document.head.appendChild(st);
+  })();
+  var syI = { mail: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></svg>',
+    lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    eye: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' };
   overlay.innerHTML =
-
-    '<div style="background:#fff;border-radius:22px;padding:30px 26px;width:min(380px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.3);">' +
-
-    '<div style="font-weight:900;color:#1B2230;font-size:1.5rem;">PhysioPro</div><h2 style="margin:6px 0 4px;font-size:1.1rem;color:#142A45;">Anmelden für Physiotherapeut:innen</h2>' +
-
-    '<p style="margin:0 0 16px;color:#64748b;font-size:.85rem;">Deine Praxis, Termine und Patienten.</p>' +
-
-    '<input id="sy-mail" type="email" autocomplete="username" placeholder="E-Mail" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:1rem;">' +
-
-    '<input id="sy-pass" type="password" autocomplete="current-password" placeholder="Passwort" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:1rem;">' +
-
-    '<div id="sy-msg" style="min-height:18px;font-size:.8rem;color:#b91c1c;margin-bottom:8px;"></div>' +
-
-    '<button id="sy-login" style="width:100%;padding:10px;border:0;border-radius:12px;background:#1B2230;color:#fff;font-weight:700;cursor:pointer;">Anmelden</button>' +
-
-    '<button id="sy-forgot" type="button" style="display:block;margin:10px auto 0;padding:6px;border:0;background:none;color:#1B2230;font-weight:700;text-decoration:underline;cursor:pointer;font-size:.88rem;">Passwort vergessen?</button>' +
-    '<button id="sy-reg" style="width:100%;margin-top:8px;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;cursor:pointer;">Konto erstellen (nur beim ersten Mal)</button>' +
-
-    '<a href="/app/" onclick="try{localStorage.setItem(\'pp_role\',\'patient\')}catch(e){}" style="display:block;margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0;text-align:center;color:#1B2230;font-weight:800;text-decoration:none;">Du bist Patient:in? → Zur Patienten-App</a>' +
+    '<div class="syh"><span class="syorb o1"></span><span class="syorb o2"></span>' +
+    '<div class="sytop"><a class="syback" href="/app/" onclick="try{localStorage.removeItem(\'pp_role\')}catch(e){}">‹ Zurück</a></div>' +
+    '<div class="sybrand"><span class="sylogo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span><b>Physio<span>Pro</span></b></div>' +
+    '<h2>Anmelden für Physiotherapeut:innen</h2><p>Deine Praxis, Termine und Patienten.</p></div>' +
+    '<div class="sycard">' +
+    '<label for="sy-mail">E-Mail</label><div class="syin">' + syI.mail + '<input id="sy-mail" type="email" autocomplete="username" placeholder="name@praxis.de"></div>' +
+    '<label for="sy-pass">Passwort</label><div class="syin">' + syI.lock + '<input id="sy-pass" type="password" autocomplete="current-password" placeholder="Passwort"><button type="button" class="syeye" aria-label="Passwort anzeigen" onclick="var i=document.getElementById(\'sy-pass\');i.type=i.type===\'password\'?\'text\':\'password\'">' + syI.eye + '</button></div>' +
+    '<button id="sy-forgot" type="button">Passwort vergessen?</button>' +
+    '<div id="sy-msg"></div>' +
+    '<button id="sy-login">Anmelden</button>' +
+    '<button id="sy-reg">Konto erstellen (nur beim ersten Mal)</button>' +
+    '<a class="sypat" href="/app/" onclick="try{localStorage.setItem(\'pp_role\',\'patient\')}catch(e){}">Du bist Patient:in? <b>→ Zur Patienten-App</b></a>' +
     '</div>';
+  (function () { var top = overlay.querySelector('.sytop'); function mv() { var b = overlay.querySelector('.sycard #pp-langbtn'); if (b) top.appendChild(b); }
+    try { new MutationObserver(mv).observe(overlay.querySelector('.sycard'), { childList: true }); } catch (e) {} })();
 
   document.body.appendChild(overlay);
 

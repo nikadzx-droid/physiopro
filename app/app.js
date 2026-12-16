@@ -610,12 +610,12 @@
 
   // ── Rollenwahl ──
   function roleView() {
-    return '<div class="hero"><div class="hero-in"><div class="logo" style="background:rgba(255,255,255,.15)"><span style="color:#fff">' + icon('pulse', 32) + '</span></div>' +
-      '<h1 style="color:#fff;font-size:2rem;margin-top:18px">' + esc(t('roleT')) + '</h1><p style="color:#D6E0E5;font-weight:700;font-size:1.05rem;line-height:1.45;margin-top:8px">' + esc(t('roleSub')) + '</p></div></div>' +
-      '<div class="wrap" style="margin-top:-56px">' +
-      '<button class="rolecard" data-a="role" data-r="patient"><span class="ri" style="background:#E8EEF6;color:var(--g)">' + icon('home2', 30) + '</span><span><b>' + esc(t('iamPatient')) + '</b><small>' + esc(t('iamPatientSub')) + '</small></span></button>' +
-      '<button class="rolecard" data-a="role" data-r="physio"><span class="ri" style="background:#FFF1D1;color:#8A5A00">' + icon('pulse', 30) + '</span><span><b>' + esc(t('iamPhysio')) + '</b><small>' + esc(t('iamPhysioSub')) + '</small></span></button>' +
-      langSelect('lsel') + '</div>';
+    var globe = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+    function card(r, img, tt, sub) { return '<button class="rcard r-' + r + '" data-a="role" data-r="' + r + '"><img src="' + IMG + 'role_' + r + '.webp" alt=""><span class="rtx"><b>' + esc(t(tt)) + '</b><small>' + esc(t(sub)) + '</small></span><span class="rchev">›</span></button>'; }
+    return '<div class="rhero"><span class="rorb o1"></span><span class="rorb o2"></span><div class="rhero-in"><div class="logo">' + '<span style="color:#fff">' + icon('pulse', 34) + '</span></div>' +
+      '<h1>' + esc(t('roleT')) + '</h1><p>' + esc(t('roleSub')) + '</p></div></div>' +
+      '<div class="rsheet">' + card('patient', 0, 'iamPatient', 'iamPatientSub') + card('physio', 0, 'iamPhysio', 'iamPhysioSub') +
+      '<label class="rlang">' + globe + '<span>' + esc(t('language')) + ':</span><select id="lsel" data-a="lang" aria-label="' + esc(t('language')) + '">' + LANGS.map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + esc(L[k].name) + '</option>'; }).join('') + '</select></label></div>';
   }
 
   // ── Physio-Suche ──
