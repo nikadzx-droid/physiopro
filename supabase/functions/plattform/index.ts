@@ -1,5 +1,5 @@
 // Supabase Edge Function "plattform" (Verify JWT aus): KI-Prüfung der Berufsurkunde, Stripe-Konto für Physios.
-// Secrets: ANTHROPIC_API_KEY (KI-Prüfung + Übersetzen), AI_MODEL / AI_MODEL_TRANSLATE (optional), STRIPE_SECRET_KEY (Zahlungen)
+// Secrets: ANTHROPIC_API_KEY (KI-Prüfung, Befund-Vorschlag + Übersetzen), AI_MODEL / AI_MODEL_TRANSLATE (optional), STRIPE_SECRET_KEY (Zahlungen)
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -104,6 +104,56 @@ Antworte NUR mit JSON in genau dieser Form:
 {"ist_berufsurkunde": true/false, "dokumentart": "...", "name_auf_dokument": "...", "name_passt": true/false, "behoerde": "...", "datum": "...", "auffaelligkeiten": ["..."], "empfehlung": "freigeben" | "manuell_pruefen" | "ablehnen", "vertrauen": 0.0-1.0, "zusammenfassung": "ein Satz auf Deutsch"}
 Hinweise: Eine Echtheitsgarantie ist nicht möglich; achte auf typische Merkmale (Behördenkopf, Siegel/Stempel, Unterschrift, Rechtsgrundlage MPhG), Bearbeitungsspuren, unpassende Schriftarten, fehlende Angaben. Bei Zweifeln "manuell_pruefen".`;
 
+// ── KI-Vorschlag aus Befund und Bildgebung (nur Pro/Praxis; Vorschlag für die Physio, keine Diagnose) ──
+const BEFUND_PROMPT = `Du unterstützt eine Physiotherapeutin in Deutschland. Du bekommst Fotos eines radiologischen Befundberichts und/oder von Aufnahmen ({ART}) sowie die Übungsbibliothek der Physio.
+Regeln:
+- Stütze dich in erster Linie auf den SCHRIFTLICHEN Befund. Aus Fotos von Aufnahmen selbst ziehst du keine eigenen Diagnosen; beschreibe höchstens, ob sie lesbar sind.
+- Ist kein lesbarer Befundtext dabei, sag das klar in "zusammenfassung" und gib bei "ziele", "massnahmen" und "uebungen" leere Listen zurück.
+- Erfinde nichts. Unklares als unklar benennen.
+- Warnzeichen (Red Flags), die vor Physiotherapie ärztlich abgeklärt werden müssen, immer auflisten – passend zur Körperregion.
+- Übungen NUR aus der Bibliothek wählen, exakt mit dem Namen aus der Liste, höchstens 5.
+- Kurz, klar, auf Deutsch. Du ersetzt keine ärztliche Diagnose.
+Zusatzinfo der Physio (kann leer sein): {INFO}
+Übungsbibliothek: {LIB}
+Antworte NUR mit JSON:
+{"befund_lesbar": true|false, "region": "z. B. LWS", "zusammenfassung": "2–4 Sätze in einfachen Worten, nur was im Befund steht", "befund_zitat": "die wichtigsten Befundaussagen wörtlich, kurz", "warnzeichen": ["Frage an die Patientin …"], "auffaellig_im_befund": ["Befundaussagen, die vor Therapie ärztlich geklärt werden sollten"], "ziele": ["…"], "massnahmen": ["…"], "uebungen": [{"name": "exakt aus Bibliothek", "dosierung": "z. B. 3 × 10", "warum": "kurz"}], "hinweis": "Grenzen dieser Auswertung in einem Satz"}`;
+async function befund(uid: string, b: { images?: unknown; art?: string; info?: string; lib?: unknown }) {
+  const key = Deno.env.get("ANTHROPIC_API_KEY"); if (!key) return { ok: false, error: "KI ist noch nicht eingerichtet (ANTHROPIC_API_KEY fehlt)." };
+  const plan = await rest("rpc/plan_for", { method: "POST", body: JSON.stringify({ uid }) });
+  if (!plan || (plan.plan !== "pro" && plan.plan !== "praxis")) return { ok: false, error: "Die KI-Auswertung gibt es ab dem Pro-Plan." };
+  const imgs = (Array.isArray(b.images) ? b.images : []).slice(0, 6).map((x) => String(x || ""));
+  if (!imgs.length) return { ok: false, error: "Bitte mindestens ein Foto hinzufügen." };
+  const parts: unknown[] = [];
+  for (const d of imgs) {
+    const m = d.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) return { ok: false, error: "Ein Bild hat ein unbekanntes Format." };
+    if (m[2].length > 7_000_000) return { ok: false, error: "Ein Bild ist zu groß." };
+    parts.push({ type: "image", source: { type: "base64", media_type: m[1], data: m[2] } });
+  }
+  const ART: Record<string, string> = { mrt: "MRT", roentgen: "Röntgen", ct: "CT", us: "Ultraschall", befund: "Befundbericht" };
+  const lib = (Array.isArray(b.lib) ? b.lib : []).slice(0, 300).map((x) => {
+    const o = (x && typeof x === "object" ? x : { name: x }) as Record<string, unknown>;
+    return { name: String(o.name || "").slice(0, 80), kategorie: String(o.cat || "").slice(0, 40), kontra: String(o.kontra || "").slice(0, 80) };
+  }).filter((x) => x.name);
+  const text = BEFUND_PROMPT.replace("{ART}", ART[String(b.art)] || "Bildgebung")
+    .replace("{INFO}", String(b.info || "").slice(0, 600).replace(/[{}]/g, ""))
+    .replace("{LIB}", JSON.stringify(lib));
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: Deno.env.get("AI_MODEL") || "claude-sonnet-5-5", max_tokens: 3000, messages: [{ role: "user", content: [...parts, { type: "text", text }] }] }),
+  });
+  const j = await r.json();
+  if (!r.ok) return { ok: false, error: "KI: " + (j.error && j.error.message || r.status) };
+  const out = (j.content || []).map((c: { text?: string }) => c.text || "").join("").replace(/```(?:json)?/gi, "");
+  let res: Record<string, unknown> | null = null;
+  try { res = JSON.parse(out.slice(out.indexOf("{"), out.lastIndexOf("}") + 1)); } catch { res = null; }
+  if (!res) return { ok: false, error: "Die Antwort der KI konnte nicht gelesen werden. Bitte erneut versuchen." };
+  const names = new Set(lib.map((x) => x.name));
+  res.uebungen = (Array.isArray(res.uebungen) ? res.uebungen : []).filter((x: { name?: string }) => x && names.has(String(x.name))).slice(0, 5);
+  return { ok: true, result: res };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -120,6 +170,7 @@ Deno.serve(async (req) => {
       if (body.kind === "ui") { const adm = await rest(`app_admins?select=user_id&user_id=eq.${u.id}`); if (!adm || !adm[0]) return json({ error: "Nur für Admins" }, 403); }
       return json(await translate(body));
     }
+    if (body.action === "befund") return json(await befund(u.id, body));
     let t = (await rest(`therapists?select=*&id=eq.${u.id}`) || [])[0];
     // Admin darf die KI-Prüfung für andere Physios starten
     if (body.action === "verify_diploma" && body.therapist_id && body.therapist_id !== u.id) {
