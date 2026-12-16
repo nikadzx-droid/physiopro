@@ -103,6 +103,7 @@
       var src = T()[curIdx]; if (!src) return;
       var d = new Date(src.datum + 'T00:00:00'); d.setDate(d.getDate() + 7);
       var nd = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      if (window.ppTNeu) { closeQuickModal(); ppTNeu(nd, src.uhrzeit || '09:00', { patient: src.patient, art: src.art, dauer: parseInt(src.dauer, 10) || 40, hausbesuch: !!src.hausbesuch }); return; }
       openQuickModal(nd, src.uhrzeit || '09:00', { currentTarget: document.body });
       el('qm-patient').value = src.patient || ''; el('qm-art').value = src.art || ''; el('qm-dauer').value = String(parseInt(src.dauer, 10) || 40);
       var hb = el('qm-haus'); if (hb) hb.checked = !!src.hausbesuch;
