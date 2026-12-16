@@ -17,7 +17,7 @@
   css.textContent = [
     '#patient-detail-overlay .modal{padding:0!important;max-width:720px!important}',
     '#patient-detail-overlay .modal-header{position:sticky;top:0;z-index:3;background:var(--white,#fff);margin:0!important;padding:16px 18px 0!important;border:0!important;display:block!important}',
-    '#patient-detail-overlay .modal-header>div{display:none!important}',
+    '#patient-detail-overlay .modal-header>div:not(#pda-hero):not(.pda-tabs){display:none!important}',
     '#patient-detail-overlay .modal-header>h3{display:none}',
     '.pda-top{display:flex;align-items:center;gap:12px}',
     '.pda-av{width:52px;height:52px;border-radius:16px;background:#E8EEF6;color:#1E3A5F;font-weight:800;font-size:1.15rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}',
