@@ -31,3 +31,5 @@
 :root:not([data-theme="dark"]) th{background:#F3F6FD;color:#5A6788}
 :root:not([data-theme="dark"]) tr:hover td{background:#F3F6FD}
 input[type=checkbox],input[type=radio],input[type=range]{accent-color:#2F66F0}
+:root:not([data-theme="dark"]) .db-hero:before{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+:root:not([data-theme="dark"]) .db-hero>*{position:relative}
