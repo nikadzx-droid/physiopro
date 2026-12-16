@@ -7,6 +7,7 @@
     cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     tel: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
     msg: '<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',
+    chat: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
     pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'
   };
@@ -65,6 +66,19 @@
     var m = document.querySelector('#patient-detail-overlay .modal'); if (m) m.scrollTop = 0;
   }
   window.pdaShow = show;
+  // Chat mit dem Patienten in der App öffnen
+  window.pdaChat = function () {
+    var p; try { p = patienten[currentPatientDetailIdx]; } catch (e) { return; }
+    var name = ((p && p.vorname || '') + ' ' + (p && p.nachname || '')).trim(), c = window.PhysioSB;
+    var notYet = function () { show('app'); alert(name + ' nutzt die Patienten-App noch nicht. Lade sie oder ihn hier unter „Patienten-App“ ein – danach könnt ihr chatten.'); };
+    if (!c || typeof window.ppChatFor !== 'function') return notYet();
+    c.from('pt_links').select('id, patient_key, patient_name, active').or('patient_key.eq."' + name.replace(/"/g, '') + '",patient_name.eq."' + name.replace(/"/g, '') + '"').then(function (r) {
+      var l = (r.data || []).filter(function (x) { return x.active !== false; })[0];
+      if (!l) return notYet();
+      try { closePatientDetail(); } catch (e) {}
+      window.ppChat ? ppChat(l.id) : ppChatFor(name);
+    });
+  };
   function wa(tel) { var d = String(tel || '').replace(/[^\d+]/g, ''); if (!d) return ''; if (d.indexOf('+') === 0) d = d.slice(1); else if (d.indexOf('00') === 0) d = d.slice(2); else if (d.indexOf('0') === 0) d = '49' + d.slice(1); return 'https://wa.me/' + d; }
   function age(geb) { if (!geb) return ''; var b = new Date(geb + 'T00:00:00'), n = new Date(); var a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return isNaN(a) ? '' : a + ' J.'; }
   function after() {
@@ -80,6 +94,7 @@
     document.getElementById('pda-hero').innerHTML = '<div class="pda-top"><div class="pda-av">' + esc(ini) + '</div><div class="pda-nm"><b>' + esc(name) + '</b><span>' + esc(sub) + '</span></div>' +
       '<button type="button" class="pda-x" onclick="closePatientDetail()" aria-label="Schließen">×</button></div>' +
       '<div class="pda-acts"><button type="button" class="pri" onclick="terminFromDetail()">' + ic(I.cal) + 'Termin</button>' +
+      '<button type="button" onclick="pdaChat()">' + ic(I.chat) + 'Chat</button>' +
       (p.telefon ? '<a href="tel:' + esc(String(p.telefon).replace(/\s/g, '')) + '">' + ic(I.tel) + 'Anrufen</a>' : '') +
       (w ? '<a href="' + esc(w) + '" target="_blank" rel="noopener">' + ic(I.msg) + 'WhatsApp</a>' : '') +
       (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic(I.mail) + 'E-Mail</a>' : '') +
