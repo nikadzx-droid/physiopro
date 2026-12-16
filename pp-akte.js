@@ -110,6 +110,38 @@
     document.querySelector('.pda-tabs').innerHTML = TABS.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '">' + t[1] + (cnt[t[0]] ? '<i>' + cnt[t[0]] + '</i>' : '') + '</button>'; }).join('');
     show(cur);
   }
+
+  // Unterschriebene Dokumente aus der Patienten-App automatisch im Reiter „Dokumente“
+  (function hookDok() {
+    if (typeof window.renderPatientDokumente !== 'function') return setTimeout(hookDok, 400);
+    var orig = window.renderPatientDokumente;
+    window.renderPatientDokumente = function () {
+      var r = orig.apply(this, arguments);
+      try { signedDocs(); } catch (e) {}
+      return r;
+    };
+    try { renderPatientDokumente = window.renderPatientDokumente; } catch (e) {}
+  })();
+  function signedDocs() {
+    var el = document.getElementById('pd-dokumente'); if (!el) return;
+    var p; try { p = patienten[currentPatientDetailIdx]; } catch (e) { return; }
+    var c = window.PhysioSB; if (!p || !c) return;
+    var name = ((p.vorname || '') + ' ' + (p.nachname || '')).trim().replace(/"/g, ''), key = currentPatientDetailIdx;
+    var box = document.getElementById('pda-signed'); if (!box) { box = document.createElement('div'); box.id = 'pda-signed'; el.parentNode.insertBefore(box, el); }
+    c.auth.getSession().then(function (ss) {
+      var uid = (window.ppPraxisOwner && ppPraxisOwner()) || (ss.data && ss.data.session && ss.data.session.user.id); if (!uid) return;
+      c.from('pt_links').select('id').eq('physio_id', uid).or('patient_key.eq."' + name + '",patient_name.eq."' + name + '"').then(function (r) {
+        var ids = (r.data || []).map(function (x) { return x.id; });
+        if (!ids.length) { box.innerHTML = ''; return; }
+        c.from('pt_consents').select('id, link_id, title, kind, signed_name, accepted_at').in('link_id', ids).order('accepted_at', { ascending: false }).then(function (q) {
+          if (key !== currentPatientDetailIdx) return;
+          var rows = q.data || [];
+          box.innerHTML = rows.length ? '<div style="background:#E6EEFF;border-radius:16px;padding:12px 14px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b>In der App unterschrieben</b><button class="btn btn-primary btn-sm" onclick="ppConsentPrint(\'' + rows[0].link_id + '\',\'all\')">Alle drucken</button></div>' +
+            rows.map(function (x) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(47,102,240,.15)"><span>✍️ <b>' + String(x.title || x.kind).replace(/</g, '&lt;') + '</b> <small style="color:var(--muted)">· ' + new Date(x.accepted_at).toLocaleDateString('de-DE') + '</small></span><button class="btn btn-outline btn-xs" onclick="ppConsentPrint(\'' + x.link_id + '\',\'' + x.id + '\')">Öffnen / Drucken</button></div>'; }).join('') + '</div>' : '';
+        });
+      });
+    });
+  }
   (function hook() {
     if (typeof window.renderPatientDetail !== 'function' || !document.getElementById('pd-info')) return setTimeout(hook, 300);
     var orig = window.renderPatientDetail;

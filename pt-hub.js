@@ -11,12 +11,18 @@
   box.innerHTML = '<button type="button" class="pph-av" id="pph-prof" title="Mein Profil" aria-label="Mein Profil"><span>?</span></button>' +
     '<button type="button" class="pph-tip" id="pph-tip" title="Trinkgeld von Patienten über Stripe" aria-label="Trinkgeld einrichten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C6 16.3 3 13.2 3 9.6 3 7 5.1 5 7.6 5c1.7 0 3.2.9 4.4 2.3C13.2 5.9 14.7 5 16.4 5 18.9 5 21 7 21 9.6c0 3.6-3 6.7-9 10.9z"/></svg><span id="pph-tipt">Trinkgeld einrichten</span></button>' +
     '<button type="button" class="pph-lang" id="pph-lang" data-notr="1" title="Sprache · Language" aria-label="Sprache · Language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg><b>' + ((window.ppLang && ppLang.lang) || 'de').toUpperCase() + '</b></button>' +
+    '<button type="button" class="pph-gear pph-theme" id="pph-theme" title="Hell / Dunkel" aria-label="Hell / Dunkel umschalten"></button>' +
     '<button type="button" class="pph-gear" id="pph-gear" title="Einstellungen & Werkzeuge" aria-label="Einstellungen und Werkzeuge">' + GEAR + '</button>';
   if (right) right.insertBefore(box, mw || null);
   box.querySelector('#pph-prof').onclick = function () { if (window.ppWizard) ppWizard(); };
   box.querySelector('#pph-tip').onclick = function () { if (window.ppPayments) ppPayments(); };
   box.querySelector('#pph-lang').onclick = function () { if (window.ppLangPick) ppLangPick(); };
   box.querySelector('#pph-gear').onclick = function (e) { e.stopPropagation(); hubOpen(); };
+  var SUN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var MOON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+  function themeIcon() { var b = document.getElementById('pph-theme'); if (!b) return; var dark = document.documentElement.getAttribute('data-theme') === 'dark'; b.innerHTML = dark ? MOON : SUN; b.title = dark ? 'Dunkel – tippen für Hell' : 'Hell – tippen für Dunkel'; b.setAttribute('aria-pressed', dark ? 'true' : 'false'); }
+  box.querySelector('#pph-theme').onclick = function () { if (window.toggleTheme) toggleTheme(); themeIcon(); };
+  themeIcon(); try { new MutationObserver(themeIcon).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
 
   function avatar() {
     var p = window.ppMyProfile ? window.ppMyProfile() : null, b = document.getElementById('pph-prof'); if (!b) return false;
@@ -147,7 +153,7 @@
     function restore() {
       var id = null; try { id = sessionStorage.getItem(KEY); } catch (e) {}
       if (id && id !== 'start' && document.getElementById('page-' + id)) {
-        try { showPage(id); if (id === 'dashboard' && typeof renderDashWeek === 'function') renderDashWeek(); } catch (e) {}
+        try { showPage(id); } catch (e) {}
       }
       document.documentElement.removeAttribute('data-pp-restore');
     }

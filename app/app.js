@@ -849,7 +849,7 @@
     var d = sgs.docs[sgs.i], n = sgs.docs.length, el = sgEl();
     el.innerHTML = '<div class="sg"><div class="sg-top"><button class="sg-x" data-sg="x" aria-label="' + esc(t('close')) + '">' + icon('x', 22) + '</button><div class="sg-prog"><i style="width:' + Math.round((sgs.i) / n * 100) + '%"></i></div><b>' + (sgs.i + 1) + '/' + n + '</b></div>' +
       '<div class="sg-in">' + (sgs.i === 0 ? '<div class="sg-intro">' + icon('pen', 22) + '<span>' + esc(t('docIntro').replace('{n}', n)) + '</span></div>' : '') +
-      '<p class="sg-step"><span>1</span>' + esc(t('docStep1')) + '</p><h2>' + esc(d.title) + '</h2>' + (lang !== 'de' ? '<p class="mu" style="font-weight:700;margin:0 0 8px">' + esc(t('docLang')) + '</p>' : '') +
+      (function () { var tl = (link && tinfo[link.physio_id]) || {}; return '<div class="sg-brand">' + (tl.logo ? '<img src="' + esc(tl.logo) + '" alt="Logo">' : '') + '<span>' + esc(tl.name || '') + '</span></div>'; })() + '<p class="sg-step"><span>1</span>' + esc(t('docStep1')) + '</p><h2>' + esc(d.title) + '</h2>' + (lang !== 'de' ? '<p class="mu" style="font-weight:700;margin:0 0 8px">' + esc(t('docLang')) + '</p>' : '') +
       '<div class="sg-doc">' + esc(d.body) + '</div>' + (lang !== 'de' ? '<button type="button" class="trl sg-trb" data-sg="trdoc">🌐 ' + esc(t('trDoc')) + '</button><div id="sg-tr"></div>' : '') +
       '<p class="sg-step"><span>2</span>' + esc(t('docStep2')) + '</p>' +
       '<div class="sg-padw"><canvas id="sg-pad"></canvas><span class="sg-hint" id="sg-hint">' + icon('pen', 18) + ' ' + esc(t('docSignHere')) + '</span><span class="sg-line"></span><button type="button" class="sg-clr" data-sg="clr">' + esc(t('docClear')) + '</button></div>' +

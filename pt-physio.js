@@ -142,15 +142,16 @@
     });
   }
   function say(t) { var m = document.getElementById('pta-msg'); if (m) m.textContent = t; }
-  window.ptDocPrint = function (id) {
+  window.ptDocPrint = function (id) { return window.ppConsentPrint(cur.link && cur.link.id, id); };
+  window.ppConsentPrint = function (linkId, id) {
     var w = window.open('', '_blank'); if (!w) return;
     w.document.write('<p style="font-family:sans-serif">Lädt …</p>');
     var q = sb().from('pt_consents').select('*');
-    q = id === 'all' ? q.eq('link_id', cur.link.id).order('accepted_at') : q.eq('id', id);
+    q = id === 'all' ? q.eq('link_id', linkId).order('accepted_at') : q.eq('id', id);
     q.then(function (r) {
       var list = r.data || [], nm = (list[0] && list[0].signed_name) || 'Patient';
       var one = function (x) {
-        return '<section><h1>' + esc(x.title || x.kind) + '</h1><pre>' + esc(x.body || '') + '</pre>' +
+        return '<section>' + (window.physioNikaHeader ? physioNikaHeader() : '') + '<h1>' + esc(x.title || x.kind) + '</h1><pre>' + esc(x.body || '') + '</pre>' +
           '<p><b>Unterschrift</b></p>' + (x.signature ? '<img src="' + esc(x.signature) + '" alt="Unterschrift">' : '') +
           '<p>' + esc(x.signed_name || '') + '<br><small>Elektronisch unterschrieben in der PhysioPro-App am ' + new Date(x.accepted_at).toLocaleString('de-DE') + ' · Version ' + esc(x.version || '') + '<br>' + esc(x.user_agent || '') + '</small></p></section>';
       };

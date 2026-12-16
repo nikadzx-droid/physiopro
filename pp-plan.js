@@ -7,7 +7,7 @@
   var NAMES = { start: 'Start', pro: 'Pro', praxis: 'Praxis' };
   var RANK = { start: 0, pro: 1, praxis: 2 };
   // Was braucht welchen Plan
-  var NEEDS = { patientenapp: 'pro', chat: 'pro', dokumente: 'pro', video: 'pro', ki_befund: 'pro', team: 'praxis' };
+  var NEEDS = { patientenapp: 'pro', chat: 'pro', dokumente: 'pro', video: 'pro', ki_befund: 'pro', ki_rezept: 'pro', team: 'praxis' };
   var CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
   var ic = function (p) { return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
 
@@ -155,6 +155,7 @@
     var n = 0; try { n = (patienten || []).length; } catch (e) {}
     return n >= PLAN.limit;
   }
+  window.ppPlanAtLimit = function () { if (atLimit()) { limitSheet(); return true; } return false; };
   function limitSheet() { ppUpgrade('Deine Praxis wächst!', 'Du betreust schon ' + PLAN.limit + ' Patient:innen – das Maximum im Start-Plan. Mit Pro legst du so viele an, wie du willst.'); }
   function wrap(name, isNew) {
     var f = window[name]; if (typeof f !== 'function' || f.__ppl) return;
