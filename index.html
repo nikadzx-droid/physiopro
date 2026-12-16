@@ -11294,8 +11294,6 @@ function renderPatienten() {
       + '<td><div class="pa-acts">'
       + '<button type="button" class="pa-act" onclick="openPatientDetail(' + ri + ')">' + I('folder') + '<span>Akte</span></button>'
       + '<button type="button" class="pa-act" onclick="loadPatientToForm(' + ri + ')">' + I('notes') + '<span>Protokoll</span></button>'
-      + '<button type="button" class="pa-act" onclick="createRechnungFromPatient(' + ri + ')">' + I('euro') + '<span>Rechnung</span></button>'
-      + '<button type="button" class="pa-act" onclick="openAddressLabelForPatient(' + ri + ')">' + I('tag') + '<span>Etikett</span></button>'
       + '<button type="button" class="pa-act pa-del" onclick="deletePatient(' + ri + ')" aria-label="' + _e((p.vorname||'') + ' ' + (p.nachname||'')) + ' löschen" title="Löschen">' + I('trash') + '</button>'
       + '</div></td>'
 
@@ -12832,6 +12830,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="pt-pro.js?v=14"></script>
 <script src="/pp-plan.js?v=3"></script>
 <script src="/pp-befund.js?v=2"></script>
+<script src="/pp-akte.js?v=1"></script>
 <script src="pt-chat.js?v=15"></script>
 <script src="pt-stats.js?v=3"></script>
 <script src="pt-cal.js?v=7"></script>
