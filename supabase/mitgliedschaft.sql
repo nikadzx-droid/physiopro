@@ -60,6 +60,7 @@ begin
   return jsonb_build_object('plan', 'start', 'source', 'free', 'limit', coalesce(s.start_patient_limit, 15));
 end $$;
 revoke all on function public.plan_for(uuid) from public, anon, authenticated;
+grant execute on function public.plan_for(uuid) to service_role;   -- für die Edge Function
 
 create or replace function public.my_plan() returns jsonb
 language sql stable security definer set search_path = public as $$
