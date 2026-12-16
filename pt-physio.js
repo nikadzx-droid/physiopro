@@ -226,7 +226,7 @@
     cnt();
   };
   // Körperregion wählen statt suchen (LWS, Knie, Schulter …)
-  var CATS = [['LWS / Rücken', 'LWS'], ['HWS / Nacken', 'HWS'], ['BWS / Brustwirbelsäule', 'BWS'], ['Schulter', 'Schulter'], ['Hand & Ellenbogen', 'Hand / Ellenbogen'], ['Hüfte', 'Hüfte'], ['Knie', 'Knie'], ['Sprunggelenk', 'Fuß / OSG'], ['Beckenboden', 'Beckenboden'], ['Allgemein / Kraft', 'Kraft'], ['Kraft & Ausdauer', 'Ausdauer'], ['Gleichgewicht & Sturzprävention', 'Balance'], ['Neurologie & Koordination', 'Neuro'], ['Atemtherapie', 'Atmung'], ['Fasziendehnung', 'Faszien'], ['Yoga & Entspannung', 'Entspannung']];
+  var CATS = [['LWS / Rücken', 'LWS'], ['HWS / Nacken', 'HWS'], ['BWS / Brustwirbelsäule', 'BWS'], ['Schulter', 'Schulter'], ['Hand & Ellenbogen', 'Hand / Ellenbogen'], ['Hüfte', 'Hüfte'], ['Knie', 'Knie'], ['Sprunggelenk', 'Fuß / OSG'], ['Beckenboden', 'Beckenboden'], ['Allgemein / Kraft', 'Kraft'], ['Kraft & Ausdauer', 'Ausdauer'], ['Gleichgewicht & Sturzprävention', 'Balance'], ['Neurologie & Koordination', 'Neuro'], ['Atemtherapie', 'Atmung'], ['Fasziendehnung', 'Faszien'], ['Yoga & Entspannung', 'Entspannung'], ['Brust', 'Brust']];
   var pickCat = '', catList = [], catHave = {}, catTotal = 0;
   function catLabel(v) { var c = catList.filter(function (x) { return x[0] === v; })[0]; return c ? c[1] : 'Alle Körperregionen'; }
   function catChips(lib) {
