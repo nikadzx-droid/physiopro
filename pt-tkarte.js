@@ -188,7 +188,7 @@
     '#quick-modal.in-tk #qm-serie-section{margin-bottom:16px!important}' +
     '.tk-notes label{display:block}.tk-notes textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:80px}' +
     '#qm-save-btn.tk-pulse{animation:tkp .9s}@keyframes tkp{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}40%{box-shadow:0 0 0 6px rgba(37,99,235,.3)}}' +
-    '#tk-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#22303A;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:.9rem;opacity:0;pointer-events:none;transition:.2s;z-index:1200;max-width:90vw;text-align:center}#tk-toast.show{opacity:1;transform:translate(-50%,0)}' +
+    '#tk-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1B2230;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:.9rem;opacity:0;pointer-events:none;transition:.2s;z-index:1200;max-width:90vw;text-align:center}#tk-toast.show{opacity:1;transform:translate(-50%,0)}' +
     '.tk-main{display:contents}' +
     /* mittlere Breite: Status/Aktionen unter das Formular */
     '@media(max-width:1100px){.tk-body,#tk-ov.tk-new .tk-body{grid-template-columns:260px minmax(0,1fr)}.tk-main{display:block;overflow-y:auto;overscroll-behavior:contain;min-height:0}.tk-mid,.tk-right{overflow:visible}.tk-right{border-left:none;border-top:1px solid var(--border);padding:16px 22px 24px}.tk-act,.tk-st{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}' +

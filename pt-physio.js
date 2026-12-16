@@ -83,7 +83,7 @@
     if (l.active === false) c.from('pt_reviews').select('stars, tags, comment, created_at').eq('link_id', l.id).maybeSingle().then(function (r) {
       var el = document.getElementById('pta-rev'); if (!el || !r.data) return; var q = r.data;
       var TG = { tg1: 'Pünktlich', tg2: 'Freundlich', tg3: 'Gut erklärt', tg4: 'Übungen haben geholfen', tg5: 'Würde ich empfehlen' };
-      el.innerHTML = '<div style="margin:4px 0 8px"><b>Bewertung:</b> <span style="color:#F5A524;font-size:1.1rem">' + '★★★★★'.slice(0, q.stars) + '</span><span style="color:#D3CCC0;font-size:1.1rem">' + '★★★★★'.slice(q.stars) + '</span>' +
+      el.innerHTML = '<div style="margin:4px 0 8px"><b>Bewertung:</b> <span style="color:#F5A524;font-size:1.1rem">' + '★★★★★'.slice(0, q.stars) + '</span><span style="color:#C9CFD8;font-size:1.1rem">' + '★★★★★'.slice(q.stars) + '</span>' +
         ((q.tags || []).length ? ' · ' + q.tags.map(function (g) { return esc(TG[g] || g); }).join(', ') : '') + (q.comment ? '<br>„' + esc(q.comment) + '“' : '') + '</div>';
     });
     c.from('pt_consents').select('id, kind, title, signed_name, accepted_at').eq('link_id', l.id).order('accepted_at', { ascending: false }).then(function (r) {
@@ -265,7 +265,7 @@
   (function () {
     var st = document.createElement('style');
     st.textContent = '.pta-catw{position:relative;flex:0 0 auto;z-index:5}' +
-      '.pta-catb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--border);background:var(--white,#fff);color:var(--text,#22303A);border-radius:14px;padding:12px 16px;min-height:50px;font:inherit;font-size:1rem;cursor:pointer}' +
+      '.pta-catb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--border);background:var(--white,#fff);color:var(--text,#1B2230);border-radius:14px;padding:12px 16px;min-height:50px;font:inherit;font-size:1rem;cursor:pointer}' +
       '.pta-catb b{font-weight:900;color:var(--primary)}.pta-catb[aria-expanded=true] svg{transform:rotate(180deg)}' +
       '.pta-catm{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--white,#fff);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 36px rgba(11,37,69,.22);max-height:52vh;overflow-y:auto;padding:6px}.pta-catm.show{display:block}' +
       '.pta-catm button{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:none;color:inherit;font:inherit;font-size:1rem;font-weight:700;padding:13px 12px;border-radius:10px;cursor:pointer;min-height:48px;text-align:left}' +
