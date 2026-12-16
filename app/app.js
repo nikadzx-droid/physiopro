@@ -952,7 +952,7 @@
   function waveLater() {
     if (waved || waveT) return;
     waveT = setTimeout(function () {
-      waved = true; var c = document.querySelector('.mcard .cloud.c-hallo'); if (!c) return;
+      waved = true; var c = document.querySelector('.h-tip .cloud.c-hallo'); if (!c) return;
       var n = items.filter(function (x) { return doneToday(x.id); }).length; if (!items.length || n === items.length) return;
       var pose = n === 0 ? 'tipp' : 'dehnen'; c.src = IMG + 'n_' + pose + '.webp'; c.className = 'cloud c-' + pose;
     }, 7000);
@@ -1163,6 +1163,302 @@
     if (view === 'chat' && window.PP_MEDIA) PP_MEDIA.hydrate(sb, app);
   }
 
+
+  // ══ Design Dezember 2026 – diese Ansichten ersetzen die älteren gleichen Namens ══
+  var SV = {
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', chev: '<path d="M9 6l6 6-6 6"/>', back: '<path d="M15 18l-6-6 6-6"/>',
+    home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+    cal: '<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>', menu: '<path d="M4 7h16M4 12h10M4 17h16"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+    check: '<path d="M5 12l5 5L20 7"/>', pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>',
+    nav: '<path d="M3 11l19-9-9 19-2-8z"/>',
+    dumb: '<rect x="2" y="9" width="3" height="6" rx="1"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><path d="M8 12h8"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    down: '<path d="M6 9l6 6 6-6"/>'
+  };
+  function I(k, s, w) { return '<svg aria-hidden="true" width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + SV[k] + '</svg>'; }
+  var STAR = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#F5A524"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+  var HEART = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>';
+  var LOGO = '<svg role="img" aria-label="PhysioPro" viewBox="0 0 512 512"><path d="M86 281h82l58-148 62 233 52-110h86" fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var roomN = 0;
+  function roomSvg() {
+    var k = 'r' + (++roomN);
+    return '<svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 240 130" preserveAspectRatio="xMidYMid slice"><defs>' +
+      '<linearGradient id="' + k + 'w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F7FD"/><stop offset="1" stop-color="#DCE5F3"/></linearGradient>' +
+      '<linearGradient id="' + k + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9DCC8"/><stop offset="1" stop-color="#D7C4A8"/></linearGradient>' +
+      '<linearGradient id="' + k + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2BB3A0"/><stop offset="1" stop-color="#14897A"/></linearGradient>' +
+      '<linearGradient id="' + k + 'l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CFE0F7"/></linearGradient></defs>' +
+      '<rect width="240" height="130" fill="url(#' + k + 'w)"/><rect x="150" y="14" width="64" height="62" rx="4" fill="url(#' + k + 'l)" stroke="#FFFFFF" stroke-width="5"/><path d="M182 14v62M150 45h64" stroke="#FFFFFF" stroke-width="3"/>' +
+      '<rect x="20" y="22" width="40" height="28" rx="3" fill="#FFFFFF" opacity="0.9"/><path d="M26 30h28M26 36h20M26 42h24" stroke="#B9C7DE" stroke-width="2" stroke-linecap="round"/>' +
+      '<rect y="92" width="240" height="38" fill="url(#' + k + 'f)"/><rect x="24" y="74" width="130" height="14" rx="7" fill="url(#' + k + 'b)"/><rect x="18" y="66" width="36" height="12" rx="6" fill="#33C2AE"/>' +
+      '<rect x="30" y="86" width="6" height="22" rx="2" fill="#8A97AB"/><rect x="140" y="86" width="6" height="22" rx="2" fill="#8A97AB"/><rect x="24" y="86" width="130" height="4" fill="#0E6E62" opacity="0.35"/>' +
+      '<ellipse cx="88" cy="112" rx="70" ry="5" fill="#000" opacity="0.08"/><rect x="196" y="84" width="18" height="24" rx="3" fill="#F2F2F2"/>' +
+      '<path d="M205 84c-10-10-4-22 0-26 4 4 10 16 0 26z" fill="#4CAF7D"/><path d="M205 84c-14-4-16-14-14-18 4 0 14 6 14 18z" fill="#3E9A6C"/></svg>';
+  }
+  function laptopArt() { return '<div class="d-lap"><i class="s"></i><i class="f"></i><i class="b"></i></div>'; }
+  function first2(nm) { return String(nm || '').split(' ')[0]; }
+  function initials(nm) { return String(nm || '?').split(' ').filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join(''); }
+  function langPill(id) {
+    return '<label class="g-pill">' + I('globe', 16) + '<span>' + esc(L[lang].name) + '</span>' + I('down', 14, 2.6) + '<select id="' + id + '" data-a="lang" aria-label="' + esc(t('language')) + '">' +
+      LANGS.map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + esc(L[k].name) + '</option>'; }).join('') + '</select></label>';
+  }
+  function gField(ic, inner, extra) { return '<label class="g-in">' + I(ic, 20) + inner + (extra || '') + '</label>'; }
+
+  // ── Anmelden / Registrieren ──
+  function authView() {
+    var reset = authMode === 'reset', su = authMode === 'signup';
+    var keep = true; try { keep = localStorage.getItem('lp_nokeep') !== '1'; } catch (e) {}
+    var h = '<div class="g-wrap"><i class="g-o o1"></i><i class="g-o o2"></i><i class="g-o o3"></i><i class="g-o o4"></i><i class="g-o o5"></i>' +
+      '<div class="g-top">' + langPill('lsel') + '<button class="g-sq" data-a="rolereset" aria-label="' + esc(t('roleBack')) + '">' + I('back', 20, 2.4) + '</button></div>' +
+      '<div class="g-head"><div class="g-tile"><div class="g-logo">' + LOGO + '</div></div><div class="g-word"><span>Physio</span><span>Pro</span></div>' +
+      '<h1>' + esc(reset ? t('newPw') : su ? t('signup') : t('welcomeBack')) + '</h1><p>' + esc(reset ? '' : su ? t('createSub') : t('loginSub')) + '</p></div><div class="g-form">';
+    var eye = '<button type="button" class="g-eye" data-a="peye" aria-label="' + esc(t('password')) + '">' + I('eyeoff', 20) + '</button>';
+    if (reset) {
+      h += gField('lock', '<input id="pw" type="password" autocomplete="new-password" minlength="8" placeholder="' + esc(t('newPw')) + '">', eye) +
+        '<div class="msg' + (authOk ? ' ok' : '') + '">' + esc(authMsg) + '</div><button class="g-btn" data-a="savepw">' + esc(t('savePw')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>';
+    } else {
+      if (su) h += gField('user', '<input id="nm" autocomplete="name" placeholder="' + esc(t('yourName')) + '">');
+      h += gField(su ? 'mail' : 'user', '<input id="em" type="email" autocomplete="username" inputmode="email" placeholder="' + esc(t('emailPh')) + '">') +
+        gField('lock', '<input id="pw" type="password" autocomplete="' + (su ? 'new-password' : 'current-password') + '" placeholder="' + esc(t('password')) + '">', eye);
+      if (su) h += gField('phone', '<input id="ph" type="tel" autocomplete="tel" inputmode="tel" required placeholder="' + esc(t('phoneReq')) + ' (+49 …)">') + '<div class="g-kasse">' + kasseChips() + '</div>';
+      else h += '<div class="g-row"><label class="g-keep"><input type="checkbox" id="keep"' + (keep ? ' checked' : '') + '>' + esc(t('keepIn')) + '</label><button type="button" class="g-link" data-a="forgot">' + esc(t('forgot')) + '</button></div>';
+      h += '<div class="msg' + (authOk ? ' ok' : '') + '">' + esc(authMsg) + '</div>' + (resendEmail ? resendBtn() : '') +
+        '<button class="g-btn" data-a="' + (su ? 'signup' : 'login') + '">' + esc(su ? t('signup') : t('login')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>' + (su ? spamBox() : '') +
+        '<div class="g-div"><i></i>' + esc(su ? t('haveAcc') : t('newHere')) + '<i></i></div>' +
+        '<button class="g-ghost" data-a="' + (su ? 'tologin' : 'tosignup') + '">' + esc(su ? t('login') : t('signup')) + '</button>';
+    }
+    return h + '</div><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
+  }
+
+  // ── Physio finden ──
+  function openInfo(x) {
+    var r = (x.hours || {})[String(new Date().getDay())]; if (!r || !r.length) return null;
+    var d = new Date(), now = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    for (var i = 0; i < r.length; i++) { if (now < r[i][1]) return now >= r[i][0] ? { open: true, txt: t('openUntil').replace('{h}', r[i][1]) } : { open: false, txt: t('openFrom').replace('{h}', r[i][0]) }; }
+    return null;
+  }
+  function physioCard(x) {
+    var q = ratings[x.id], onlineOnly = x.online && x.in_praxis === false && !x.home_visits, oi = openInfo(x);
+    var tags = (x.services || []).slice(0, 2).map(function (s) { return '<span>' + esc(String(s.name).length > 16 ? String(s.name).slice(0, 15) + '…' : s.name) + '</span>'; }).join('') +
+      (x.home_visits ? '<span class="g">' + esc(t('homeVisit')) + '</span>' : '') + (x.online && !onlineOnly ? '<span>Online</span>' : '') + (x.gkv ? '<span class="g">' + esc(t('gkvOk')) + '</span>' : '');
+    return '<button class="d-card" data-a="tprof" data-id="' + esc(x.id) + '"><div class="d-img">' + (onlineOnly ? laptopArt() : roomSvg()) +
+      (onlineOnly ? '<span class="d-badge b">' + esc(t('onlineT')) + '</span>' : oi ? '<span class="d-badge' + (oi.open ? '' : ' c') + '"><i></i>' + esc(oi.txt) + '</span>' : '') +
+      (x.photo_url ? '<img class="d-ph" src="' + esc(x.photo_url) + '" alt="">' : '') + '</div>' +
+      '<div class="d-body"><div class="d-r1"><b>' + esc(x.name) + '</b>' + (q && q.n ? '<span>' + STAR + String(q.avg).replace('.', ',') + '</span>' : '') + '</div>' +
+      '<small>' + I('pin', 13, 2.2) + esc(x.city || '') + (x.dist != null ? ' · ' + (x.dist < 10 ? x.dist.toFixed(1).replace('.', ',') : Math.round(x.dist)) + ' km' : '') + '</small>' +
+      (tags ? '<div class="d-tags">' + tags + '</div>' : '') + '</div></button>';
+  }
+  function findView() {
+    var fn = first2(pname()), bp = ''; try { bp = localStorage.getItem('lp_bp') || ''; } catch (e) {}
+    var all = disc.list || [], hv = all.filter(function (x) { return x.home_visits; }).length;
+    var h = '<div class="d-wrap"><div class="d-head">' + meAv(50, false) + '<div class="d-hi"><small>' + esc(t('dHello')) + (fn ? ', ' + esc(fn) : '') + '</small><b>' + esc(t('dHow')) + '</b></div>' +
+      (link ? '<button class="d-ib" data-a="nav" data-v="home" aria-label="' + esc(t('back')) + '">' + I('back', 21, 2.2) + '</button>' : '<button class="d-ib" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + I('menu', 21, 2.2) + '</button>') + '</div>' +
+      '<div class="d-search">' + I('search', 20) + '<input id="dq" placeholder="' + esc(t('searchPh')) + '" value="' + esc(disc.q) + '" enterkeyhint="search" aria-label="' + esc(t('searchPh')) + '"><button data-a="dsearch" aria-label="' + esc(t('searchPh')) + '">' + I('filter', 18, 2.2) + '</button></div>' +
+      '<div class="d-blue"><i class="o1"></i><i class="o2"></i><div class="d-bin">' + cloud('hallo', 78) + '<div><b>' + esc(t('findCardT')) + '</b><small>' + esc(disc.list ? t('findCount').replace('{n}', all.length).replace('{h}', hv) : t('searching')) + '</small></div></div>' +
+      '<div class="d-chips"><button data-a="dnear">' + I('pin', 15, 2.2) + esc(t('nearMe')) + '</button><span>' + I('check', 15, 2.6) + esc(t('verified')) + '</span></div></div>' +
+      '<div class="d-sec"><h2>' + esc(t('wherePain')) + '</h2></div><div class="d-bp">' + [['ruecken', 'bpR'], ['nacken', 'bpN'], ['knie', 'bpK'], ['sport', 'bpS']].map(function (b) {
+        return '<button data-a="dbp" data-k="' + b[0] + '" class="' + (bp === b[0] ? 'on' : '') + '" aria-pressed="' + (bp === b[0]) + '"><img src="' + IMG + 'bp_' + b[0] + '.webp" alt="">' + esc(t(b[1])) + '</button>';
+      }).join('') + '</div>';
+    h += '<div class="d-sec"><h2>' + esc(t('nearT')) + '</h2>' + (disc.list && disc.list.length ? '<button class="d-lk" data-a="dmap">' + esc(disc.map ? t('listT') : t('mapT')) + '</button>' : '') + '</div>';
+    if (disc.msg) h += '<p class="msg">' + esc(disc.msg) + '</p>';
+    if (disc.busy || !disc.list) return h + '<p class="mu" style="font-weight:700">' + esc(t('searching')) + '</p></div>';
+    var gk = kasse() === 'gkv', shown = gk ? disc.list.filter(function (x) { return x.gkv; }) : disc.list, others = gk ? disc.list.filter(function (x) { return !x.gkv; }) : [];
+    if (!shown.length && !others.length) return h + '<div class="card empty">' + esc(t('noResults')) + '</div></div>';
+    if (disc.map) h += '<div class="d-map">' + cityMap(disc.list) + '</div>';
+    if (gk && shown.length) h += '<p class="d-sub">' + esc(t('gkvSec')) + '</p>';
+    if (shown.length) h += '<div class="d-row">' + shown.map(physioCard).join('') + '</div>';
+    if (others.length) h += '<p class="d-sub">' + esc(t('privSec')) + '</p><div class="d-row">' + others.map(physioCard).join('') + '</div>';
+    return h + '</div>';
+  }
+
+  // ── Physio-Profil ──
+  var wantWhere = 'praxis';
+  function isFav(id) { try { return (JSON.parse(localStorage.getItem('lp_fav') || '[]')).indexOf(id) >= 0; } catch (e) { return false; } }
+  function mapCard(x, lbl) {
+    return '<div class="p-map"><i class="gr"></i><i class="pk"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="dt"></i><div class="p-mb"><div><b>' + esc(lbl || x.name) + '</b><small>' + esc([(x.zip || '') + ' ' + (x.city || '')].join('').trim()) + (x.dist != null ? ' · ' + x.dist.toFixed(1).replace('.', ',') + ' km' : '') + ' · Google Maps</small></div>' +
+      '<a href="' + esc(routeUrl(x)) + '" target="_blank" rel="noopener">' + I('nav', 14, 2.4) + esc(t('routeS')) + '</a></div></div>';
+  }
+  function tprofView() {
+    var x = tinfo[tprof]; if (!x) { view = 'find'; return findView(); }
+    var dx = (disc.list || []).filter(function (d) { return d.id === x.id; })[0]; if (dx && dx.dist != null) x = Object.assign({}, x, { dist: dx.dist });
+    var q = ratings[x.id] || {}, sv0 = (x.services || [])[0], fav = isFav(x.id);
+    var opts = []; if (x.in_praxis !== false) opts.push(['praxis', t('inPraxis')]); if (x.home_visits) opts.push(['haus', t('homeVisit')]); if (x.online) opts.push(['online', 'Online']);
+    if (!opts.some(function (o) { return o[0] === wantWhere; }) && opts[0]) wantWhere = opts[0][0];
+    var h = '<div class="p-hero">' + (x.in_praxis === false && x.online ? laptopArt() : roomSvg()) + '<button class="p-ib l" data-a="back2find" aria-label="' + esc(t('back')) + '">' + I('back', 20, 2.2) + '</button>' +
+      '<button class="p-ib r' + (fav ? ' on' : '') + '" data-a="pfav" data-id="' + esc(x.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(t('favT')) + '">' + HEART + '</button></div>' +
+      '<div class="p-card"><div class="p-row"><span class="p-av">' + (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="">' : esc(initials(x.name))) + '<i>' + I('check', 11, 3.5) + '</i></span>' +
+      '<div class="p-nm"><b>' + esc(x.name) + '</b><small>' + esc(x.title || '') + '</small></div><button class="p-chat" data-a="tmsg" data-id="' + esc(x.id) + '" aria-label="' + esc(t('writeMsg')) + '">' + I('chat', 20) + '</button></div>' +
+      '<div class="p-st"><div><b>' + (q.n ? String(q.avg).replace('.', ',') : '–') + '</b><small>' + esc(t('ratingT')) + '</small></div><div><b>' + (q.n || 0) + '</b><small>' + esc(t('votesT')) + '</small></div><div><b>' + (x.services || []).length + '</b><small>' + esc(t('servT')) + '</small></div><div><b>' + Math.max(1, (x.languages || []).length) + '</b><small>' + esc(t('langsT')) + '</small></div></div></div>' +
+      '<div class="p-wrap' + (link ? ' wn' : '') + '">';
+    if (opts.length > 1) h += '<div><div class="p-lbl">' + esc(t('whereT')) + '</div><div class="p-where">' + opts.map(function (o) { return '<button data-a="pwhere" data-k="' + o[0] + '" class="' + (wantWhere === o[0] ? 'on' : '') + '">' + esc(o[1]) + '</button>'; }).join('') + '</div></div>';
+    if (disc.msg) h += '<div class="msg">' + esc(disc.msg) + '</div>';
+    if (x.bio) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('about')) + '</h2><p class="desc">' + esc(x.bio) + '</p></div>';
+    if ((x.services || []).length) h += '<div class="card"><h2 style="margin-bottom:4px">' + esc(t('servicesT')) + '</h2>' + x.services.map(function (s) {
+      return '<div class="p-sv"><span><b>' + esc(s.name) + '</b><small>' + esc(s.min) + ' min' + (s.online ? ' · Video' : '') + '</small></span>' + (s.price ? '<em>' + esc(s.price) + ' €</em>' : '') + '</div>';
+    }).join('') + '</div>';
+    var hl = hoursList(x); if (hl) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('hoursT')) + '</h2>' + hl + '</div>';
+    if (x.in_praxis !== false && (x.lat || x.city)) h += mapCard(x);
+    if (reviews[x.id] === undefined) { reviews[x.id] = null; sb.from('public_reviews').select('*').eq('physio_id', x.id).order('created_at', { ascending: false }).limit(10).then(function (r) { reviews[x.id] = r.data || []; if (view === 'tprof') render(); }); }
+    var rv = reviews[x.id] || [];
+    if (rv.length) h += '<div class="card"><h2 style="margin-bottom:8px">' + esc(t('reviewsT')) + '</h2>' + rv.map(function (r) {
+      return '<div class="rev"><div style="display:flex;justify-content:space-between;align-items:center"><b>' + esc(r.first_name || '') + '</b><span>' + stars(r.stars, 14) + '</span></div>' +
+        ((r.tags || []).length ? '<div class="revtags">' + r.tags.map(function (g) { return '<span>' + esc(t(g) || g) + '</span>'; }).join('') + '</div>' : '') + (r.comment ? '<p class="desc" style="margin:4px 0 0">' + esc(r.comment) + '</p>' : '') + '</div>';
+    }).join('') + '</div>';
+    var mp = minPrice(x);
+    h += '</div><div class="p-bar' + (link ? ' wn' : '') + '"><div><small>' + esc(mp ? t('fromPrice').replace('{p}', mp) : (x.city || '')) + '</small><b>' + esc(sv0 ? sv0.name + ' · ' + sv0.min + ' Min.' : x.name) + '</b></div><button data-a="tbook" data-id="' + esc(x.id) + '">' + esc(t('bookNow')) + '</button></div>';
+    return h;
+  }
+
+  // ── Termin buchen ──
+  function bookView() {
+    var ti = (link && tinfo[link.physio_id]) || {};
+    var h = '<div class="b-wrap"><div class="b-top"><button class="d-ib" data-a="nav" data-v="appts" aria-label="' + esc(t('back')) + '">' + I('back', 20, 2.2) + '</button><div><small>' + esc(ti.name || '') + '</small><h1>' + esc(t('book')) + '</h1></div></div>';
+    if (!bk.arten) return h + '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p></div>';
+    h += '<div class="p-lbl">' + esc(t('chooseService')) + '</div><div class="b-arts">' + Object.keys(bk.arten).map(function (k, i) {
+      return '<button data-a="bart" data-n="' + i + '" class="' + (bk.art === k ? 'on' : '') + '"><b>' + esc(k) + '</b><small>' + bk.arten[k] + ' min</small></button>';
+    }).join('') + '</div>';
+    var bar = '';
+    if (bk.art) {
+      if (!bk.slots) h += '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p>';
+      else {
+        var days = Object.keys(bk.slots).sort();
+        if (!days.length) h += '<div class="card empty">' + esc(t('noSlots')) + '</div>';
+        else {
+          var d0 = new Date((bk.day || days[0]) + 'T12:00:00');
+          h += '<div class="b-h"><h2>' + esc(d0.toLocaleDateString(lang, { month: 'long', year: 'numeric' })) + '</h2></div><div class="b-days">' + days.map(function (d) {
+            var dd = new Date(d + 'T12:00:00');
+            return '<button data-a="bday" data-d="' + esc(d) + '" class="' + (bk.day === d ? 'on' : '') + '"><span>' + esc(dd.toLocaleDateString(lang, { weekday: 'short' }).replace('.', '')) + '</span><b>' + dd.getDate() + '</b></button>';
+          }).join('') + '</div>';
+          if (bk.day && bk.slots[bk.day]) {
+            h += '<div class="b-h"><h2>' + esc(t('chooseTime')) + '</h2><span class="b-free">' + esc(t('freeT').replace('{n}', bk.slots[bk.day].length)) + '</span></div><div class="b-times">' + bk.slots[bk.day].map(function (z) {
+              return '<button data-a="btime" data-z="' + esc(z) + '" class="' + (bk.time === z ? 'on' : '') + '">' + esc(z) + '</button>';
+            }).join('') + '</div>';
+          }
+          if (bk.time) {
+            var video = /Video/.test(bk.art);
+            if (!video && ti.home_visits !== false) h += '<label class="b-chk"><input type="checkbox" id="bhaus"' + (bk.haus ? ' checked' : '') + ' data-a="bhaus">' + esc(t('homeVisit')) + '</label>' +
+              (bk.haus ? '<label class="field">' + esc(t('address')) + '<input id="badr" value="' + esc(bk.adr || '') + '" placeholder="Musterstr. 1, 47798 Krefeld"></label>' : '');
+            h += '<label class="field">' + esc(t('note')) + '<input id="bnote" maxlength="300" value="' + esc(bk.note || '') + '"></label><div class="msg">' + esc(bk.err || '') + '</div>';
+            if (!video && !bk.haus && ti.in_praxis !== false && (ti.lat || ti.city)) h += mapCard(ti);
+            var dl = new Date(bk.day + 'T12:00:00');
+            bar = '<div class="p-bar wn"><div><small>' + esc(bk.time) + ' · ' + esc(dl.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })) + '</small><b>' + esc(bk.art) + ' · ' + esc(bk.arten[bk.art]) + ' Min.</b></div><button data-a="bconfirm"' + (bk.busy ? ' disabled' : '') + '>' + esc(t('confirmBook')) + '</button></div>';
+          }
+        }
+      }
+    }
+    return h + '</div>' + bar;
+  }
+
+  // ── Heute ──
+  function statTiles(xp, s, lv) {
+    return '<div class="h-stats"><div><img src="' + IMG + 'xp.webp" alt=""><b>' + xp + '</b><small>' + esc(t('xpT')) + '</small></div><div><img src="' + IMG + 'fire.webp" alt=""><b>' + s + ' ' + esc(s === 1 ? t('dayS') : t('daysS')) + '</b><small>' + esc(t('seriesT')) + '</small></div>' +
+      '<div><img src="' + IMG + 'lv' + lvTier(lv) + '.webp" alt=""><b>' + esc(t('levelT')) + ' ' + lv + '</b><small>' + esc(t('xpLeft').replace('{n}', 100 - xp % 100)) + '</small></div></div>';
+  }
+  function homeView() {
+    var n = items.filter(function (x) { return doneToday(x.id); }).length, s = streak(), xp = xpTotal(), lv = levelOf(xp);
+    var left = items.length - n, pct = items.length ? Math.round(n / items.length * 100) : 0, ti = tinfo[link.physio_id] || {}, hr = new Date().getHours();
+    var doy = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 864e5);
+    var nextIdx = -1; items.forEach(function (x, i) { if (nextIdx < 0 && !doneToday(x.id)) nextIdx = i; });
+    var h = '<div class="h-wrap"><div class="h-top"><button class="d-ib" data-a="sheet" aria-label="' + esc(t('settings')) + '" style="position:relative">' + I('menu', 20, 2.2) + (otherUnread ? '<span class="dot" style="top:-4px;right:-4px;left:auto">' + otherUnread + '</span>' : '') + '</button>' +
+      '<div class="h-tr"><span class="h-fire"><img src="' + IMG + 'fire.webp" alt="">' + s + ' ' + esc(s === 1 ? t('dayS') : t('daysS')) + '</span><button class="d-ib sm" data-a="refresh" aria-label="' + esc(t('refresh')) + '">' + I('refresh', 18, 2.2) + '</button></div></div>' +
+      '<div class="h-hi">' + meAv(60, true) + '<div><h1>' + esc(t('dHello')) + ', ' + esc(first()) + '</h1><p>' + esc(t('readyQ')) + '</p></div></div>';
+    var av = myAv();
+    h += '<div class="h-hero"><i class="o"></i>' + (n > 0 ? '<span class="h-super">' + esc(t('superT')) + '</span>' : '') +
+      (av ? '<img class="h-av" src="' + IMG + av + '.webp" alt="">' : '<button class="h-av h-avc" data-a="avatar" aria-label="' + esc(t('avPickT')) + '"><img src="' + IMG + 'n_front.webp" alt=""></button>') +
+      '<div class="h-hin"><small>' + esc(!items.length ? t('dHow') : left === 0 ? t('goalDone') : n > 0 ? t('contT') : t('todayPlan')) + '</small><b>' + esc(t('progOf').replace('{name}', first2(ti.name) || 'PhysioPro')) + '</b>' +
+      (items.length ? '<div class="h-bar"><i style="width:' + pct + '%"></i></div><small>' + esc(t('exOf').replace('{n}', n).replace('{m}', items.length).replace('{p}', pct)) + '</small>' : '<small>' + esc(t('emptyPlan')) + '</small>') +
+      (left > 0 ? '<button class="h-go" data-a="open" data-id="' + esc(items[nextIdx].id) + '">' + esc(n > 0 ? t('keepGo') : t('start')) + '<span>' + I('chev', 12, 3.4) + '</span></button>' : '') + '</div></div>';
+    h += statTiles(xp, s, lv);
+    h += pushCard();
+    if (!standalone()) h += '<button class="h-card h-inst" data-a="install">' + icon('phone', 22) + '<b>' + esc(t('instBtn')) + '</b></button>';
+    var pd = pendingDocs();
+    if (pd.length) h += '<button class="card sgcard" data-a="signdocs"><span class="sgic">' + icon('pen', 26) + '</span><span style="flex:1;text-align:left"><b>' + esc(t('docsT').replace('{n}', pd.length)) + '</b><small>' + esc(t('docsSub')) + '</small></span><span class="sgbtn">' + esc(t('docGo')) + '</span></button>';
+    if (!av) h += '<button class="card avcard" data-a="avatar"><span class="avst">' + ['w1', 'cm1', 'dw3', 'em4'].map(function (k) { return '<img src="' + IMG + k + '.webp" alt="">'; }).join('') + '</span><span style="flex:1;text-align:left"><b>' + esc(t('avPickT')) + '</b><small>' + esc(t('avPickS')) + '</small></span><span class="ar">›</span></button>';
+    if (items.length) {
+      h += '<div class="d-sec"><h2>' + esc(t('yourEx')) + '</h2><span class="d-cnt">' + n + '/' + items.length + '</span></div><div class="h-list">' + items.map(function (x, i) {
+        var on = doneToday(x.id), nx = i === nextIdx, tc = ['b', 'y', 'v', 'p'][i % 4];
+        return '<button class="h-ex' + (on ? ' done' : nx ? ' next' : '') + '" data-a="open" data-id="' + esc(x.id) + '"><span class="h-t ' + (on ? 'ok' : nx ? 'b' : tc) + '">' + (on ? I('check', 24, 2.6) : x.foto ? '<img src="' + esc(x.foto) + '" alt="">' : I('dumb', 24)) + '</span>' +
+          '<span class="h-tx"><b>' + esc(x.name) + '</b><small>' + esc((x.sets ? x.sets + ' · ' : '') + (on ? t('doneShort') : nx ? '+10 ' + t('xpT') : t('openShort'))) + '</small><i class="h-pb"><i style="width:' + (on ? 100 : 0) + '%"></i></i></span>' +
+          (on ? '' : '<span class="h-ch">' + I('chev', 20, 2.4) + '</span>') + '</button>';
+      }).join('') + '</div>';
+      h += '<div class="h-card"><span class="h-goal">' + I('target', 24) + '</span><div style="flex:1"><div class="h-gr"><b>' + esc(t('goalToday')) + '</b><span>' + n + ' / ' + items.length + '</span></div><div class="h-gbar"><i style="width:' + pct + '%"></i></div></div></div>';
+    }
+    if (items.length && left === 0 && !hasNextAppt()) h += '<button class="h-card" data-a="book"><span class="h-date">' + I('cal', 22) + '</span><div style="flex:1;text-align:left"><b>' + esc(t('reviewApptBtn')) + '</b><small>' + esc(t('reviewApptQ')) + '</small></div><span class="h-ch">' + I('chev', 20, 2.4) + '</span></button>';
+    var nx2 = (appts || []).filter(function (a) { return a.datum >= today(); })[0];
+    if (nx2) {
+      var nd = new Date(nx2.datum + 'T12:00:00');
+      h += '<button class="h-card" data-a="nav" data-v="appts"><span class="h-date"><b>' + nd.getDate() + '</b><small>' + esc(nd.toLocaleDateString(lang, { month: 'short' }).replace('.', '').toUpperCase()) + '</small></span><div style="flex:1;text-align:left"><b>' + esc(t('nextAppt')) + ' · ' + esc(String(nx2.zeit || '').slice(0, 5)) + '</b><small>' + esc(t('withT').replace('{art}', nx2.art || '').replace('{name}', ti.name || '')) + '</small></div></button>';
+    }
+    if (note) h += '<div class="note"><b>' + esc(t('noteFrom')) + ':</b> ' + esc(note) + '</div>';
+    var cm = cloudMood(n, left, s, hr);
+    h += '<div class="h-tip">' + cloud(cm[0], 112) + '<div class="h-bub"><b class="mood">' + esc(cm[1]) + '</b><div class="lbl">' + esc(t('tipLbl')) + '</div><div>' + esc(t('tip' + (1 + doy % 5))) + '</div></div></div>';
+    waveLater();
+    return h + '</div>';
+  }
+
+  // ── Fortschritt ──
+  function smooth(pts) {
+    var d = 'M' + pts[0][0] + ' ' + pts[0][1];
+    for (var i = 1; i < pts.length; i++) { var p = pts[i - 1], c = pts[i], mx = (p[0] + c[0]) / 2; d += ' C' + mx + ' ' + p[1] + ' ' + mx + ' ' + c[1] + ' ' + c[0] + ' ' + c[1]; }
+    return d;
+  }
+  function progressView() {
+    var s = streak(), xp = xpTotal(), lv = levelOf(xp), tier = lvTier(lv), best = bestStreak(), wd = t('days');
+    var now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    var per = [], ti = (now.getDay() + 6) % 7;
+    for (var i = 0; i < 7; i++) { var d = new Date(mon); d.setDate(mon.getDate() + i); var k = dkey(d); per.push(logs.filter(function (l) { return l.day === k; }).length * 10); }
+    var mx = Math.max(30, Math.max.apply(null, per)), pts = per.map(function (v, i) { return [Math.round(i * 330 / 6), Math.round(124 - v / mx * 100)]; });
+    var line = smooth(pts);
+    var h = '<div class="h-wrap"><div class="f-top"><h1>' + esc(t('progress')) + '</h1><span class="f-pill">' + esc(t('thisWeek')) + '</span></div>' +
+      '<div class="f-card"><div class="f-r"><div><small>' + esc(t('ptsT')) + '</small><b>' + xp + ' <span>' + esc(t('xpT')) + '</span></b></div>' + (per[ti] ? '<span class="f-chip">' + esc(t('xpToday').replace('{n}', per[ti])) + '</span>' : '') + '</div>' +
+      '<svg role="img" aria-label="' + esc(t('ptsT')) + '" width="100%" height="140" viewBox="0 0 330 140" preserveAspectRatio="none"><path d="' + line + ' L330 140 L0 140 Z" fill="#DCE7FF"/><path d="' + line + '" fill="none" stroke="#2F66F0" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<circle cx="' + pts[ti][0] + '" cy="' + pts[ti][1] + '" r="7" fill="#2F66F0" stroke="#FFFFFF" stroke-width="3"/></svg>' +
+      '<div class="f-days">' + wd.map(function (x, i) { return '<span' + (i === ti ? ' class="on"' : '') + '>' + esc(x) + '</span>'; }).join('') + '</div></div>';
+    h += statTiles(xp, s, lv);
+    var weeks = [];
+    for (var w = 6; w >= 0; w--) {
+      var from = addDays(-7 * w - 6), to = addDays(-7 * w);
+      var ps = logs.filter(function (l) { return l.pain != null && l.day >= from && l.day <= to; }).map(function (l) { return l.pain; });
+      weeks.push(ps.length ? Math.round(ps.reduce(function (a, b) { return a + b; }, 0) / ps.length * 10) / 10 : null);
+    }
+    var pv = weeks.filter(function (v) { return v != null; });
+    h += '<div class="f-card"><div class="f-r"><b class="f-t">' + esc(t('painTrend')) + '</b>' + (pv.length > 1 ? '<span class="f-g">' + esc(t('painFromTo').replace('{a}', String(pv[0]).replace('.', ',')).replace('{b}', String(pv[pv.length - 1]).replace('.', ','))) + '</span>' : '') + '</div>' +
+      (pv.length ? '<div class="f-bars">' + weeks.map(function (v, i) {
+        if (v == null) return '<i style="height:6%;background:#EEF1F6"></i>';
+        return '<i style="height:' + Math.max(8, v * 10) + '%;background:' + (i === weeks.length - 1 ? '#0F6B5C' : v >= 6 ? '#F2C6BC' : v >= 4 ? '#F5DCB4' : '#C9E6DB') + '" title="' + v + '"></i>';
+      }).join('') + '</div><small class="f-note">' + esc(t('painNote')) + '</small>' : '<small class="f-note">' + esc(t('noPain')) + '</small>') + '</div>';
+    h += '<div class="d-sec"><h2>' + esc(t('lvPath')) + '</h2><span class="f-s">' + esc(t('lvNext').replace('{n}', 100 - xp % 100).replace('{l}', lv + 1)) + '</span></div><div class="lvpath f-white">' + LV_T.map(function (x) {
+      return '<div class="' + (x === tier ? 'cur' : lv >= x ? 'got' : 'off') + '"><span><img src="' + IMG + 'lv' + x + '.webp" alt="" loading="lazy"></span>' + esc(t('levelT')) + ' ' + x + '</div>';
+    }).join('') + '</div>';
+    var B = [1, 3, 7, 14, 30], nxt = B.filter(function (d) { return d > s; })[0];
+    h += '<div class="d-sec"><h2>' + esc(t('streakB')) + '</h2>' + (nxt ? '<span class="f-s">' + esc(t('nextBadge').replace('{n}', nxt)) + '</span>' : '') + '</div><div class="sbadges f-white">' + B.map(function (d) {
+      return '<div class="' + (best >= d ? 'on' : '') + '"><span><img src="' + IMG + 'fire.webp" alt=""></span>' + d + ' ' + esc(d === 1 ? t('dayS') : t('daysS')) + '</div>';
+    }).join('') + '</div>';
+    h += nxt ? '<div class="f-sbar"><i style="width:' + Math.round(s / nxt * 100) + '%"></i></div><small class="f-note">' + esc(t('toBadge').replace('{n}', nxt - s).replace('{d}', nxt)) + '</small>' : '<small class="f-note">' + esc(t('allBadges')) + '</small>';
+    return h + '</div>';
+  }
+
+  // ── Navigation ──
+  function navHtml() {
+    var u = unread();
+    function b(v, ic, label) {
+      var on = view === v || (v === 'home' && view === 'ex') || (v === 'appts' && view === 'book');
+      return '<button type="button" data-a="nav" data-v="' + v + '" class="' + (on ? 'on' : '') + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + I(ic, on ? 20 : 22) + (on ? '<span>' + esc(label) + '</span>' : '') + (v === 'chat' && u ? '<span class="dot">' + u + '</span>' : '') + '</button>';
+    }
+    return '<nav class="nav2" aria-label="Navigation">' + b('home', 'home', t('navToday')) + b('appts', 'cal', t('navAppts')) + b('chat', 'chat', t('navChat')) + b('progress', 'chart', t('navProgress')) +
+      '<button type="button" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + I('user', 22) + '</button></nav>';
+  }
+
   // ── Ereignisse ──
   app.addEventListener('input', function (e) {
     if (e.target && e.target.id === 'cmsg') { var ta = e.target; ta.style.height = '48px'; var h = Math.min(ta.scrollHeight, 120); ta.style.height = h + 'px'; ta.style.overflowY = ta.scrollHeight > 120 ? 'auto' : 'hidden'; }
@@ -1190,6 +1486,11 @@
     else if (a === 'avfr') { avPick.f = parseInt(el.getAttribute('data-n'), 10); var bb = document.querySelector('.avbig'); if (bb) bb.style.boxShadow = '0 0 0 5px ' + AV_FR[avPick.f]; document.querySelectorAll('.avfr button').forEach(function (b) { b.classList.toggle('on', b === el); }); }
     else if (a === 'avsave') avSave();
     else if (a === 'cloudtap') { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); var bu = el.parentNode && el.parentNode.querySelector('.bubble'), cs = t('mTap'); if (bu && cs && cs.length) bu.textContent = cs[Math.floor(Math.random() * cs.length)]; }
+    else if (a === 'peye') { var pf = document.getElementById('pw'); if (pf) { var sh = pf.type === 'password'; pf.type = sh ? 'text' : 'password'; el.innerHTML = I(sh ? 'eye' : 'eyeoff', 20); } }
+    else if (a === 'dbp') { var bk2 = el.getAttribute('data-k'), cur = ''; try { cur = localStorage.getItem('lp_bp') || ''; } catch (x) {} var nv = cur === bk2 ? '' : bk2; try { localStorage.setItem('lp_bp', nv); } catch (x) {} if (user) sb.auth.updateUser({ data: { beschwerde: nv } }).then(function () {}); render(); var r0 = document.querySelector('.d-row'); if (r0 && nv) r0.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    else if (a === 'dmap') { disc.map = !disc.map; render(); }
+    else if (a === 'pfav') { var fl = []; try { fl = JSON.parse(localStorage.getItem('lp_fav') || '[]'); } catch (x) {} var ix = fl.indexOf(id); if (ix >= 0) fl.splice(ix, 1); else fl.push(id); try { localStorage.setItem('lp_fav', JSON.stringify(fl)); } catch (x) {} render(); }
+    else if (a === 'pwhere') { wantWhere = el.getAttribute('data-k'); render(); }
     else if (a === 'done') setDone(id, null, false);
     else if (a === 'undo') undo(id);
     else if (a === 'finish') setDone(id, pain, true);
@@ -1228,7 +1529,7 @@
     else if (a === 'refresh') hardRefresh();
     else if (a === 'logout') { sheet = false; sb.auth.signOut(); }
     else if (a === 'retry') claim();
-    else if (a === 'login' || a === 'signup' || a === 'forgot' || a === 'savepw' || a === 'resend') authAction(a);
+    else if (a === 'login' || a === 'signup' || a === 'forgot' || a === 'savepw' || a === 'resend') { if (a === 'login') { var kp = document.getElementById('keep'); try { localStorage.setItem('lp_nokeep', kp && !kp.checked ? '1' : '0'); sessionStorage.setItem('lp_alive', '1'); } catch (x) {} } authAction(a); }
     else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?register=1'; } else { setRole('patient'); authMode = 'signup'; authMsg = ''; render(); } }
     else if (a === 'rolereset') { setRole(null); authMode = 'login'; authMsg = ''; render(); }
     else if (a === 'skasse') { var nmv = (document.getElementById('nm') || {}).value, phv = (document.getElementById('ph') || {}).value, emv = (document.getElementById('em') || {}).value, pwv = (document.getElementById('pw') || {}).value; signKasse = el.getAttribute('data-k'); render(); [['nm', nmv], ['ph', phv], ['em', emv], ['pw', pwv]].forEach(function (p) { var f = document.getElementById(p[0]); if (f && p[1]) f.value = p[1]; }); }
@@ -1239,7 +1540,7 @@
     else if (a === 'gofind') { sheet = false; view = 'find'; render(); window.scrollTo(0, 0); }
     else if (a === 'tprof') { tprof = id; disc.msg = ''; view = 'tprof'; render(); window.scrollTo(0, 0); }
     else if (a === 'back2find') { view = 'find'; render(); }
-    else if (a === 'tmsg' || a === 'tbook') { connectTo(id).then(function () { if (a === 'tmsg') { view = 'chat'; render(); scrollChat(); } else openBooking(); }).catch(function () {}); }
+    else if (a === 'tmsg' || a === 'tbook') { connectTo(id).then(function () { if (a === 'tmsg') { view = 'chat'; render(); scrollChat(); } else { openBooking(); if (bk && wantWhere === 'haus') bk.haus = true; } }).catch(function () {}); }
     else if (a === 'csign') signConsent();
     else if (a === 'cclose') { consent = null; render(); }
     else if (a === 'swlink') { var l2 = links.filter(function (x) { return x.id === id; })[0]; if (l2) { sheet = false; useLink(l2).then(function () { view = 'home'; render(); }); } }
@@ -1335,7 +1636,7 @@
   function hardRefresh() {
     if (!user || hrBusy) return;
     hrBusy = true; toast(t('refreshing'));
-    var b = document.querySelector('[data-a="refresh"]'); if (b) b.classList.add('spin');
+    var b = document.querySelector('[data-a="refresh"]'); if (b) b.classList.add('rot');
     var done = function () { hrBusy = false; toast(t('refreshed')); };
     var p; try { p = claim(); } catch (e) { p = null; }
     if (p && p.then) p.then(done, function () { hrBusy = false; toast(t('errNet')); }); else done();
@@ -1363,6 +1664,7 @@
   // ── Start ──
   if (!window.supabase) { app.innerHTML = '<div class="spin">Offline</div>'; return; }
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lp-patient-auth', detectSessionInUrl: true } });
+  try { if (localStorage.getItem('lp_nokeep') === '1' && !sessionStorage.getItem('lp_alive')) sb.auth.signOut(); sessionStorage.setItem('lp_alive', '1'); } catch (e) {}
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(function () {});
   sb.auth.onAuthStateChange(function (ev, session) {
     if (ev === 'PASSWORD_RECOVERY') { user = null; authMode = 'reset'; booting = false; render(); return; }
