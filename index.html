@@ -3455,7 +3455,7 @@ select{padding-right:30px}
 
       <div class="card" style="margin-bottom:16px;">
 
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <div class="ub-bar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
 
 
           <select id="uebung-cat-filter" onchange="renderUebungen()" style="width:auto;">
@@ -3498,7 +3498,7 @@ select{padding-right:30px}
 
           <button class="btn btn-primary btn-sm" onclick="openUebungModal()">+ Übung</button>
 
-          <button class="btn btn-primary btn-sm" onclick="openUebungsplan()" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);">📋 Übungsplan erstellen</button>
+          <button class="btn btn-primary btn-sm" onclick="openUebungsplan()" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);">📋 Übungsplan<span class="ub-long"> erstellen</span></button>
 
         </div>
 
@@ -12839,4 +12839,5 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pp-hit.js?v=1"></script>
 <script src="pt-photos.js?v=1"></script>
 <script src="/pp-chips.js?v=3"></script>
+<style id="ub-bar-css">@media(max-width:760px){.ub-bar .cat-trig{flex:1 1 100%;justify-content:center}.ub-bar>.btn{flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding-left:8px;padding-right:8px}.ub-bar .ub-long{display:none}}</style>
 </body></html>
