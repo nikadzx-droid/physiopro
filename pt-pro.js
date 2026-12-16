@@ -5,7 +5,7 @@
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var me = null, prof = null, isAdmin = false, appPatients = [], profLoaded = false;
   var DAYS = [['1', 'Montag'], ['2', 'Dienstag'], ['3', 'Mittwoch'], ['4', 'Donnerstag'], ['5', 'Freitag'], ['6', 'Samstag'], ['0', 'Sonntag']];
-  var LANGS = [['de', 'Deutsch'], ['en', 'Englisch'], ['es', 'Spanisch'], ['tr', 'Türkisch'], ['ru', 'Russisch'], ['uk', 'Ukrainisch'], ['pl', 'Polnisch'], ['ar', 'Arabisch'], ['fr', 'Französisch'], ['it', 'Italienisch']];
+  var LANGS = [['de', 'Deutsch'], ['en', 'Englisch'], ['es', 'Spanisch'], ['tr', 'Türkisch'], ['ru', 'Russisch'], ['uk', 'Ukrainisch'], ['pl', 'Polnisch'], ['ka', 'Georgisch'], ['ar', 'Arabisch'], ['fr', 'Französisch'], ['it', 'Italienisch']];
   var SUGGEST = [['Krankengymnastik (KG)', 30], ['Krankengymnastik am Gerät (KGG)', 45], ['Manuelle Therapie (MT)', 30], ['Klassische Massage', 30], ['Manuelle Lymphdrainage', 45], ['Wärmetherapie', 20], ['Elektrotherapie', 20], ['Online-Therapie (Video)', 30]];
   var TITLES = ['Physiotherapeut/in', 'Physiotherapeut/in (B.Sc.)', 'Physiotherapeut/in mit sektoraler Heilpraktiker-Erlaubnis', 'Masseur/in und med. Bademeister/in'];
 

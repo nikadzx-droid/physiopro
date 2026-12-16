@@ -23,6 +23,12 @@
     return 'de';
   }
   var lang = pickLang();
+  var LNAT = { de: 'Deutsch', en: 'English', es: 'Español', tr: 'Türkçe', ru: 'Русский', uk: 'Українська', pl: 'Polski', ka: 'ქართული', ar: 'العربية', fr: 'Français', it: 'Italiano' };
+  function langName(c) {
+    c = String(c || '').toLowerCase();
+    try { var n = new Intl.DisplayNames([lang], { type: 'language' }).of(c); if (n && n.toLowerCase() !== c) return n.charAt(0).toLocaleUpperCase(lang) + n.slice(1); } catch (e) {}
+    return LNAT[c] || c.toUpperCase();
+  }
   function t(k) { return (L[lang] && L[lang][k] !== undefined) ? L[lang][k] : L.de[k]; }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function dkey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -471,13 +477,18 @@
     }).then(function (r) { if (r && r.error) throw r.error; try { localStorage.setItem('lp_push_ok', user.id); } catch (e) {} });
   }
   function enablePush() {
-    var out = document.getElementById('pmsg');
-    function say(k, ok) { if (out) { out.textContent = t(k); out.className = 'msg' + (ok ? ' ok' : ''); } else toast(t(k)); }
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) { say(isIos() && !standalone() ? 'notifIos' : 'notifFail'); return; }
-    Notification.requestPermission().then(function (perm) {
-      if (perm !== 'granted') { say('notifDenied'); render(); return; }
-      return subscribePush().then(function () { say('notifOn', true); render(); });
-    }).catch(function () { say('notifFail'); });
+    var btns = [].slice.call(document.querySelectorAll('[data-a="push"]'));
+    function busy(on) { btns.forEach(function (b) { b.disabled = on; b.style.opacity = on ? '.6' : ''; }); }
+    function say(k, ok) { render(); var out = document.getElementById('pmsg'); if (out) { out.textContent = t(k); out.className = 'msg' + (ok ? ' ok' : ''); } toast(t(k)); }
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { say(iosDev() && !standalone() ? 'notifIos' : 'notifFail'); return; }
+    if (Notification.permission === 'denied') { say('pushDenS'); return; }
+    busy(true);
+    var asked = new Promise(function (res) { var p = Notification.requestPermission(function (x) { res(x); }); if (p && p.then) p.then(res, function () { res(Notification.permission); }); });
+    function limit(p, ms) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]); }
+    asked.then(function (perm) {
+      if (perm !== 'granted') { busy(false); say(perm === 'denied' ? 'pushDenS' : 'notifDenied'); return; }
+      return limit(subscribePush(), 20000).then(function () { busy(false); say('notifOn', true); });
+    }).catch(function () { busy(false); say('notifFail'); });
   }
   // Bereits erlaubt → Abo still erneuern (z. B. nach neuem Login oder abgelaufenem Abo)
   function autoPush() { if (user && pushState() === 'on') subscribePush().catch(function () {}); }
@@ -945,9 +956,16 @@
   var AV_FR = ['#2F66F0', '#22A06B', '#F08A24', '#8B5CF6', '#E5B52E'];
   var LV_T = [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
   var missed = (function () { try { var p = Number(localStorage.getItem('lp_last') || 0); localStorage.setItem('lp_last', String(Date.now())); return p > 0 && Date.now() - p > 2 * 864e5; } catch (e) { return false; } })();
-  function myAv() { var m = (user && user.user_metadata) || {}, a = m.avatar; if (!a) try { a = localStorage.getItem('lp_av'); } catch (e) {} return AV_KEYS.indexOf(a) >= 0 ? a : ''; }
-  function avHead(a) { return isS(a) ? IMG + 'av/' + a + 'h.webp' : IMG + a + '.webp'; }
-  function myFrI() { var m = (user && user.user_metadata) || {}, f = m.aframe; if (f == null) try { f = localStorage.getItem('lp_avf'); } catch (e) {} f = parseInt(f, 10); return f >= 0 && f < AV_FR.length ? f : 0; }
+  function myAv() { var a = null; try { a = localStorage.getItem('lp_av'); } catch (e) {} if (AV_KEYS.indexOf(a) < 0) { var m = (user && user.user_metadata) || {}; a = m.avatar; } return AV_KEYS.indexOf(a) >= 0 ? a : ''; }
+  function avSync() {
+    // Auswahl auf dem Gerät hat Vorrang; falls das Speichern am Server nicht geklappt hat, wird es nachgeholt
+    if (!user || !sb) return; var a = null, f = null; try { a = localStorage.getItem('lp_av'); f = localStorage.getItem('lp_avf'); } catch (e) {}
+    if (AV_KEYS.indexOf(a) < 0) return; var m = user.user_metadata || {}; f = parseInt(f, 10) || 0;
+    if (m.avatar === a && Number(m.aframe || 0) === f) return;
+    sb.auth.updateUser({ data: { avatar: a, aframe: f } }).then(function (r) { if (r.data && r.data.user) user = r.data.user; }).catch(function () {});
+  }
+  function avHead(a) { return isS(a) ? IMG + 'av/' + a + 'h.webp' : IMG + a + '.webp?v=2'; }
+  function myFrI() { var f = null; try { f = localStorage.getItem('lp_avf'); } catch (e) {} if (f == null) { var m = (user && user.user_metadata) || {}; f = m.aframe; } f = parseInt(f, 10); return f >= 0 && f < AV_FR.length ? f : 0; }
   function meAv(size, edit) {
     var a = myAv();
     return '<button type="button" class="meav" data-a="avatar" aria-label="' + esc(t('avT')) + '" style="width:' + size + 'px;height:' + size + 'px;box-shadow:0 0 0 3px ' + AV_FR[myFrI()] + '">' +
@@ -980,15 +998,15 @@
     var cur = avPick.a, fr = avPick.f;
     return '<div class="ov" data-a="avclose"><div class="sheet avsh" data-stop="1">' +
       '<div style="display:flex;align-items:center;gap:12px"><h2 style="flex:1">' + esc(t('avT')) + '</h2><button class="icon-btn" data-a="avclose" aria-label="' + esc(t('back')) + '">✕</button></div>' +
-      '<div class="avbig" style="box-shadow:0 0 0 5px ' + AV_FR[fr] + '"><img src="' + IMG + cur + '.webp" alt=""></div>' +
-      '<div class="avgrid">' + AV_KEYS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-label="Avatar"><img src="' + IMG + k + '.webp" alt="" loading="lazy"></button>'; }).join('') + '</div>' +
+      '<div class="avbig" style="box-shadow:0 0 0 5px ' + AV_FR[fr] + '"><img src="' + IMG + cur + '.webp?v=2" alt=""></div>' +
+      '<div class="avgrid">' + AV_KEYS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-label="Avatar"><img src="' + IMG + k + '.webp?v=2" alt="" loading="lazy"></button>'; }).join('') + '</div>' +
       '<b style="font-size:.95rem">' + esc(t('avFrame')) + '</b><div class="avfr">' + AV_FR.map(function (c, i) { return '<button type="button" data-a="avfr" data-n="' + i + '" class="' + (i === fr ? 'on' : '') + '" style="background:' + c + '" aria-label="' + esc(t('avFrame')) + ' ' + (i + 1) + '"></button>'; }).join('') + '</div>' +
       '<button class="btn" data-a="avsave">' + esc(t('avSave')) + '</button></div></div>';
   }
   function avSave() {
     var a = avPick.a, f = avPick.f; avPick = null;
     try { localStorage.setItem('lp_av', a); localStorage.setItem('lp_avf', String(f)); } catch (e) {}
-    if (user) { user.user_metadata = Object.assign({}, user.user_metadata, { avatar: a, aframe: f }); sb.auth.updateUser({ data: { avatar: a, aframe: f } }).then(function (r) { if (r.data && r.data.user) user = r.data.user; }); }
+    if (user) { user.user_metadata = Object.assign({}, user.user_metadata, { avatar: a, aframe: f }); sb.auth.updateUser({ data: { avatar: a, aframe: f } }).then(function (r) { if (r.data && r.data.user) user = r.data.user; }).catch(function () {}); }
     avPick = null; render(); toast(t('avSaved'));
   }
   function routeUrl(x) { var d = x && x.lat && x.lng ? x.lat + ',' + x.lng : [x && x.name, x && x.zip, x && x.city].filter(Boolean).join(' '); return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(d); }
@@ -1034,7 +1052,7 @@
     if (!standalone()) h += '<button class="btn ghost" data-a="install" style="display:flex;align-items:center;justify-content:center;gap:8px">' + icon('phone', 20) + esc(t('instBtn')) + '</button>';
     var pd = pendingDocs();
     if (pd.length) h += '<button class="card sgcard" data-a="signdocs"><span class="sgic">' + icon('pen', 26) + '</span><span style="flex:1;text-align:left"><b>' + esc(t('docsT').replace('{n}', pd.length)) + '</b><small>' + esc(t('docsSub')) + '</small></span><span class="sgbtn">' + esc(t('docGo')) + '</span></button>';
-    if (!myAv()) h += '<button class="card avcard" data-a="avatar"><span class="avst">' + ['w1', 'cm1', 'dw3', 'em4'].map(function (k) { return '<img src="' + IMG + k + '.webp" alt="">'; }).join('') + '</span><span style="flex:1;text-align:left"><b>' + esc(t('avPickT')) + '</b><small>' + esc(t('avPickS')) + '</small></span><span class="ar">›</span></button>';
+    if (!myAv()) h += '<button class="card avcard" data-a="avatar"><span class="avst">' + ['w1', 'cm1', 'dw3', 'em4'].map(function (k) { return '<img src="' + IMG + k + '.webp?v=2" alt="">'; }).join('') + '</span><span style="flex:1;text-align:left"><b>' + esc(t('avPickT')) + '</b><small>' + esc(t('avPickS')) + '</small></span><span class="ar">›</span></button>';
     var cm = cloudMood(n, left, s, hr);
     h += '<div class="card mcard' + (left === 0 && items.length ? ' won' : '') + (cm[0] === 'muede' ? ' sad' : '') + '">' + cloud(cm[0], 96) + '<div class="bubble">' + esc(cm[1]) + '</div></div>';
     waveLater();
@@ -1164,6 +1182,7 @@
     if (booting) return;
     if (view === 'chat' && user && link && [].some.call(document.querySelectorAll('.ppm video'), function (v) { return !v.paused; })) return;
     if (!user) { app.innerHTML = (role() === 'patient' || authMode === 'reset') ? authView() : roleView(); return; }
+    try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
     if (!link || view === 'find' || view === 'tprof' || (view === 'book' && bk && bk.pre)) {
       if (!link && !/^(tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find';
       if (!disc.list && !disc.busy) { disc.busy = true; loadTherapists().then(function () { sortByGeo(); disc.busy = false; render(); }); }
@@ -1320,6 +1339,8 @@
       '<div class="p-wrap wn">';
     if (opts.length > 1) h += '<div><div class="p-lbl">' + esc(t('whereT')) + '</div><div class="p-where">' + opts.map(function (o) { return '<button data-a="pwhere" data-k="' + o[0] + '" class="' + (wantWhere === o[0] ? 'on' : '') + '">' + esc(o[1]) + '</button>'; }).join('') + '</div></div>';
     if (disc.msg) h += '<div class="msg">' + esc(disc.msg) + '</div>';
+    var lgs = (x.languages && x.languages.length) ? x.languages : ['de'];
+    h += '<div class="card"><h2 style="margin-bottom:8px">' + esc(t('langsT')) + '</h2><div class="p-lgs">' + lgs.map(function (c) { return '<span>' + esc(langName(c)) + '</span>'; }).join('') + '</div></div>';
     if (x.bio) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('about')) + '</h2><p class="desc">' + esc(x.bio) + '</p></div>';
     if ((x.services || []).length) h += '<div class="card"><h2 style="margin-bottom:4px">' + esc(t('servicesT')) + '</h2>' + x.services.map(function (s) {
       return '<div class="p-sv"><span><b>' + esc(s.name) + '</b><small>' + esc(s.min) + ' min' + (s.online ? ' · Video' : '') + '</small></span>' + (s.price ? '<em>' + esc(s.price) + ' €</em>' : '') + '</div>';
@@ -1401,7 +1422,7 @@
     if (!standalone()) h += '<button class="h-card h-inst" data-a="install">' + icon('phone', 22) + '<b>' + esc(t('instBtn')) + '</b></button>';
     var pd = pendingDocs();
     if (pd.length) h += '<button class="card sgcard" data-a="signdocs"><span class="sgic">' + icon('pen', 26) + '</span><span style="flex:1;text-align:left"><b>' + esc(t('docsT').replace('{n}', pd.length)) + '</b><small>' + esc(t('docsSub')) + '</small></span><span class="sgbtn">' + esc(t('docGo')) + '</span></button>';
-    if (!av) h += '<button class="card avcard" data-a="avatar"><span class="avst">' + ['w1', 'cm1', 'dw3', 'em4'].map(function (k) { return '<img src="' + IMG + k + '.webp" alt="">'; }).join('') + '</span><span style="flex:1;text-align:left"><b>' + esc(t('avPickT')) + '</b><small>' + esc(t('avPickS')) + '</small></span><span class="ar">›</span></button>';
+    if (!av) h += '<button class="card avcard" data-a="avatar"><span class="avst">' + ['w1', 'cm1', 'dw3', 'em4'].map(function (k) { return '<img src="' + IMG + k + '.webp?v=2" alt="">'; }).join('') + '</span><span style="flex:1;text-align:left"><b>' + esc(t('avPickT')) + '</b><small>' + esc(t('avPickS')) + '</small></span><span class="ar">›</span></button>';
     if (items.length) {
       h += '<div class="d-sec"><h2>' + esc(t('yourEx')) + '</h2><span class="d-cnt">' + n + '/' + items.length + '</span></div><div class="h-list">' + items.map(function (x, i) {
         var on = doneToday(x.id), nx = i === nextIdx, tc = ['b', 'y', 'v', 'p'][i % 4];
@@ -1486,8 +1507,8 @@
     if (!avPick) avPick = { a: myAv() || 'w1', f: myFrI() };
     var cur = avPick.a, fr = avPick.f, dirty = cur !== myAv() || fr !== myFrI();
     var h = '<div class="h-wrap av-wrap"><div class="f-top"><h1>' + esc(t('avT')) + '</h1></div>' +
-      '<div class="av-prev"><span class="av-circ" style="box-shadow:0 0 0 5px ' + AV_FR[fr] + '"><img src="' + IMG + cur + '.webp" alt="' + esc(t('avT')) + '"></span><b>' + esc(first2(pname()) || '') + '</b></div>' +
-      '<div class="d-sec"><h2>' + esc(t('avPickT')) + '</h2></div><div class="avgrid av-faces">' + AV_KEYS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-pressed="' + (k === cur) + '" aria-label="Avatar"><img src="' + IMG + k + '.webp" alt="" loading="lazy"></button>'; }).join('') + '</div>' +
+      '<div class="av-prev"><span class="av-circ" style="box-shadow:0 0 0 5px ' + AV_FR[fr] + '"><img src="' + IMG + cur + '.webp?v=2" alt="' + esc(t('avT')) + '"></span><b>' + esc(first2(pname()) || '') + '</b></div>' +
+      '<div class="d-sec"><h2>' + esc(t('avPickT')) + '</h2></div><div class="avgrid av-faces">' + AV_KEYS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-pressed="' + (k === cur) + '" aria-label="Avatar"><img src="' + IMG + k + '.webp?v=2" alt="" loading="lazy"></button>'; }).join('') + '</div>' +
       '<div class="d-sec"><h2>' + esc(t('avFrame')) + '</h2></div><div class="avfr">' + AV_FR.map(function (c, i) { return '<button type="button" data-a="avfr" data-n="' + i + '" class="' + (i === fr ? 'on' : '') + '" style="background:' + c + '" aria-label="' + esc(t('avFrame')) + ' ' + (i + 1) + '"></button>'; }).join('') + '</div></div>';
     if (dirty) h += '<div class="p-bar wn"><div><small>' + esc(t('avT')) + '</small><b>' + esc(t('avChanged')) + '</b></div><button data-a="avsave">' + esc(t('avSave')) + '</button></div>';
     return h;
@@ -1648,7 +1669,7 @@
       var saved = null; try { saved = localStorage.getItem('lp_link'); } catch (e) {}
       link = links.filter(function (l) { return l.id === saved; })[0] || links[0] || null;
       setRole('patient');
-      if (!link) { booting = false; view = 'find'; render(); return; }
+      if (!link) { booting = false; if (!/^(find|tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find'; render(); return; }
       sb.from('therapists_public').select('*').in('id', links.map(function (l) { return l.physio_id; })).then(function (q) { (q.data || []).forEach(function (x) { tinfo[x.id] = x; }); render(); });
       if (link.lang !== lang) sb.rpc('pt_set_lang', { l: lang }).then(function () {});
       return loadAll().then(function () {
@@ -1685,8 +1706,10 @@
   setInterval(checkLinks, 20000);
   (function () {
     var y0 = null, pulled = false;
-    window.addEventListener('touchstart', function (e) { y0 = (window.scrollY <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null; pulled = false; }, { passive: true });
-    window.addEventListener('touchmove', function (e) { if (y0 != null && e.touches[0].clientY - y0 > 110 && !pulled) { pulled = true; } }, { passive: true });
+    var x0 = 0, t0 = 0;
+    function atTop(el) { if ((document.scrollingElement || document.documentElement).scrollTop > 0 || window.scrollY > 0) return false; for (; el && el !== document.body; el = el.parentElement) { if (el.scrollTop > 0) return false; } return true; }
+    window.addEventListener('touchstart', function (e) { pulled = false; y0 = null; if (e.touches.length !== 1 || !atTop(e.target) || (e.target.closest && e.target.closest('.ov,.sheet,input,textarea,select,.avgrid'))) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); }, { passive: true });
+    window.addEventListener('touchmove', function (e) { if (y0 == null) return; var dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0); if (dy < -8 || dx > 40 || !atTop(e.target)) { y0 = null; pulled = false; return; } if (dy > 150) pulled = true; }, { passive: true });
     window.addEventListener('touchend', function () { if (pulled && user && !document.getElementById('instov')) hardRefresh(); y0 = null; pulled = false; }, { passive: true });
   })();
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkLinks(); });
@@ -1706,7 +1729,10 @@
     if (ev === 'PASSWORD_RECOVERY') { user = null; authMode = 'reset'; booting = false; render(); return; }
     var u = session ? session.user : null;
     if (ev === 'SIGNED_OUT' || !u) { user = null; link = null; links = []; view = 'home'; booting = false; clearInterval(pollTimer); try { if (liveCh) sb.removeChannel(liveCh); } catch (x) {} liveCh = null; otherUnread = 0; updateBadge(); render(); return; }
-    if (!user || user.id !== u.id) { user = u; if (authMode !== 'reset') { claim(); instAuto(); } }
+    if (!user || user.id !== u.id) {
+      try { var la = localStorage.getItem('lp_av_u'); if (la && la !== u.id) { localStorage.removeItem('lp_av'); localStorage.removeItem('lp_avf'); } localStorage.setItem('lp_av_u', u.id); var um = u.user_metadata || {}; if (!localStorage.getItem('lp_av') && um.avatar) { localStorage.setItem('lp_av', um.avatar); localStorage.setItem('lp_avf', String(um.aframe || 0)); } } catch (x) {}
+      user = u; if (authMode !== 'reset') { claim(); instAuto(); setTimeout(avSync, 1500); }
+    }
   });
   sb.auth.getSession().then(function (r) { if (!r.data || !r.data.session) { booting = false; render(); } });
 })();
