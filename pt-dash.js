@@ -21,9 +21,9 @@
   var IC = {
     done: ['#E8F7EE', svg('<path d="M5 12l5 5 9-10"/>', '#17663A', 3)],
     pain: ['#FDECEC', svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/>', '#B42318')],
-    sign: ['#E8EEF6', svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', '#1B2230')],
+    sign: ['#E6EEFF', svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', '#1B2230')],
     tip: ['#F7EFE3', '<svg width="16" height="16" viewBox="0 0 24 24" fill="#E5484D" aria-hidden="true"><path d="M12 21C5 16 2 12.5 2 8.5 2 5.5 4.4 3 7.3 3c1.9 0 3.6 1 4.7 2.6C13.1 4 14.8 3 16.7 3 19.6 3 22 5.5 22 8.5c0 4-3 7.5-10 12.5z"/></svg>'],
-    msg: ['#E8EEF6', svg('<path d="M4 5h16v11H9l-5 4z"/>', '#0F6B5C', 2.2)],
+    msg: ['#E6EEFF', svg('<path d="M4 5h16v11H9l-5 4z"/>', '#0F6B5C', 2.2)],
     end: ['#DDE1E7', svg('<path d="M18 6L6 18M6 6l12 12"/>', '#344155')]
   };
 

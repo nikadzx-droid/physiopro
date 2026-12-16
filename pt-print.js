@@ -43,7 +43,7 @@
       return '<tr' + (past ? ' class="past"' : '') + '><td><b>' + esc(d.toLocaleDateString(loc, { weekday: 'long' })) + '</b><br>' + esc(d.toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric' })) + '</td>' +
         '<td class="tm">' + esc(t.uhrzeit || '') + '</td><td>' + esc(artMap[t.art] || t.art || '') + esc(extra) + (past ? ' <i>(' + T.past + ')</i>' : '') + '</td><td>' + esc((parseInt(t.dauer, 10) || 30) + ' ' + T.min) + '</td>' + '</tr>';
     }).join('');
-    var css = '@page{size:A4;margin:16mm}body{font-family:Arial,Helvetica,sans-serif;color:#142A45;margin:0;font-size:12pt}' +
+    var css = '@page{size:A4;margin:16mm}body{font-family:Arial,Helvetica,sans-serif;color:#2459E6;margin:0;font-size:12pt}' +
       '.hd{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #1B2230;padding-bottom:10px;margin-bottom:18px}' +
       '.hd b{font-size:15pt}.hd small{display:block;color:#4A5A72;font-size:10pt;line-height:1.5}' +
       'h1{font-size:20pt;margin:0 0 2px}.who{font-size:13pt;margin:0 0 16px;color:#344155}' +
@@ -51,7 +51,7 @@
       'td{padding:9px 8px;border-bottom:1px solid #D6DEE9;vertical-align:top;line-height:1.35}td.tm{font-size:14pt;font-weight:700;white-space:nowrap}td.ck{width:22px}' +
       'td.ck:after{content:"";display:inline-block;width:14px;height:14px;border:1.5px solid #8A97AB;border-radius:3px}' +
       'tr.past td{color:#8A97AB}tr.past td.tm{font-weight:400}' +
-      '.note{margin-top:18px;background:#F7F8FA;border-radius:8px;padding:10px 12px;font-size:10.5pt;line-height:1.45}.ft{margin-top:14px;font-size:9pt;color:#8A97AB}';
+      '.note{margin-top:18px;background:#F3F6FD;border-radius:8px;padding:10px 12px;font-size:10.5pt;line-height:1.45}.ft{margin-top:14px;font-size:9pt;color:#8A97AB}';
     return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><title>' + esc(T.t + ' – ' + name) + '</title><style>' + css + '</style></head><body>' +
       '<div class="hd"><div><b>' + esc(pname2) + '</b><small>' + esc(addr) + '</small></div><div style="text-align:right"><small>' + (tel ? esc(T.tel + ' ' + tel) : '') + '</small><small>' + (mail ? esc(mail) : '') + '</small></div></div>' +
       '<h1>' + esc(T.t) + '</h1><p class="who">' + esc((T.for ? T.for + ' ' : '') + name) + '</p>' +
@@ -85,7 +85,7 @@
       o = document.createElement('div'); o.id = 'pp-printdlg'; document.body.appendChild(o);
       var st = document.createElement('style');
       st.textContent = '#pp-printdlg{position:fixed;inset:0;z-index:100001;background:rgba(11,37,69,.5);display:none;align-items:center;justify-content:center;padding:16px}#pp-printdlg.show{display:flex}' +
-        '.ppd-box{background:var(--white,#fff);color:var(--navy,#142A45);border-radius:20px;width:100%;max-width:400px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}' +
+        '.ppd-box{background:var(--white,#fff);color:var(--navy,#2459E6);border-radius:20px;width:100%;max-width:400px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}' +
         '.ppd-h{display:flex;justify-content:space-between;align-items:center}.ppd-h b{font-size:1.1rem}.ppd-x{width:40px;height:40px;border:0;background:none;font-size:1.1rem;cursor:pointer;color:inherit}' +
         '.ppd-box label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:.85rem}.ppd-box select{min-height:44px;border-radius:10px;border:1px solid var(--border,#D6DEE9);padding:0 10px;font:inherit;font-size:1rem;background:var(--white,#fff);color:inherit}' +
         '.ppd-box .ppd-ck{flex-direction:row;align-items:center;gap:8px;font-weight:700}.ppd-ck input{width:18px;height:18px}' +

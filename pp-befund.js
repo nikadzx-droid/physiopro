@@ -22,9 +22,9 @@
     '.pbf-in h2{font-size:1.6rem;font-weight:800;margin:0;letter-spacing:-.3px;color:var(--navy,#1B2230)}',
     '.pbf-sub{margin:0;color:var(--muted);line-height:1.45}',
     '.pbf-lbl{font-size:.82rem;font-weight:800;color:var(--muted)}',
-    '.pbf-chips{display:flex;flex-wrap:wrap;gap:8px}.pbf-chip{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--border-strong,#C9CFD8);background:var(--white,#fff);font:inherit;font-weight:700;cursor:pointer;color:inherit}.pbf-chip.on{background:var(--primary,#1E3A5F);border-color:var(--primary,#1E3A5F);color:#fff}',
+    '.pbf-chips{display:flex;flex-wrap:wrap;gap:8px}.pbf-chip{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--border-strong,#C9CFD8);background:var(--white,#fff);font:inherit;font-weight:700;cursor:pointer;color:inherit}.pbf-chip.on{background:var(--primary,#2F66F0);border-color:var(--primary,#2F66F0);color:#fff}',
     '.pbf-box{background:var(--white,#fff);border:1px solid var(--border);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}',
-    '.pbf-box.key{border:2px solid var(--primary,#1E3A5F)}',
+    '.pbf-box.key{border:2px solid var(--primary,#2F66F0)}',
     '.pbf-h{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem}.pbf-h .i{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}',
     '.pbf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}',
     '.pbf-th{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#141A24}.pbf-th img{width:100%;height:100%;object-fit:cover}',
@@ -35,12 +35,12 @@
     '.pbf-go{min-height:54px;font-size:1rem;justify-content:center}',
     '.pbf-warn{background:#FFF1D1;color:#5C3D00;border-radius:16px;padding:12px 14px;display:flex;gap:10px;line-height:1.4;font-size:.92rem}.pbf-warn svg{flex-shrink:0;color:#8A5A00;margin-top:1px}',
     '.pbf-q label{display:flex;gap:10px;align-items:center;min-height:36px}.pbf-q input{width:20px;height:20px;accent-color:var(--primary)}',
-    '.pbf-tags{display:flex;flex-wrap:wrap;gap:8px}.pbf-tags span{font-size:.85rem;font-weight:700;padding:7px 12px;border-radius:999px;background:#E8EEF6;color:#1E3A5F}',
+    '.pbf-tags{display:flex;flex-wrap:wrap;gap:8px}.pbf-tags span{font-size:.85rem;font-weight:700;padding:7px 12px;border-radius:999px;background:#E6EEFF;color:#2F66F0}',
     '.pbf-ex{display:flex;gap:12px;align-items:center;background:var(--white,#fff);border:1px solid var(--border);border-radius:18px;padding:12px;cursor:pointer}.pbf-ex input{width:24px;height:24px;flex-shrink:0;accent-color:var(--primary)}',
-    '.pbf-ex .ph{width:56px;height:56px;border-radius:14px;flex-shrink:0;background:#E8EEF6;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#1E3A5F}.pbf-ex .ph img{width:100%;height:100%;object-fit:cover}',
+    '.pbf-ex .ph{width:56px;height:56px;border-radius:14px;flex-shrink:0;background:#E6EEFF;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#2F66F0}.pbf-ex .ph img{width:100%;height:100%;object-fit:cover}',
     '.pbf-err{color:#B42318;font-weight:700}',
     '.pbf-load{display:flex;flex-direction:column;align-items:center;gap:14px;padding:60px 0;text-align:center;color:var(--muted);font-weight:700}',
-    '.pbf-spin{width:46px;height:46px;border-radius:50%;border:5px solid #E8EEF6;border-top-color:var(--primary,#1E3A5F);animation:pbfs 1s linear infinite}@keyframes pbfs{to{transform:rotate(360deg)}}',
+    '.pbf-spin{width:46px;height:46px;border-radius:50%;border:5px solid #E6EEFF;border-top-color:var(--primary,#2F66F0);animation:pbfs 1s linear infinite}@keyframes pbfs{to{transform:rotate(360deg)}}',
     '.pbf-akte{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}.pbf-akte .row{background:var(--white,#fff);border:1px solid var(--border);border-radius:14px;padding:10px 12px;font-size:.88rem;line-height:1.4}',
     '[data-theme="dark"] .pbf-warn{background:#3A2E14;color:#F5DFA8}'
   ].join('\n');
@@ -68,7 +68,7 @@
     if (S.res) return drawResult();
     var h = '<div class="pbf-in">' + TOP + '<div class="pbf-lbl">' + esc(((p.vorname || '') + ' ' + (p.nachname || '')).trim()) + '</div><h2>Befund &amp; Bildgebung</h2><p class="pbf-sub">Fotografiere den Befund und die Aufnahmen oder lade sie hoch. Die KI macht dir daraus einen Vorschlag, den du prüfst.</p>';
     h += '<div><div class="pbf-lbl" style="margin-bottom:8px">Was lädst du hoch?</div><div class="pbf-chips">' + ART.map(function (a) { return '<button class="pbf-chip' + (S.art === a[0] ? ' on' : '') + '" onclick="pbfArt(\'' + a[0] + '\')">' + a[1] + '</button>'; }).join('') + '</div></div>';
-    h += '<div class="pbf-box key"><div class="pbf-h"><span class="i" style="background:#E8EEF6;color:#1E3A5F">' + ic(I.doc) + '</span>Tipp: Befund vom Radiologen mitfotografieren</div><div style="font-size:.9rem;line-height:1.45">Der schriftliche Befund ist die sicherste Grundlage. Aus Fotos der Aufnahmen allein stellt die KI keine Diagnose.</div></div>';
+    h += '<div class="pbf-box key"><div class="pbf-h"><span class="i" style="background:#E6EEFF;color:#2F66F0">' + ic(I.doc) + '</span>Tipp: Befund vom Radiologen mitfotografieren</div><div style="font-size:.9rem;line-height:1.45">Der schriftliche Befund ist die sicherste Grundlage. Aus Fotos der Aufnahmen allein stellt die KI keine Diagnose.</div></div>';
     h += '<div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><div class="pbf-lbl">Fotos</div><div class="pbf-lbl">' + S.imgs.length + ' / 6</div></div><div class="pbf-grid">' +
       S.imgs.map(function (src, i) { return '<div class="pbf-th"><img src="' + src + '" alt="Foto ' + (i + 1) + '"><button aria-label="Foto entfernen" onclick="pbfDel(' + i + ')">×</button></div>'; }).join('') +
       (S.imgs.length < 6 ? '<label class="pbf-add">' + ic('<path d="M12 5v14M5 12h14"/>', 22) + 'Hinzufügen<input type="file" accept="image/*" multiple hidden onchange="pbfFiles(this)"></label>' : '') + '</div>';
@@ -133,7 +133,7 @@
     var r = S.res, p = pat() || {}, o = ov(), L = lib();
     var h = '<div class="pbf-in">' + TOP + '<div class="pbf-lbl">' + esc(((p.vorname || '') + ' ' + (p.nachname || '')).trim()) + (r.region ? ' · ' + esc(r.region) : '') + '</div><h2>KI-Vorschlag</h2>';
     h += '<div class="pbf-warn">' + ic(I.info, 20) + '<span><b>Vorschlag, keine Diagnose.</b> Du prüfst und entscheidest. Nichts geht ohne deine Freigabe an die Patientin.</span></div>';
-    h += '<div class="pbf-box"><div class="pbf-h"><span class="i" style="background:#E8EEF6;color:#1E3A5F">' + ic(I.doc) + '</span>Befund in einfachen Worten</div><div style="line-height:1.5">' + esc(r.zusammenfassung || '–') + '</div>' +
+    h += '<div class="pbf-box"><div class="pbf-h"><span class="i" style="background:#E6EEFF;color:#2F66F0">' + ic(I.doc) + '</span>Befund in einfachen Worten</div><div style="line-height:1.5">' + esc(r.zusammenfassung || '–') + '</div>' +
       (r.befund_zitat ? '<div style="font-size:.85rem;color:var(--muted);line-height:1.45">Aus dem Befund: „' + esc(r.befund_zitat) + '“</div>' : '') +
       (r.befund_lesbar === false ? '<div class="pbf-err" style="font-size:.9rem">Kein lesbarer Befundtext gefunden – bitte den schriftlichen Befund fotografieren.</div>' : '') + '</div>';
     var flags = list(r.warnzeichen), auff = list(r.auffaellig_im_befund);
@@ -194,8 +194,8 @@
     var hist = (p.bildgebung || []).slice(0, 3);
     var NAME = {}; ART.forEach(function (a) { NAME[a[0]] = a[1]; });
     box.innerHTML = '<div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--muted);margin-bottom:8px">Befund &amp; Bildgebung</div>' +
-      '<button type="button" onclick="pbfOpen(' + i + ')" style="width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:16px;padding:14px 16px;background:#1E3A5F;color:#fff;font:inherit;cursor:pointer;margin-bottom:10px">' +
-        '<span style="width:40px;height:40px;border-radius:12px;background:#FFC857;color:#1E3A5F;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + ic(I.spark, 20) + '</span>' +
+      '<button type="button" onclick="pbfOpen(' + i + ')" style="width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:16px;padding:14px 16px;background:#2F66F0;color:#fff;font:inherit;cursor:pointer;margin-bottom:10px">' +
+        '<span style="width:40px;height:40px;border-radius:12px;background:#FFC857;color:#2F66F0;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + ic(I.spark, 20) + '</span>' +
         '<span style="flex:1;min-width:0"><b style="display:block">MRT, Röntgen oder CT mit KI auswerten</b><span style="font-size:.85rem;opacity:.85">Befund fotografieren – Vorschlag mit Übungen aus deiner Bibliothek</span></span></button>' +
       (hist.length ? '<div class="pbf-akte">' + hist.map(function (b) {
         return '<div class="row"><b>' + esc(NAME[b.art] || 'Bildgebung') + (b.region ? ' · ' + esc(b.region) : '') + '</b> <span style="color:var(--muted)">' + new Date(b.datum).toLocaleDateString('de-DE') + ' · KI-Vorschlag</span><br>' + esc(b.zusammenfassung) +

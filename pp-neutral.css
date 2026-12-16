@@ -1,6 +1,6 @@
 /* PhysioPro – neutrales, verspieltes Design (Marineblau, kühles Grau, Amber, Petrol) */
 :root:not([data-theme="dark"]){
-  --silver:#F4F5F7;--border:#DDE1E7;--border-strong:#C9CFD8;--muted:#4A5363;--text:#1B2230;--navy:#1B2230;
+  --silver:#EEF2FB;--border:#DDE1E7;--border-strong:#C9CFD8;--muted:#4A5363;--text:#1B2230;--navy:#1B2230;
   --radius:18px;--radius-lg:24px;
   --shadow:0 8px 24px rgba(27,34,48,.07);--shadow-md:0 10px 28px rgba(27,34,48,.10);--shadow-lg:0 16px 40px rgba(27,34,48,.14);
 }
@@ -9,7 +9,7 @@
 .card{border-radius:24px}
 .stat-card,.dash-nav-card{border-radius:22px!important}
 .btn{border-radius:14px}
-.btn-primary{box-shadow:0 8px 20px rgba(30,58,95,.25)}
+.btn-primary{box-shadow:0 8px 20px rgba(47,102,240,.25)}
 .modal{border-radius:28px}
 :root:not([data-theme="dark"]) .stat-icon.blue,:root:not([data-theme="dark"]) .stat-icon.teal{background:#E8EEF6;color:#2E5283}
 :root:not([data-theme="dark"]) .stat-icon.green{background:#DDF3EE;color:#0F6B5C}

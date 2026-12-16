@@ -16,24 +16,24 @@
     '.ppl-in{max-width:560px;margin:0 auto;padding:22px 18px 60px;display:flex;flex-direction:column;gap:16px}',
     '.ppl-in h2{font-size:1.7rem;font-weight:800;margin:0;color:var(--navy,#1B2230);letter-spacing:-.3px}',
     '.ppl-sub{margin:0;color:var(--muted);line-height:1.45}',
-    '.ppl-beta{background:#1E3A5F;color:#fff;border-radius:20px;padding:16px;display:flex;gap:12px;align-items:center}',
-    '.ppl-beta .i{width:44px;height:44px;flex-shrink:0;border-radius:14px;background:#FFC857;color:#1E3A5F;display:flex;align-items:center;justify-content:center}',
+    '.ppl-beta{background:#2F66F0;color:#fff;border-radius:20px;padding:16px;display:flex;gap:12px;align-items:center}',
+    '.ppl-beta .i{width:44px;height:44px;flex-shrink:0;border-radius:14px;background:#FFC857;color:#2F66F0;display:flex;align-items:center;justify-content:center}',
     '.ppl-beta b{display:block}.ppl-beta span{font-size:.88rem;color:#C9D6E8}',
     '.ppl-note svg{flex-shrink:0;width:20px;height:20px}.ppl-note{background:var(--white,#fff);border:1px solid var(--border);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:.9rem}',
     '.ppl-tog{background:#E6E9EE;border-radius:14px;padding:4px;display:flex}.ppl-tog button{flex:1;min-height:44px;border:0;border-radius:11px;background:transparent;font:inherit;font-weight:700;cursor:pointer;color:var(--text)}.ppl-tog button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}',
     '.ppl-card{background:var(--white,#fff);border:1px solid var(--border);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;position:relative}',
-    '.ppl-card.rec{border:2px solid #1E3A5F}.ppl-card .tag{position:absolute;top:-12px;left:18px;font-size:.75rem;font-weight:800;color:#1E3A5F;background:#FFC857;border-radius:999px;padding:4px 12px}',
+    '.ppl-card.rec{border:2px solid #2F66F0}.ppl-card .tag{position:absolute;top:-12px;left:18px;font-size:.75rem;font-weight:800;color:#2F66F0;background:#FFC857;border-radius:999px;padding:4px 12px}',
     '.ppl-card .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.ppl-card .nm{display:flex;align-items:center;gap:10px;font-size:1.2rem;font-weight:800}',
     '.ppl-card .ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}',
     '.ppl-card .cur{font-size:.75rem;font-weight:700;background:#E6E9EE;border-radius:999px;padding:5px 10px;color:#3A4556}',
     '.ppl-card .pr{font-size:2rem;font-weight:800}.ppl-card .pr small{font-size:.9rem;font-weight:500;color:var(--muted);margin-left:6px}',
-    '.ppl-card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.ppl-card li{display:flex;gap:10px;line-height:1.35}.ppl-card li svg{flex-shrink:0;margin-top:1px;color:#1E3A5F}',
+    '.ppl-card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.ppl-card li{display:flex;gap:10px;line-height:1.35}.ppl-card li svg{flex-shrink:0;margin-top:1px;color:#2F66F0}',
     '.ppl-card .btn{min-height:50px;font-size:1rem;justify-content:center}',
     '.ppl-foot{text-align:center;color:var(--muted);font-size:.85rem;line-height:1.5}',
     '.ppl-sheet{position:fixed;inset:0;z-index:700;background:rgba(27,34,48,.45);display:flex;align-items:flex-end;justify-content:center}',
     '.ppl-sheet>div{background:var(--white,#fff);width:100%;max-width:460px;border-radius:28px 28px 0 0;padding:22px 22px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;text-align:center}',
     '@media(min-width:700px){.ppl-sheet{align-items:center}.ppl-sheet>div{border-radius:28px}}',
-    '.ppl-badge{display:inline-block;font-size:.8rem;font-weight:800;background:#FFC857;color:#1E3A5F;border-radius:999px;padding:4px 10px}',
+    '.ppl-badge{display:inline-block;font-size:.8rem;font-weight:800;background:#FFC857;color:#2F66F0;border-radius:999px;padding:4px 10px}',
     '.ppl-row{display:flex;gap:10px;align-items:center;background:var(--white,#fff);border:1px solid var(--border);border-radius:16px;padding:12px 14px;flex-wrap:wrap}',
     '.ppl-form{display:grid;grid-template-columns:1fr 130px;gap:8px}.ppl-form input,.ppl-form select{width:100%;box-sizing:border-box;min-height:44px}',
     '[data-theme="dark"] .ppl-tog{background:#1E2438}[data-theme="dark"] .ppl-tog button.on{background:#2D3348}'
@@ -99,7 +99,7 @@
     else if (src) h += '<div class="ppl-beta"><div class="i">' + ic('<path d="M5 12l5 5L20 7"/>') + '</div><div><b>' + esc(NAMES[p.plan]) + ' ist aktiv</b><span>' + esc(src) + '</span></div></div>';
     h += '<div class="ppl-note">' + ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>') + '<span><b>In allen Plänen:</b> dein Profil in der Physio-Suche – Patient:innen in der Nähe finden dich und buchen direkt.</span></div>';
     h += '<div class="ppl-tog" role="group" aria-label="Abrechnung"><button class="' + (y ? '' : 'on') + '" onclick="ppPlanYear(false)">Monatlich</button><button class="' + (y ? 'on' : '') + '" onclick="ppPlanYear(true)">Jährlich · 2 Monate gratis</button></div>';
-    h += card('start', { bg: '#E8EEF6', fg: '#1E3A5F', icon: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'), price: '0 €', per: 'für immer',
+    h += card('start', { bg: '#E6EEFF', fg: '#2F66F0', icon: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'), price: '0 €', per: 'für immer',
       items: ['Profil in der Physio-Suche', 'Kalender und Online-Buchung', 'Patientenakte für bis zu ' + ((p.limit) || 15) + ' Patient:innen'] });
     h += card('pro', { rec: true, bg: '#FFF1D1', fg: '#8A5A00', icon: ic('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'), price: y ? '190 €' : '19 €', per: per,
       items: ['Alles aus Start, unbegrenzt viele Patient:innen', 'Patienten-App mit Heimübungen und Fotos', 'Chat mit Push-Benachrichtigungen', 'Dokumente digital unterschreiben lassen', 'Termin-E-Mails und Videoanruf', 'KI-Vorschlag aus Befund und Bildgebung'], btn: cta('pro') });
@@ -138,7 +138,7 @@
   window.ppUpgrade = function (title, text) {
     var s = document.createElement('div'); s.className = 'ppl-sheet';
     s.onclick = function (e) { if (e.target === s) s.remove(); };
-    s.innerHTML = '<div><div style="margin:0 auto;width:64px;height:64px;border-radius:20px;background:#1E3A5F;color:#fff;display:flex;align-items:center;justify-content:center">' +
+    s.innerHTML = '<div><div style="margin:0 auto;width:64px;height:64px;border-radius:20px;background:#2F66F0;color:#fff;display:flex;align-items:center;justify-content:center">' +
       '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div>' +
       '<b style="font-size:1.35rem">' + esc(title) + '</b><p style="margin:0;color:var(--muted);line-height:1.45">' + esc(text) + '</p>' +
       '<button class="btn btn-primary" style="min-height:52px;justify-content:center" onclick="this.closest(\'.ppl-sheet\').remove();ppPlans()">Pläne ansehen</button>' +

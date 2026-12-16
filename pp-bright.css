@@ -1,0 +1,33 @@
+/* PhysioPro – helles Blau wie die Patienten-App (Dezember 2026) */
+:root:not([data-theme="dark"]){
+  --primary:#2F66F0;--primary-dark:#2459E6;--primary-light:#E6EEFF;--primary-faint:#F3F6FD;
+  --teal:#2F66F0;--teal-faint:#E6EEFF;--blue-faint:#E6EEFF;--green-faint:#E2F6EE;--green:#16A06A;--green-dark:#2459E6;
+  --navy:#0F1B3D;--text:#0F1B3D;--muted:#5A6788;--silver:#EEF2FB;--border:#DCE4F5;--border-strong:#C5D3F0;
+  --radius:18px;--radius-lg:24px;
+  --shadow:0 10px 24px rgba(31,64,140,.07);--shadow-md:0 12px 28px rgba(31,64,140,.10);--shadow-lg:0 16px 40px rgba(31,64,140,.16);
+}
+:root:not([data-theme="dark"]) body{background:linear-gradient(180deg,#F3F6FD 0%,#EEF2FB 100%) fixed;background-color:#EEF2FB}
+:root:not([data-theme="dark"]) .topbar{background:rgba(255,255,255,.9)!important;backdrop-filter:blur(10px);border-color:transparent!important;box-shadow:0 8px 24px rgba(31,64,140,.08)}
+:root:not([data-theme="dark"]) .btn-primary{background:linear-gradient(135deg,#4A86FF,#2652D9)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 22px rgba(47,102,240,.32)!important}
+:root:not([data-theme="dark"]) .btn-primary:hover{filter:brightness(1.05)}
+:root:not([data-theme="dark"]) .btn-secondary,:root:not([data-theme="dark"]) .btn-outline{background:#fff;border-color:#D5E0FA;color:#2459E6}
+.btn{border-radius:14px}
+:root:not([data-theme="dark"]) .card,:root:not([data-theme="dark"]) .stat-card,:root:not([data-theme="dark"]) .dash-nav-card{border-radius:24px!important;border-color:transparent!important;box-shadow:0 10px 24px rgba(31,64,140,.07)!important}
+:root:not([data-theme="dark"]) .stat-icon.blue,:root:not([data-theme="dark"]) .stat-icon.teal{background:#E6EEFF;color:#2F66F0}
+:root:not([data-theme="dark"]) .stat-icon.green{background:#E2F6EE;color:#16A06A}
+:root:not([data-theme="dark"]) .stat-icon.yellow{background:#FFF2D9;color:#E08A00}
+:root:not([data-theme="dark"]) .stat-icon.red{background:#FFE9EF;color:#C2416B}
+:root:not([data-theme="dark"]) .badge-blue{background:#E6EEFF;color:#2459E6}
+:root:not([data-theme="dark"]) .badge-green,:root:not([data-theme="dark"]) .tag{background:#E2F6EE;color:#12805A}
+:root:not([data-theme="dark"]) .tab-btn{border-radius:14px}
+:root:not([data-theme="dark"]) .tab-btn.active{background:linear-gradient(135deg,#4A86FF,#2652D9)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 8px 16px rgba(47,102,240,.3)}
+:root:not([data-theme="dark"]) .topbtn{border-color:#DCE4F5;border-radius:14px}
+:root:not([data-theme="dark"]) .topbtn.on{background:linear-gradient(135deg,#4A86FF,#2652D9)!important;border-color:transparent!important;box-shadow:0 8px 18px rgba(47,102,240,.35)!important}
+:root:not([data-theme="dark"]) .dropdown{border-radius:20px;border-color:#DCE4F5;box-shadow:0 16px 40px rgba(31,64,140,.16)}
+:root:not([data-theme="dark"]) .dropdown-item.active{background:#E6EEFF;color:#2459E6}
+:root:not([data-theme="dark"]) input:not([type=checkbox]):not([type=radio]):not([type=range]),:root:not([data-theme="dark"]) select,:root:not([data-theme="dark"]) textarea{border-color:#D5E0FA;border-radius:14px}
+:root:not([data-theme="dark"]) input:focus,:root:not([data-theme="dark"]) select:focus,:root:not([data-theme="dark"]) textarea:focus{border-color:#2F66F0!important;box-shadow:0 0 0 3px rgba(47,102,240,.15)!important;outline:none}
+:root:not([data-theme="dark"]) .modal{border-radius:28px;box-shadow:0 24px 60px rgba(31,64,140,.22)}
+:root:not([data-theme="dark"]) th{background:#F3F6FD;color:#5A6788}
+:root:not([data-theme="dark"]) tr:hover td{background:#F3F6FD}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:#2F66F0}
