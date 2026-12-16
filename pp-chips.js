@@ -7,10 +7,11 @@
     + '.cat-trig .v{overflow:hidden;text-overflow:ellipsis}'
     + '.cat-trig svg{flex:0 0 auto;color:var(--muted,#64748b)}'
     + '.cat-trig.act{background:var(--navy,#13315C);border-color:var(--navy,#13315C);color:#fff}.cat-trig.act .l,.cat-trig.act svg{color:#c9d6ee}'
+    + 'html.cat-lock,html.cat-lock body{overflow:hidden !important;overscroll-behavior:none}'
     + 'select.cat-hidden{display:none !important}'
-    + '.cat-ov{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:100000;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}'
+    + '.cat-ov{position:fixed;inset:0;overscroll-behavior:contain;touch-action:none;background:rgba(10,20,40,.45);z-index:100000;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}'
     + '.cat-ov.show{opacity:1}'
-    + '.cat-sh{background:var(--white,#fff);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .2s;max-height:85vh;overflow:auto}'
+    + '.cat-sh{background:var(--white,#fff);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .2s;max-height:85vh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}'
     + '.cat-ov.show .cat-sh{transform:none}'
     + '@media(min-width:761px){.cat-ov{align-items:center}.cat-sh{border-radius:20px}}'
     + '.cat-grab{width:40px;height:4px;border-radius:4px;background:#d5dbe5;margin:2px auto 12px}'
@@ -36,6 +37,10 @@
     btn.classList.toggle('act', sel.value !== '');
   }
 
+  var sy = 0;
+  function lock() { sy = window.scrollY; var b = document.body.style; document.documentElement.classList.add('cat-lock'); b.position = 'fixed'; b.top = (-sy) + 'px'; b.left = '0'; b.right = '0'; }
+  function unlock() { var b = document.body.style; document.documentElement.classList.remove('cat-lock'); b.position = ''; b.top = ''; b.left = ''; b.right = ''; window.scrollTo(0, sy); }
+
   function open(sel, btn) {
     var ov = document.createElement('div'); ov.className = 'cat-ov';
     var h = '<div class="cat-sh" role="dialog" aria-modal="true" aria-label="Kategorie wählen"><div class="cat-grab"></div>'
@@ -45,7 +50,7 @@
         + esc(o.value === '' ? 'Alle Kategorien' : o.text) + '</button>';
     });
     ov.innerHTML = h + '</div></div>';
-    function close() { ov.classList.remove('show'); document.removeEventListener('keydown', key); setTimeout(function () { ov.remove(); }, 180); btn.focus(); }
+    function close() { unlock(); ov.classList.remove('show'); document.removeEventListener('keydown', key); setTimeout(function () { ov.remove(); }, 180); btn.focus(); }
     function key(e) { if (e.key === 'Escape') close(); }
     ov.addEventListener('click', function (e) {
       if (e.target === ov || e.target.closest('.cat-x')) return close();
@@ -55,6 +60,7 @@
       close();
     });
     document.addEventListener('keydown', key);
+    lock();
     document.body.appendChild(ov);
     requestAnimationFrame(function () { ov.classList.add('show'); });
   }
