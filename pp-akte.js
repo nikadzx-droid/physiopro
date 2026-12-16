@@ -29,7 +29,7 @@
     '.pda-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border);margin:0 -18px;padding:0 14px}.pda-tabs::-webkit-scrollbar{display:none}',
     '.pda-tabs button{flex:none;border:0;background:none;font:inherit;font-size:.9rem;font-weight:700;color:var(--muted);padding:10px 10px 12px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}',
     '.pda-tabs button.on{color:#1E3A5F;border-bottom-color:#1E3A5F}.pda-tabs i{font-style:normal;font-size:.72rem;background:#E8EEF6;color:#1E3A5F;border-radius:999px;padding:1px 7px;margin-left:5px}',
-    '.pda-pane{display:none;padding:18px}.pda-pane.on{display:block}',
+    '.pda-pane{display:none;padding:18px;min-height:300px}.pda-pane.on{display:block}',
     '.pda-pane>div{margin-bottom:18px}',
     '#pd-info>div{background:var(--white,#fff)!important;border:1px solid var(--border);border-radius:16px!important;gap:12px 16px!important}',
     '.pda-empty{color:var(--muted);font-size:.9rem}',
