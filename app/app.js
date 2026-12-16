@@ -941,11 +941,11 @@
   var AV_KEYS = (function () { var r = []; ['w1', 'm1', 'w2', 'm2', 'w3', 'm3', 'w4', 'm4'].forEach(function (k) { ['', 'c', 'd', 'e', 'b'].forEach(function (x) { r.push(x + k); }); }); return r; })();
   // Figuren mit je 6 Outfits (Bilder in /app/img/av/), sortiert nach Alter
   var CHARS = (function () { var r = [], G = [['a', [0, 1, 3]], ['b', [0, 1, 3]], ['c', [2, 4]], ['d', [2, 4]]]; G.forEach(function (g) { g[1].forEach(function (sh) { r.push('s' + sh + 'w' + g[0], 's' + sh + 'm' + g[0]); }); }); return r; })();
-  function isS(a) { return /^s\d[wm][a-d][1-6]$/.test(a || ''); }
+  function isS() { return false; }
   var AV_FR = ['#2F66F0', '#22A06B', '#F08A24', '#8B5CF6', '#E5B52E'];
   var LV_T = [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
   var missed = (function () { try { var p = Number(localStorage.getItem('lp_last') || 0); localStorage.setItem('lp_last', String(Date.now())); return p > 0 && Date.now() - p > 2 * 864e5; } catch (e) { return false; } })();
-  function myAv() { var m = (user && user.user_metadata) || {}, a = m.avatar; if (!a) try { a = localStorage.getItem('lp_av'); } catch (e) {} return AV_KEYS.indexOf(a) >= 0 || isS(a) ? a : ''; }
+  function myAv() { var m = (user && user.user_metadata) || {}, a = m.avatar; if (!a) try { a = localStorage.getItem('lp_av'); } catch (e) {} return AV_KEYS.indexOf(a) >= 0 ? a : ''; }
   function avHead(a) { return isS(a) ? IMG + 'av/' + a + 'h.webp' : IMG + a + '.webp'; }
   function myFrI() { var m = (user && user.user_metadata) || {}, f = m.aframe; if (f == null) try { f = localStorage.getItem('lp_avf'); } catch (e) {} f = parseInt(f, 10); return f >= 0 && f < AV_FR.length ? f : 0; }
   function meAv(size, edit) {
@@ -1481,21 +1481,14 @@
     return '<div class="h-wrap"><div class="f-top"><h1>' + esc(tt) + '</h1></div><div class="h-tip nl">' + cloud('tipp', 104) + '<div class="h-bub"><b class="mood">' + esc(t('nlT')) + '</b><div>' + esc(t('nlS')) + '</div></div></div>' +
       '<button class="g-btn" data-a="nav" data-v="home">' + esc(t('findCardT')) + '<span>' + I('arrow', 20, 2.4) + '</span></button></div>';
   }
-  // ── Avatar-Seite: Figur + Outfit wählen ──
+  // ── Avatar-Seite: Porträt + Rahmenfarbe ──
   function avatarView() {
-    if (!avPick) avPick = { a: myAv() || 's0wa1', f: myFrI() };
-    var cur = avPick.a, fr = avPick.f, s0 = isS(cur), ch = s0 ? cur.slice(0, -1) : '', saved = myAv(), dirty = cur !== saved || fr !== myFrI();
+    if (!avPick) avPick = { a: myAv() || 'w1', f: myFrI() };
+    var cur = avPick.a, fr = avPick.f, dirty = cur !== myAv() || fr !== myFrI();
     var h = '<div class="h-wrap av-wrap"><div class="f-top"><h1>' + esc(t('avT')) + '</h1></div>' +
-      '<div class="av-prev">' + (s0 ? '<img class="av-fig" src="' + IMG + 'av/' + cur + '.webp" alt="' + esc(t('avT')) + '">' : '<span class="av-circ" style="box-shadow:0 0 0 5px ' + AV_FR[fr] + '"><img src="' + IMG + cur + '.webp" alt="' + esc(t('avT')) + '"></span>') + '</div>' +
-      '<div class="d-sec"><h2>' + esc(t('avFig')) + '</h2></div><div class="av-chars">' + CHARS.map(function (k) {
-        return '<button type="button" data-a="avchar" data-k="' + k + '" class="' + (k === ch ? 'on' : '') + '" aria-pressed="' + (k === ch) + '" aria-label="' + esc(t('avFig')) + '"><img src="' + IMG + 'av/' + k + '1h.webp" alt="" loading="lazy"></button>';
-      }).join('') + '</div>';
-    if (s0) h += '<div class="d-sec"><h2>' + esc(t('avOutfit')) + '</h2></div><div class="av-outs">' + [1, 2, 3, 4, 5, 6].map(function (n) {
-      var k = ch + n; return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-pressed="' + (k === cur) + '" aria-label="' + esc(t('avOutfit')) + ' ' + n + '"><img src="' + IMG + 'av/' + k + '.webp" alt="" loading="lazy"></button>';
-    }).join('') + '</div>';
-    h += '<div class="d-sec"><h2>' + esc(t('avPortrait')) + '</h2></div><div class="avgrid av-faces">' + AV_KEYS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-label="' + esc(t('avPortrait')) + '"><img src="' + IMG + k + '.webp" alt="" loading="lazy"></button>'; }).join('') + '</div>';
-    if (!s0) h += '<div class="d-sec"><h2>' + esc(t('avFrame')) + '</h2></div><div class="avfr">' + AV_FR.map(function (c, i) { return '<button type="button" data-a="avfr" data-n="' + i + '" class="' + (i === fr ? 'on' : '') + '" style="background:' + c + '" aria-label="' + esc(t('avFrame')) + ' ' + (i + 1) + '"></button>'; }).join('') + '</div>';
-    h += '</div>';
+      '<div class="av-prev"><span class="av-circ" style="box-shadow:0 0 0 5px ' + AV_FR[fr] + '"><img src="' + IMG + cur + '.webp" alt="' + esc(t('avT')) + '"></span><b>' + esc(first2(pname()) || '') + '</b></div>' +
+      '<div class="d-sec"><h2>' + esc(t('avPickT')) + '</h2></div><div class="avgrid av-faces">' + AV_KEYS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-pressed="' + (k === cur) + '" aria-label="Avatar"><img src="' + IMG + k + '.webp" alt="" loading="lazy"></button>'; }).join('') + '</div>' +
+      '<div class="d-sec"><h2>' + esc(t('avFrame')) + '</h2></div><div class="avfr">' + AV_FR.map(function (c, i) { return '<button type="button" data-a="avfr" data-n="' + i + '" class="' + (i === fr ? 'on' : '') + '" style="background:' + c + '" aria-label="' + esc(t('avFrame')) + ' ' + (i + 1) + '"></button>'; }).join('') + '</div></div>';
     if (dirty) h += '<div class="p-bar wn"><div><small>' + esc(t('avT')) + '</small><b>' + esc(t('avChanged')) + '</b></div><button data-a="avsave">' + esc(t('avSave')) + '</button></div>';
     return h;
   }
@@ -1522,7 +1515,6 @@
     if (a === 'nav') { view = el.getAttribute('data-v'); pain = null; if (view === 'chat') { markRead(); render(); scrollChat(); return; } render(); window.scrollTo(0, 0); }
     else if (a === 'open') { exId = id; pain = null; view = 'ex'; render(); window.scrollTo(0, 0); }
     else if (a === 'avatar') { avPick = null; view = 'avatar'; render(); window.scrollTo(0, 0); }
-    else if (a === 'avchar') { avPick.a = el.getAttribute('data-k') + (isS(avPick.a) ? avPick.a.slice(-1) : '1'); var yc = window.scrollY; render(); window.scrollTo(0, yc); }
     else if (a === 'avclose') { if (el.classList.contains('ov') && e.target.closest('[data-stop]') && !e.target.closest('.icon-btn')) return; avPick = null; render(); }
     else if (a === 'avsel') { avPick.a = el.getAttribute('data-k'); var ys = window.scrollY; render(); window.scrollTo(0, ys); }
     else if (a === 'avfr') { avPick.f = parseInt(el.getAttribute('data-n'), 10); var yf = window.scrollY; render(); window.scrollTo(0, yf); }
