@@ -75,6 +75,11 @@
     for (var i = start; i > -400; i--) { if (days[addDays(i)]) n++; else break; }
     return n;
   }
+  function bestStreak() {
+    var ds = {}; logs.forEach(function (l) { ds[l.day] = 1; }); var k = Object.keys(ds).sort(), best = 0, run = 0, prev = null;
+    k.forEach(function (d) { var x = new Date(d + 'T12:00:00'); run = prev && Math.round((x - prev) / 864e5) === 1 ? run + 1 : 1; prev = x; if (run > best) best = run; });
+    return Math.max(best, streak());
+  }
   function loadAll() {
     return Promise.all([
       sb.from('pt_plans').select('items, note').eq('link_id', link.id).maybeSingle(),
@@ -524,7 +529,8 @@
         '<div style="min-width:0"><b style="font-size:1.05rem">' + esc(dayLabel(a.datum, true)) + '</b><div class="mu" style="font-weight:700">' + esc(a.art || '') + '</div>' +
         '<div class="mu" style="font-size:.85rem;display:flex;gap:4px;align-items:center">' + icon(a.video ? 'video' : 'pin', 14) + esc(place) + '</div></div></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (a.room ? '<a class="btn" style="height:46px;flex:1;text-decoration:none" target="_blank" rel="noopener" href="' + esc(VIDEO_BASE + a.room) + '">' + icon('video', 20) + esc(t('joinVideo')) + '</a>' : '') +
-        '<button class="btn ghost" style="height:46px;flex:1" data-a="ics" data-id="' + esc(a.id) + '">' + icon('cal', 20) + esc(t('addCal')) + '</button></div></div>';
+        '<button class="btn ghost" style="height:46px;flex:1" data-a="ics" data-id="' + esc(a.id) + '">' + icon('cal', 20) + esc(t('addCal')) + '</button>' +
+        (!a.video && !a.room && !a.hausbesuch && (tiP.lat || tiP.city) ? '<a class="btn ghost" style="height:46px;flex:1;text-decoration:none" target="_blank" rel="noopener" href="' + esc(routeUrl(tiP)) + '">' + icon('nav', 20) + esc(t('routeT')) + '</a>' : '') + '</div></div>';
     }).join('') + '</div></div>';
     return h;
   }
@@ -726,6 +732,7 @@
       '<div><h1>' + esc(x.name) + '</h1><p class="mu" style="font-weight:700">' + esc(x.title) + '</p><p class="mu" style="font-weight:700">' + icon('pin', 14) + ' ' + esc((x.zip || '') + ' ' + (x.city || '')) + '</p></div>' +
       (ratingLine(x) ? '<div>' + ratingLine(x) + '</div>' : '') + '<div class="tbs" style="justify-content:center">' + badges(x) + '</div>' +
       '<div style="display:flex;gap:10px;width:100%"><button class="btn ghost" style="flex:1" data-a="tmsg" data-id="' + esc(x.id) + '">' + icon('chat', 20) + esc(t('writeMsg')) + '</button><button class="btn" style="flex:1" data-a="tbook" data-id="' + esc(x.id) + '">' + icon('cal', 20) + esc(t('bookNow')) + '</button></div>' +
+      (x.in_praxis !== false && (x.lat || x.city) ? '<a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="' + esc(routeUrl(x)) + '">' + icon('nav', 20) + esc(t('routeT')) + '</a>' : '') +
       '<div class="msg" style="width:100%">' + esc(disc.msg || '') + '</div></div><div class="wrap" style="padding-top:0">';
     if (x.bio) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('about')) + '</h2><p class="desc">' + esc(x.bio) + '</p></div>';
     if ((x.services || []).length) h += '<div class="card"><h2 style="margin-bottom:8px">' + esc(t('servicesT')) + '</h2>' + x.services.map(function (s) {
@@ -806,8 +813,8 @@
           : '<button class="btn" data-a="login">' + esc(t('login')) + '</button><button class="btn ghost" data-a="tosignup">' + esc(t('signup')) + '</button><button class="btn link" data-a="forgot">' + esc(t('forgot')) + '</button>') +
         '<button class="btn link" data-a="rolereset" style="color:var(--mu)">← ' + esc(t('roleBack')) + '</button>';
     return '<div class="wrap" style="padding-top:calc(48px + env(safe-area-inset-top))">' +
-      '<div class="logo">' + '<span style="color:#fff">' + icon('pulse', 32) + '</span></div>' +
-      '<div><h1>' + esc(title) + '</h1><p class="mu" style="font-weight:700;margin-top:4px">' + esc(t('authSub')) + '</p></div>' +
+      '<div class="logo">' + '<span style="color:#fff">' + icon('pulse', 34) + '</span></div>' +
+      '<div><h1>' + (authMode === 'reset' ? esc(title) : 'Physio<span style="color:#2F66F0">Pro</span>') + '</h1><p class="mu" style="font-weight:700;margin-top:4px">' + esc(t('authSub')) + '</p></div>' +
       form + langSelect('lsel') + '</div>';
   }
   function spamBox() {
@@ -913,6 +920,59 @@
     else if (a === 'fin') { var af = sgs && sgs.after; sgClose(); render(); if (af) af(); }
   });
 
+
+  // ── Avatar, Wolke & Level (Redesign) ──
+  var IMG = '/app/img/', avPick = null, waved = false, waveT = null;
+  var AV_KEYS = (function () { var r = []; ['w1', 'm1', 'w2', 'm2', 'w3', 'm3', 'w4', 'm4'].forEach(function (k) { ['', 'c', 'd', 'e', 'b'].forEach(function (x) { r.push(x + k); }); }); return r; })();
+  var AV_FR = ['#2F66F0', '#22A06B', '#F08A24', '#8B5CF6', '#E5B52E'];
+  var LV_T = [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+  var missed = (function () { try { var p = Number(localStorage.getItem('lp_last') || 0); localStorage.setItem('lp_last', String(Date.now())); return p > 0 && Date.now() - p > 2 * 864e5; } catch (e) { return false; } })();
+  function myAv() { var m = (user && user.user_metadata) || {}, a = m.avatar; if (!a) try { a = localStorage.getItem('lp_av'); } catch (e) {} return AV_KEYS.indexOf(a) >= 0 ? a : ''; }
+  function myFrI() { var m = (user && user.user_metadata) || {}, f = m.aframe; if (f == null) try { f = localStorage.getItem('lp_avf'); } catch (e) {} f = parseInt(f, 10); return f >= 0 && f < AV_FR.length ? f : 0; }
+  function meAv(size, edit) {
+    var a = myAv();
+    return '<button type="button" class="meav" data-a="avatar" aria-label="' + esc(t('avT')) + '" style="width:' + size + 'px;height:' + size + 'px;box-shadow:0 0 0 3px ' + AV_FR[myFrI()] + '">' +
+      (a ? '<img src="' + IMG + a + '.webp" alt="">' : '<span>' + esc((pname() || '?').charAt(0).toUpperCase()) + '</span>') + (edit ? '<i>' + icon('pen', 12) + '</i>' : '') + '</button>';
+  }
+  function lvTier(lv) { var r = 1; LV_T.forEach(function (x) { if (lv >= x) r = x; }); return r; }
+  function lvImg(lv, size) { return '<img src="' + IMG + 'lv' + lvTier(lv) + '.webp" alt="" width="' + size + '" height="' + size + '" style="object-fit:contain">'; }
+  function fireImg(size) { return '<img src="' + IMG + 'fire.webp" alt="" width="' + size + '" height="' + size + '" style="object-fit:contain">'; }
+  function cloud(pose, size, cls) { return '<img class="cloud c-' + pose + ' ' + (cls || '') + '" src="' + IMG + 'n_' + pose + '.webp" alt="" width="' + size + '" height="' + size + '" data-a="cloudtap" draggable="false">'; }
+  // Die Wolke entscheidet selbst, wie sie sich fühlt
+  function cloudMood(n, left, s, hr) {
+    var last = logs.reduce(function (m, l) { return l.day > m ? l.day : m; }, '');
+    var away = n === 0 && (missed || (last && last < addDays(-2)));
+    if (!items.length) return ['hallo', t('mEmpty')];
+    if (left === 0) return hr >= 19 ? ['ruhe', t('mRest')] : ['jubel', t('mDone')];
+    if (away) return ['muede', t('mMiss')];
+    if (n === 0 && s > 0 && hr >= 18) return ['muede', t('mRisk')];
+    if (!waved) return ['hallo', n === 0 ? t('mStart') : t('mLeft').replace('{n}', left)];
+    return n === 0 ? ['tipp', t('mStart')] : ['dehnen', t('mLeft').replace('{n}', left)];
+  }
+  function waveLater() {
+    if (waved || waveT) return;
+    waveT = setTimeout(function () {
+      waved = true; var c = document.querySelector('.mcard .cloud.c-hallo'); if (!c) return;
+      var n = items.filter(function (x) { return doneToday(x.id); }).length; if (!items.length || n === items.length) return;
+      var pose = n === 0 ? 'tipp' : 'dehnen'; c.src = IMG + 'n_' + pose + '.webp'; c.className = 'cloud c-' + pose;
+    }, 7000);
+  }
+  function avSheet() {
+    var cur = avPick.a, fr = avPick.f;
+    return '<div class="ov" data-a="avclose"><div class="sheet avsh" data-stop="1">' +
+      '<div style="display:flex;align-items:center;gap:12px"><h2 style="flex:1">' + esc(t('avT')) + '</h2><button class="icon-btn" data-a="avclose" aria-label="' + esc(t('back')) + '">✕</button></div>' +
+      '<div class="avbig" style="box-shadow:0 0 0 5px ' + AV_FR[fr] + '"><img src="' + IMG + cur + '.webp" alt=""></div>' +
+      '<div class="avgrid">' + AV_KEYS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-label="Avatar"><img src="' + IMG + k + '.webp" alt="" loading="lazy"></button>'; }).join('') + '</div>' +
+      '<b style="font-size:.95rem">' + esc(t('avFrame')) + '</b><div class="avfr">' + AV_FR.map(function (c, i) { return '<button type="button" data-a="avfr" data-n="' + i + '" class="' + (i === fr ? 'on' : '') + '" style="background:' + c + '" aria-label="' + esc(t('avFrame')) + ' ' + (i + 1) + '"></button>'; }).join('') + '</div>' +
+      '<button class="btn" data-a="avsave">' + esc(t('avSave')) + '</button></div></div>';
+  }
+  function avSave() {
+    var a = avPick.a, f = avPick.f; avPick = null;
+    try { localStorage.setItem('lp_av', a); localStorage.setItem('lp_avf', String(f)); } catch (e) {}
+    if (user) { user.user_metadata = Object.assign({}, user.user_metadata, { avatar: a, aframe: f }); sb.auth.updateUser({ data: { avatar: a, aframe: f } }).then(function (r) { if (r.data && r.data.user) user = r.data.user; }); }
+    render(); toast(t('avSaved'));
+  }
+  function routeUrl(x) { var d = x && x.lat && x.lng ? x.lat + ',' + x.lng : [x && x.name, x && x.zip, x && x.city].filter(Boolean).join(' '); return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(d); }
   function mascot(mood) {
     // Eigene Figur „Physi“: freundlicher Tropfen mit Stirnband
     var arms = mood === 'party' ? '<path d="M18 52 L6 34" stroke="#1E3A5F" stroke-width="6" stroke-linecap="round"/><path d="M82 52 L94 34" stroke="#1E3A5F" stroke-width="6" stroke-linecap="round"/>'
@@ -944,17 +1004,21 @@
     var left = items.length - n, mood = !items.length ? 'happy' : left === 0 ? 'party' : n === 0 && hr >= 20 ? 'sleepy' : 'happy';
     var say = !items.length ? t('mEmpty') : left === 0 ? t('mDone') : n === 0 ? t('mStart') : t('mLeft').replace('{n}', left);
     var h = '<div class="hhero"><span class="blob b1"></span><span class="blob b2"></span><div class="hhero-in">' +
-      '<div class="hrow">' + avatar(ti, 44) + '<div style="flex:1;min-width:0"><small>' + esc(t('yourPhysio')) + '</small><b>' + esc(ti.name || 'PhysioPro') + '</b></div>' +
+      '<div class="hrow">' + meAv(54, true) + '<div style="flex:1"></div><span class="firechip">' + fireImg(22) + s + ' ' + esc(s === 1 ? t('dayS') : t('daysS')) + '</span>' +
       '<button class="icon-btn glass" data-a="refresh" aria-label="' + esc(t('refresh')) + '" style="margin-right:8px">' + icon('refresh', 22) + '</button>' +
       '<button class="icon-btn glass" data-a="sheet" aria-label="' + esc(t('settings')) + '" style="position:relative">' + icon('gear', 22) + (otherUnread ? '<span class="dot" style="top:-4px;right:-4px;left:auto">' + otherUnread + '</span>' : '') + '</button></div>' +
       '<h1>' + esc(greet) + ', ' + esc(first()) + ' ' + emo + '</h1><p>' + esc(mot) + '</p>' +
-      '<div class="hstats"><span><i>🔥</i><b>' + s + '</b><small>' + esc(t('streakT')) + '</small></span><span><i>⚡</i><b>' + xp + '</b><small>' + esc(t('xpT')) + '</small></span><span><i>🏅</i><b>' + lv + '</b><small>' + esc(t('levelT')) + '</small></span></div>' +
+      '<div class="hphys">' + avatar(ti, 26) + '<span>' + esc(t('yourPhysio')) + ': <b>' + esc(ti.name || 'PhysioPro') + '</b></span></div>' +
+      '<div class="hstats"><span><img src="' + IMG + 'xp.webp" alt="" width="40" height="40"><b>' + xp + '</b><small>' + esc(t('xpT')) + '</small></span><span>' + fireImg(40) + '<b>' + s + '</b><small>' + esc(t('streakT')) + '</small></span><span>' + lvImg(lv, 40) + '<b>' + lv + '</b><small>' + esc(t('levelT')) + '</small></span></div>' +
       '</div></div><div class="wrap hwrap">';
     h += pushCard();
     if (!standalone()) h += '<button class="btn ghost" data-a="install" style="display:flex;align-items:center;justify-content:center;gap:8px">' + icon('phone', 20) + esc(t('instBtn')) + '</button>';
     var pd = pendingDocs();
     if (pd.length) h += '<button class="card sgcard" data-a="signdocs"><span class="sgic">' + icon('pen', 26) + '</span><span style="flex:1;text-align:left"><b>' + esc(t('docsT').replace('{n}', pd.length)) + '</b><small>' + esc(t('docsSub')) + '</small></span><span class="sgbtn">' + esc(t('docGo')) + '</span></button>';
-    h += '<div class="card mcard' + (left === 0 && items.length ? ' won' : '') + '">' + mascot(mood) + '<div class="bubble">' + esc(say) + '</div></div>';
+    if (!myAv()) h += '<button class="card avcard" data-a="avatar"><span class="avst">' + ['w1', 'cm1', 'dw3', 'em4'].map(function (k) { return '<img src="' + IMG + k + '.webp" alt="">'; }).join('') + '</span><span style="flex:1;text-align:left"><b>' + esc(t('avPickT')) + '</b><small>' + esc(t('avPickS')) + '</small></span><span class="ar">›</span></button>';
+    var cm = cloudMood(n, left, s, hr);
+    h += '<div class="card mcard' + (left === 0 && items.length ? ' won' : '') + (cm[0] === 'muede' ? ' sad' : '') + '">' + cloud(cm[0], 96) + '<div class="bubble">' + esc(cm[1]) + '</div></div>';
+    waveLater();
     if (!items.length) return h + '<div class="card empty">' + icon('dumb', 36) + '<p style="margin-top:10px">' + esc(t('emptyPlan')) + '</p></div></div>';
     h += '<div class="card goal2"><div class="ringw">' + ring(pct, 96) + '<b>' + n + '/' + items.length + '</b></div><div style="flex:1;min-width:0"><h2>' + esc(pct >= 100 ? t('goalDone') : t('dailyGoal')) + '</h2>' +
       '<div class="lvbar"><i style="width:' + (xp % 100) + '%"></i></div><div class="mu" style="font-size:.78rem;font-weight:800">' + esc(t('levelT')) + ' ' + lv + ' · ' + (xp % 100) + '/100 ' + esc(t('xpT')) + '</div>' +
@@ -976,11 +1040,7 @@
         '<span class="ptx"><b>' + esc(x.name) + '</b><small>' + esc(x.sets || '') + ' · +10 ' + esc(t('xpT')) + '</small></span>' +
         (on ? '<span class="pst ok">' + icon('check', 18) + '</span>' : nx2 ? '<span class="pst go">' + esc(t('start')) + ' ›</span>' : '<span class="pst ar">›</span>') + '</button>';
     }).join('') + '</div>';
-    var bl = badgeList(s, xp, n, items.length), got = bl.filter(function (b) { return b[2]; }).length;
-    h += '<h2 class="sec">' + esc(t('badgesT')) + ' <span>' + got + '/' + bl.length + '</span></h2><div class="badges">' + bl.map(function (b) {
-      return '<div class="badge' + (b[2] ? ' on' : '') + '"><span>' + b[0] + '</span><small>' + esc(b[1]) + '</small></div>';
-    }).join('') + '</div>';
-    h += '<div class="card tip"><span>💡</span><div><b>' + esc(t('tipT')) + '</b><p>' + esc(t('tip' + (1 + doy % 5))) + '</p></div></div>';
+    h += '<div class="card tip">' + cloud('tipp', 78) + '<div><b>' + esc(t('tipT')) + '</b><p>' + esc(t('tip' + (1 + doy % 5))) + '</p></div></div>';
     return h + '</div>';
   }
   function exView() {
@@ -990,6 +1050,7 @@
     var h = '<div class="wrap"><div class="top"><button class="icon-btn" data-a="nav" data-v="home" aria-label="' + esc(t('back')) + '">' + icon('back', 22) + '</button><h1 style="font-size:1.3rem;flex:1">' + esc(x.name) + '</h1></div>' +
       '<div class="photo">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="' + esc(x.name) + '">' : icon('dumb', 48)) + '</div>' +
       (x.sets ? '<div class="chips"><span>' + esc(x.sets) + '</span></div>' : '') +
+      '<div class="card mcard">' + cloud(on ? 'jubel' : 'dehnen', 72) + '<div class="bubble">' + esc(on ? t('mDone1') : t('mEx')) + '</div></div>' +
       (x.desc ? '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('how')) + '</h2><p class="desc">' + esc(x.desc) + '</p>' + (trOn() ? '<button type="button" class="trl" data-a="trorig">🌐 ' + esc(showOrig ? t('trShow') : t('trAuto') + ' · ' + t('trOrig')) + '</button>' : '') + '</div>' : '') +
       '<div style="display:flex;flex-direction:column;gap:8px"><h2>' + esc(t('painQ')) + ' <span class="mu">(0–10)</span></h2><div class="pain">';
     for (var i = 0; i <= 10; i++) {
@@ -1020,14 +1081,18 @@
       return '<div><span>' + v + '</span><em style="height:' + Math.max(6, v * 9) + 'px;background:' + c + '"></em>' + esc(t('week')) + (i + 1) + '</div>';
     }).join('') + '</div>' : '<p class="mu" style="font-weight:700">' + esc(t('noPain')) + '</p>';
     var total = logs.length;
-    var bd = [[total >= 1, 'b1'], [s >= 3, 'b2'], [s >= 7, 'b3'], [total >= 50, 'b4']];
+    var xp = xpTotal(), lv = levelOf(xp), tier = lvTier(lv), best = bestStreak();
     return '<div class="wrap"><h1>' + esc(t('progress')) + '</h1>' +
-      '<div class="streak"><div class="top"><div class="av" style="background:#D9A23A;color:#1B2230">' + icon('flame', 24) + '</div><div><div style="font-size:1.4rem;font-weight:900">' + s + ' ' + esc(t('streak')) + '</div><div style="color:#BFC6C9;font-size:.88rem">' + esc(t('streakSub')) + '</div></div></div>' +
+      '<div class="streak"><div class="top"><div class="av" style="background:rgba(255,255,255,.18)">' + fireImg(34) + '</div><div><div style="font-size:1.4rem;font-weight:900">' + s + ' ' + esc(t('streak')) + '</div><div style="color:#BFC6C9;font-size:.88rem">' + esc(t('streakSub')) + '</div></div></div>' +
       '<div class="week">' + week + '</div></div>' +
       '<div class="stats"><div class="card"><b>' + active + '/14</b><span>' + esc(t('activeDays')) + '</span></div><div class="card"><b>' + total + '</b><span>' + esc(t('exDone')) + '</span></div></div>' +
       '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>' + esc(t('painTrend')) + '</h2>' + bars + '</div>' +
-      '<h2>' + esc(t('badges')) + '</h2><div class="badges">' + bd.map(function (b) {
-        return '<div class="' + (b[0] ? '' : 'off') + '"><i style="background:' + (b[0] ? '#FFF1D1' : '#DDE1E7') + ';color:' + (b[0] ? '#8A5A00' : '#4A5363') + '">' + icon('medal', 22) + '</i>' + esc(t(b[1])) + '</div>';
+      '<div class="card lvcard"><div style="display:flex;align-items:center;gap:14px">' + lvImg(lv, 64) + '<div style="flex:1"><b style="font-size:1.25rem">' + esc(t('levelT')) + ' ' + lv + '</b><div class="lvbar"><i style="width:' + (xp % 100) + '%"></i></div><small class="mu" style="font-weight:800">' + esc(t('lvNext').replace('{n}', 100 - xp % 100).replace('{l}', lv + 1)) + '</small></div></div></div>' +
+      '<h2>' + esc(t('lvPath')) + '</h2><div class="lvpath">' + LV_T.map(function (x) {
+        return '<div class="' + (x === tier ? 'cur' : lv >= x ? 'got' : 'off') + '"><span><img src="' + IMG + 'lv' + x + '.webp" alt="" loading="lazy"></span>' + esc(t('levelT')) + ' ' + x + '</div>';
+      }).join('') + '</div>' +
+      '<h2>' + esc(t('streakB')) + '</h2><div class="sbadges">' + [1, 3, 7, 14, 30].map(function (d) {
+        return '<div class="' + (best >= d ? 'on' : '') + '"><span>' + fireImg(40) + '</span>' + d + ' ' + esc(d === 1 ? t('dayS') : t('daysS')) + '</div>';
       }).join('') + '</div></div>';
   }
   function chatView() {
@@ -1053,7 +1118,7 @@
       var conf = ''; var cols = ['#0F6B5C', '#D9A23A', '#B7CBB3', '#D9B57E', '#1E3A5F'];
       for (var i = 0; i < 24; i++) conf += '<span class="conf" style="left:' + (4 + i * 4) + '%;background:' + cols[i % 5] + ';animation-delay:' + (i % 6) * 0.08 + 's"></span>';
       var high = celebrate.pain != null && celebrate.pain >= 7;
-      h += '<div class="ov"><div class="cel">' + conf + '<div class="big" style="color:#fff">' + icon('check', 54) + '</div><h2>' + esc(celebrate.tip ? t('tipDoneT') : celebrate.levelUp ? t('levelUp') : celebrate.booked ? t('booked') : t('great')) + '</h2>' +
+      h += '<div class="ov"><div class="cel">' + conf + (celebrate.levelUp ? '<div class="celimg lvup">' + lvImg(celebrate.levelUp, 130) + '</div>' : '<div class="celimg">' + cloud('jubel', 130) + '</div>') + '<h2>' + esc(celebrate.tip ? t('tipDoneT') : celebrate.levelUp ? t('levelUp') : celebrate.booked ? t('booked') : t('great')) + '</h2>' +
         '<p class="mu" style="font-size:1.02rem">' + esc(celebrate.tip ? t('tipDoneSub') : celebrate.levelUp ? t('levelUpSub') + ' ' + celebrate.levelUp + '!' : celebrate.booked ? t('bookedSub') : celebrate.all ? t('allDone') : t('oneDone')) + '</p>' + (celebrate.booked || celebrate.tip ? '' : '<p style="font-weight:900;color:#B45309">+10 ' + esc(t('xpT')) + '</p>') +
         (high ? '<p style="font-weight:700;color:#B42318">' + esc(t('painHigh')) + '</p><button class="btn ghost" data-a="tochat">' + esc(t('writePhysio')) + '</button>' : '') +
         (celebrate.all && !hasNextAppt() ? '<p style="font-weight:800;margin:6px 0 0">' + esc(t('reviewApptQ')) + '</p><button class="btn ghost" data-a="celbook">📅 ' + esc(t('reviewApptBtn')) + '</button>' : '') +
@@ -1064,6 +1129,7 @@
         '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" data-a="acceptcall" href="' + esc(incoming.url) + '">' + esc(t('accept')) + '</a><button class="btn ghost" data-a="declinecall">' + esc(t('decline')) + '</button></div></div>';
     }
     if (consent) h += consentView();
+    if (avPick) h += avSheet();
     if (sheet) {
       h += '<div class="ov" data-a="closesheet"><div class="sheet" data-stop="1"><h2>' + esc(t('settings')) + '</h2>' +
         (links.length > 1 ? links.map(function (l) { var ti = tinfo[l.physio_id] || {}; return '<button class="btn ghost" style="justify-content:flex-start;gap:12px' + (link && l.id === link.id ? ';border-color:var(--g)' : '') + '" data-a="swlink" data-id="' + esc(l.id) + '">' + avatar(ti, 32) + esc(ti.name || 'Physio') + '</button>'; }).join('') : '') +
@@ -1118,6 +1184,12 @@
     if (a === 'lang') return;
     if (a === 'nav') { view = el.getAttribute('data-v'); pain = null; if (view === 'chat') { markRead(); render(); scrollChat(); return; } render(); window.scrollTo(0, 0); }
     else if (a === 'open') { exId = id; pain = null; view = 'ex'; render(); window.scrollTo(0, 0); }
+    else if (a === 'avatar') { avPick = { a: myAv() || 'w1', f: myFrI() }; render(); }
+    else if (a === 'avclose') { if (el.classList.contains('ov') && e.target.closest('[data-stop]') && !e.target.closest('.icon-btn')) return; avPick = null; render(); }
+    else if (a === 'avsel') { avPick.a = el.getAttribute('data-k'); var bi = document.querySelector('.avbig img'); if (bi) bi.src = IMG + avPick.a + '.webp'; document.querySelectorAll('.avgrid button').forEach(function (b) { b.classList.toggle('on', b === el); }); }
+    else if (a === 'avfr') { avPick.f = parseInt(el.getAttribute('data-n'), 10); var bb = document.querySelector('.avbig'); if (bb) bb.style.boxShadow = '0 0 0 5px ' + AV_FR[avPick.f]; document.querySelectorAll('.avfr button').forEach(function (b) { b.classList.toggle('on', b === el); }); }
+    else if (a === 'avsave') avSave();
+    else if (a === 'cloudtap') { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); var bu = el.parentNode && el.parentNode.querySelector('.bubble'), cs = t('mTap'); if (bu && cs && cs.length) bu.textContent = cs[Math.floor(Math.random() * cs.length)]; }
     else if (a === 'done') setDone(id, null, false);
     else if (a === 'undo') undo(id);
     else if (a === 'finish') setDone(id, pain, true);
