@@ -11,6 +11,7 @@
     '.ppr-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:118px;padding:16px;border:0;border-radius:22px;background:var(--white,#fff);box-shadow:0 10px 24px rgba(31,64,140,.07);text-align:left;font:inherit;color:var(--text);cursor:pointer;transition:transform .12s,box-shadow .12s}',
     '.ppr-t:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(31,64,140,.12)}.ppr-t:focus-visible{outline:3px solid #2F66F0;outline-offset:2px}',
     '.ppr-ic{width:44px;height:44px;border-radius:14px;background:#E6EEFF;color:#2F66F0;display:flex;align-items:center;justify-content:center}.ppr-ic svg{width:22px;height:22px}',
+    '.ppr-ic:has(img){background:none!important;overflow:hidden}.ppr-ic img{width:100%;height:100%;object-fit:contain;display:block}.ppr-t.ki .ppr-ic:has(img){background:rgba(255,255,255,.18)!important}.ppr-t .ppr-ic{width:52px;height:52px;border-radius:16px}',
     '.ppr-t b{font-size:.98rem;line-height:1.25}.ppr-st{font-size:.78rem;font-weight:700;color:var(--muted)}.ppr-t.done .ppr-st{color:#16A06A}.ppr-t.done .ppr-ic{background:#E2F6EE;color:#16A06A}',
     '.ppr-t.done:after{content:"✓";position:absolute;right:14px;top:12px;width:24px;height:24px;border-radius:50%;background:#16A06A;color:#fff;font-size:.8rem;font-weight:900;display:flex;align-items:center;justify-content:center}',
     '.ppr-t.ki{background:linear-gradient(135deg,#5B8DFF,#2F66F0 55%,#2450CF);color:#fff;box-shadow:0 14px 28px rgba(47,102,240,.3)}.ppr-t.ki .ppr-ic{background:rgba(255,255,255,.2);color:#fff}.ppr-t.ki .ppr-st{color:#DCE7FF}',
@@ -48,10 +49,11 @@
     return n;
   }
   function title(card) { var t = card.querySelector('.card-title'); return t ? t.textContent.replace(/\s+/g, ' ').trim() : 'Abschnitt'; }
-  function icon(card) { var s = card.querySelector('.card-title svg'); return s ? s.outerHTML : ic(DOC); }
+  var PIMG = { 'pc-befund': 'befund', 'pc-patbericht': 'patbericht', 'pc-inspektion': 'inspektion', 'pc-palpation': 'palpation', 'pc-ganganalyse': 'ganganalyse', 'pc-rom': 'rom', 'pc-vitals': 'vitals', 'pc-flags': 'flags', 'pc-ziele': 'ziele' };
+  function icon(card) { var k = PIMG[card.id]; if (k) return '<img src="/img-proto/' + k + '.webp" alt="">'; var s = card.querySelector('.card-title svg'); return s ? s.outerHTML : ic(DOC); }
   function tiles() {
     var box = document.getElementById('ppr-tiles'); if (!box) return;
-    box.innerHTML = '<button type="button" class="ppr-t ki" data-ppr="ki"><span class="ppr-ic">' + ic(SPARK) + '</span><b>Bildgebung &amp; KI</b><span class="ppr-st">MRT, Röntgen, CT fotografieren – Therapievorschlag</span></button>' +
+    box.innerHTML = '<button type="button" class="ppr-t ki" data-ppr="ki"><span class="ppr-ic"><img src="/img-proto/ki.webp" alt=""></span><b>Bildgebung &amp; KI</b><span class="ppr-st">MRT, Röntgen, CT fotografieren – Therapievorschlag</span></button>' +
       cards.map(function (c, i) { var n = filled(c); return '<button type="button" class="ppr-t' + (n ? ' done' : '') + '" data-ppr="' + i + '"><span class="ppr-ic">' + icon(c) + '</span><b>' + esc(title(c)) + '</b><span class="ppr-st">' + (n ? n + ' Angabe' + (n === 1 ? '' : 'n') : 'Noch leer') + '</span></button>'; }).join('');
   }
   function setup() {
