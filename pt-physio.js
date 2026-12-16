@@ -83,7 +83,7 @@
     if (l.active === false) c.from('pt_reviews').select('stars, tags, comment, created_at').eq('link_id', l.id).maybeSingle().then(function (r) {
       var el = document.getElementById('pta-rev'); if (!el || !r.data) return; var q = r.data;
       var TG = { tg1: 'Pünktlich', tg2: 'Freundlich', tg3: 'Gut erklärt', tg4: 'Übungen haben geholfen', tg5: 'Würde ich empfehlen' };
-      el.innerHTML = '<div style="margin:4px 0 8px"><b>Bewertung:</b> <span style="color:#F5A524;font-size:1.1rem">' + '★★★★★'.slice(0, q.stars) + '</span><span style="color:#C6CFDC;font-size:1.1rem">' + '★★★★★'.slice(q.stars) + '</span>' +
+      el.innerHTML = '<div style="margin:4px 0 8px"><b>Bewertung:</b> <span style="color:#F5A524;font-size:1.1rem">' + '★★★★★'.slice(0, q.stars) + '</span><span style="color:#D3CCC0;font-size:1.1rem">' + '★★★★★'.slice(q.stars) + '</span>' +
         ((q.tags || []).length ? ' · ' + q.tags.map(function (g) { return esc(TG[g] || g); }).join(', ') : '') + (q.comment ? '<br>„' + esc(q.comment) + '“' : '') + '</div>';
     });
     c.from('pt_consents').select('id, kind, title, signed_name, accepted_at').eq('link_id', l.id).order('accepted_at', { ascending: false }).then(function (r) {
@@ -155,7 +155,7 @@
           '<p>' + esc(x.signed_name || '') + '<br><small>Elektronisch unterschrieben in der PhysioPro-App am ' + new Date(x.accepted_at).toLocaleString('de-DE') + ' · Version ' + esc(x.version || '') + '<br>' + esc(x.user_agent || '') + '</small></p></section>';
       };
       w.document.open();
-      w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc((id === 'all' ? 'Dokumente ' : (list[0] && list[0].title || 'Dokument') + ' ') + nm) + '</title><style>body{font-family:Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 20px;color:#111;line-height:1.5}pre{white-space:pre-wrap;font-family:inherit}img{height:110px;border-bottom:1px solid #999}small{color:#555}section+section{page-break-before:always;margin-top:40px}.bar{position:sticky;top:0;background:#FFF7EE;border:1px solid #F5B971;border-radius:10px;padding:10px 14px;margin-bottom:20px;display:flex;gap:12px;align-items:center;justify-content:space-between}@media print{.bar{display:none}}</style></head><body>' +
+      w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc((id === 'all' ? 'Dokumente ' : (list[0] && list[0].title || 'Dokument') + ' ') + nm) + '</title><style>body{font-family:Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 20px;color:#111;line-height:1.5}pre{white-space:pre-wrap;font-family:inherit}img{height:110px;border-bottom:1px solid #999}small{color:#555}section+section{page-break-before:always;margin-top:40px}.bar{position:sticky;top:0;background:#FFF7EE;border:1px solid #D9B57E;border-radius:10px;padding:10px 14px;margin-bottom:20px;display:flex;gap:12px;align-items:center;justify-content:space-between}@media print{.bar{display:none}}</style></head><body>' +
         '<div class="bar"><span>Zum Speichern: <b>„Als PDF speichern“</b> als Drucker wählen.</span><button onclick="print()" style="padding:8px 14px;font-weight:bold">PDF speichern / Drucken</button></div>' +
         (list.length ? list.map(one).join('') : '<p>Keine Dokumente.</p>') + '</body></html>');
       w.document.close();
@@ -265,7 +265,7 @@
   (function () {
     var st = document.createElement('style');
     st.textContent = '.pta-catw{position:relative;flex:0 0 auto;z-index:5}' +
-      '.pta-catb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--border);background:var(--white,#fff);color:var(--text,#0F1B2D);border-radius:14px;padding:12px 16px;min-height:50px;font:inherit;font-size:1rem;cursor:pointer}' +
+      '.pta-catb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--border);background:var(--white,#fff);color:var(--text,#22303A);border-radius:14px;padding:12px 16px;min-height:50px;font:inherit;font-size:1rem;cursor:pointer}' +
       '.pta-catb b{font-weight:900;color:var(--primary)}.pta-catb[aria-expanded=true] svg{transform:rotate(180deg)}' +
       '.pta-catm{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--white,#fff);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 36px rgba(11,37,69,.22);max-height:52vh;overflow-y:auto;padding:6px}.pta-catm.show{display:block}' +
       '.pta-catm button{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:none;color:inherit;font:inherit;font-size:1rem;font-weight:700;padding:13px 12px;border-radius:10px;cursor:pointer;min-height:48px;text-align:left}' +

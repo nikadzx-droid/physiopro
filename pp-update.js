@@ -19,7 +19,7 @@
     document.body.appendChild(b);
   }
   var css = document.createElement('style');
-  css.textContent = '#pp-upd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;border:0;border-radius:999px;background:#13315C;color:#fff;font:inherit;font-size:.88rem;padding:10px 18px;box-shadow:0 8px 24px rgba(11,37,69,.35);cursor:pointer;max-width:calc(100% - 24px)}';
+  css.textContent = '#pp-upd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;border:0;border-radius:999px;background:#22303A;color:#fff;font:inherit;font-size:.88rem;padding:10px 18px;box-shadow:0 8px 24px rgba(11,37,69,.35);cursor:pointer;max-width:calc(100% - 24px)}';
   document.head.appendChild(css);
   check(); setInterval(check, 5 * 60 * 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });

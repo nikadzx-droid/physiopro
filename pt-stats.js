@@ -15,7 +15,7 @@
 
   var css = document.createElement('style');
   css.textContent = [
-    '#pps{position:fixed;inset:0;z-index:610;background:var(--bg,#F4F6F9);overflow-y:auto;display:none}#pps.show{display:block}',
+    '#pps{position:fixed;inset:0;z-index:610;background:var(--bg,#ECE8E0);overflow-y:auto;display:none}#pps.show{display:block}',
     '#pps .in{max-width:860px;margin:0 auto;padding:20px 16px 120px}',
     '#pps .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}#pps h2{font-size:1.5rem;font-weight:900;margin:0;flex:1}',
     '#pps h3{font-size:1.02rem;font-weight:900;margin:22px 0 10px}',

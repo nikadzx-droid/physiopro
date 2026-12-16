@@ -9,7 +9,7 @@ html[data-theme="dark"] {
   --pd-text: #E8EAF0;
   --pd-soft: #C9D3E3;      /* Nebentexte */
   --pd-mute: #9AA5B5;      /* leise Texte (≥ 4,5:1 auf Karten) */
-  --pd-acc: #8DB0F0;       /* Akzent-Fläche */
+  --pd-acc: #A3BFCB;       /* Akzent-Fläche */
   --pd-on-acc: #0A1428;    /* Text auf Akzent */
   --pd-red: #FF8A80;
   --pd-green: #6EE7A8;
@@ -39,7 +39,7 @@ html[data-theme="dark"] .db-kpi .red, html[data-theme="dark"] .db-kpi b.red { co
 html[data-theme="dark"] .db-kpi .orange { color: var(--pd-orange) !important; }
 html[data-theme="dark"] .db-kpi .grey { color: var(--pd-mute) !important; }
 html[data-theme="dark"] .db-kpi.warn { border-color: #5A2A30; }
-html[data-theme="dark"] .db-qa button.pri { background: #E6ECF5; border-color: #E6ECF5; color: #13315C; }
+html[data-theme="dark"] .db-qa button.pri { background: #E2EAEE; border-color: #E2EAEE; color: #22303A; }
 html[data-theme="dark"] .db-who .av { background: #2A3A5C; color: #C9D8F5; }
 html[data-theme="dark"] .db-who .nm, html[data-theme="dark"] .db-ap, html[data-theme="dark"] .db-ev, html[data-theme="dark"] .db-todo,
 html[data-theme="dark"] .db-h h2, html[data-theme="dark"] .db-chart small { color: var(--pd-text) !important; }
@@ -55,7 +55,7 @@ html[data-theme="dark"] .db-mini span, html[data-theme="dark"] .db-chart span { 
 html[data-theme="dark"] .db-mini span.on, html[data-theme="dark"] .db-chart span.on { background: var(--pd-acc); }
 html[data-theme="dark"] .db-off { background: var(--pd-raised); color: var(--pd-soft); }
 html[data-theme="dark"] .db-h button { color: var(--pd-acc); }
-html[data-theme="dark"] .pp-banner .btn { background: #E6ECF5 !important; color: #13315C !important; }
+html[data-theme="dark"] .pp-banner .btn { background: #E2EAEE !important; color: #22303A !important; }
 
 /* ── Oben rechts + Kachel-Menü ── */
 html[data-theme="dark"] .pph-tip, html[data-theme="dark"] .pph-lang, html[data-theme="dark"] .pph-gear, html[data-theme="dark"] .pph-av { background: var(--pd-card); border-color: var(--pd-line); color: var(--pd-text); }

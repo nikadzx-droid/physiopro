@@ -12,16 +12,16 @@
   // ── Stil ──
   var css = document.createElement('style');
   css.textContent = [
-    '.ppw{position:fixed;inset:0;z-index:600;background:var(--silver,#F4F6F9);overflow-y:auto;display:none}',
+    '.ppw{position:fixed;inset:0;z-index:600;background:var(--silver,#ECE8E0);overflow-y:auto;display:none}',
     '.ppw.show{display:block}',
     '.ppw-in{max-width:640px;margin:0 auto;padding:24px 18px 120px}',
     '.ppw-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}',
-    '.ppw-bar{flex:1;height:8px;background:var(--border,#E1E6EE);border-radius:99px;overflow:hidden}.ppw-bar i{display:block;height:100%;background:var(--primary,#1D3A6B);border-radius:99px;transition:width .3s}',
-    '.ppw h2{font-size:1.6rem;font-weight:900;color:var(--navy,#0F1B2D);margin:0 0 4px}.ppw .sub{color:var(--muted);margin:0 0 18px;font-weight:600}',
+    '.ppw-bar{flex:1;height:8px;background:var(--border,#E2DDD3);border-radius:99px;overflow:hidden}.ppw-bar i{display:block;height:100%;background:var(--primary,#2E4A5A);border-radius:99px;transition:width .3s}',
+    '.ppw h2{font-size:1.6rem;font-weight:900;color:var(--navy,#22303A);margin:0 0 4px}.ppw .sub{color:var(--muted);margin:0 0 18px;font-weight:600}',
     '.ppw label.f{display:block;font-weight:800;font-size:.85rem;margin:12px 0 6px;color:var(--muted)}',
     '.ppw input[type=text],.ppw input[type=email],.ppw input[type=tel],.ppw input[type=number],.ppw select,.ppw textarea{width:100%;box-sizing:border-box}',
-    '.ppw-photo{display:flex;align-items:center;gap:16px}.ppw-photo .ph{width:96px;height:96px;border-radius:50%;background:var(--primary-light,#E6ECF5);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:2rem;font-weight:900;flex-shrink:0}.ppw-photo img{width:100%;height:100%;object-fit:cover}',
-    '.ppw-chips{display:flex;flex-wrap:wrap;gap:8px}.ppw-chip{border:1.5px solid var(--border-strong,#C6CFDC);background:var(--white,#fff);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font:inherit;color:inherit}.ppw-chip.on{background:var(--primary);border-color:var(--primary);color:#fff}',
+    '.ppw-photo{display:flex;align-items:center;gap:16px}.ppw-photo .ph{width:96px;height:96px;border-radius:50%;background:var(--primary-light,#E2EAEE);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:2rem;font-weight:900;flex-shrink:0}.ppw-photo img{width:100%;height:100%;object-fit:cover}',
+    '.ppw-chips{display:flex;flex-wrap:wrap;gap:8px}.ppw-chip{border:1.5px solid var(--border-strong,#D3CCC0);background:var(--white,#fff);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font:inherit;color:inherit}.ppw-chip.on{background:var(--primary);border-color:var(--primary);color:#fff}',
     '.ppw-tog{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--white,#fff);border-radius:16px;padding:14px 16px;margin-top:10px;font-weight:800}',
     '.ppw-tog input{width:22px;height:22px;accent-color:var(--primary)}',
     '.ppw-day{display:flex;flex-direction:column;gap:8px;background:var(--white,#fff);border-radius:14px;padding:10px 14px;margin-bottom:8px}',
@@ -30,11 +30,11 @@
     '@media(max-width:560px){.ppw-svc{grid-template-columns:1fr 1fr;}.ppw-svc input[data-k=name]{grid-column:1/-1}}',
     '.ppw-foot{position:fixed;left:0;right:0;bottom:0;background:var(--white,#fff);border-top:1px solid var(--border);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}.ppw-foot>div{max-width:640px;margin:0 auto;display:flex;gap:10px}',
     '.ppw-foot .btn{flex:1;min-height:52px;font-size:1rem}',
-    '.ppw-drop{border:2px dashed var(--border-strong,#C6CFDC);border-radius:18px;padding:22px;text-align:center;background:var(--white,#fff);cursor:pointer;font-weight:700;color:var(--muted)}',
+    '.ppw-drop{border:2px dashed var(--border-strong,#D3CCC0);border-radius:18px;padding:22px;text-align:center;background:var(--white,#fff);cursor:pointer;font-weight:700;color:var(--muted)}',
     '.ppw-err{color:#B42318;font-weight:700;min-height:20px;margin-top:10px}',
     '.ppw-done{text-align:center;padding-top:40px}.ppw-done .big{width:110px;height:110px;border-radius:50%;background:var(--primary);color:#fff;font-size:3rem;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}',
-    '.pp-banner{grid-column:1/-1;background:linear-gradient(135deg,#1D3A6B,#2B5FB4);color:#fff;border-radius:22px;padding:18px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}',
-    '.pp-banner b{font-size:1.1rem;display:block}.pp-banner span{opacity:.85;font-size:.9rem}.pp-banner .btn{background:#fff;color:#1D3A6B;margin-left:auto;font-weight:900}',
+    '.pp-banner{grid-column:1/-1;background:linear-gradient(135deg,#2E4A5A,#4E7A62);color:#fff;border-radius:22px;padding:18px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}',
+    '.pp-banner b{font-size:1.1rem;display:block}.pp-banner span{opacity:.85;font-size:.9rem}.pp-banner .btn{background:#fff;color:#2E4A5A;margin-left:auto;font-weight:900}',
     '.pp-card{background:var(--white,#fff);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap;min-width:0}.pp-card>div{min-width:0}#pp-start-extra{min-width:0}.pp-banner>div{min-width:0;flex:1 1 200px}',
     '.pp-card img,.pp-card .av{width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--primary);flex-shrink:0}',
     '.pp-ai{font-size:.85rem;border-radius:12px;padding:8px 10px;margin-top:6px}',
@@ -83,7 +83,7 @@
     var old = document.getElementById('pp-start-extra'); if (old) old.remove();
     var h = '';
     if (!prof) h += '<div class="pp-banner"><div><b>Mach dein Profil fertig</b><span>Damit Patienten dich in der App finden, dir schreiben und Termine buchen.</span></div><button class="btn" onclick="ppWizard()">Profil anlegen</button></div>';
-    else if (prof.status === 'pending') h += '<div class="pp-banner" style="background:linear-gradient(135deg,#8A4A0B,#B45309)"><div><b>Dein Profil wird geprüft</b><span>Sobald es freigegeben ist, sehen dich Patienten in der App.</span></div><button class="btn" onclick="ppWizard()">Profil ansehen</button></div>';
+    else if (prof.status === 'pending') h += '<div class="pp-banner" style="background:linear-gradient(135deg,#7A5A2E,#B45309)"><div><b>Dein Profil wird geprüft</b><span>Sobald es freigegeben ist, sehen dich Patienten in der App.</span></div><button class="btn" onclick="ppWizard()">Profil ansehen</button></div>';
     else if (prof.status === 'rejected') h += '<div class="pp-banner" style="background:linear-gradient(135deg,#7A1F16,#B42318)"><div><b>Profil nicht freigegeben</b><span>' + esc(prof.review_note || 'Bitte Urkunde und Angaben prüfen.') + '</span></div><button class="btn" onclick="ppWizard()">Bearbeiten</button></div>';
     if (appPatients.length) {
       h += '<div style="grid-column:1/-1"><div class="st-h"><h3>Neue Patienten aus der App</h3></div>' + appPatients.map(function (l) {
@@ -404,11 +404,11 @@
       var list = r.data || [];
       var h = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWClose()">Schließen</button></div><h2>Freigaben</h2><p class="sub">' + list.filter(function (t) { return t.status === 'pending'; }).length + ' warten auf Prüfung.</p>';
       h += list.length ? list.map(function (t) {
-        var ai = t.ai_check || null, col = ai && ai.empfehlung === 'freigeben' ? '#E3F4EC' : ai && ai.empfehlung === 'ablehnen' ? '#FBE0DD' : '#FFE8D1';
+        var ai = t.ai_check || null, col = ai && ai.empfehlung === 'freigeben' ? '#E3F4EC' : ai && ai.empfehlung === 'ablehnen' ? '#FBE0DD' : '#F3EAD9';
         return '<div class="pp-card" style="align-items:flex-start;flex-wrap:wrap">' + (t.photo_url ? '<img src="' + esc(t.photo_url) + '" alt="">' : '<div class="av">' + esc(t.name.charAt(0)) + '</div>') +
           '<div style="flex:1;min-width:200px"><b>' + esc(t.name) + '</b> <span class="badge ' + (t.status === 'approved' ? 'badge-green' : t.status === 'rejected' ? 'badge-red' : 'badge-yellow') + '">' + ({ pending: 'wartet', approved: 'freigegeben', rejected: 'abgelehnt' }[t.status]) + '</span>' +
           '<div style="color:var(--muted);font-size:.85rem">' + esc(t.title) + ' · ' + esc(t.zip || '') + ' ' + esc(t.city || '') + '<br>' + esc(t.email || '') + ' · ' + esc(t.phone || '') + '</div>' +
-          '<div class="pp-ai" style="background:' + col + ';color:#0F1B2D">' + (ai ? '<b>KI: ' + esc(ai.empfehlung || '?') + '</b> (' + esc(ai.vertrauen != null ? ai.vertrauen : '?') + ') – ' + esc(ai.zusammenfassung || '') + (ai.name_auf_dokument ? '<br>Name auf Dokument: ' + esc(ai.name_auf_dokument) : '') + (ai.auffaelligkeiten && ai.auffaelligkeiten.length ? '<br>Auffällig: ' + esc(ai.auffaelligkeiten.join('; ')) : '') : 'Noch keine KI-Prüfung') + '</div>' +
+          '<div class="pp-ai" style="background:' + col + ';color:#22303A">' + (ai ? '<b>KI: ' + esc(ai.empfehlung || '?') + '</b> (' + esc(ai.vertrauen != null ? ai.vertrauen : '?') + ') – ' + esc(ai.zusammenfassung || '') + (ai.name_auf_dokument ? '<br>Name auf Dokument: ' + esc(ai.name_auf_dokument) : '') + (ai.auffaelligkeiten && ai.auffaelligkeiten.length ? '<br>Auffällig: ' + esc(ai.auffaelligkeiten.join('; ')) : '') : 'Noch keine KI-Prüfung') + '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + (t.diploma_path ? '<button class="btn btn-outline btn-sm" data-p="' + esc(t.diploma_path) + '" onclick="ppDip(this.getAttribute(\'data-p\'))">Urkunde ansehen</button>' : '') +
             (t.diploma_path ? '<button class="btn btn-outline btn-sm" data-id="' + esc(t.id) + '" onclick="ppAiCheck(this)">' + (ai ? 'KI erneut prüfen' : 'KI-Prüfung starten') + '</button>' : '') +
           '<button class="btn btn-primary btn-sm" data-id="' + t.id + '" onclick="ppReview(this.getAttribute(\'data-id\'),true)">Freigeben</button><button class="btn btn-danger btn-sm" data-id="' + t.id + '" onclick="ppReview(this.getAttribute(\'data-id\'),false)">Ablehnen</button></div></div></div>';

@@ -1,0 +1,25 @@
+/* PhysioPro – neutrales, verspieltes Design (Stein, Schiefer, Salbei, Sand, Terrakotta) */
+:root:not([data-theme="dark"]){
+  --silver:#ECE8E0;--border:#E2DDD3;--border-strong:#D3CCC0;--muted:#5D6B75;--text:#22303A;--navy:#22303A;
+  --radius:18px;--radius-lg:24px;
+  --shadow:0 8px 24px rgba(34,48,58,.07);--shadow-md:0 10px 28px rgba(34,48,58,.10);--shadow-lg:0 16px 40px rgba(34,48,58,.14);
+}
+:root:not([data-theme="dark"]) body{background:#ECE8E0}
+:root:not([data-theme="dark"]) .topbar{background:rgba(255,255,255,.92);backdrop-filter:blur(8px)}
+.card{border-radius:24px}
+.stat-card,.dash-nav-card{border-radius:22px!important}
+.btn{border-radius:14px}
+.btn-primary{box-shadow:0 8px 20px rgba(46,74,90,.25)}
+.modal{border-radius:28px}
+:root:not([data-theme="dark"]) .stat-icon.blue,:root:not([data-theme="dark"]) .stat-icon.teal{background:#E4EBF1;color:#3F5A72}
+:root:not([data-theme="dark"]) .stat-icon.green{background:#E3ECE2;color:#4E6B52}
+:root:not([data-theme="dark"]) .stat-icon.yellow{background:#F3EAD9;color:#7A5A2E}
+:root:not([data-theme="dark"]) .stat-icon.red{background:#F4E3DA;color:#8A4E38}
+:root:not([data-theme="dark"]) .badge-green{background:#E3ECE2;color:#4E6B52}
+:root:not([data-theme="dark"]) .badge-blue{background:#E4EBF1;color:#3F5A72}
+:root:not([data-theme="dark"]) .badge-yellow{background:#F3EAD9;color:#7A5A2E}
+:root:not([data-theme="dark"]) .badge-red{background:#F4E3DA;color:#8A4E38}
+:root:not([data-theme="dark"]) .tag{background:#E3ECE2;color:#4E6B52}
+:root:not([data-theme="dark"]) th{background:#F5F2EC}
+:root:not([data-theme="dark"]) tr:hover td{background:#F7F5F0}
+:root:not([data-theme="dark"]) .tab-btn:not(.active):hover{background:#F5F2EC}

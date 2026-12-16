@@ -254,7 +254,7 @@
     function s2() {
       var lbl = ['', t('rl1'), t('rl2'), t('rl3'), t('rl4'), t('rl5')][st.stars] || '';
       el.innerHTML = '<div class="sg"><div class="sg-in endf" style="text-align:center;padding-top:30px">' + avatar(ti, 76) +
-        '<h2 style="margin:14px 0 6px">' + esc(t('rateT').replace('{name}', fn)) + '</h2><div class="rstars">' + [1, 2, 3, 4, 5].map(function (i) { return '<button data-en="s" data-v="' + i + '" aria-label="' + i + '"><svg width="46" height="46" viewBox="0 0 24 24" fill="' + (st.stars >= i ? '#F5A524' : '#D5DCE6') + '" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button>'; }).join('') + '</div>' +
+        '<h2 style="margin:14px 0 6px">' + esc(t('rateT').replace('{name}', fn)) + '</h2><div class="rstars">' + [1, 2, 3, 4, 5].map(function (i) { return '<button data-en="s" data-v="' + i + '" aria-label="' + i + '"><svg width="46" height="46" viewBox="0 0 24 24" fill="' + (st.stars >= i ? '#F5A524' : '#DAD5CC') + '" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button>'; }).join('') + '</div>' +
         '<div class="rlbl">' + esc(lbl) + '</div><div style="text-align:left"><b>' + esc(t('rateGood')) + '</b><div class="rtags">' +
         ['tg1', 'tg2', 'tg3', 'tg4', 'tg5'].map(function (g) { return '<button data-en="t" data-g="' + g + '" class="' + (st.tags[g] ? 'on' : '') + '">' + (st.tags[g] ? '✓ ' : '') + esc(t(g)) + '</button>'; }).join('') + '</div>' +
         '<label class="field">' + esc(t('rateComment')) + '<textarea id="rcom" rows="3"></textarea></label>' +
@@ -377,20 +377,20 @@
   function iosDev() { return isIos() || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
   function inAppBrowser() { return /FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp|Snapchat|TikTok/i.test(navigator.userAgent); }
   function isMobile() { return iosDev() || /android|mobile/i.test(navigator.userAgent); }
-  var SHARE_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B5FB4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-5px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  var SHARE_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4E7A62" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-5px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
   function instCss() {
     if (document.getElementById('instcss')) return;
     var st = document.createElement('style'); st.id = 'instcss';
     st.textContent = '#instov{position:fixed;inset:0;z-index:500;background:rgba(11,37,69,.55);display:flex;align-items:flex-end;justify-content:center;animation:instf .2s}' +
       '@keyframes instf{from{opacity:0}}@keyframes instu{from{transform:translateY(40px)}}' +
-      '#instov .ib{background:#fff;color:#0B2545;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;text-align:center;animation:instu .25s}' +
+      '#instov .ib{background:#fff;color:#1F3540;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;text-align:center;animation:instu .25s}' +
       '@media(min-width:600px){#instov{align-items:center}#instov .ib{border-radius:26px}}' +
       '#instov .ii{width:84px;height:84px;margin:0 auto;border-radius:22px;overflow:hidden;box-shadow:0 8px 24px rgba(19,49,92,.25)}#instov .ii img{width:100%;height:100%;display:block}' +
       '#instov h2{margin:0;font-size:1.35rem;font-weight:900}#instov p{margin:0;color:#4A5A72;line-height:1.5}' +
       '#instov ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;text-align:left}' +
-      '#instov li{display:flex;gap:12px;align-items:center;background:#F3F6FB;border-radius:14px;padding:12px 14px;font-weight:700;line-height:1.4}' +
-      '#instov li b{flex:none;width:28px;height:28px;border-radius:50%;background:#13315C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.9rem}' +
-      '#instov .ibig{min-height:54px;font-size:1.05rem}#instov .inote{font-size:.85rem;background:#FFF1E3;color:#8A4A0B;border-radius:12px;padding:10px 12px}' +
+      '#instov li{display:flex;gap:12px;align-items:center;background:#F5F2EC;border-radius:14px;padding:12px 14px;font-weight:700;line-height:1.4}' +
+      '#instov li b{flex:none;width:28px;height:28px;border-radius:50%;background:#22303A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.9rem}' +
+      '#instov .ibig{min-height:54px;font-size:1.05rem}#instov .inote{font-size:.85rem;background:#F7EFE3;color:#7A5A2E;border-radius:12px;padding:10px 12px}' +
       '#instov .iok{font-weight:800;color:#17663A;background:#E8F7EE;border-radius:14px;padding:14px}';
     document.head.appendChild(st);
   }
@@ -592,10 +592,10 @@
   // ── Rollenwahl ──
   function roleView() {
     return '<div class="hero"><div class="hero-in"><div class="logo" style="background:rgba(255,255,255,.15)"><span style="color:#fff">' + icon('pulse', 32) + '</span></div>' +
-      '<h1 style="color:#fff;font-size:2rem;margin-top:18px">' + esc(t('roleT')) + '</h1><p style="color:#C9D6EE;font-weight:700;font-size:1.05rem;line-height:1.45;margin-top:8px">' + esc(t('roleSub')) + '</p></div></div>' +
+      '<h1 style="color:#fff;font-size:2rem;margin-top:18px">' + esc(t('roleT')) + '</h1><p style="color:#D6E0E5;font-weight:700;font-size:1.05rem;line-height:1.45;margin-top:8px">' + esc(t('roleSub')) + '</p></div></div>' +
       '<div class="wrap" style="margin-top:-56px">' +
-      '<button class="rolecard" data-a="role" data-r="patient"><span class="ri" style="background:#E6ECF5;color:var(--g)">' + icon('home2', 30) + '</span><span><b>' + esc(t('iamPatient')) + '</b><small>' + esc(t('iamPatientSub')) + '</small></span></button>' +
-      '<button class="rolecard" data-a="role" data-r="physio"><span class="ri" style="background:#FFE8D1;color:#8A4A0B">' + icon('pulse', 30) + '</span><span><b>' + esc(t('iamPhysio')) + '</b><small>' + esc(t('iamPhysioSub')) + '</small></span></button>' +
+      '<button class="rolecard" data-a="role" data-r="patient"><span class="ri" style="background:#E2EAEE;color:var(--g)">' + icon('home2', 30) + '</span><span><b>' + esc(t('iamPatient')) + '</b><small>' + esc(t('iamPatientSub')) + '</small></span></button>' +
+      '<button class="rolecard" data-a="role" data-r="physio"><span class="ri" style="background:#F3EAD9;color:#7A5A2E">' + icon('pulse', 30) + '</span><span><b>' + esc(t('iamPhysio')) + '</b><small>' + esc(t('iamPhysioSub')) + '</small></span></button>' +
       langSelect('lsel') + '</div>';
   }
 
@@ -638,16 +638,52 @@
   }
   function minPrice(x) { var p = (x.services || []).map(function (s) { return s.price || 0; }).filter(function (v) { return v > 0; }); return p.length ? Math.min.apply(null, p) : null; }
   function avatar(x, size) { size = size || 64; return '<span class="tav" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 2.6) + 'px">' + (x && x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="">' : esc(((x && x.name) || '?').charAt(0))) + '</span>'; }
-  function stars(v, size) { var h = ''; for (var i = 1; i <= 5; i++) h += '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="' + (v >= i - 0.25 ? '#F5A524' : '#D5DCE6') + '" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>'; return h; }
+  function stars(v, size) { var h = ''; for (var i = 1; i <= 5; i++) h += '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="' + (v >= i - 0.25 ? '#F5A524' : '#DAD5CC') + '" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>'; return h; }
   function ratingLine(x) { var q = ratings[x.id]; return q && q.n ? '<span class="rline">' + stars(Number(q.avg), 14) + ' <b>' + String(q.avg).replace('.', ',') + '</b> <span class="mu">· ' + q.n + ' ' + esc(t('reviewsT')) + '</span></span>' : ''; }
   function badges(x) {
     return (x.online ? '<span class="tb">' + icon('video', 14) + ' Online</span>' : '') + (x.home_visits ? '<span class="tb">' + icon('home2', 14) + ' ' + esc(t('homeVisit')) + '</span>' : '') +
       (x.in_praxis ? '<span class="tb">' + icon('pin', 14) + ' ' + esc(t('inPraxis')) + '</span>' : '') + (x.gkv ? '<span class="tb tgkv">' + esc(t('gkvOk')) + '</span>' : '') +
       ((x.languages || []).length > 1 ? '<span class="tb">' + esc((x.languages || []).join(' · ').toUpperCase()) + '</span>' : '');
   }
+  // Illustrierte 3D-Karte (Stadt) mit Physio-Pins – Positionen relativ zum Suchort
+  function cityMap(list) {
+    var W = 390, H = 300, P = function (a) { return 'M' + a.map(function (q) { return q[0] + ' ' + q[1]; }).join(' L') + ' Z'; };
+    var pal = [['#B9C8D6', '#97A9BB', '#8396A9'], ['#EBDDC5', '#D3C1A3', '#C2AF90'], ['#E2DDD4', '#C9C2B6', '#B8B0A3'], ['#E3B9A4', '#CC9C85', '#BA8A73'], ['#B7CBB3', '#97AE93', '#849980']];
+    var g = '<rect width="' + W + '" height="' + H + '" fill="#ECE8E0"/>' +
+      '<path d="M-10 230 C 60 215, 110 265, 170 280 S 250 310, 280 320 L -10 320 Z" fill="#B9CDD6"/>' +
+      '<path d="M205 150 L255 125 L305 150 L255 175 Z" fill="#CFDCC5"/><path d="M40 110 L80 90 L120 110 L80 130 Z" fill="#CFDCC5"/>';
+    ['M-10 70 L400 275', 'M-10 200 L240 325', 'M150 -10 L400 115', 'M-10 210 L400 5', 'M60 320 L400 150'].forEach(function (d) {
+      g += '<path d="' + d + '" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/><path d="' + d + '" stroke="#E2DDD3" stroke-width="1.5" stroke-dasharray="6 8" fill="none"/>';
+    });
+    [[60, 175, 22, 48, 0], [150, 70, 18, 30, 2], [330, 95, 26, 70, 1], [250, 230, 20, 40, 2], [110, 255, 22, 34, 3], [350, 215, 22, 56, 0], [190, 190, 18, 60, 4], [20, 60, 16, 26, 1]].forEach(function (b) {
+      var cx = b[0], cy = b[1], s = b[2], h = b[3], c = pal[b[4]], hs = s / 2;
+      g += '<path d="' + P([[cx, cy + hs], [cx + s, cy], [cx + s + h * .5, cy + h * .15], [cx + h * .5, cy + hs + h * .15]]) + '" fill="#000" fill-opacity=".07"/>' +
+        '<path d="' + P([[cx - s, cy - h], [cx, cy - h + hs], [cx, cy + hs], [cx - s, cy]]) + '" fill="' + c[1] + '"/>' +
+        '<path d="' + P([[cx, cy - h + hs], [cx + s, cy - h], [cx + s, cy], [cx, cy + hs]]) + '" fill="' + c[2] + '"/>' +
+        '<path d="' + P([[cx, cy - h - hs], [cx + s, cy - h], [cx, cy - h + hs], [cx - s, cy - h]]) + '" fill="' + c[0] + '"/>';
+    });
+    [[230, 140], [250, 152], [270, 142], [70, 108], [92, 116], [300, 290], [15, 150], [372, 160]].forEach(function (t) {
+      g += '<ellipse cx="' + t[0] + '" cy="' + t[1] + '" rx="8" ry="3.5" fill="#000" fill-opacity=".08"/><circle cx="' + t[0] + '" cy="' + (t[1] - 9) + '" r="8" fill="#8FAE8B"/><circle cx="' + (t[0] - 3) + '" cy="' + (t[1] - 12) + '" r="3.5" fill="#A9C4A4"/>';
+    });
+    var cols = ['#2E4A5A', '#C97B5F', '#6F8F72', '#C9A66B', '#5D7A94'];
+    var items = (list || []).slice(0, 12), pins = '', maxd = 0;
+    items.forEach(function (x) { if (disc.geo && x.lat) { var dx = (x.lng - disc.geo.lng) * Math.cos(disc.geo.lat * Math.PI / 180), dy = (x.lat - disc.geo.lat); x._d = [dx, dy]; maxd = Math.max(maxd, Math.abs(dx), Math.abs(dy)); } });
+    items.forEach(function (x, i) {
+      var px, py;
+      if (x._d && maxd > 0) { px = 50 + 45 * (x._d[0] / maxd); py = 55 - 40 * (x._d[1] / maxd); }
+      else { var k = 0; for (var j = 0; j < String(x.id).length; j++) k = (k * 31 + String(x.id).charCodeAt(j)) % 9973; px = 12 + (k % 76); py = 22 + ((k * 7) % 60); }
+      px = Math.max(8, Math.min(92, px)); py = Math.max(18, Math.min(92, py));
+      var c = cols[i % cols.length];
+      pins += '<button class="mpin" data-a="tprof" data-id="' + esc(x.id) + '" style="left:' + px.toFixed(1) + '%;top:' + py.toFixed(1) + '%" aria-label="' + esc(x.name) + '">' +
+        (i === 0 ? '<span class="mlab">' + esc(x.name) + '</span>' : '') +
+        '<svg width="34" height="42" viewBox="0 0 34 42" aria-hidden="true"><path d="M17 40C17 40 31 25 31 15A14 14 0 0 0 3 15C3 25 17 40 17 40Z" fill="' + c + '" stroke="#fff" stroke-width="2.5"/><path d="M17 9v12M11 15h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>';
+    });
+    var me = disc.geo ? '<span class="mme" style="left:50%;top:55%"></span>' : '';
+    return '<div class="cmap"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + g + '</svg>' + me + pins + '</div>';
+  }
   function findView() {
-    var h = '<div class="hero"><div class="hero-in">' + (link ? '<button class="icon-btn" data-a="nav" data-v="home" aria-label="' + esc(t('back')) + '" style="background:rgba(255,255,255,.15);color:#fff;box-shadow:none;margin-bottom:12px">' + icon('back', 22) + '</button>' : '<div style="display:flex;justify-content:flex-end"><button class="icon-btn" data-a="sheet" aria-label="' + esc(t('settings')) + '" style="background:rgba(255,255,255,.15);color:#fff;box-shadow:none">' + icon('gear', 22) + '</button></div>') +
-      '<h1 style="color:#fff;font-size:1.8rem">' + esc(t('findT')) + '</h1><p style="color:#C9D6EE;font-weight:700;margin-top:4px">' + esc(link ? t('findSub') : t('noPhysio') + ' ' + t('findSub')) + '</p>' +
+    var h = '<div class="mhero">' + cityMap(disc.list) + '<div class="hero-in">' + (link ? '<button class="icon-btn" data-a="nav" data-v="home" aria-label="' + esc(t('back')) + '" style="margin-bottom:10px">' + icon('back', 22) + '</button>' : '<div style="display:flex;justify-content:flex-end"><button class="icon-btn" data-a="sheet" aria-label="' + esc(t('settings')) + '" >' + icon('gear', 22) + '</button></div>') +
+      '<h1 style="font-size:1.6rem">' + esc(t('findT')) + '</h1><p class="mu" style="font-weight:700;margin-top:2px">' + esc(link ? t('findSub') : t('noPhysio') + ' ' + t('findSub')) + '</p>' +
       '<div class="sbox"><span style="color:var(--mu)">' + icon('search', 20) + '</span><input id="dq" placeholder="' + esc(t('searchPh')) + '" value="' + esc(disc.q) + '" enterkeyhint="search" aria-label="' + esc(t('searchPh')) + '"><button data-a="dsearch" class="sbtn">' + icon('search', 18) + '</button></div>' +
       '<button data-a="dnear" class="nearbtn">' + icon('nav', 16) + ' ' + esc(t('nearMe')) + '</button></div></div><div class="wrap" style="padding-top:16px">';
     if (disc.msg) h += '<p class="msg">' + esc(disc.msg) + '</p>';
@@ -772,8 +808,8 @@
   function levelOf(x) { return Math.floor(x / 100) + 1; }
   function ring(pct, size) {
     var r = (size - 12) / 2, c = 2 * Math.PI * r;
-    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#E1E6EE" stroke-width="10"/>' +
-      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + (pct >= 100 ? '#F28C28' : '#2B5FB4') + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - Math.min(pct, 100) / 100)) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')" style="transition:stroke-dashoffset .6s"/></svg>';
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#E2DDD3" stroke-width="10"/>' +
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + (pct >= 100 ? '#C9874F' : '#4E7A62') + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - Math.min(pct, 100) / 100)) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')" style="transition:stroke-dashoffset .6s"/></svg>';
   }
   // ── Dokumente mit dem Finger unterschreiben ──
   function pname() { return (user && user.user_metadata && user.user_metadata.name) || (link && link.patient_name) || ''; }
@@ -804,10 +840,10 @@
     var c = document.getElementById('sg-pad'); if (!c) return;
     var r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
-    var g = c.getContext('2d'); g.scale(dpr, dpr); g.lineWidth = 2.6; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#0B2545';
+    var g = c.getContext('2d'); g.scale(dpr, dpr); g.lineWidth = 2.6; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#1F3540';
     sgInk = false; var down = false, lx = 0, ly = 0;
     function pos(e) { var b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }
-    c.addEventListener('pointerdown', function (e) { e.preventDefault(); down = true; try { c.setPointerCapture(e.pointerId); } catch (x) {} var p = pos(e); lx = p[0]; ly = p[1]; g.beginPath(); g.arc(lx, ly, 1.2, 0, 7); g.fillStyle = '#0B2545'; g.fill(); if (!sgInk) { sgInk = true; var h = document.getElementById('sg-hint'); if (h) h.style.display = 'none'; } });
+    c.addEventListener('pointerdown', function (e) { e.preventDefault(); down = true; try { c.setPointerCapture(e.pointerId); } catch (x) {} var p = pos(e); lx = p[0]; ly = p[1]; g.beginPath(); g.arc(lx, ly, 1.2, 0, 7); g.fillStyle = '#1F3540'; g.fill(); if (!sgInk) { sgInk = true; var h = document.getElementById('sg-hint'); if (h) h.style.display = 'none'; } });
     c.addEventListener('pointermove', function (e) { if (!down) return; e.preventDefault(); var p = pos(e); g.beginPath(); g.moveTo(lx, ly); g.lineTo(p[0], p[1]); g.stroke(); lx = p[0]; ly = p[1]; });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { c.addEventListener(ev, function () { down = false; }); });
   }
@@ -862,15 +898,15 @@
 
   function mascot(mood) {
     // Eigene Figur „Physi“: freundlicher Tropfen mit Stirnband
-    var arms = mood === 'party' ? '<path d="M18 52 L6 34" stroke="#1D3A6B" stroke-width="6" stroke-linecap="round"/><path d="M82 52 L94 34" stroke="#1D3A6B" stroke-width="6" stroke-linecap="round"/>'
-      : '<path d="M18 60 L8 70" stroke="#1D3A6B" stroke-width="6" stroke-linecap="round"/><path d="M82 56 L94 44" stroke="#1D3A6B" stroke-width="6" stroke-linecap="round"/>';
+    var arms = mood === 'party' ? '<path d="M18 52 L6 34" stroke="#2E4A5A" stroke-width="6" stroke-linecap="round"/><path d="M82 52 L94 34" stroke="#2E4A5A" stroke-width="6" stroke-linecap="round"/>'
+      : '<path d="M18 60 L8 70" stroke="#2E4A5A" stroke-width="6" stroke-linecap="round"/><path d="M82 56 L94 44" stroke="#2E4A5A" stroke-width="6" stroke-linecap="round"/>';
     var mouth = mood === 'party' ? '<path d="M38 62 Q50 76 62 62 Z" fill="#fff"/>' : mood === 'sleepy' ? '<path d="M42 66 Q50 70 58 66" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>' : '<path d="M40 63 Q50 72 60 63" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
     return '<svg class="physi ' + (mood || '') + '" viewBox="0 0 100 100" width="84" height="84" aria-hidden="true">' + arms +
       '<path d="M50 10 C74 10 86 32 86 56 C86 78 70 92 50 92 C30 92 14 78 14 56 C14 32 26 10 50 10 Z" fill="url(#pg)"/>' +
-      '<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B74D0"/><stop offset="1" stop-color="#1D3A6B"/></linearGradient></defs>' +
-      '<path d="M17 38 Q50 26 83 38 L83 46 Q50 34 17 46 Z" fill="#F28C28"/><circle cx="84" cy="42" r="5" fill="#F28C28"/>' +
-      '<circle cx="38" cy="52" r="6.5" fill="#fff"/><circle cx="62" cy="52" r="6.5" fill="#fff"/><circle cx="39.5" cy="53" r="3.2" fill="#0B2545"/><circle cx="63.5" cy="53" r="3.2" fill="#0B2545"/>' +
-      '<circle cx="30" cy="64" r="4" fill="#FF9EB0" opacity=".7"/><circle cx="70" cy="64" r="4" fill="#FF9EB0" opacity=".7"/>' + mouth + '</svg>';
+      '<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B74D0"/><stop offset="1" stop-color="#2E4A5A"/></linearGradient></defs>' +
+      '<path d="M17 38 Q50 26 83 38 L83 46 Q50 34 17 46 Z" fill="#C9874F"/><circle cx="84" cy="42" r="5" fill="#C9874F"/>' +
+      '<circle cx="38" cy="52" r="6.5" fill="#fff"/><circle cx="62" cy="52" r="6.5" fill="#fff"/><circle cx="39.5" cy="53" r="3.2" fill="#1F3540"/><circle cx="63.5" cy="53" r="3.2" fill="#1F3540"/>' +
+      '<circle cx="30" cy="64" r="4" fill="#E3B9A4" opacity=".7"/><circle cx="70" cy="64" r="4" fill="#E3B9A4" opacity=".7"/>' + mouth + '</svg>';
   }
   function badgeList(s, xp, n, total) {
     var days = {}; logs.forEach(function (l) { days[l.day] = 1; }); var dCount = Object.keys(days).length;
@@ -912,7 +948,7 @@
     }
     if (note) h += '<div class="note"><b>' + esc(t('noteFrom')) + ':</b> ' + esc(note) + '</div>';
     h += '<h2 class="sec">' + esc(t('pathT')) + ' <span>' + n + '/' + items.length + '</span></h2><div class="plist fun">';
-    var nextIdx = -1, cols = ['#E6F0FF', '#FFF1E3', '#E8F7EE', '#F3EBFF', '#FFEAF0', '#E3F6F6'];
+    var nextIdx = -1, cols = ['#E4EBF1', '#F7EFE3', '#E8F7EE', '#F3EBFF', '#FFEAF0', '#E3F6F6'];
     items.forEach(function (x, i) { if (nextIdx < 0 && !doneToday(x.id)) nextIdx = i; });
     h += items.map(function (x, i) {
       var on = doneToday(x.id), nx2 = i === nextIdx;
@@ -938,8 +974,8 @@
       (x.desc ? '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('how')) + '</h2><p class="desc">' + esc(x.desc) + '</p>' + (trOn() ? '<button type="button" class="trl" data-a="trorig">🌐 ' + esc(showOrig ? t('trShow') : t('trAuto') + ' · ' + t('trOrig')) + '</button>' : '') + '</div>' : '') +
       '<div style="display:flex;flex-direction:column;gap:8px"><h2>' + esc(t('painQ')) + ' <span class="mu">(0–10)</span></h2><div class="pain">';
     for (var i = 0; i <= 10; i++) {
-      var sel = pain === i, base = i <= 3 ? '#E6ECF5' : i <= 6 ? '#FFE8D1' : '#FBE0DD', strong = i <= 3 ? '#1D3A6B' : i <= 6 ? '#B45309' : '#B42318';
-      h += '<button data-a="pain" data-n="' + i + '" aria-pressed="' + sel + '" style="background:' + (sel ? strong : base) + ';color:' + (sel ? '#fff' : '#0F1B2D') + '">' + i + '</button>';
+      var sel = pain === i, base = i <= 3 ? '#E2EAEE' : i <= 6 ? '#F3EAD9' : '#FBE0DD', strong = i <= 3 ? '#2E4A5A' : i <= 6 ? '#B45309' : '#B42318';
+      h += '<button data-a="pain" data-n="' + i + '" aria-pressed="' + sel + '" style="background:' + (sel ? strong : base) + ';color:' + (sel ? '#fff' : '#22303A') + '">' + i + '</button>';
     }
     h += '</div></div>' + (on
       ? '<button class="btn ghost" data-a="undo" data-id="' + esc(x.id) + '">' + esc(t('undo')) + '</button>'
@@ -961,18 +997,18 @@
     var hasPain = weeks.some(function (v) { return v != null; });
     var bars = hasPain ? '<div class="bars">' + weeks.map(function (v, i) {
       if (v == null) return '<div><span>&nbsp;</span><em style="height:4px;background:var(--bd)"></em>' + esc(t('week')) + (i + 1) + '</div>';
-      var c = v >= 6 ? '#F28C28' : v >= 4 ? '#F5B971' : '#2B5FB4';
+      var c = v >= 6 ? '#C9874F' : v >= 4 ? '#D9B57E' : '#4E7A62';
       return '<div><span>' + v + '</span><em style="height:' + Math.max(6, v * 9) + 'px;background:' + c + '"></em>' + esc(t('week')) + (i + 1) + '</div>';
     }).join('') + '</div>' : '<p class="mu" style="font-weight:700">' + esc(t('noPain')) + '</p>';
     var total = logs.length;
     var bd = [[total >= 1, 'b1'], [s >= 3, 'b2'], [s >= 7, 'b3'], [total >= 50, 'b4']];
     return '<div class="wrap"><h1>' + esc(t('progress')) + '</h1>' +
-      '<div class="streak"><div class="top"><div class="av" style="background:#F28C28;color:#0F1B2D">' + icon('flame', 24) + '</div><div><div style="font-size:1.4rem;font-weight:900">' + s + ' ' + esc(t('streak')) + '</div><div style="color:#B7C3D6;font-size:.88rem">' + esc(t('streakSub')) + '</div></div></div>' +
+      '<div class="streak"><div class="top"><div class="av" style="background:#C9874F;color:#22303A">' + icon('flame', 24) + '</div><div><div style="font-size:1.4rem;font-weight:900">' + s + ' ' + esc(t('streak')) + '</div><div style="color:#BFC6C9;font-size:.88rem">' + esc(t('streakSub')) + '</div></div></div>' +
       '<div class="week">' + week + '</div></div>' +
       '<div class="stats"><div class="card"><b>' + active + '/14</b><span>' + esc(t('activeDays')) + '</span></div><div class="card"><b>' + total + '</b><span>' + esc(t('exDone')) + '</span></div></div>' +
       '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>' + esc(t('painTrend')) + '</h2>' + bars + '</div>' +
       '<h2>' + esc(t('badges')) + '</h2><div class="badges">' + bd.map(function (b) {
-        return '<div class="' + (b[0] ? '' : 'off') + '"><i style="background:' + (b[0] ? '#FFE8D1' : '#E1E6EE') + ';color:' + (b[0] ? '#8A4A0B' : '#5B6676') + '">' + icon('medal', 22) + '</i>' + esc(t(b[1])) + '</div>';
+        return '<div class="' + (b[0] ? '' : 'off') + '"><i style="background:' + (b[0] ? '#F3EAD9' : '#E2DDD3') + ';color:' + (b[0] ? '#7A5A2E' : '#5D6B75') + '">' + icon('medal', 22) + '</i>' + esc(t(b[1])) + '</div>';
       }).join('') + '</div></div>';
   }
   function chatView() {
@@ -995,7 +1031,7 @@
   function overlays() {
     var h = '';
     if (celebrate) {
-      var conf = ''; var cols = ['#2B5FB4', '#F28C28', '#A9C4F5', '#F5B971', '#1D3A6B'];
+      var conf = ''; var cols = ['#4E7A62', '#C9874F', '#B7CBB3', '#D9B57E', '#2E4A5A'];
       for (var i = 0; i < 24; i++) conf += '<span class="conf" style="left:' + (4 + i * 4) + '%;background:' + cols[i % 5] + ';animation-delay:' + (i % 6) * 0.08 + 's"></span>';
       var high = celebrate.pain != null && celebrate.pain >= 7;
       h += '<div class="ov"><div class="cel">' + conf + '<div class="big" style="color:#fff">' + icon('check', 54) + '</div><h2>' + esc(celebrate.tip ? t('tipDoneT') : celebrate.levelUp ? t('levelUp') : celebrate.booked ? t('booked') : t('great')) + '</h2>' +

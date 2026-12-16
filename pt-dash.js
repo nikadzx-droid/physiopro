@@ -5,7 +5,7 @@
   function key(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function mins(t) { var p = String(t.uhrzeit || '00:00').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
   function arr(k) { try { var a = DB.get(k); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  function color(a) { try { return getArtColor(a); } catch (e) { return '#2B5FB4'; } }
+  function color(a) { try { return getArtColor(a); } catch (e) { return '#4E7A62'; } }
   function euro(n) { n = Math.round((Number(n) || 0) * 100) / 100; return n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; }
   function dur(t) { return parseInt(t.dauer, 10) || 30; }
   function pnameOf(p) { return ((p.vorname || '') + ' ' + (p.nachname || '')).trim(); }
@@ -21,10 +21,10 @@
   var IC = {
     done: ['#E8F7EE', svg('<path d="M5 12l5 5 9-10"/>', '#17663A', 3)],
     pain: ['#FDECEC', svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/>', '#B42318')],
-    sign: ['#E6ECF5', svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', '#13315C')],
-    tip: ['#FFF1E3', '<svg width="16" height="16" viewBox="0 0 24 24" fill="#E5484D" aria-hidden="true"><path d="M12 21C5 16 2 12.5 2 8.5 2 5.5 4.4 3 7.3 3c1.9 0 3.6 1 4.7 2.6C13.1 4 14.8 3 16.7 3 19.6 3 22 5.5 22 8.5c0 4-3 7.5-10 12.5z"/></svg>'],
-    msg: ['#E6F0FF', svg('<path d="M4 5h16v11H9l-5 4z"/>', '#2B5FB4', 2.2)],
-    end: ['#E1E6EE', svg('<path d="M18 6L6 18M6 6l12 12"/>', '#344155')]
+    sign: ['#E2EAEE', svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', '#22303A')],
+    tip: ['#F7EFE3', '<svg width="16" height="16" viewBox="0 0 24 24" fill="#E5484D" aria-hidden="true"><path d="M12 21C5 16 2 12.5 2 8.5 2 5.5 4.4 3 7.3 3c1.9 0 3.6 1 4.7 2.6C13.1 4 14.8 3 16.7 3 19.6 3 22 5.5 22 8.5c0 4-3 7.5-10 12.5z"/></svg>'],
+    msg: ['#E4EBF1', svg('<path d="M4 5h16v11H9l-5 4z"/>', '#4E7A62', 2.2)],
+    end: ['#E2DDD3', svg('<path d="M18 6L6 18M6 6l12 12"/>', '#344155')]
   };
 
   // ── Daten aus der Patienten-App (Supabase), alle 90 s neu ──

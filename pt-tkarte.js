@@ -188,7 +188,7 @@
     '#quick-modal.in-tk #qm-serie-section{margin-bottom:16px!important}' +
     '.tk-notes label{display:block}.tk-notes textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:80px}' +
     '#qm-save-btn.tk-pulse{animation:tkp .9s}@keyframes tkp{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}40%{box-shadow:0 0 0 6px rgba(37,99,235,.3)}}' +
-    '#tk-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#0f172a;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:.9rem;opacity:0;pointer-events:none;transition:.2s;z-index:1200;max-width:90vw;text-align:center}#tk-toast.show{opacity:1;transform:translate(-50%,0)}' +
+    '#tk-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#22303A;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:.9rem;opacity:0;pointer-events:none;transition:.2s;z-index:1200;max-width:90vw;text-align:center}#tk-toast.show{opacity:1;transform:translate(-50%,0)}' +
     '.tk-main{display:contents}' +
     /* mittlere Breite: Status/Aktionen unter das Formular */
     '@media(max-width:1100px){.tk-body,#tk-ov.tk-new .tk-body{grid-template-columns:260px minmax(0,1fr)}.tk-main{display:block;overflow-y:auto;overscroll-behavior:contain;min-height:0}.tk-mid,.tk-right{overflow:visible}.tk-right{border-left:none;border-top:1px solid var(--border);padding:16px 22px 24px}.tk-act,.tk-st{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}' +
@@ -202,10 +202,10 @@
     'html[data-theme="dark"] .tk-akte,html[data-theme="dark"] .tk-a,html[data-theme="dark"] .tk-s,html[data-theme="dark"] .tk-h,html[data-theme="dark"] .tk-rz{background:var(--pd-card,#1E2438);border-color:var(--pd-line,#2D3348);color:var(--pd-text,#E8EAF0)}' +
     'html[data-theme="dark"] .tk-h b,html[data-theme="dark"] .tk-dl dd,html[data-theme="dark"] .tk-pn,html[data-theme="dark"] .tk-crumb b,html[data-theme="dark"] .tk-empty b{color:var(--pd-text,#E8EAF0)}' +
     'html[data-theme="dark"] .tk-h span,html[data-theme="dark"] .tk-dl dt,html[data-theme="dark"] .tk-hsum,html[data-theme="dark"] .tk-pg,html[data-theme="dark"] .tk-left h4,html[data-theme="dark"] .tk-right h4,html[data-theme="dark"] .tk-crumb,html[data-theme="dark"] .tk-empty{color:var(--pd-mute,#9AA5B5)}' +
-    'html[data-theme="dark"] .tk-h.cur{background:#1B2B47;box-shadow:inset 0 0 0 1px var(--pd-acc,#8DB0F0)}html[data-theme="dark"] .tk-h{border-left-color:var(--pd-acc,#8DB0F0)}html[data-theme="dark"] .tk-h.done{border-left-color:#6EE7A8}' +
-    'html[data-theme="dark"] .tk-s.on{background:var(--pd-acc,#8DB0F0);border-color:var(--pd-acc,#8DB0F0);color:var(--pd-on-acc,#0A1428)}html[data-theme="dark"] .tk-s.s-abgeschlossen.on{background:#6EE7A8;border-color:#6EE7A8;color:#062414}html[data-theme="dark"] .tk-s.s-abgesagt.on{background:#FF8A80;border-color:#FF8A80;color:#2A0A08}' +
-    'html[data-theme="dark"] .tk-a.del{color:var(--pd-red,#FF8A80)}html[data-theme="dark"] .tk-x,html[data-theme="dark"] .tk-dl a{color:var(--pd-acc,#8DB0F0)}html[data-theme="dark"] .tk-x:hover{background:#1B2B47}' +
-    'html[data-theme="dark"] .tk-av{background:var(--pd-acc,#8DB0F0);color:var(--pd-on-acc,#0A1428)}' +
+    'html[data-theme="dark"] .tk-h.cur{background:#1B2B47;box-shadow:inset 0 0 0 1px var(--pd-acc,#A3BFCB)}html[data-theme="dark"] .tk-h{border-left-color:var(--pd-acc,#A3BFCB)}html[data-theme="dark"] .tk-h.done{border-left-color:#6EE7A8}' +
+    'html[data-theme="dark"] .tk-s.on{background:var(--pd-acc,#A3BFCB);border-color:var(--pd-acc,#A3BFCB);color:var(--pd-on-acc,#0A1428)}html[data-theme="dark"] .tk-s.s-abgeschlossen.on{background:#6EE7A8;border-color:#6EE7A8;color:#062414}html[data-theme="dark"] .tk-s.s-abgesagt.on{background:#FF8A80;border-color:#FF8A80;color:#2A0A08}' +
+    'html[data-theme="dark"] .tk-a.del{color:var(--pd-red,#FF8A80)}html[data-theme="dark"] .tk-x,html[data-theme="dark"] .tk-dl a{color:var(--pd-acc,#A3BFCB)}html[data-theme="dark"] .tk-x:hover{background:#1B2B47}' +
+    'html[data-theme="dark"] .tk-av{background:var(--pd-acc,#A3BFCB);color:var(--pd-on-acc,#0A1428)}' +
     'html[data-theme="dark"] #quick-modal.in-tk .btn-row{background:var(--pd-panel,#161B2B)!important;border-color:var(--pd-line,#2D3348)!important}' +
     'html[data-theme="dark"] .tk-head,html[data-theme="dark"] .tk-right,html[data-theme="dark"] .tk-left{border-color:var(--pd-line,#2D3348)}' +
     '@media(prefers-reduced-motion:reduce){#tk-toast{transition:none}#qm-save-btn.tk-pulse{animation:none}}';
