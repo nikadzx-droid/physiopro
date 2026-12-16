@@ -89,7 +89,7 @@
     var per = y ? 'pro Jahr' : 'pro Monat';
     var cta = function (k) {
       if (p.source === 'paid') return p.plan === k ? '<button class="btn btn-primary" onclick="ppPortal()">Abo verwalten</button>' : '';
-      if (isAdmin) return '<button class="btn ' + (k === 'pro' ? 'btn-primary' : 'btn-outline') + '" onclick="ppCheckout(\'' + k + '\')">' + NAMES[k] + ' buchen (Test)</button>';
+      if (isAdmin) return '';
       if (RANK[p.plan] >= RANK[k] && p.source !== 'beta') return '';
       if (p.source === 'beta') return k === 'pro' ? '' : '<button class="btn btn-outline" onclick="ppCheckout(\'praxis\')">Praxis buchen</button>';
       return '<button class="btn ' + (k === 'pro' ? 'btn-primary' : 'btn-outline') + '" onclick="ppCheckout(\'' + k + '\')">' + NAMES[k] + ' buchen</button>';
@@ -117,7 +117,9 @@
     c.functions.invoke('plattform', { body: Object.assign({ action: action }, extra || {}) }).then(function (r) {
       var d = r && r.data;
       if (d && d.ok && d.url) { location.href = d.url; return; }
-      alert((d && d.error) || 'Das hat nicht geklappt. Bitte später erneut versuchen.');
+      var er = (d && d.error) || 'Das hat nicht geklappt. Bitte später erneut versuchen.';
+      if (/no such (price|customer)/i.test(er)) er = 'Die Bezahlung ist gerade nicht verfügbar. Bitte versuche es später noch einmal.';
+      alert(er);
       if (o) o.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
     });
   }
