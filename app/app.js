@@ -13,7 +13,7 @@
   var links = [], tinfo = {}, disc = { q: '', all: null, list: null, geo: null, busy: false, msg: '' }, tprof = null, consent = null;
   function role() { try { return localStorage.getItem('pp_role'); } catch (e) { return null; } }
   function setRole(r) { try { if (r) localStorage.setItem('pp_role', r); else localStorage.removeItem('pp_role'); } catch (e) {} }
-  var view = (function () { try { var v = sessionStorage.getItem('lp_view'); return /^(home|appts|progress|chat|avatar)$/.test(v || '') ? v : 'home'; } catch (e) { return 'home'; } })(), exId = null, pain = null, celebrate = null, sheet = false, authMode = 'login', authMsg = '', authOk = false;
+  var view = (function () { try { var v = sessionStorage.getItem('lp_view'); return /^(home|appts|progress|chat)$/.test(v || '') ? v : 'home'; } catch (e) { return 'home'; } })(), exId = null, pain = null, celebrate = null, sheet = false, authMode = 'login', authMsg = '', authOk = false;
   var toastTimer = null, pollTimer = null, booting = true;
 
   // ── Hilfen ──
@@ -939,18 +939,15 @@
   // ── Avatar, Wolke & Level (Redesign) ──
   var IMG = '/app/img/', avPick = null, waved = false, waveT = null;
   var AV_KEYS = (function () { var r = []; ['w1', 'm1', 'w2', 'm2', 'w3', 'm3', 'w4', 'm4'].forEach(function (k) { ['', 'c', 'd', 'e', 'b'].forEach(function (x) { r.push(x + k); }); }); return r; })();
-  var FIGS = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10'];
   var AV_FR = ['#2F66F0', '#22A06B', '#F08A24', '#8B5CF6', '#E5B52E'];
   var LV_T = [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
   var missed = (function () { try { var p = Number(localStorage.getItem('lp_last') || 0); localStorage.setItem('lp_last', String(Date.now())); return p > 0 && Date.now() - p > 2 * 864e5; } catch (e) { return false; } })();
-  function myAv() { var m = (user && user.user_metadata) || {}, a = m.avatar; if (!a) try { a = localStorage.getItem('lp_av'); } catch (e) {} return AV_KEYS.indexOf(a) >= 0 || FIGS.indexOf(a) >= 0 ? a : ''; }
-  function isFig(a) { return /^f\d+$/.test(a || ''); }
-  function avHead(a) { return IMG + (isFig(a) ? 'fh' + a.slice(1) : a) + '.webp'; }
+  function myAv() { var m = (user && user.user_metadata) || {}, a = m.avatar; if (!a) try { a = localStorage.getItem('lp_av'); } catch (e) {} return AV_KEYS.indexOf(a) >= 0 ? a : ''; }
   function myFrI() { var m = (user && user.user_metadata) || {}, f = m.aframe; if (f == null) try { f = localStorage.getItem('lp_avf'); } catch (e) {} f = parseInt(f, 10); return f >= 0 && f < AV_FR.length ? f : 0; }
   function meAv(size, edit) {
     var a = myAv();
     return '<button type="button" class="meav" data-a="avatar" aria-label="' + esc(t('avT')) + '" style="width:' + size + 'px;height:' + size + 'px;box-shadow:0 0 0 3px ' + AV_FR[myFrI()] + '">' +
-      (a ? '<img src="' + avHead(a) + '" alt="">' : '<span>' + esc((pname() || '?').charAt(0).toUpperCase()) + '</span>') + (edit ? '<i>' + icon('pen', 12) + '</i>' : '') + '</button>';
+      (a ? '<img src="' + IMG + a + '.webp" alt="">' : '<span>' + esc((pname() || '?').charAt(0).toUpperCase()) + '</span>') + (edit ? '<i>' + icon('pen', 12) + '</i>' : '') + '</button>';
   }
   function lvTier(lv) { var r = 1; LV_T.forEach(function (x) { if (lv >= x) r = x; }); return r; }
   function lvImg(lv, size) { return '<img src="' + IMG + 'lv' + lvTier(lv) + '.webp" alt="" width="' + size + '" height="' + size + '" style="object-fit:contain">'; }
@@ -988,7 +985,7 @@
     var a = avPick.a, f = avPick.f; avPick = null;
     try { localStorage.setItem('lp_av', a); localStorage.setItem('lp_avf', String(f)); } catch (e) {}
     if (user) { user.user_metadata = Object.assign({}, user.user_metadata, { avatar: a, aframe: f }); sb.auth.updateUser({ data: { avatar: a, aframe: f } }).then(function (r) { if (r.data && r.data.user) user = r.data.user; }); }
-    avPick = null; render(); toast(t('avSaved'));
+    render(); toast(t('avSaved'));
   }
   function routeUrl(x) { var d = x && x.lat && x.lng ? x.lat + ',' + x.lng : [x && x.name, x && x.zip, x && x.city].filter(Boolean).join(' '); return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(d); }
   function mascot(mood) {
@@ -1147,7 +1144,7 @@
         '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" data-a="acceptcall" href="' + esc(incoming.url) + '">' + esc(t('accept')) + '</a><button class="btn ghost" data-a="declinecall">' + esc(t('decline')) + '</button></div></div>';
     }
     if (consent) h += consentView();
-
+    if (avPick) h += avSheet();
     if (sheet) {
       h += '<div class="ov" data-a="closesheet"><div class="sheet" data-stop="1"><h2>' + esc(t('settings')) + '</h2>' +
         (links.length > 1 ? links.map(function (l) { var ti = tinfo[l.physio_id] || {}; return '<button class="btn ghost" style="justify-content:flex-start;gap:12px' + (link && l.id === link.id ? ';border-color:var(--g)' : '') + '" data-a="swlink" data-id="' + esc(l.id) + '">' + avatar(ti, 32) + esc(ti.name || 'Physio') + '</button>'; }).join('') : '') +
@@ -1165,16 +1162,16 @@
     if (view === 'chat' && user && link && [].some.call(document.querySelectorAll('.ppm video'), function (v) { return !v.paused; })) return;
     if (!user) { app.innerHTML = (role() === 'patient' || authMode === 'reset') ? authView() : roleView(); return; }
     if (!link || view === 'find' || view === 'tprof' || (view === 'book' && bk && bk.pre)) {
-      if (!link && view !== 'tprof' && view !== 'avatar' && !(view === 'book' && bk && bk.pre)) view = 'find';
+      if (!link && view !== 'tprof' && !(view === 'book' && bk && bk.pre)) view = 'find';
       if (!disc.list && !disc.busy) { disc.busy = true; loadTherapists().then(function () { sortByGeo(); disc.busy = false; render(); }); }
-      app.innerHTML = (view === 'tprof' ? tprofView() : view === 'book' ? bookView() : view === 'avatar' ? avatarView() : findView()) + (link ? navHtml() : '') + overlays();
+      app.innerHTML = (view === 'tprof' ? tprofView() : view === 'book' ? bookView() : findView()) + (link ? navHtml() : '') + overlays();
       var dq = document.getElementById('dq'); if (dq) dq.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
       return;
     }
-    try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
+    try { if (/^(home|appts|progress|chat)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
     var keepDraft = document.getElementById('cmsg'); var draft = keepDraft ? keepDraft.value : '';
     var enter = view !== lastView; lastView = view;
-    var body = view === 'avatar' ? avatarView() : view === 'progress' ? progressView() : view === 'chat' ? chatView() : view === 'ex' ? exView() : view === 'appts' ? apptsView() : view === 'book' && bk ? bookView() : homeView();
+    var body = view === 'progress' ? progressView() : view === 'chat' ? chatView() : view === 'ex' ? exView() : view === 'appts' ? apptsView() : view === 'book' && bk ? bookView() : homeView();
     app.innerHTML = body + navHtml() + overlays();
     if (enter) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); setTimeout(function () { app.classList.remove('enter'); }, 900); }
     var ta = document.getElementById('cmsg'); if (ta && draft) { ta.value = draft; ta.style.height = '48px'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; ta.style.overflowY = ta.scrollHeight > 120 ? 'auto' : 'hidden'; }
@@ -1392,7 +1389,7 @@
       '<div class="h-hi">' + meAv(60, true) + '<div><h1>' + esc(t('dHello')) + ', ' + esc(first()) + '</h1><p>' + esc(t('readyQ')) + '</p></div></div>';
     var av = myAv();
     h += '<div class="h-hero"><i class="o"></i>' + (n > 0 ? '<span class="h-super">' + esc(t('superT')) + '</span>' : '') +
-      (av ? (isFig(av) ? '<img class="h-fig" src="' + IMG + av + '.webp" alt="">' : '<img class="h-av" src="' + IMG + av + '.webp" alt="">') : '<button class="h-av h-avc" data-a="avatar" aria-label="' + esc(t('avPickT')) + '"><img src="' + IMG + 'n_front.webp" alt=""></button>') +
+      (av ? '<img class="h-av" src="' + IMG + av + '.webp" alt="">' : '<button class="h-av h-avc" data-a="avatar" aria-label="' + esc(t('avPickT')) + '"><img src="' + IMG + 'n_front.webp" alt=""></button>') +
       '<div class="h-hin"><small>' + esc(!items.length ? t('dHow') : left === 0 ? t('goalDone') : n > 0 ? t('contT') : t('todayPlan')) + '</small><b>' + esc(t('progOf').replace('{name}', first2(ti.name) || 'PhysioPro')) + '</b>' +
       (items.length ? '<div class="h-bar"><i style="width:' + pct + '%"></i></div><small>' + esc(t('exOf').replace('{n}', n).replace('{m}', items.length).replace('{p}', pct)) + '</small>' : '<small>' + esc(t('emptyPlan')) + '</small>') +
       (left > 0 ? '<button class="h-go" data-a="open" data-id="' + esc(items[nextIdx].id) + '">' + esc(n > 0 ? t('keepGo') : t('start')) + '<span>' + I('chev', 12, 3.4) + '</span></button>' : '') + '</div></div>';
@@ -1466,20 +1463,6 @@
     return h + '</div>';
   }
 
-
-  // ── Avatar-Seite (eigener Reiter unten) ──
-  function avatarView() {
-    if (!avPick) avPick = { a: myAv() || 'f1', f: myFrI() };
-    var cur = avPick.a, fr = avPick.f, fig = isFig(cur), saved = myAv();
-    var h = '<div class="h-wrap av-wrap"><div class="f-top"><h1>' + esc(t('avT')) + '</h1><button class="d-ib sm" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + icon('gear', 20) + '</button></div>' +
-      '<div class="av-prev">' + (fig ? '<img class="av-fig" src="' + IMG + cur + '.webp" alt="' + esc(t('avT')) + '">' : '<span class="av-circ" style="box-shadow:0 0 0 5px ' + AV_FR[fr] + '"><img src="' + IMG + cur + '.webp" alt="' + esc(t('avT')) + '"></span>') +
-      '<b>' + esc(first2(pname()) || '') + '</b></div>' +
-      '<div class="d-sec"><h2>' + esc(t('avFull')) + '</h2></div><div class="av-figs">' + FIGS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-pressed="' + (k === cur) + '" aria-label="' + esc(t('avFull')) + ' ' + k.slice(1) + '"><img src="' + IMG + k + '.webp" alt="" loading="lazy"></button>'; }).join('') + '</div>' +
-      '<div class="d-sec"><h2>' + esc(t('avFace')) + '</h2></div><div class="avgrid av-faces">' + AV_KEYS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-pressed="' + (k === cur) + '" aria-label="' + esc(t('avFace')) + '"><img src="' + IMG + k + '.webp" alt="" loading="lazy"></button>'; }).join('') + '</div>' +
-      (fig ? '' : '<div class="d-sec"><h2>' + esc(t('avFrame')) + '</h2></div><div class="avfr">' + AV_FR.map(function (c, i) { return '<button type="button" data-a="avfr" data-n="' + i + '" class="' + (i === fr ? 'on' : '') + '" style="background:' + c + '" aria-label="' + esc(t('avFrame')) + ' ' + (i + 1) + '"></button>'; }).join('') + '</div>') +
-      '<button class="g-btn av-save" data-a="avsave"' + (cur === saved && fr === myFrI() ? ' disabled' : '') + '>' + esc(t('avSave')) + '<span>' + icon('check', 20) + '</span></button></div>';
-    return h;
-  }
   // ── Navigation ──
   function navHtml() {
     var u = unread();
@@ -1488,7 +1471,7 @@
       return '<button type="button" data-a="nav" data-v="' + v + '" class="' + (on ? 'on' : '') + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + I(ic, on ? 20 : 22) + (on ? '<span>' + esc(label) + '</span>' : '') + (v === 'chat' && u ? '<span class="dot">' + u + '</span>' : '') + '</button>';
     }
     return '<nav class="nav2" aria-label="Navigation">' + b('home', 'home', t('navToday')) + b('appts', 'cal', t('navAppts')) + b('chat', 'chat', t('navChat')) + b('progress', 'chart', t('navProgress')) +
-      b('avatar', 'user', t('navAvatar')) + '</nav>';
+      '<button type="button" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + I('user', 22) + '</button></nav>';
   }
 
   // ── Ereignisse ──
@@ -1512,10 +1495,10 @@
     if (a === 'lang') return;
     if (a === 'nav') { view = el.getAttribute('data-v'); pain = null; if (view === 'chat') { markRead(); render(); scrollChat(); return; } render(); window.scrollTo(0, 0); }
     else if (a === 'open') { exId = id; pain = null; view = 'ex'; render(); window.scrollTo(0, 0); }
-    else if (a === 'avatar') { avPick = null; view = 'avatar'; render(); window.scrollTo(0, 0); }
+    else if (a === 'avatar') { avPick = { a: myAv() || 'w1', f: myFrI() }; render(); }
     else if (a === 'avclose') { if (el.classList.contains('ov') && e.target.closest('[data-stop]') && !e.target.closest('.icon-btn')) return; avPick = null; render(); }
-    else if (a === 'avsel') { avPick.a = el.getAttribute('data-k'); var y0 = window.scrollY; render(); window.scrollTo(0, y0); }
-    else if (a === 'avfr') { avPick.f = parseInt(el.getAttribute('data-n'), 10); var y1 = window.scrollY; render(); window.scrollTo(0, y1); }
+    else if (a === 'avsel') { avPick.a = el.getAttribute('data-k'); var bi = document.querySelector('.avbig img'); if (bi) bi.src = IMG + avPick.a + '.webp'; document.querySelectorAll('.avgrid button').forEach(function (b) { b.classList.toggle('on', b === el); }); }
+    else if (a === 'avfr') { avPick.f = parseInt(el.getAttribute('data-n'), 10); var bb = document.querySelector('.avbig'); if (bb) bb.style.boxShadow = '0 0 0 5px ' + AV_FR[avPick.f]; document.querySelectorAll('.avfr button').forEach(function (b) { b.classList.toggle('on', b === el); }); }
     else if (a === 'avsave') avSave();
     else if (a === 'cloudtap') { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); var bu = el.parentNode && el.parentNode.querySelector('.bubble'), cs = t('mTap'); if (bu && cs && cs.length) bu.textContent = cs[Math.floor(Math.random() * cs.length)]; }
     else if (a === 'peye') { var pf = document.getElementById('pw'); if (pf) { var sh = pf.type === 'password'; pf.type = sh ? 'text' : 'password'; el.innerHTML = I(sh ? 'eye' : 'eyeoff', 20); } }
