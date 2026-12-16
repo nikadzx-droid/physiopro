@@ -104,7 +104,7 @@
     var l = links.filter(function (x) { return x.id === id; })[0]; if (!l) return;
     open = l;
     var nm = l.patient_name || l.patient_key || 'Patient';
-    pan.innerHTML = '<div class="hd"><button type="button" data-x="back" aria-label="Zurück">←</button><b>' + esc(nm) + '</b>' +
+    pan.innerHTML = '<div class="hd"><button type="button" data-x="back" aria-label="Zurück">←</button><button type="button" data-x="akte" title="Akte öffnen" style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 6px;font:inherit;font-weight:800;color:inherit;cursor:pointer;text-align:left;width:auto;height:auto"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(nm) + '</span><span style="font-size:.72rem;font-weight:700;opacity:.7;white-space:nowrap">Akte ›</span></button>' +
       '<button type="button" data-x="video" title="Videoanruf" aria-label="Videoanruf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg></button>' +
       '<button type="button" data-x="close" aria-label="Schließen">✕</button></div>' +
       '<div class="ms" id="ppc-ms"><div class="em">Lädt…</div></div>' +
@@ -160,6 +160,15 @@
     var b = e.target.closest('[data-x],[data-id]'); if (!b) return;
     var x = b.getAttribute('data-x');
     if (b.hasAttribute('data-id')) thread(b.getAttribute('data-id'));
+    else if (x === 'akte' && open) {
+      var key = String(open.patient_key || open.patient_name || '').trim(), i = -1;
+      try { i = patienten.findIndex(function (p) { return ((p.vorname || '') + ' ' + (p.nachname || '')).trim() === key; }); } catch (e2) {}
+      if (i < 0) { try { i = patienten.findIndex(function (p) { return ((p.vorname || '') + ' ' + (p.nachname || '')).trim().toLowerCase() === key.toLowerCase(); }); } catch (e3) {} }
+      if (i < 0) { if (window.ppAddPatient && confirm('„' + key + '“ hat noch keine Akte. Jetzt als Patient anlegen?')) { pan.classList.remove('show'); ppAddPatient(open.id); } return; }
+      pan.classList.remove('show');
+      try { if (typeof showPage === 'function') showPage('patienten'); } catch (e4) {}
+      openPatientDetail(i);
+    }
     else if (x === 'close') { pan.classList.remove('show'); open = null; clearInterval(msgTimer); }
     else if (x === 'back') { list(); refresh(); }
     else if (x === 'emo' && window.PP_EMO && open) {

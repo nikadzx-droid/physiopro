@@ -32,6 +32,9 @@
   function icon(name, size) {
     var s = size || 24, p = {
       check: '<path d="M5 12l5 5 9-10"/>',
+      refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
+      mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+      phone: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
       pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
       x: '<path d="M6 6l12 12M18 6L6 18"/>',
       clip: '<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7L10 17.4a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/>',
@@ -391,20 +394,29 @@
       '#instov li{display:flex;gap:12px;align-items:center;background:#F7F8FA;border-radius:14px;padding:12px 14px;font-weight:700;line-height:1.4}' +
       '#instov li b{flex:none;width:28px;height:28px;border-radius:50%;background:#1B2230;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.9rem}' +
       '#instov .ibig{min-height:54px;font-size:1.05rem}#instov .inote{font-size:.85rem;background:#F7EFE3;color:#8A5A00;border-radius:12px;padding:10px 12px}' +
+      '#instov .idev{display:grid;grid-template-columns:1fr 1fr;gap:10px}#instov .idev button{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid #DDE1E7;background:#fff;border-radius:18px;padding:14px 8px;font:inherit;color:#1B2230;cursor:pointer}#instov .idev button.on{border-color:#1E3A5F;background:#E8EEF6}#instov .idev small{color:#4A5363}' +
+      '#instov .ib{max-height:92vh;overflow-y:auto}' +
       '#instov .iok{font-weight:800;color:#17663A;background:#E8F7EE;border-radius:14px;padding:14px}';
     document.head.appendChild(st);
   }
+  var instDev = null;
+  var ADD_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F6B5C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-5px"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  var DOTS_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#0F6B5C" aria-hidden="true" style="vertical-align:-5px"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  function steps(a) { return '<ol>' + a.map(function (x, i) { return '<li><b>' + (i + 1) + '</b><span>' + x + '</span></li>'; }).join('') + '</ol>'; }
   function instRender(done) {
     var o = document.getElementById('instov'); if (!o) return;
-    var ios = iosDev(), h = '<div class="ib" role="dialog" aria-modal="true" aria-label="' + esc(t('instTitle')) + '"><div class="ii"><img src="/icon-192.png" alt=""></div><h2>' + esc(t('instTitle')) + '</h2>';
+    if (!instDev) instDev = iosDev() ? 'ios' : /android/i.test(navigator.userAgent) ? 'android' : null;
+    var h = '<div class="ib" role="dialog" aria-modal="true" aria-label="' + esc(t('instTitle')) + '"><div class="ii"><img src="/icon-192.png" alt=""></div><h2>' + esc(t('instTitle')) + '</h2>';
     if (done) h += '<p class="iok">' + esc(t('instDone')) + '</p><button class="btn" data-i="close">OK</button>';
     else {
       h += '<p>' + esc(t('instSub')) + '</p>';
+      h += '<div class="idev"><button class="' + (instDev === 'ios' ? 'on' : '') + '" data-i="dev" data-d="ios">' + icon('phone', 28) + '<b>iPhone / iPad</b><small>Safari</small></button>' +
+        '<button class="' + (instDev === 'android' ? 'on' : '') + '" data-i="dev" data-d="android">' + icon('phone', 28) + '<b>Android</b><small>Chrome</small></button></div>';
       if (inAppBrowser()) h += '<p class="inote">' + esc(t('instInApp')) + '</p><button class="btn ibig" data-i="copy">' + esc(t('instCopy')) + '</button>';
-      else if (ios) h += '<ol><li><b>1</b><span>' + esc(t('instI1')) + ' ' + SHARE_SVG + '</span></li><li><b>2</b><span>' + esc(t('instI2')) + '</span></li><li><b>3</b><span>' + esc(t('instI3')) + '</span></li></ol><p class="inote">' + esc(t('instIosNote')) + '</p>';
-      else if (bip) h += '<button class="btn ibig" data-i="install">' + esc(t('instBtn')) + '</button>';
-      else if (isMobile()) h += '<ol><li><b>1</b><span>' + esc(t('instA1')) + '</span></li><li><b>2</b><span>' + esc(t('instA2')) + '</span></li></ol>';
-      else h += '<p class="inote">' + esc(t('instDesk')) + '</p>';
+      else if (instDev === 'ios') h += steps([esc(t('instI0')), esc(t('instI1')) + ' ' + SHARE_SVG, esc(t('instI2')) + ' ' + ADD_SVG, esc(t('instI3')), esc(t('instI4'))]) + '<p class="inote">' + esc(t('instIosNote')) + '</p>';
+      else if (instDev === 'android') h += (bip ? '<button class="btn ibig" data-i="install">' + esc(t('instBtn')) + '</button><p style="font-size:.88rem">' + esc(t('instOr')) + '</p>' : '') +
+        steps([esc(t('instA0')), esc(t('instA1')) + ' ' + DOTS_SVG, esc(t('instA2')), esc(t('instA3')), esc(t('instI4'))]);
+      else h += '<p class="inote">' + esc(t('instPick')) + '</p>';
       h += '<button class="btn link" data-i="later">' + esc(t('instLater')) + '</button>';
     }
     o.innerHTML = h + '</div>';
@@ -421,6 +433,7 @@
       if (a === 'install' && bip) {
         var p = bip; bip = null; p.prompt();
         p.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { try { localStorage.setItem('lp_inst', 'done'); } catch (x) {} instRender(true); } else instRender(false); }).catch(function () { instRender(false); });
+      } else if (a === 'dev') { instDev = b.getAttribute('data-d'); instRender(false);
       } else if (a === 'copy') {
         var u = location.origin + '/app/';
         (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast(t('instCopied')); }).catch(function () { window.prompt('', u); });
@@ -789,13 +802,17 @@
         (authMode === 'signup' ? '<label class="field">' + esc(t('yourName')) + '<input id="nm" autocomplete="name"></label><label class="field">' + esc(t('phoneReq')) + '<input id="ph" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+49 …"></label>' + kasseChips() : '') +
         '<div class="msg' + (authOk ? ' ok' : '') + '">' + esc(authMsg) + '</div>' + (resendEmail ? resendBtn() : '') +
         (authMode === 'signup'
-          ? '<button class="btn" data-a="signup">' + esc(t('signup')) + '</button><button class="btn ghost" data-a="tologin">' + esc(t('login')) + '</button>'
+          ? '<button class="btn" data-a="signup">' + esc(t('signup')) + '</button>' + spamBox() + '<button class="btn ghost" data-a="tologin">' + esc(t('login')) + '</button>'
           : '<button class="btn" data-a="login">' + esc(t('login')) + '</button><button class="btn ghost" data-a="tosignup">' + esc(t('signup')) + '</button><button class="btn link" data-a="forgot">' + esc(t('forgot')) + '</button>') +
         '<button class="btn link" data-a="rolereset" style="color:var(--mu)">← ' + esc(t('roleBack')) + '</button>';
     return '<div class="wrap" style="padding-top:calc(48px + env(safe-area-inset-top))">' +
       '<div class="logo">' + '<span style="color:#fff">' + icon('pulse', 32) + '</span></div>' +
       '<div><h1>' + esc(title) + '</h1><p class="mu" style="font-weight:700;margin-top:4px">' + esc(t('authSub')) + '</p></div>' +
       form + langSelect('lsel') + '</div>';
+  }
+  function spamBox() {
+    return '<div style="display:flex;gap:10px;align-items:flex-start;background:#FFF1D1;color:#5C3D00;border-radius:14px;padding:12px 14px;font-size:.92rem;line-height:1.45;font-weight:700">' +
+      '<span style="flex:none;color:#8A5A00">' + icon('mail', 20) + '</span><span>' + esc(t('spamBox')) + '</span></div>';
   }
   function nolinkView() {
     return '<div class="wrap" style="padding-top:calc(48px + env(safe-area-inset-top))"><div class="logo"><span style="color:#fff">' + icon('pulse', 32) + '</span></div>' +
@@ -928,11 +945,13 @@
     var say = !items.length ? t('mEmpty') : left === 0 ? t('mDone') : n === 0 ? t('mStart') : t('mLeft').replace('{n}', left);
     var h = '<div class="hhero"><span class="blob b1"></span><span class="blob b2"></span><div class="hhero-in">' +
       '<div class="hrow">' + avatar(ti, 44) + '<div style="flex:1;min-width:0"><small>' + esc(t('yourPhysio')) + '</small><b>' + esc(ti.name || 'PhysioPro') + '</b></div>' +
+      '<button class="icon-btn glass" data-a="refresh" aria-label="' + esc(t('refresh')) + '" style="margin-right:8px">' + icon('refresh', 22) + '</button>' +
       '<button class="icon-btn glass" data-a="sheet" aria-label="' + esc(t('settings')) + '" style="position:relative">' + icon('gear', 22) + (otherUnread ? '<span class="dot" style="top:-4px;right:-4px;left:auto">' + otherUnread + '</span>' : '') + '</button></div>' +
       '<h1>' + esc(greet) + ', ' + esc(first()) + ' ' + emo + '</h1><p>' + esc(mot) + '</p>' +
       '<div class="hstats"><span><i>🔥</i><b>' + s + '</b><small>' + esc(t('streakT')) + '</small></span><span><i>⚡</i><b>' + xp + '</b><small>' + esc(t('xpT')) + '</small></span><span><i>🏅</i><b>' + lv + '</b><small>' + esc(t('levelT')) + '</small></span></div>' +
       '</div></div><div class="wrap hwrap">';
     h += pushCard();
+    if (!standalone()) h += '<button class="btn ghost" data-a="install" style="display:flex;align-items:center;justify-content:center;gap:8px">' + icon('phone', 20) + esc(t('instBtn')) + '</button>';
     var pd = pendingDocs();
     if (pd.length) h += '<button class="card sgcard" data-a="signdocs"><span class="sgic">' + icon('pen', 26) + '</span><span style="flex:1;text-align:left"><b>' + esc(t('docsT').replace('{n}', pd.length)) + '</b><small>' + esc(t('docsSub')) + '</small></span><span class="sgbtn">' + esc(t('docGo')) + '</span></button>';
     h += '<div class="card mcard' + (left === 0 && items.length ? ' won' : '') + '">' + mascot(mood) + '<div class="bubble">' + esc(say) + '</div></div>';
@@ -1134,6 +1153,7 @@
       trFetch([mm.body]).then(function () { msgTr[mid] = 1; render(); });
     }
     else if (a === 'install') { sheet = false; render(); instOpen(); }
+    else if (a === 'refresh') hardRefresh();
     else if (a === 'logout') { sheet = false; sb.auth.signOut(); }
     else if (a === 'retry') claim();
     else if (a === 'login' || a === 'signup' || a === 'forgot' || a === 'savepw' || a === 'resend') authAction(a);
@@ -1161,24 +1181,37 @@
     if (b) b.outerHTML = resendBtn(); else if (m) m.insertAdjacentHTML('afterend', resendBtn());
   }
   function resendTick() { resendWait = 60; var iv = setInterval(function () { resendWait--; var b = document.getElementById('rsbtn'); if (b) b.outerHTML = resendBtn(); if (resendWait <= 0) clearInterval(iv); }, 1000); showResend(resendEmail); }
+  function authErr(e) {
+    var m = String((e && (e.message || e.msg)) || e || ''), c = String((e && e.code) || '');
+    var w = m.match(/after (\d+) seconds?/i);
+    if (w) return t('errWait').replace('{n}', w[1]);
+    if (/rate.?limit|too many|over_email_send_rate_limit|over_request_rate_limit/i.test(m + ' ' + c)) return t('errRate');
+    if (/already (been )?registered|user_already_exists|email_exists/i.test(m + ' ' + c)) return t('errExists');
+    if (/password.*(at least|should be|short)|weak_password/i.test(m + ' ' + c)) return t('errPwShort');
+    if (/invalid login|invalid_credentials/i.test(m + ' ' + c)) return t('loginFail');
+    if (/email.*(invalid|validate)|email_address_invalid|validation_failed/i.test(m + ' ' + c)) return t('errEmail');
+    if (/not confirmed|email_not_confirmed/i.test(m + ' ' + c)) return t('notConfirmed');
+    if (/failed to fetch|network|load failed/i.test(m)) return t('errNet');
+    return t('errGeneric');
+  }
   function setAuthMsg(m, ok) { authMsg = m; authOk = !!ok; var el = document.querySelector('.msg'); if (el) { el.textContent = m; el.className = 'msg' + (ok ? ' ok' : ''); } }
   function authAction(a) {
     var em = (document.getElementById('em') || {}).value, pw = (document.getElementById('pw') || {}).value;
     em = (em || '').trim();
     if (a === 'savepw') {
       if (!pw || pw.length < 8) { setAuthMsg(t('required')); return; }
-      sb.auth.updateUser({ password: pw }).then(function (r) { if (r.error) setAuthMsg(r.error.message); else { authMode = 'login'; setAuthMsg(t('pwSaved'), true); sb.auth.getUser().then(function (g) { user = g.data && g.data.user; if (user) claim(); }); } });
+      sb.auth.updateUser({ password: pw }).then(function (r) { if (r.error) setAuthMsg(authErr(r.error)); else { authMode = 'login'; setAuthMsg(t('pwSaved'), true); sb.auth.getUser().then(function (g) { user = g.data && g.data.user; if (user) claim(); }); } });
       return;
     }
     if (a === 'forgot') {
       if (!em) { setAuthMsg(t('required')); return; }
-      sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/app/' }).then(function (r) { if (r && r.error) setAuthMsg(r.error.message); else setAuthMsg(t('resetSent'), true); });
+      sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/app/' }).then(function (r) { if (r && r.error) setAuthMsg(authErr(r.error)); else setAuthMsg(t('resetSent'), true); });
       return;
     }
     if (a === 'resend') {
       var re = resendEmail || em; if (!re) { setAuthMsg(t('required')); return; }
       sb.auth.resend({ type: 'signup', email: re, options: { emailRedirectTo: location.origin + '/app/' } }).then(function (r) {
-        if (r.error) setAuthMsg(r.error.message); else setAuthMsg(t('resent') + ' ' + t('spamHint'), true);
+        if (r.error) setAuthMsg(authErr(r.error)); else setAuthMsg(t('resent') + ' ' + t('spamHint'), true);
         resendEmail = re; resendTick();
       });
       return;
@@ -1196,7 +1229,7 @@
       });
     } else {
       sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + '/app/', data: { name: nm, phone: ph, role: 'patient', kasse: signKasse === 'skip' ? '' : signKasse } } }).then(function (r) {
-        if (r.error) setAuthMsg(r.error.message); else if (!r.data.session) { setAuthMsg(t('checkMail') + ' ' + t('spamHint'), true); showResend(em); }
+        if (r.error) setAuthMsg(authErr(r.error)); else if (!r.data.session) { setAuthMsg(t('checkMail') + ' ' + t('spamHint'), true); showResend(em); }
       });
     }
   }
@@ -1225,6 +1258,29 @@
       });
     });
   }
+  // Alles neu laden (neue Physio-Verbindung, Übungen, Nachrichten, Termine) – ohne Abmelden
+  var hrBusy = false;
+  function hardRefresh() {
+    if (!user || hrBusy) return;
+    hrBusy = true; toast(t('refreshing'));
+    var b = document.querySelector('[data-a="refresh"]'); if (b) b.classList.add('spin');
+    var done = function () { hrBusy = false; toast(t('refreshed')); };
+    var p; try { p = claim(); } catch (e) { p = null; }
+    if (p && p.then) p.then(done, function () { hrBusy = false; toast(t('errNet')); }); else done();
+  }
+  function linkIds(a) { return (a || []).map(function (l) { return l.id; }).sort().join(','); }
+  function checkLinks() {
+    if (!user || !sb || hrBusy || document.visibilityState !== 'visible') return;
+    sb.rpc('pt_claim').then(function (r) { if (!r.error && linkIds(r.data) !== linkIds(links)) claim(); });
+  }
+  setInterval(checkLinks, 20000);
+  (function () {
+    var y0 = null, pulled = false;
+    window.addEventListener('touchstart', function (e) { y0 = (window.scrollY <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null; pulled = false; }, { passive: true });
+    window.addEventListener('touchmove', function (e) { if (y0 != null && e.touches[0].clientY - y0 > 110 && !pulled) { pulled = true; } }, { passive: true });
+    window.addEventListener('touchend', function () { if (pulled && user && !document.getElementById('instov')) hardRefresh(); y0 = null; pulled = false; }, { passive: true });
+  })();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkLinks(); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && link) { refreshAll(); if (liveCh && liveCh.state !== 'joined') live(); } });
   window.addEventListener('focus', function () { if (link) refreshAll(); });
   window.addEventListener('pageshow', function () { if (link) refreshAll(); });

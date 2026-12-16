@@ -193,8 +193,10 @@
     if (!box) { box = document.createElement('div'); box.id = 'pd-bild'; box.style.marginBottom = '16px'; anchor.parentNode.parentNode.insertBefore(box, anchor.parentNode.nextSibling); }
     var hist = (p.bildgebung || []).slice(0, 3);
     var NAME = {}; ART.forEach(function (a) { NAME[a[0]] = a[1]; });
-    box.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--muted)">Befund &amp; Bildgebung</div>' +
-      '<button class="btn btn-outline btn-sm" onclick="pbfOpen(' + i + ')">' + ic(I.spark, 15) + ' KI-Vorschlag</button></div>' +
+    box.innerHTML = '<div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--muted);margin-bottom:8px">Befund &amp; Bildgebung</div>' +
+      '<button type="button" onclick="pbfOpen(' + i + ')" style="width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:16px;padding:14px 16px;background:#1E3A5F;color:#fff;font:inherit;cursor:pointer;margin-bottom:10px">' +
+        '<span style="width:40px;height:40px;border-radius:12px;background:#FFC857;color:#1E3A5F;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + ic(I.spark, 20) + '</span>' +
+        '<span style="flex:1;min-width:0"><b style="display:block">MRT, Röntgen oder CT mit KI auswerten</b><span style="font-size:.85rem;opacity:.85">Befund fotografieren – Vorschlag mit Übungen aus deiner Bibliothek</span></span></button>' +
       (hist.length ? '<div class="pbf-akte">' + hist.map(function (b) {
         return '<div class="row"><b>' + esc(NAME[b.art] || 'Bildgebung') + (b.region ? ' · ' + esc(b.region) : '') + '</b> <span style="color:var(--muted)">' + new Date(b.datum).toLocaleDateString('de-DE') + ' · KI-Vorschlag</span><br>' + esc(b.zusammenfassung) +
           (b.ziele && b.ziele.length ? '<br><span style="color:var(--muted)">Ziele: ' + b.ziele.map(esc).join(', ') + '</span>' : '') + '</div>';
