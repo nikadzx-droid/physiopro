@@ -12,15 +12,15 @@
 /* Neues PhysioPro-App-Design: Plus Jakarta Sans, helles Blau-Grau, weiße runde Karten, Blau-Verlauf, Pill-Navigation unten */
 :root{color-scheme:light;--primary:#2F66F0;--primary-d:#2459E6;--grad:linear-gradient(135deg,#4A86FF,#2652D9);--hero:linear-gradient(135deg,#5B8DFF 0%,#2F66F0 55%,#2450CF 100%);--primary-faint:#E6EEFF;--violet:#6E5BFF;--navy:#1B2230;--text:#1B2230;--muted:#4A5363;--soft:#5A6788;--bg:#F3F6FD;--bg2:#EEF2FB;--card:#FFFFFF;--field:#F3F6FD;--border:#DDE1E7;--line:#E3E7ED;--green:#16A06A;--green-faint:#E2F6EE;--red:#E5484D;--red-faint:#FDECEC;--amber:#F5A524;--amber-faint:#FFF1D1;--radius:22px;--shadow:0 10px 24px rgba(31,64,140,.07);--shadow-b:0 12px 24px rgba(47,102,240,.38)}
 [data-theme=dark]{color-scheme:dark;--primary:#5B8DFF;--primary-d:#7FA6FF;--primary-faint:#1C2A4D;--navy:#EAF0FF;--text:#EAF0FF;--muted:#A3AEC6;--soft:#8C98B4;--bg:#0F1524;--bg2:#0C1220;--card:#18213A;--field:#111A2E;--border:#2A3554;--line:#26304B;--green:#3DD598;--green-faint:#0E2E24;--red:#FF6B6B;--red-faint:#3A1C22;--amber-faint:#3A2C10;--shadow:0 10px 24px rgba(0,0,0,.35);--shadow-b:0 12px 24px rgba(0,0,0,.45)}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
-body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%) fixed;color:var(--text);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:110px}
-@media(min-width:900px){body{padding-bottom:30px}}
+body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%) fixed;color:var(--text);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:30px}
+
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 button,select{font:inherit;min-height:46px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);padding:0 14px;cursor:pointer;font-weight:700}
 select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235A6788' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;border:0;box-shadow:var(--shadow)}
 button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:2px}
+:focus:not(:focus-visible){outline:none}:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:2px}
 .btn-p{background:var(--grad);border:0;color:#fff;font-weight:800;box-shadow:0 10px 20px rgba(47,102,240,.35)}
 h1,h2,h3,h4{letter-spacing:-.02em}
 [hidden]{display:none!important}
@@ -132,7 +132,7 @@ h1,h2,h3,h4{letter-spacing:-.02em}
 </style>
 <style>
 .pk-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 14px;border-radius:14px;border:0;background:var(--field);color:var(--text);font:inherit;font-weight:800;text-align:left;cursor:pointer}
-.pk-btn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk-btn svg{color:var(--muted);flex:none}
+.pk-btn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk-card{flex:1 1 180px;background:var(--card);box-shadow:var(--shadow);min-height:56px;border-radius:18px}.pk-l{display:flex;flex-direction:column;min-width:0;line-height:1.2}.pk-l small{font-size:11.5px;font-weight:700;color:var(--muted)}.pk-l b{font-size:15px}html.pk-lock,html.pk-lock body{overflow:hidden!important;overscroll-behavior:none}html.pk-lock body{position:fixed;left:0;right:0;width:100%}.pk-ov{overscroll-behavior:contain}.pk-list{overscroll-behavior:contain}.pk-btn svg{color:var(--muted);flex:none}
 .pk-ov{position:fixed;inset:0;z-index:60;background:rgba(11,19,38,.45);display:flex;align-items:flex-end;justify-content:center}
 @media(min-width:700px){.pk-ov{align-items:center}}
 .pk-sh{width:min(520px,100%);max-height:80vh;display:flex;flex-direction:column;background:var(--card);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.2);padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
@@ -176,8 +176,8 @@ h1,h2,h3,h4{letter-spacing:-.02em}
         <button type="button" class="choice cam" id="cam"><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><b data-t="liveT">Live‑Kamera</b><span data-t="liveP">Patient:in steht vor dem Handy oder Laptop</span></button>
       </div>
       <div class="opts">
-        <select id="exSel" aria-label="Übung"></select>
-        <select id="speed" aria-label="Tempo"><option value="1" data-t="speed1">Tempo 1×</option><option value="0.5" selected data-t="speed05">Tempo 0,5× (genauer)</option></select>
+        <select id="exSel" aria-label="Übung" hidden></select><button type="button" class="pk-btn pk-card" id="exBtn"><span class="pk-l"><small data-t="pkEx">Übung wählen</small><b>–</b></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button type="button" class="pk-btn pk-card" id="spBtn"><span class="pk-l"><small data-t="pkSpeed">Tempo</small><b>–</b></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><select id="speed" aria-label="Tempo" hidden><option value="1" data-t="speed1">Tempo 1×</option><option value="0.5" selected data-t="speed05">Tempo 0,5× (genauer)</option></select>
       </div>
       <p class="mstat" id="mstat">…</p>
 
@@ -260,6 +260,15 @@ details.ang summary{cursor:pointer;font-weight:800;font-size:13.5px;padding:8px 
 .live{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;font-size:13.5px}
 .live span:nth-child(even){text-align:right;font-weight:800}
 .note{font-size:12px;color:var(--soft);margin:12px 0 0}
+</style>
+<style>
+.cd{position:fixed;inset:0;z-index:80;background:#0B1326;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center}
+.cd video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.75}
+.cd-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;max-width:420px}
+.cd b{font-size:clamp(96px,26vw,160px);line-height:1;font-weight:800;text-shadow:0 8px 30px rgba(0,0,0,.5)}
+.cd span{font-weight:700;font-size:16px;line-height:1.45;background:rgba(11,19,38,.6);padding:10px 14px;border-radius:16px}
+.cd-row{display:flex;gap:10px;width:100%}.cd-row button{flex:1;min-height:52px;border-radius:16px;border:0;padding:0 16px;font:inherit;font-weight:800;cursor:pointer}
+.cd .cd-go{background:linear-gradient(135deg,#4A86FF,#2652D9);color:#fff;box-shadow:0 10px 20px rgba(47,102,240,.45)}.cd .cd-x{background:rgba(255,255,255,.18);color:#fff}
 </style>
 <main id="work" hidden>
 <section>
@@ -358,23 +367,11 @@ th{color:var(--soft);font-size:12px;font-weight:800}
 .toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);opacity:0;background:var(--navy);color:var(--bg);padding:12px 18px;border-radius:16px;font-size:14px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.25);transition:.25s;z-index:40;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
-<nav class="nav only-p" aria-label="Navigation">
-  <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span data-t="navToday">Heute</span></a>
-  <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span data-t="navAppt">Termine</span></a>
-  <a href="#" class="on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span data-t="navAna">Analyse</span></a>
-  <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg><span data-t="navProg">Fortschritt</span></a>
-  <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span data-t="navProf">Profil</span></a>
-</nav>
-<nav class="nav only-f" aria-label="Navigation">
-  <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span data-t="navDash">Übersicht</span></a>
-  <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.5 2.3 3.5 5.2"/></svg><span data-t="navPats">Patient:innen</span></a>
-  <a href="#" class="on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span data-t="navAna">Analyse</span></a>
-  <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span data-t="navCal">Kalender</span></a>
-</nav>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="i18n.js"></script>
-<script src="i18n-app.js"></script>
+<script src="lib.js?v=5"></script>
+<script src="i18n.js?v=5"></script>
+<script src="i18n-app.js?v=5"></script>
 <script src="mp/pose.js"></script>
 <script>
 {
@@ -393,13 +390,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let lang='de';try{lang=localStorage.getItem('physio_lang')||'de'}catch(e){}
 if(!TX[lang])lang='de';
 const t=k=>TX[lang][k]??TX.de[k];
-const exT=k=>(TX_EX[lang]||TX_EX.de)[k]||['',''];
+const exT=k=>{const b=(TX_EX[lang]||TX_EX.de)[k]||['',''];const n=window.BALIB&&BALIB.nameFor(k);return n?[n,b[1]]:b};
 const rT=k=>(TX_R[lang]||TX_R.de)[k];
 function applyLang(){
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-t]').forEach(el=>{const v=t(el.dataset.t);if(typeof v!=='string')return;if(el.dataset.h){const p=v.split(' – ');el.innerHTML=p.length>1?esc(p[0])+' – <em>'+esc(p[1])+'</em>':esc(v)}else el.textContent=v});
   document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
-  $('exSel').innerHTML=`<option value="auto">${esc(t('exAuto'))}</option>`+Object.keys(EXS).map(k=>`<option value="${k}">${esc(exT(k)[0])}</option>`).join('');$('exSel').value=manual;
+  BALIB.refresh();$('exSel').innerHTML=`<option value="auto">${esc(t('exAuto'))}</option>`+(BALIB.has()?BALIB.items.map((x,i)=>`<option value="L${i}">${esc(x.name)}</option>`).join(''):Object.keys(EXS).map(k=>`<option value="${k}">${esc(exT(k)[0])}</option>`).join(''));$('exSel').value=manualSel;
   $('demoChip').textContent=exT('squat')[0];const d=rT('sqTrunk');$('demoT').textContent='⚠ '+d[0]+': '+d[1];$('demoR').textContent='→ '+d[3];
   $('kick').textContent=t('exLabel');
   $('mstat').textContent=ready?'✓ '+t('ready'):t('loading');
@@ -513,7 +510,7 @@ const RULES=[
 const isRule=id=>RULES.some(r=>r.id===id);
 
 /* ---------- 4. Zustand ---------- */
-let H=[],ex=null,cand=null,manual='auto',base={},state='start',startDir='high',cur=null,reps=[],events={},deb={},active=new Set(),t0=0,mode='file',running=false,review=false,ready=false,busy=false,stream=null,lastF=null,detectAt=0,tClock=null;
+let manualSel='auto';let H=[],ex=null,cand=null,manual='auto',base={},state='start',startDir='high',cur=null,reps=[],events={},deb={},active=new Set(),t0=0,mode='file',running=false,review=false,ready=false,busy=false,stream=null,lastF=null,detectAt=0,tClock=null;
 function now(){if(tClock!=null)return tClock;return mode==='file'?vid.currentTime:(performance.now()-t0)/1000}
 function resetAll(){H=[];ex=manual==='auto'?null:manual;cand=null;base={};state='start';cur=null;startDir=null;reps=[];events={};deb={};active.clear();detectAt=0;t0=performance.now();$('report').hidden=true;$('ai').style.display='none';showEx();panel()}
 function showEx(){
@@ -527,7 +524,7 @@ function step(F,t){
   base.hipPx=Math.min(base.hipPx??F.hipPx,F.hipPx);base.legLen=Math.max(base.legLen??0,F.legLen);F.hipDrop=(F.hipPx-base.hipPx)/base.legLen;
   H.push({t,F});while(H.length&&t-H[0].t>8)H.shift();
   if(t<1.2){base.heel=(base.heel??F.heel)*.9+F.heel*.1;base.earSh=(base.earSh??F.earSh)*.9+F.earSh*.1}
-  if(manual==='auto'&&t-detectAt>1){detectAt=t;const c=classify(H);if(c&&c!==ex){if(c===cand){ex=c;showEx();replay()}else cand=c}else cand=null}
+  if(manual==='auto'&&t-detectAt>1){detectAt=t;const c=BALIB.filter(classify(H));if(c&&c!==ex){if(c===cand){ex=c;showEx();replay()}else cand=c}else cand=null}
   countRep(F,t);
   evalRules(F,t);
 }
@@ -599,7 +596,7 @@ function drawPose(img,lm){
   else if(running)step(F,tt);
   if(running&&!review)$('status').innerHTML=(mode==='live'?'<span class="dot"></span>'+esc(t('live')):esc(t('analyzing')))+' · '+fmt(tt)+' · '+esc(F.view==='front'?t('front'):t('side'));
   const exk=ex||'generic',red=new Set();
-  for(const id of active){const R=RULES.find(r=>r.id===id);R.j(F,exk).forEach(j=>red.add(j))}
+  for(const id of active){const R=RULES.find(r=>r.id===id);if(!R)continue;let js=null;try{js=R.j(F,exk)}catch(x){}(js||[]).forEach(j=>red.add(j))}
   const lw=Math.max(2.5,W/220);
   const fx=(P[27].x+P[28].x+P[31].x+P[32].x)/4;ctx.setLineDash([lw*2,lw*2]);ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=lw*.6;ctx.beginPath();ctx.moveTo(fx,0);ctx.lineTo(fx,H2);ctx.stroke();ctx.setLineDash([]);
   ctx.lineCap='round';
@@ -695,13 +692,13 @@ window.fetch=(u,o)=>{const n=String(u).split('/').pop();const b=(window.__MP||{}
 const load=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(src);document.head.appendChild(s)});
 const pose=new Pose({locateFile:f=>'mp/'+f});
 pose.setOptions({modelComplexity:1,smoothLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});
-pose.onResults(r=>drawPose(r.image,r.poseLandmarks));
+let errN=0;pose.onResults(r=>{try{drawPose(r.image,r.poseLandmarks);errN=0}catch(e){console.warn('Bewegungsanalyse',e);if(++errN===15&&running)$('status').textContent=t('errFrame')}});
 Promise.all(['mp/a_graph.js','mp/a_data.js','mp/a_model.js'].map(load)).then(()=>pose.initialize())
-  .then(()=>{ready=true;$('mstat').textContent='✓ '+t('ready');$('mstat').classList.add('ok');if(running)$('status').textContent=t('analyzing')}).catch(e=>{$('mstat').textContent=t('modelErr')+': '+e});
+  .then(()=>{ready=true;$('mstat').textContent='✓ '+t('ready');$('mstat').classList.add('ok');if(running)$('status').textContent=t('analyzing')}).catch(e=>{console.warn('Bewegungsanalyse',e);$('mstat').textContent=t('modelErr')});
 
 async function loop(){
   if(!running)return;
-  if(ready&&!busy&&vid.readyState>=2&&!vid.paused){busy=true;try{await pose.send({image:vid})}catch(e){$('status').textContent='Error: '+e}busy=false}
+  if(ready&&!busy&&vid.readyState>=2&&!vid.paused){busy=true;try{await pose.send({image:vid})}catch(e){console.warn('Bewegungsanalyse',e);$('status').textContent=t('errFrame')}busy=false}
   if(mode==='file'&&vid.ended){end();return}
   requestAnimationFrame(loop);
 }
@@ -711,6 +708,21 @@ function start(){
   $('play').hidden=mode!=='file';$('restart').hidden=mode!=='file';$('finish').disabled=false;
   resetAll();running=true;$('play').textContent='⏸ '+t('pause');$('status').textContent=ready?t('analyzing'):t('loading');tip();loop();
   window.scrollTo({top:0,behavior:'smooth'});
+}
+// Vor der Live-Analyse: Zeit zum Hinstellen (Countdown mit Kamerabild)
+function countdown(go){
+  $('start').hidden=true;$('work').hidden=false;fit();$('play').hidden=true;$('restart').hidden=true;window.scrollTo({top:0});
+  let n=parseInt(localStorage.getItem('ba_cd')||'10',10);if(!(n>=3&&n<=30))n=10;
+  const ov=document.createElement('div');ov.className='cd';ov.setAttribute('role','dialog');ov.setAttribute('aria-live','assertive');
+  ov.innerHTML='<video playsinline muted autoplay></video><div class="cd-in"><b></b><span></span><div class="cd-row"><button type="button" class="cd-x"></button><button type="button" class="cd-go"></button></div></div>';
+  document.body.appendChild(ov);document.documentElement.classList.add('pk-lock');
+  const v=ov.querySelector('video');v.srcObject=stream;v.play().catch(()=>{});
+  ov.querySelector('span').textContent=t('cdHint');ov.querySelector('.cd-go').textContent=t('cdNow');ov.querySelector('.cd-x').textContent=t('cdStop');
+  let timer;const done=()=>{clearInterval(timer);ov.remove();document.documentElement.classList.remove('pk-lock')};
+  const fin=()=>{done();go()};
+  const tick=()=>{ov.querySelector('b').textContent=n;if(n<=0){fin();return}n--};tick();timer=setInterval(tick,1000);
+  ov.querySelector('.cd-go').onclick=fin;
+  ov.querySelector('.cd-x').onclick=()=>{done();stopCam();$('work').hidden=true;$('start').hidden=false};
 }
 function end(){running=false;$('status').textContent=t('done')+' · '+reps.length+' '+t('reps');$('play').textContent='▶ '+t('play');$('finish').disabled=true;tip();panel();report()}
 
@@ -724,12 +736,12 @@ $('play').onclick=()=>{if(mode!=='file')return;if(vid.paused){if(vid.ended){rese
 $('restart').onclick=()=>{vid.currentTime=0;vid.play();start()};
 $('finish').onclick=()=>{if(mode==='live')stopCam();else vid.pause();end()};
 $('speed').onchange=()=>{vid.playbackRate=+$('speed').value};
-$('exSel').onchange=()=>{manual=$('exSel').value;ex=manual==='auto'?null:manual;state='start';cur=null;startDir=null;showEx()};
+$('exSel').onchange=()=>{manualSel=$('exSel').value;BALIB.chosen={};if(/^L\d+$/.test(manualSel)){const it=BALIB.items[+manualSel.slice(1)];manual=it?it.pattern:'generic';if(it)BALIB.chosen[it.pattern]=it.name}else manual=manualSel;ex=manual==='auto'?null:manual;state='start';cur=null;startDir=null;showEx()};
 $('cam').onclick=async()=>{
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
-    mode='live';vid.removeAttribute('src');vid.srcObject=stream;await vid.play();start();
-  }catch(e){$('mstat').textContent=t('camErr');$('mstat').style.color='var(--red)'}
+    mode='live';vid.removeAttribute('src');vid.srcObject=stream;await vid.play();countdown(start);
+  }catch(e){const n=e&&e.name;const m=n==='NotAllowedError'||n==='SecurityError'?t('camDenied'):n==='NotFoundError'||n==='OverconstrainedError'?t('camNone'):n==='NotReadableError'||n==='AbortError'?t('camBusy'):t('camErr');$('mstat').textContent=m;$('mstat').style.color='var(--red)';$('mstat').scrollIntoView({block:'center',behavior:'smooth'})}
 };
 function stopCam(){if(stream){stream.getTracks().forEach(tr=>tr.stop());stream=null}}
 
@@ -737,6 +749,6 @@ applyLang();
 window.__poseTest={dbg(){return {ex,state,reps:reps.length}},run(){mode='live';$('start').hidden=true;$('work').hidden=false;resetAll();running=true},frame(img,lm,tm){tClock=tm;drawPose(img,lm)},end(){end();tClock=null},lang(l){lang=l;applyLang()}};
 }
 </script>
-<script src="role.js"></script>
+<script src="role.js?v=5"></script>
 </body>
 </html>

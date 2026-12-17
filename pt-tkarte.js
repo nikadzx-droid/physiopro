@@ -95,7 +95,10 @@
       var nv = s.getAttribute('data-s'); el('qm-status').value = nv; right();
       // Beim Bearbeiten sofort speichern – der Kalender zeigt den Status direkt an
       if (mode === 'edit' && T()[curIdx]) {
+        var was = T()[curIdx].status;
         T()[curIdx].status = nv;
+        // Patient:in per E-Mail informieren, wenn ein kommender Termin abgesagt wird (Patienten-App aktualisiert sich automatisch)
+        try { if (nv === 'abgesagt' && was !== 'abgesagt' && T()[curIdx].datum >= new Date().toISOString().slice(0, 10) && window.ppMailTermin) ppMailTermin('abgesagt', [T()[curIdx]]); } catch (x) {}
         try { DB.set('termine', T()); } catch (x) {}
         try { if (typeof renderCalendar === 'function') renderCalendar(); } catch (x) {}
         try { if (window.renderStart) renderStart(); if (typeof updateDashboard === 'function') updateDashboard(); } catch (x) {}

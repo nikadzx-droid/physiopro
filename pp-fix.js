@@ -343,7 +343,6 @@
       if (!goingBack && now !== from) { pageHist.push(from); if (pageHist.length > 30) pageHist.shift(); if (pendingHub === null) delete pageFromHub[now]; }
       if (now === 'start') { pageHist = []; pageFromHub = {}; }
       curPage = now; schedule();
-      if (now === 'uebungen') { var acts = D.getElementById('topbar-actions'); if (acts && !D.getElementById('ppf-bab')) { var bb = D.createElement('button'); bb.id = 'ppf-bab'; bb.type = 'button'; bb.className = 'btn btn-outline btn-sm'; bb.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;vertical-align:-2px"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Analyse'; bb.onclick = function () { location.href = '/bewegungsanalyse/?r=physio'; }; acts.appendChild(bb); } }
       return r;
     };
     w.__ppf = true;

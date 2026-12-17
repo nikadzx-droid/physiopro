@@ -19,24 +19,39 @@
  const pat=()=>sel.options[sel.selectedIndex].text;
  function syncPat(){if(!sel.options.length)return;document.querySelectorAll('.patName').forEach(e=>e.textContent=pat());$('patAv').textContent=sel.value;$('patAv2').textContent=sel.value;var n=$('pkName');if(n)n.textContent=pat()}
  sel.onchange=syncPat;syncPat();
- // Schöne Patientenliste statt der Standard-Auswahl
- var pkB=$('pkBtn');
+ // Schöne Auswahl-Listen (Patient:in, Übung, Tempo) statt der Standard-Auswahl
  function esc2(x){return String(x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
- function pickOpen(){
+ var lockY=0;
+ function lock(on){var H=document.documentElement;if(on){lockY=window.scrollY;document.body.style.top=-lockY+'px';H.classList.add('pk-lock')}else{H.classList.remove('pk-lock');document.body.style.top='';window.scrollTo(0,lockY)}}
+ function picker(sel,btn,title,o){
+  o=o||{};
   var ov=document.createElement('div');ov.className='pk-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
-  ov.innerHTML='<div class="pk-sh"><div class="pk-hd"><h3>'+esc2(t('forLbl'))+'</h3><button type="button" class="pk-x" aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
-   '<label class="pk-s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="'+esc2(t('pkSearch'))+'" aria-label="'+esc2(t('pkSearch'))+'"></label><div class="pk-list"></div></div>';
-  document.body.appendChild(ov);
+  var search=o.search&&sel.options.length>7;
+  ov.innerHTML='<div class="pk-sh"><div class="pk-hd"><h3>'+esc2(title)+'</h3><button type="button" class="pk-x" aria-label="'+esc2(t('cdStop'))+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
+   (search?'<label class="pk-s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="'+esc2(o.ph||t('pkSearch'))+'" aria-label="'+esc2(o.ph||t('pkSearch'))+'"></label>':'')+'<div class="pk-list"></div></div>';
+  document.body.appendChild(ov);lock(true);
   var list=ov.querySelector('.pk-list'),inp=ov.querySelector('input');
-  function draw(q){q=(q||'').toLowerCase();var html=[].map.call(sel.options,function(o,i){if(q&&o.text.toLowerCase().indexOf(q)<0)return'';var on=i===sel.selectedIndex;return '<button type="button" class="pk-it'+(on?' on':'')+'" data-i="'+i+'"><span class="av">'+esc2(o.value)+'</span><span>'+esc2(o.text)+'</span>'+(on?'<svg class="ok" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>':'')+'</button>'}).join('');list.innerHTML=html||'<div class="pk-empty">'+esc2(t('pkNone'))+'</div>'}
-  draw('');
-  inp.addEventListener('input',function(){draw(inp.value)});
-  function close(){ov.remove();pkB.focus()}
-  ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.pk-x')){close();return}var b=e.target.closest('.pk-it');if(b){sel.selectedIndex=+b.dataset.i;syncPat();close()}});
-  document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&document.body.contains(ov)){close();document.removeEventListener('keydown',k)}});
-  if(window.matchMedia('(hover:hover)').matches)inp.focus();
+  var OK='<svg class="ok" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+  function draw(q){q=(q||'').toLowerCase();var html=[].map.call(sel.options,function(op,i){if(q&&op.text.toLowerCase().indexOf(q)<0)return'';var on=i===sel.selectedIndex;return '<button type="button" class="pk-it'+(on?' on':'')+'" data-i="'+i+'">'+(o.avatar?'<span class="av">'+esc2(op.value)+'</span>':'')+'<span>'+esc2(op.text)+'</span>'+(on?OK:'')+'</button>'}).join('');list.innerHTML=html||'<div class="pk-empty">'+esc2(t('pkNone'))+'</div>'}
+  draw('');if(inp)inp.addEventListener('input',function(){draw(inp.value)});
+  var cur=list.querySelector('.on');if(cur)cur.scrollIntoView({block:'center'});
+  function close(){document.removeEventListener('keydown',key);ov.remove();lock(false)}
+  function key(e){if(e.key==='Escape')close()}
+  document.addEventListener('keydown',key);
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.pk-x')){close();return}var b=e.target.closest('.pk-it');if(b){sel.selectedIndex=+b.dataset.i;close();sel.dispatchEvent(new Event('change',{bubbles:true}))}});
+  // Wischen im Fenster bewegt nie die Seite dahinter
+  ov.addEventListener('touchmove',function(e){if(!e.target.closest('.pk-list'))e.preventDefault()},{passive:false});
  }
- if(pkB)pkB.onclick=pickOpen;
+ function bind(selId,btnId,titleKey,o){
+  var sel=$(selId),btn=$(btnId);if(!sel||!btn)return;
+  var lbl=btn.querySelector('b')||btn.querySelector('#pkName');
+  function sync(){var op=sel.options[sel.selectedIndex];if(lbl)lbl.textContent=op?op.text:'–'}
+  sel.addEventListener('change',sync);try{new MutationObserver(sync).observe(sel,{childList:true,subtree:true,characterData:true})}catch(e){}
+  btn.addEventListener('click',function(){picker(sel,btn,t(titleKey),o)});sync();
+ }
+ bind('patSel','pkBtn','forLbl',{avatar:true,search:true});
+ bind('exSel','exBtn','pkEx',{search:true,ph:t('pkEx')});
+ bind('speed','spBtn','pkSpeed',{});
  document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');
   if(a){const k={sendPhysio:'tSent',saveFile:'tSaved',sendPat:'tSentP'}[a.dataset.act];toast(t(k).replace('{p}',pat()));return}

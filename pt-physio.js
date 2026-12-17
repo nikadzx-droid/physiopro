@@ -395,6 +395,59 @@
   setTimeout(ptSyncAppts, 5000);
 
 
+  // ── Absagen / Verschieben aus der Patienten-App automatisch in den Kalender übernehmen ──
+  function apDone() { try { return JSON.parse(localStorage.getItem('pp_appt_done') || '[]'); } catch (e) { return []; } }
+  function apToast(txt, bad) {
+    var n = document.createElement('div');
+    n.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:99999;background:' + (bad ? '#B45309' : '#1B2230') + ';color:#fff;border-radius:16px;padding:12px 16px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;font-size:.9rem;line-height:1.4;cursor:pointer';
+    n.textContent = txt; n.onclick = function () { n.remove(); }; document.body.appendChild(n); setTimeout(function () { n.remove(); }, 9000);
+  }
+  function apMin(t) { var p = String(t || '0:0').split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
+  window.ptApptInbox = function () {
+    var c = sb(); if (!c || typeof termine === 'undefined') return;
+    c.auth.getSession().then(function (ss) {
+      if (!ss.data || !ss.data.session) return;
+      var uid = (window.ppPraxisOwner && ppPraxisOwner()) || ss.data.session.user.id;
+      c.from('pt_links').select('id, patient_key').eq('physio_id', uid).then(function (lr) {
+        var L = lr.data || []; if (!L.length) return;
+        var names = {}; L.forEach(function (l) { names[l.id] = l.patient_key; });
+        var since = new Date(Date.now() - 14 * 864e5).toISOString();
+        c.from('pt_messages').select('id, link_id, file_name, created_at').eq('file_type', 'appt').eq('from_physio', false).gte('created_at', since).in('link_id', L.map(function (l) { return l.id; })).order('created_at').then(function (r) {
+          var done = apDone(), changed = false;
+          (r.data || []).forEach(function (m) {
+            if (done.indexOf(String(m.id)) >= 0) return;
+            done.push(String(m.id));
+            var info = {}; try { info = JSON.parse(m.file_name || '{}'); } catch (e) { return; }
+            var who = names[m.link_id] || '', idx = -1;
+            termine.forEach(function (t, i) { if (idx < 0 && t && t.patient === who && t.datum === info.datum && pad(t.uhrzeit) === pad(info.zeit) && t.status !== 'abgesagt') idx = i; });
+            if (idx < 0) return;
+            var t = termine[idx], d = info.datum.split('-').reverse().join('.');
+            if (info.act === 'cancel') {
+              t.status = 'abgesagt'; changed = true;
+              apToast('❌ ' + who + ' hat den Termin am ' + d + ' um ' + pad(info.zeit) + ' abgesagt – im Kalender eingetragen.');
+              try { if (window.ppMailTermin) ppMailTermin('abgesagt', [t]); } catch (e) {}
+            } else if (info.act === 'move' && info.neu_datum && info.neu_zeit) {
+              var s0 = apMin(info.neu_zeit), e0 = s0 + (parseInt(t.dauer, 10) || 30);
+              var clash = termine.some(function (o, j) { if (j === idx || !o || o.datum !== info.neu_datum || o.status === 'abgesagt') return false; var s1 = apMin(o.uhrzeit), e1 = s1 + (parseInt(o.dauer, 10) || 30); return s0 < e1 && s1 < e0; });
+              var nd = info.neu_datum.split('-').reverse().join('.');
+              if (clash) { apToast('🔁 ' + who + ' möchte den Termin vom ' + d + ' auf ' + nd + ' ' + info.neu_zeit + ' verschieben – dort ist schon etwas eingetragen. Bitte im Chat klären.', true); return; }
+              t.datum = info.neu_datum; t.uhrzeit = pad(info.neu_zeit); changed = true;
+              apToast('🔁 ' + who + ': Termin vom ' + d + ' auf ' + nd + ' um ' + pad(info.neu_zeit) + ' verschoben – im Kalender eingetragen.');
+              try { if (window.ppMailTermin) ppMailTermin('geaendert', [t]); } catch (e) {}
+            }
+          });
+          try { localStorage.setItem('pp_appt_done', JSON.stringify(done.slice(-300))); } catch (e) {}
+          if (changed) {
+            DB.set('termine', termine);
+            try { renderCalendar(); } catch (e) {} try { renderDashWeek(); } catch (e) {} try { if (window.renderStart) renderStart(); } catch (e) {} try { updateDashboard(); } catch (e) {}
+          }
+        });
+      });
+    });
+  };
+  setTimeout(ptApptInbox, 7000); setInterval(ptApptInbox, 30000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(ptApptInbox, 800); });
+
   // ── Eingehender Videoanruf vom Patienten ──
   var seenCalls = {}, linkIds = null, linkNames = {};
   function callPoll() {

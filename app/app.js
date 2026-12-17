@@ -114,6 +114,7 @@
   function trSave() { try { var k = Object.keys(trMap); if (k.length > 600) k.slice(0, k.length - 600).forEach(function (x) { delete trMap[x]; }); localStorage.setItem('lp_tr_' + lang, JSON.stringify(trMap)); } catch (e) {} }
   function trOn() { return lang !== 'de'; }
   function applyTr() {
+    try { localStorage.setItem('pp_ba_ex', JSON.stringify(itemsOrig.map(function (x) { return { name: x.name, cat: x.cat || '' }; }))); } catch (e) {}
     trLoad();
     var use = trOn() && !showOrig;
     items = itemsOrig.map(function (x) {
@@ -516,6 +517,29 @@
       loadMsgs();
     });
   }
+  // Termin absagen / verschieben → Nachricht an die Physio (PhysioPro übernimmt sie automatisch in den Kalender)
+  var apMove = null;
+  function apptMsg(act, ap, nd, nt) {
+    if (!link) return;
+    var info = { act: act, datum: ap.datum, zeit: ap.zeit, art: ap.art || '' };
+    if (act === 'move') { info.neu_datum = nd; info.neu_zeit = nt; }
+    var body = act === 'cancel' ? '❌ ' + t('apMsgCancel').replace('{d}', dayLabel(ap.datum, true) + ', ' + ap.zeit)
+      : '🔁 ' + t('apMsgMove').replace('{d}', dayLabel(ap.datum, true) + ', ' + ap.zeit).replace('{n}', dayLabel(nd, true) + ', ' + nt);
+    sb.from('pt_messages').insert({ link_id: link.id, from_physio: false, body: body, file_type: 'appt', file_name: JSON.stringify(info) }).select('id').single().then(function (r) {
+      if (r.error) { toast(t('errNet')); return; }
+      if (r.data) sb.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {});
+      if (act === 'cancel') appts = appts.filter(function (x) { return x !== ap; });
+      toast(act === 'cancel' ? t('apSentCancel') : t('apSentMove')); render(); try { loadMsgs(); } catch (e) {}
+    });
+  }
+  function apMoveView() {
+    if (!apMove) return '';
+    var td = new Date(); td.setDate(td.getDate() + 1); var min = td.toISOString().slice(0, 10);
+    return '<div class="ov" data-a="apmoveclose"><div class="sheet" data-stop="1"><h2>' + esc(t('apMove')) + '</h2><p class="mu">' + esc(t('apMoveSub').replace('{d}', dayLabel(apMove.datum, true) + ', ' + apMove.zeit)) + '</p>' +
+      '<label class="field">' + esc(t('apNewDay')) + '<input id="apd" type="date" min="' + min + '" value="' + esc(apMove.datum >= min ? apMove.datum : min) + '"></label>' +
+      '<label class="field">' + esc(t('apNewTime')) + '<input id="apt" type="time" step="900" value="' + esc(apMove.zeit) + '"></label>' +
+      '<button class="btn" data-a="apmovesend">' + esc(t('apSend')) + '</button><button class="btn link" data-a="apmoveclose">' + esc(t('close')) + '</button></div></div>';
+  }
   function dayLabel(d, long) {
     var x = new Date(d + 'T12:00:00');
     var r; try { r = x.toLocaleDateString(lang, long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { r = d; } return r.charAt(0).toUpperCase() + r.slice(1);
@@ -543,6 +567,8 @@
         '<div style="min-width:0"><b style="font-size:1.05rem">' + esc(dayLabel(a.datum, true)) + '</b><div class="mu" style="font-weight:700">' + esc(a.art || '') + '</div>' +
         '<div class="mu" style="font-size:.85rem;display:flex;gap:4px;align-items:center">' + icon(a.video ? 'video' : 'pin', 14) + esc(place) + '</div></div></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (a.room ? '<a class="btn btn-video" target="_blank" rel="noopener" href="' + esc(VIDEO_BASE + a.room) + '">' + icon('video', 20) + '<span>' + esc(t('joinVideo')) + '</span></a>' : '') +
+        '<button class="btn ghost" style="height:46px;flex:1" data-a="apmove" data-id="' + esc(a.id) + '">' + icon('cal', 20) + esc(t('apMove')) + '</button>' +
+        '<button class="btn ghost apx" style="height:46px;flex:1" data-a="apcancel" data-id="' + esc(a.id) + '">' + icon('x', 20) + esc(t('apCancel')) + '</button>' +
         '<button class="btn ghost" style="height:46px;flex:1" data-a="ics" data-id="' + esc(a.id) + '">' + icon('cal', 20) + esc(t('addCal')) + '</button>' +
         (!a.video && !a.room && !a.hausbesuch && (tiP.lat || tiP.city) ? '<a class="btn ghost" style="height:46px;flex:1;text-decoration:none" target="_blank" rel="noopener" href="' + esc(routeUrl(tiP)) + '">' + icon('nav', 20) + esc(t('routeT')) + '</a>' : '') + '</div></div>';
     }).join('') + '</div></div>';
@@ -1169,6 +1195,7 @@
       h += '<div class="ov"><div class="cel"><div class="big" style="color:#fff;animation:pop 1s infinite">' + icon('video', 48) + '</div><h2>' + esc(t('incoming')) + '</h2><p class="mu">' + esc(t('incomingSub')) + '</p>' +
         '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" data-a="acceptcall" href="' + esc(incoming.url) + '">' + esc(t('accept')) + '</a><button class="btn ghost" data-a="declinecall">' + esc(t('decline')) + '</button></div></div>';
     }
+    if (apMove) h += apMoveView();
     if (consent) h += consentView();
     if (sheet) {
       var row = function (a, ic, label, sub, cls) { return '<button type="button" class="st-row' + (cls ? ' ' + cls : '') + '" data-a="' + a + '"><span class="st-ic">' + icon(ic, 20) + '</span><span class="st-tx"><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="st-ch">›</span></button>'; };
@@ -1592,6 +1619,10 @@
     else if (a === 'bhaus') { var ad = document.getElementById('badr'); if (ad) bk.adr = ad.value; bk.haus = el.checked; render(); }
     else if (a === 'bconfirm') confirmBooking();
     else if (a === 'ics') { var ap = appts.filter(function (x) { return String(x.id) === id; })[0]; if (ap) ics(ap); }
+    else if (a === 'apcancel') { var ac = appts.filter(function (x) { return String(x.id) === id; })[0]; if (ac && confirm(t('apCancelQ').replace('{d}', dayLabel(ac.datum, true) + ', ' + ac.zeit))) apptMsg('cancel', ac); }
+    else if (a === 'apmove') { var am = appts.filter(function (x) { return String(x.id) === id; })[0]; if (am) { apMove = am; render(); } }
+    else if (a === 'apmoveclose') { apMove = null; render(); }
+    else if (a === 'apmovesend') { var nd = (document.getElementById('apd') || {}).value, nt = (document.getElementById('apt') || {}).value; if (!nd || !nt) { toast(t('apPick')); return; } var o = apMove; apMove = null; apptMsg('move', o, nd, nt); }
     else if (a === 'sheet') { sheet = true; render(); }
     else if (a === 'closesheet') { sheet = false; render(); }
     else if (a === 'push') enablePush();

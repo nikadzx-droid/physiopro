@@ -1,5 +1,6 @@
 // Zusätzliche Texte für das neue App-Design (Rollen Patient:in / Physio)
 Object.assign(TX.de,{
+ errFrame:'Die Auswertung hakt gerade kurz – bitte ganz ins Bild stellen, es geht gleich weiter.',camDenied:'Kein Zugriff auf die Kamera. Bitte in den Einstellungen des Browsers bzw. Handys die Kamera für diese Seite erlauben.',camNone:'Es wurde keine Kamera gefunden.',camBusy:'Die Kamera wird gerade von einer anderen App benutzt. Bitte die andere App schließen und erneut versuchen.',cdHint:'Stell dich hin – ganzer Körper ins Bild. Die Analyse startet gleich.',cdNow:'Jetzt starten',cdStop:'Abbrechen',pkEx:'Übung wählen',pkSpeed:'Tempo',
  roleP:'Ich bin Patient:in',roleF:'Ich bin Physio',
  helloP:'Hallo!',helloPSub:'Zeig deiner Physio, wie du übst.',helloF:'Hallo!',helloFSub:'Technik deiner Patient:innen prüfen',
  planK:'KI-Technikcheck',planT:'Deine Übung prüfen',planS:'3 von 5 Übungen · 60 %',
@@ -12,6 +13,7 @@ Object.assign(TX.de,{
  navToday:'Heute',navAppt:'Termine',navAna:'Analyse',navProg:'Fortschritt',navProf:'Profil',navDash:'Übersicht',navPats:'Patient:innen',navCal:'Kalender'
 });
 Object.assign(TX.es,{
+ errFrame:'El análisis se ha atascado un momento: ponte entero en la imagen, enseguida sigue.',camDenied:'No hay acceso a la cámara. Permite la cámara para esta página en los ajustes del navegador o del móvil.',camNone:'No se ha encontrado ninguna cámara.',camBusy:'Otra app está usando la cámara. Ciérrala e inténtalo de nuevo.',cdHint:'Colócate: cuerpo entero en la imagen. El análisis empieza enseguida.',cdNow:'Empezar ya',cdStop:'Cancelar',pkEx:'Elegir ejercicio',pkSpeed:'Velocidad',
  roleP:'Soy paciente',roleF:'Soy fisio',
  helloP:'¡Hola!',helloPSub:'Enseña a tu fisio cómo haces los ejercicios.',helloF:'¡Hola!',helloFSub:'Revisa la técnica de tus pacientes',
  planK:'Revisión de técnica con IA',planT:'Revisa tu ejercicio',planS:'3 de 5 ejercicios · 60 %',
@@ -24,6 +26,7 @@ Object.assign(TX.es,{
  navToday:'Hoy',navAppt:'Citas',navAna:'Análisis',navProg:'Progreso',navProf:'Perfil',navDash:'Resumen',navPats:'Pacientes',navCal:'Agenda'
 });
 Object.assign(TX.en,{
+ errFrame:'The analysis stalled for a moment – please step fully into the picture, it will continue.',camDenied:'No access to the camera. Please allow the camera for this page in your browser or phone settings.',camNone:'No camera was found.',camBusy:'Another app is using the camera. Close it and try again.',cdHint:'Get into position – whole body in the picture. The analysis starts shortly.',cdNow:'Start now',cdStop:'Cancel',pkEx:'Choose exercise',pkSpeed:'Speed',
  roleP:"I'm a patient",roleF:"I'm a physio",
  helloP:'Hi!',helloPSub:'Show your physio how you train.',helloF:'Hi!',helloFSub:"Check your patients' technique",
  planK:'AI technique check',planT:'Check your exercise',planS:'3 of 5 exercises · 60 %',
