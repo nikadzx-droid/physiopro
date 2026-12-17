@@ -1,6 +1,7 @@
 // PhysioPro Patienten-App – Texte in mehreren Sprachen
 window.LP_I18N = {
   de: {
+    apPendMove: "Verschiebung angefragt (vorher {d})", docPdf: "Als PDF herunterladen", docPdfOk: "PDF gespeichert",
     apMove: "Verschieben", apCancel: "Absagen", apCancelQ: "Termin am {d} wirklich absagen? Bitte mindestens 24 Stunden vorher absagen.", apPick: "Bitte Tag und Uhrzeit wählen.", apMsgCancel: "Termin abgesagt: {d}", apMsgMove: "Bitte Termin verschieben: {d} → {n}", apSentCancel: "Absage gesendet – deine Physio ist informiert.", apSentMove: "Wunsch gesendet – deine Physio ist informiert.", apMoveSub: "Aktueller Termin: {d}. Wähle deinen Wunschtermin.", apNewDay: "Neuer Tag", apNewTime: "Neue Uhrzeit", apSend: "Senden",
     insShort: "Versicherung", insNone: "Nicht angegeben",
     chooseT: "Willkommen", chooseSub: "Hast du schon ein Konto?", chooseHint: "Neu hier? Dann erstelle in einer Minute dein Konto – deine Physio sieht dich danach sofort.",
@@ -237,6 +238,7 @@ window.LP_I18N = {
     navToday: 'Heute', navProgress: 'Fortschritt', navChat: 'Chat', days: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], sets: 'Serien'
   },
   en: {
+    apPendMove: "Change requested (was {d})", docPdf: "Download as PDF", docPdfOk: "PDF saved",
     apMove: "Reschedule", apCancel: "Cancel", apCancelQ: "Really cancel the appointment on {d}? Please cancel at least 24 hours in advance.", apPick: "Please choose a day and time.", apMsgCancel: "Appointment cancelled: {d}", apMsgMove: "Please move appointment: {d} → {n}", apSentCancel: "Cancellation sent – your physio has been informed.", apSentMove: "Request sent – your physio has been informed.", apMoveSub: "Current appointment: {d}. Choose your preferred time.", apNewDay: "New day", apNewTime: "New time", apSend: "Send",
     insShort: "Insurance", insNone: "Not specified",
     chooseT: "Welcome", chooseSub: "Do you already have an account?", chooseHint: "New here? Create your account in one minute – your physio will see you right away.",
@@ -473,6 +475,7 @@ window.LP_I18N = {
     navToday: 'Today', navProgress: 'Progress', navChat: 'Chat', days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], sets: 'sets'
   },
   es: {
+    apPendMove: "Cambio solicitado (antes {d})", docPdf: "Descargar como PDF", docPdfOk: "PDF guardado",
     apMove: "Cambiar", apCancel: "Cancelar", apCancelQ: "¿Seguro que quieres cancelar la cita del {d}? Cancela con al menos 24 horas de antelación.", apPick: "Elige día y hora.", apMsgCancel: "Cita cancelada: {d}", apMsgMove: "Por favor, cambiar la cita: {d} → {n}", apSentCancel: "Cancelación enviada: tu fisio ya lo sabe.", apSentMove: "Petición enviada: tu fisio ya lo sabe.", apMoveSub: "Cita actual: {d}. Elige la nueva fecha.", apNewDay: "Nuevo día", apNewTime: "Nueva hora", apSend: "Enviar",
     insShort: "Seguro", insNone: "Sin indicar",
     chooseT: "Bienvenido/a", chooseSub: "¿Ya tienes una cuenta?", chooseHint: "¿Eres nuevo/a? Crea tu cuenta en un minuto y tu fisio te verá al instante.",
@@ -709,6 +712,7 @@ window.LP_I18N = {
     navToday: 'Hoy', navProgress: 'Progreso', navChat: 'Chat', days: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], sets: 'series'
   },
   tr: {
+    apPendMove: "Değişiklik istendi (önce {d})", docPdf: "PDF olarak indir", docPdfOk: "PDF kaydedildi",
     apMove: "Ertele", apCancel: "İptal et", apCancelQ: "{d} tarihli randevuyu iptal etmek istiyor musun? Lütfen en az 24 saat önce iptal et.", apPick: "Lütfen gün ve saat seç.", apMsgCancel: "Randevu iptal edildi: {d}", apMsgMove: "Lütfen randevuyu ertele: {d} → {n}", apSentCancel: "İptal gönderildi – fizyoterapistin bilgilendirildi.", apSentMove: "İstek gönderildi – fizyoterapistin bilgilendirildi.", apMoveSub: "Mevcut randevu: {d}. Yeni zamanı seç.", apNewDay: "Yeni gün", apNewTime: "Yeni saat", apSend: "Gönder",
     insShort: "Sigorta", insNone: "Belirtilmedi",
     chooseT: "Hoş geldin", chooseSub: "Zaten bir hesabın var mı?", chooseHint: "Yeni misin? Bir dakikada hesabını oluştur – fizyoterapistin seni hemen görür.",
@@ -945,6 +949,7 @@ window.LP_I18N = {
     navToday: 'Bugün', navProgress: 'İlerleme', navChat: 'Sohbet', days: ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'], sets: 'set'
   },
   uk: {
+    apPendMove: "Перенесення запитано (раніше {d})", docPdf: "Завантажити як PDF", docPdfOk: "PDF збережено",
     apMove: "Перенести", apCancel: "Скасувати", apCancelQ: "Справді скасувати запис на {d}? Будь ласка, скасовуй щонайменше за 24 години.", apPick: "Обери день і час.", apMsgCancel: "Запис скасовано: {d}", apMsgMove: "Прошу перенести запис: {d} → {n}", apSentCancel: "Скасування надіслано – фізіотерапевт знає.", apSentMove: "Запит надіслано – фізіотерапевт знає.", apMoveSub: "Поточний запис: {d}. Обери новий час.", apNewDay: "Новий день", apNewTime: "Новий час", apSend: "Надіслати",
     insShort: "Страхування", insNone: "Не вказано",
     chooseT: "Ласкаво просимо", chooseSub: "У тебе вже є акаунт?", chooseHint: "Вперше тут? Створи акаунт за хвилину – твій фізіотерапевт одразу тебе побачить.",
@@ -1181,6 +1186,7 @@ window.LP_I18N = {
     navToday: 'Сьогодні', navProgress: 'Прогрес', navChat: 'Чат', days: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'], sets: 'підх.'
   },
   ru: {
+    apPendMove: "Перенос запрошен (раньше {d})", docPdf: "Скачать как PDF", docPdfOk: "PDF сохранён",
     apMove: "Перенести", apCancel: "Отменить", apCancelQ: "Действительно отменить запись на {d}? Пожалуйста, отменяй минимум за 24 часа.", apPick: "Выбери день и время.", apMsgCancel: "Запись отменена: {d}", apMsgMove: "Прошу перенести запись: {d} → {n}", apSentCancel: "Отмена отправлена – физиотерапевт в курсе.", apSentMove: "Запрос отправлен – физиотерапевт в курсе.", apMoveSub: "Текущая запись: {d}. Выбери новое время.", apNewDay: "Новый день", apNewTime: "Новое время", apSend: "Отправить",
     insShort: "Страховка", insNone: "Не указано",
     chooseT: "Добро пожаловать", chooseSub: "У тебя уже есть аккаунт?", chooseHint: "Впервые здесь? Создай аккаунт за минуту – твой физиотерапевт сразу тебя увидит.",
@@ -1417,6 +1423,7 @@ window.LP_I18N = {
     navToday: 'Сегодня', navProgress: 'Прогресс', navChat: 'Чат', days: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], sets: 'подх.'
   },
   pl: {
+    apPendMove: "Zmiana zgłoszona (wcześniej {d})", docPdf: "Pobierz jako PDF", docPdfOk: "PDF zapisany",
     apMove: "Przełóż", apCancel: "Odwołaj", apCancelQ: "Na pewno odwołać wizytę {d}? Odwołuj co najmniej 24 godziny wcześniej.", apPick: "Wybierz dzień i godzinę.", apMsgCancel: "Wizyta odwołana: {d}", apMsgMove: "Proszę przełożyć wizytę: {d} → {n}", apSentCancel: "Odwołanie wysłane – fizjoterapeuta wie.", apSentMove: "Prośba wysłana – fizjoterapeuta wie.", apMoveSub: "Obecna wizyta: {d}. Wybierz nowy termin.", apNewDay: "Nowy dzień", apNewTime: "Nowa godzina", apSend: "Wyślij",
     insShort: "Ubezpieczenie", insNone: "Nie podano",
     chooseT: "Witaj", chooseSub: "Masz już konto?", chooseHint: "Jesteś tu nowy/a? Załóż konto w minutę – twój fizjoterapeuta od razu cię zobaczy.",

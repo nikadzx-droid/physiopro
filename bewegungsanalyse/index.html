@@ -262,13 +262,14 @@ details.ang summary{cursor:pointer;font-weight:800;font-size:13.5px;padding:8px 
 .note{font-size:12px;color:var(--soft);margin:12px 0 0}
 </style>
 <style>
+.noplan{background:#FFF4E5;color:#8A5A00;border:1px solid #F3D29B;border-radius:16px;padding:14px 16px;font-weight:700;line-height:1.45;margin:0 0 12px}.choice.dis{opacity:.45;pointer-events:none}html[data-theme=dark] .noplan{background:#3A2A10;color:#F6D9A6;border-color:#6B4E1E}
 .cd{position:fixed;inset:0;z-index:80;background:#0B1326;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center}
 .cd video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.75}
 .cd-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;max-width:420px}
 .cd b{font-size:clamp(96px,26vw,160px);line-height:1;font-weight:800;text-shadow:0 8px 30px rgba(0,0,0,.5)}
 .cd span{font-weight:700;font-size:16px;line-height:1.45;background:rgba(11,19,38,.6);padding:10px 14px;border-radius:16px}
 .cd-row{display:flex;gap:10px;width:100%}.cd-row button{flex:1;min-height:52px;border-radius:16px;border:0;padding:0 16px;font:inherit;font-weight:800;cursor:pointer}
-.cd .cd-go{background:linear-gradient(135deg,#4A86FF,#2652D9);color:#fff;box-shadow:0 10px 20px rgba(47,102,240,.45)}.cd .cd-x{background:rgba(255,255,255,.18);color:#fff}
+.cd .cd-add{width:100%;min-height:52px;border-radius:16px;border:2px solid rgba(255,255,255,.55);background:rgba(11,19,38,.45);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer}.cd .cd-go{background:linear-gradient(135deg,#4A86FF,#2652D9);color:#fff;box-shadow:0 10px 20px rgba(47,102,240,.45)}.cd .cd-x{background:rgba(255,255,255,.18);color:#fff}
 </style>
 <main id="work" hidden>
 <section>
@@ -342,7 +343,7 @@ th:first-child,td:first-child,th:nth-child(4),td:nth-child(4){text-align:left}
 th{color:var(--soft);font-size:12px;font-weight:800}
 .sc{display:inline-block;min-width:42px;text-align:center;border-radius:10px;padding:2px 7px;font-weight:800;color:#fff}
 #ai{display:none;background:var(--card);border-radius:22px;box-shadow:var(--shadow);border-left:5px solid var(--violet);padding:14px 18px;margin-top:14px;white-space:pre-wrap;line-height:1.55}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--muted)}}
+@media(max-width:600px){table.stack{font-size:14px;border-collapse:separate;border-spacing:0}.stack thead{display:none}.stack,.stack tbody{display:block;width:100%}.stack tr{display:block;padding:10px 4px;border-bottom:1px solid var(--line,#E4E8F0)}.stack tr:last-child{border-bottom:0}.stack td{display:grid!important;grid-template-columns:minmax(0,46%) minmax(0,1fr);align-items:center;gap:10px;border:0!important;padding:5px 12px!important;text-align:start!important;width:auto}.stack td::before{content:attr(data-l);color:var(--muted);font-weight:600;overflow-wrap:anywhere}.stack td>*{justify-self:start}.stack td[colspan]{display:block!important}.stack td[colspan]::before{content:none}}
 </style>
 <section id="report" hidden aria-live="polite">
   <div class="sum">
@@ -369,9 +370,9 @@ th{color:var(--soft);font-size:12px;font-weight:800}
 </style>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="lib.js?v=5"></script>
+<script src="lib.js?v=6"></script>
 <script src="i18n.js?v=5"></script>
-<script src="i18n-app.js?v=5"></script>
+<script src="i18n-app.js?v=6"></script>
 <script src="mp/pose.js"></script>
 <script>
 {
@@ -712,9 +713,9 @@ function start(){
 // Vor der Live-Analyse: Zeit zum Hinstellen (Countdown mit Kamerabild)
 function countdown(go){
   $('start').hidden=true;$('work').hidden=false;fit();$('play').hidden=true;$('restart').hidden=true;window.scrollTo({top:0});
-  let n=parseInt(localStorage.getItem('ba_cd')||'10',10);if(!(n>=3&&n<=30))n=10;
+  let n=parseInt(localStorage.getItem('ba_cd')||'15',10);if(!(n>=5&&n<=60))n=15;
   const ov=document.createElement('div');ov.className='cd';ov.setAttribute('role','dialog');ov.setAttribute('aria-live','assertive');
-  ov.innerHTML='<video playsinline muted autoplay></video><div class="cd-in"><b></b><span></span><div class="cd-row"><button type="button" class="cd-x"></button><button type="button" class="cd-go"></button></div></div>';
+  ov.innerHTML='<video playsinline muted autoplay></video><div class="cd-in"><b></b><span></span><button type="button" class="cd-add"></button><div class="cd-row"><button type="button" class="cd-x"></button><button type="button" class="cd-go"></button></div></div>';
   document.body.appendChild(ov);document.documentElement.classList.add('pk-lock');
   const v=ov.querySelector('video');v.srcObject=stream;v.play().catch(()=>{});
   ov.querySelector('span').textContent=t('cdHint');ov.querySelector('.cd-go').textContent=t('cdNow');ov.querySelector('.cd-x').textContent=t('cdStop');
@@ -722,12 +723,13 @@ function countdown(go){
   const fin=()=>{done();go()};
   const tick=()=>{ov.querySelector('b').textContent=n;if(n<=0){fin();return}n--};tick();timer=setInterval(tick,1000);
   ov.querySelector('.cd-go').onclick=fin;
+  ov.querySelector('.cd-add').textContent=t('cdAdd');ov.querySelector('.cd-add').onclick=()=>{n=Math.min(n+10,99);ov.querySelector('b').textContent=n+1>99?99:n+1};
   ov.querySelector('.cd-x').onclick=()=>{done();stopCam();$('work').hidden=true;$('start').hidden=false};
 }
 function end(){running=false;$('status').textContent=t('done')+' · '+reps.length+' '+t('reps');$('play').textContent='▶ '+t('play');$('finish').disabled=true;tip();panel();report()}
 
 $('file').addEventListener('change',e=>{
-  const f=e.target.files[0];if(!f)return;stopCam();mode='file';
+  const f=e.target.files[0];if(!f)return;if(window.BALIB&&BALIB.locked()){e.target.value='';noPlan(true);return}stopCam();mode='file';
   vid.srcObject=null;vid.src=URL.createObjectURL(f);
   vid.onloadeddata=()=>{vid.onloadeddata=null;vid.playbackRate=+$('speed').value;vid.play().then(start).catch(()=>{start();vid.pause();$('play').textContent='▶ '+t('play')})};
   e.target.value='';
@@ -738,17 +740,19 @@ $('finish').onclick=()=>{if(mode==='live')stopCam();else vid.pause();end()};
 $('speed').onchange=()=>{vid.playbackRate=+$('speed').value};
 $('exSel').onchange=()=>{manualSel=$('exSel').value;BALIB.chosen={};if(/^L\d+$/.test(manualSel)){const it=BALIB.items[+manualSel.slice(1)];manual=it?it.pattern:'generic';if(it)BALIB.chosen[it.pattern]=it.name}else manual=manualSel;ex=manual==='auto'?null:manual;state='start';cur=null;startDir=null;showEx()};
 $('cam').onclick=async()=>{
+  if(window.BALIB&&BALIB.locked()){noPlan(true);return}
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
     mode='live';vid.removeAttribute('src');vid.srcObject=stream;await vid.play();countdown(start);
   }catch(e){const n=e&&e.name;const m=n==='NotAllowedError'||n==='SecurityError'?t('camDenied'):n==='NotFoundError'||n==='OverconstrainedError'?t('camNone'):n==='NotReadableError'||n==='AbortError'?t('camBusy'):t('camErr');$('mstat').textContent=m;$('mstat').style.color='var(--red)';$('mstat').scrollIntoView({block:'center',behavior:'smooth'})}
 };
+function noPlan(jump){BALIB.refresh();const L=BALIB.locked();let b=$('noplan');if(!b){b=document.createElement('div');b.id='noplan';b.className='noplan';const c=$('cam').closest('.wrap,section')||$('start');$('cam').parentNode.parentNode.insertBefore(b,$('cam').parentNode)}b.hidden=!L;b.textContent=t('noPlanEx');var op=$('exBtn').closest('.opts');if(op)op.hidden=L;$('cam').disabled=L;$('file').disabled=L;$('cam').closest('.choice')&&$('cam').classList.toggle('dis',L);$('file').closest('.choice').classList.toggle('dis',L);if(L&&jump)b.scrollIntoView({block:'center',behavior:'smooth'})}
 function stopCam(){if(stream){stream.getTracks().forEach(tr=>tr.stop());stream=null}}
 
-applyLang();
+applyLang();noPlan(false);
 window.__poseTest={dbg(){return {ex,state,reps:reps.length}},run(){mode='live';$('start').hidden=true;$('work').hidden=false;resetAll();running=true},frame(img,lm,tm){tClock=tm;drawPose(img,lm)},end(){end();tClock=null},lang(l){lang=l;applyLang()}};
 }
 </script>
-<script src="role.js?v=5"></script>
+<script src="role.js?v=6"></script>
 </body>
 </html>

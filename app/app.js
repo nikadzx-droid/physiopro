@@ -43,6 +43,7 @@
       phone: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
       pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
       x: '<path d="M6 6l12 12M18 6L6 18"/>',
+      dl: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
       clip: '<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7L10 17.4a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/>',
       home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
       chart: '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
@@ -98,13 +99,13 @@
       sb.from('pt_consents').select('id, kind, version, title, body, signed_name, signature, accepted_at').eq('link_id', link.id).order('accepted_at')
     ]).then(function (r) {
       signed = (r[4] && r[4].data) || [];
-      appts = (r[3] && r[3].data) || [];
+      appts = apApply((r[3] && r[3].data) || []);
       itemsOrig = (r[0].data && Array.isArray(r[0].data.items)) ? r[0].data.items : [];
       noteOrig = (r[0].data && r[0].data.note) || '';
       trItems();
       logs = r[1].data || [];
       msgs = (r[2].data || []).slice().reverse();
-      planSig = JSON.stringify([itemsOrig, noteOrig]); apptSig = JSON.stringify(appts);
+      planSig = JSON.stringify([itemsOrig, noteOrig]); apptSig = JSON.stringify((r[3] && r[3].data) || []) + JSON.stringify(apPend());
       updateBadge();
     });
   }
@@ -176,7 +177,7 @@
         var it = (r[1].data && Array.isArray(r[1].data.items)) ? r[1].data.items : [], nt = (r[1].data && r[1].data.note) || '', ps = JSON.stringify([it, nt]);
         if (ps !== planSig) { newEx = planSig !== ''; planSig = ps; itemsOrig = it; noteOrig = nt; trItems(); changed = true; }
       }
-      if (r[2].data) { var as = JSON.stringify(r[2].data); if (as !== apptSig) { newAp = apptSig !== ''; apptSig = as; appts = r[2].data; changed = true; } }
+      if (r[2].data) { var as = JSON.stringify(r[2].data) + JSON.stringify(apPend()); if (as !== apptSig) { newAp = apptSig !== ''; apptSig = as; appts = apApply(r[2].data); changed = true; } }
       var ou = (r[3] && r[3].data) ? r[3].data.length : 0; if (ou !== otherUnread) { otherUnread = ou; changed = true; }
       if (changed) {
         if (view === 'chat') markRead();
@@ -518,17 +519,40 @@
     });
   }
   // Termin absagen / verschieben → Nachricht an die Physio (PhysioPro übernimmt sie automatisch in den Kalender)
+  // Absagen/Verschieben sofort sichtbar halten, bis die Praxis es übernommen hat (auch nach Neuladen)
+  function apPend(o) { try { if (o === undefined) return JSON.parse(localStorage.getItem('pp_ap_pend') || '{}') || {}; localStorage.setItem('pp_ap_pend', JSON.stringify(o)); } catch (e) { return {}; } }
+  function apApply(list) {
+    var P = apPend(), ch = false, now = Date.now();
+    var out = (list || []).filter(function (a) {
+      var p = P[a.id]; if (!p) return true;
+      if (now - p.at > 21 * 864e5) { delete P[a.id]; ch = true; return true; }
+      if (a.status === 'abgesagt') { delete P[a.id]; ch = true; return false; }
+      if (p.act === 'cancel') return false;
+      if (p.act === 'move' && a.datum === p.nd && String(a.zeit).slice(0, 5) === p.nt) { delete P[a.id]; ch = true; }
+      return true;
+    }).map(function (a) {
+      var p = P[a.id]; if (!p || p.act !== 'move') return a;
+      var c = {}; for (var k in a) c[k] = a[k]; c.pend = { datum: a.datum, zeit: a.zeit }; c.datum = p.nd; c.zeit = p.nt; return c;
+    }).filter(function (a) { return a.status !== 'abgesagt'; });
+    var ids = {}; (list || []).forEach(function (a) { ids[a.id] = 1; });
+    for (var k in P) if (!ids[k] && P[k].act === 'cancel') { delete P[k]; ch = true; }
+    if (ch) apPend(P);
+    out.sort(function (x, y) { return (x.datum + x.zeit) < (y.datum + y.zeit) ? -1 : 1; });
+    return out;
+  }
   var apMove = null;
   function apptMsg(act, ap, nd, nt) {
     if (!link) return;
     var info = { act: act, datum: ap.datum, zeit: ap.zeit, art: ap.art || '' };
     if (act === 'move') { info.neu_datum = nd; info.neu_zeit = nt; }
-    var body = act === 'cancel' ? '❌ ' + t('apMsgCancel').replace('{d}', dayLabel(ap.datum, true) + ', ' + ap.zeit)
-      : '🔁 ' + t('apMsgMove').replace('{d}', dayLabel(ap.datum, true) + ', ' + ap.zeit).replace('{n}', dayLabel(nd, true) + ', ' + nt);
+    var body = act === 'cancel' ? t('apMsgCancel').replace('{d}', dayLabel(ap.datum, true) + ', ' + ap.zeit)
+      : t('apMsgMove').replace('{d}', dayLabel(ap.datum, true) + ', ' + ap.zeit).replace('{n}', dayLabel(nd, true) + ', ' + nt);
     sb.from('pt_messages').insert({ link_id: link.id, from_physio: false, body: body, file_type: 'appt', file_name: JSON.stringify(info) }).select('id').single().then(function (r) {
       if (r.error) { toast(t('errNet')); return; }
       if (r.data) sb.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {});
-      if (act === 'cancel') appts = appts.filter(function (x) { return x !== ap; });
+      var P = apPend(); P[ap.id] = act === 'cancel' ? { act: 'cancel', at: Date.now() } : { act: 'move', nd: nd, nt: nt, at: Date.now() }; apPend(P);
+      appts = act === 'cancel' ? appts.filter(function (x) { return x.id !== ap.id; }) : appts.map(function (x) { return x.id !== ap.id ? x : Object.assign({}, x, { pend: x.pend || { datum: x.datum, zeit: x.zeit }, datum: nd, zeit: nt }); });
+      appts.sort(function (x, y) { return (x.datum + x.zeit) < (y.datum + y.zeit) ? -1 : 1; });
       toast(act === 'cancel' ? t('apSentCancel') : t('apSentMove')); render(); try { loadMsgs(); } catch (e) {}
     });
   }
@@ -565,6 +589,7 @@
       return '<div class="card" style="display:flex;flex-direction:column;gap:10px;padding:16px">' +
         '<div style="display:flex;gap:14px;align-items:center"><div style="background:var(--gl);color:var(--g);border-radius:14px;padding:8px 10px;text-align:center;min-width:64px"><b style="font-size:1.3rem;display:block">' + esc(a.zeit) + '</b><span style="font-size:.75rem;font-weight:800">' + esc(a.dauer) + ' min</span></div>' +
         '<div style="min-width:0"><b style="font-size:1.05rem">' + esc(dayLabel(a.datum, true)) + '</b><div class="mu" style="font-weight:700">' + esc(a.art || '') + '</div>' +
+        (a.pend ? '<div style="font-size:.8rem;font-weight:800;color:#B7791F">' + esc(t('apPendMove').replace('{d}', dayLabel(a.pend.datum) + ', ' + String(a.pend.zeit).slice(0, 5))) + '</div>' : '') +
         '<div class="mu" style="font-size:.85rem;display:flex;gap:4px;align-items:center">' + icon(a.video ? 'video' : 'pin', 14) + esc(place) + '</div></div></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (a.room ? '<a class="btn btn-video" target="_blank" rel="noopener" href="' + esc(VIDEO_BASE + a.room) + '">' + icon('video', 20) + '<span>' + esc(t('joinVideo')) + '</span></a>' : '') +
         '<button class="btn ghost" style="height:46px;flex:1" data-a="apmove" data-id="' + esc(a.id) + '">' + icon('cal', 20) + esc(t('apMove')) + '</button>' +
@@ -649,7 +674,7 @@
         if (r.error || !j.ok) { bk.busy = false; bk.err = j.error || t('bookErr'); render(); return; }
         if (j.checkout_url) { location.href = j.checkout_url; return; }
         return sb.from('pt_appts').select('*').eq('link_id', link.id).gte('datum', today()).order('datum').order('zeit').then(function (q) {
-          appts = q.data || appts; bk = null; view = 'appts'; celebrate = { booked: true }; render(); window.scrollTo(0, 0);
+          appts = apApply(q.data || appts); bk = null; view = 'appts'; celebrate = { booked: true }; render(); window.scrollTo(0, 0);
         });
       });
     });
@@ -949,12 +974,49 @@
       sgs = { after: after, fin: true };
     });
   }
+  // Unterschriebenes Dokument als echtes PDF herunterladen (Text + Unterschrift)
+  var jspdfP = null;
+  function loadJsPdf() {
+    if (window.jspdf) return Promise.resolve(window.jspdf);
+    if (!jspdfP) jspdfP = new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'; sc.onload = function () { ok(window.jspdf); }; sc.onerror = function () { jspdfP = null; no(); }; document.head.appendChild(sc); });
+    return jspdfP;
+  }
+  function pdfTxt(x) { return String(x || '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D\u201E]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...').replace(/[\u2022\u25CF]/g, '-').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF\u20AC]/g, ''); }
+  function sgPdf(x, btn) {
+    var lbl = btn && btn.querySelector('span'), old = lbl && lbl.textContent; if (lbl) lbl.textContent = '…';
+    loadJsPdf().then(function (J) {
+      var doc = new J.jsPDF({ unit: 'mm', format: 'a4' }), W = 210, M = 20, y = 22, ti = (link && tinfo[link.physio_id]) || {};
+      function page(h) { if (y + h > 280) { doc.addPage(); y = 20; } }
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(110);
+      doc.text(pdfTxt((ti.name ? ti.name + ' · ' : '') + 'PhysioPro'), M, y); y += 10;
+      doc.setTextColor(20); doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
+      doc.splitTextToSize(pdfTxt(x.title || x.kind), W - 2 * M).forEach(function (l) { page(8); doc.text(l, M, y); y += 7.5; }); y += 3;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+      String(x.body || '').split('\n').forEach(function (par) {
+        var ls = par.trim() ? doc.splitTextToSize(pdfTxt(par), W - 2 * M) : [''];
+        ls.forEach(function (l) { page(5.2); doc.text(l, M, y); y += 5.2; });
+      });
+      y += 8; page(50);
+      doc.setDrawColor(200); doc.line(M, y, W - M, y); y += 7;
+      doc.setFontSize(10); doc.setTextColor(90); doc.text(pdfTxt(t('signedOn')) + ' ' + new Date(x.accepted_at).toLocaleString('de-DE'), M, y); y += 4;
+      if (x.signature && /^data:image\/(png|jpe?g)/.test(x.signature)) { try { doc.addImage(x.signature, /png/.test(x.signature) ? 'PNG' : 'JPEG', M, y, 70, 26); } catch (e) {} y += 28; }
+      doc.setDrawColor(60); doc.line(M, y, M + 80, y); y += 5; doc.setTextColor(20); doc.text(pdfTxt(x.signed_name || ''), M, y);
+      var fn = (String(x.title || x.kind || 'Dokument').replace(/[^A-Za-z0-9ÄÖÜäöüß _-]+/g, '').trim().replace(/\s+/g, '_') || 'Dokument') + '_' + String(x.accepted_at || '').slice(0, 10) + '.pdf';
+      var blob = doc.output('blob'), file = null; try { file = new File([blob], fn, { type: 'application/pdf' }); } catch (e) {}
+      if (lbl) lbl.textContent = old;
+      var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (ios && file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: fn }).catch(function () {}); return; }
+      var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
+      toast(t('docPdfOk'));
+    }).catch(function () { if (lbl) lbl.textContent = old; toast(t('errNet')); });
+  }
   function sgShowSigned() {
     var el = sgEl();
     el.innerHTML = '<div class="sg"><div class="sg-top"><button class="sg-x" data-sg="x" aria-label="' + esc(t('close')) + '">' + icon('x', 22) + '</button><b style="flex:1">' + esc(t('myDocs')) + '</b></div><div class="sg-in">' +
-      (signed.length ? signed.map(function (x) {
+      (signed.length ? signed.map(function (x, i) {
         return '<details class="sg-sd"><summary><b>' + esc(x.title || x.kind) + '</b><small>' + esc(t('signedOn')) + ' ' + new Date(x.accepted_at).toLocaleDateString('de-DE') + '</small></summary>' +
-          (x.body ? '<div class="sg-doc">' + esc(x.body) + '</div>' : '') + (x.signature ? '<img src="' + esc(x.signature) + '" alt="" class="sg-img">' : '') + '<p class="mu">' + esc(x.signed_name) + ' · ' + new Date(x.accepted_at).toLocaleString('de-DE') + '</p></details>';
+          (x.body ? '<div class="sg-doc">' + esc(x.body) + '</div>' : '') + (x.signature ? '<img src="' + esc(x.signature) + '" alt="" class="sg-img">' : '') + '<p class="mu">' + esc(x.signed_name) + ' · ' + new Date(x.accepted_at).toLocaleString('de-DE') + '</p></details>' +
+          '<button type="button" class="btn ghost sg-dl" data-sg="pdf" data-i="' + i + '">' + icon('dl', 20) + '<span>' + esc(t('docPdf')) + '</span></button>';
       }).join('') : '<p class="mu">—</p>') + '</div></div>';
     sgs = { view: true };
   }
@@ -964,6 +1026,7 @@
     if (a === 'x') { sgClose(); render(); }
     else if (a === 'clr') { var c = document.getElementById('sg-pad'); if (c) { c.getContext('2d').clearRect(0, 0, c.width * 4, c.height * 4); sgInk = false; var h = document.getElementById('sg-hint'); if (h) h.style.display = ''; } }
     else if (a === 'go') sgSubmit(b);
+    else if (a === 'pdf') { var sx = signed[+b.getAttribute('data-i')]; if (sx) sgPdf(sx, b); }
     else if (a === 'trdoc') {
       var dd = sgs && sgs.docs && sgs.docs[sgs.i], box = document.getElementById('sg-tr'); if (!dd || !box) return;
       b.textContent = '…';
