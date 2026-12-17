@@ -1,4 +1,4 @@
-// PhysioPro (Physio): „App installieren“ – ein Tipp installiert die App direkt, wo der Browser es erlaubt
+// PhysioPro (Physio): „App installieren“ – zeigt, wie man die App auf dem Handy installiert
 (function () {
   var bip = null;
   var TX = {
@@ -38,20 +38,15 @@
     document.body.appendChild(o);
   }
   function install() {
-    if (bip) {
-      var p = bip; bip = null; p.prompt();
-      p.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { try { if (window.showToast) showToast(T().done); } catch (e) {} } paint(); }).catch(paint);
-      return;
-    }
     sheet();
   }
   window.ppInstall = install;
   function btn(cls) {
     var x = T(), b = document.createElement('button'); b.type = 'button'; b.className = 'ppi-btn ' + (cls || '');
-    b.innerHTML = DL + '<span><b>' + x.btn + '</b><small>' + (bip ? (mobile() ? x.one : x.pc) : mobile() ? x.ios : x.pc) + '</small></span>';
+    b.innerHTML = DL + '<span><b>' + x.btn + '</b><small>' + x.ios + '</small></span>';
     b.onclick = install; return b;
   }
-  function canShow() { return !standalone() && (bip || mobile()); }
+  function canShow() { return !standalone() && mobile(); }
   function paint() {
     // Login-/Startseite
     var card = document.querySelector('#sy-ov .sycard');
@@ -67,8 +62,7 @@
       anchor.parentNode.insertBefore(m, anchor);
     } else if (m && !canShow()) m.remove();
   }
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; paint(); });
-  window.addEventListener('appinstalled', function () { bip = null; paint(); });
+    window.addEventListener('appinstalled', function () { bip = null; paint(); });
   new MutationObserver(function () { if (document.querySelector('#sy-ov .sycard') && !document.querySelector('#sy-ov .ppi-btn') && canShow()) paint(); }).observe(document.body, { childList: true });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
 })();

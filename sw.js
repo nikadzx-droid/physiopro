@@ -1,6 +1,6 @@
 // Network-first: immer die neueste Version laden, offline auf den Cache zurückfallen.
 // Cloud-Daten (Supabase) werden nie zwischengespeichert.
-var CACHE = 'physiopro-v64';
+var CACHE = 'physiopro-v65';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', function (e) {

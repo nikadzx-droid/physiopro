@@ -391,7 +391,7 @@
   function standalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
   // ── App installieren (PWA) ──
   var bip = null;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; if (document.getElementById('instov')) instRender(false); else if (!user) { try { render(); } catch (x) {} } });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; if (document.getElementById('instov')) instRender(false); });
   window.addEventListener('appinstalled', function () { bip = null; try { localStorage.setItem('lp_inst', 'done'); } catch (e) {} if (document.getElementById('instov')) instRender(true); });
   function iosDev() { return isIos() || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
   function inAppBrowser() { return /FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp|Snapchat|TikTok/i.test(navigator.userAgent); }
@@ -404,7 +404,7 @@
       '@keyframes instf{from{opacity:0}}@keyframes instu{from{transform:translateY(40px)}}' +
       '#instov .ib{background:#fff;color:#142A45;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;text-align:center;animation:instu .25s}' +
       '@media(min-width:600px){#instov{align-items:center}#instov .ib{border-radius:26px}}' +
-      '#instov .ii{width:84px;height:84px;margin:0 auto;border-radius:22px;overflow:hidden;box-shadow:0 8px 24px rgba(19,49,92,.25)}#instov .ii img{width:100%;height:100%;display:block}' +
+      '#instov .ii{flex:none;width:84px;height:84px;margin:0 auto;border-radius:22px;overflow:hidden;box-shadow:0 8px 24px rgba(19,49,92,.25)}#instov .ii img{width:100%;height:100%;display:block}' +
       '#instov h2{margin:0;font-size:1.35rem;font-weight:900}#instov p{margin:0;color:#4A5A72;line-height:1.5}' +
       '#instov ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;text-align:left}' +
       '#instov li{display:flex;gap:12px;align-items:center;background:#F7F8FA;border-radius:14px;padding:12px 14px;font-weight:700;line-height:1.4}' +
@@ -430,8 +430,7 @@
         '<button class="' + (instDev === 'android' ? 'on' : '') + '" data-i="dev" data-d="android">' + icon('phone', 28) + '<b>Android</b><small>Chrome</small></button></div>';
       if (inAppBrowser()) h += '<p class="inote">' + esc(t('instInApp')) + '</p><button class="btn ibig" data-i="copy">' + esc(t('instCopy')) + '</button>';
       else if (instDev === 'ios') h += steps([esc(t('instI0')), esc(t('instI1')) + ' ' + SHARE_SVG, esc(t('instI2')) + ' ' + ADD_SVG, esc(t('instI3')), esc(t('instI4'))]) + '<p class="inote">' + esc(t('instIosNote')) + '</p>';
-      else if (instDev === 'android') h += (bip ? '<button class="btn ibig" data-i="install">' + esc(t('instBtn')) + '</button><p style="font-size:.88rem">' + esc(t('instOr')) + '</p>' : '') +
-        steps([esc(t('instA0')), esc(t('instA1')) + ' ' + DOTS_SVG, esc(t('instA2')), esc(t('instA3')), esc(t('instI4'))]);
+      else if (instDev === 'android') h += steps([esc(t('instA0')), esc(t('instA1')) + ' ' + DOTS_SVG, esc(t('instA2')), esc(t('instA3')), esc(t('instI4'))]);
       else h += '<p class="inote">' + esc(t('instPick')) + '</p>';
       h += '<button class="btn link" data-i="later">' + esc(t('instLater')) + '</button>';
     }
@@ -695,7 +694,7 @@
   }
 
   // ── Rollenwahl ──
-  function instBtnHtml() { var dn = false; try { dn = localStorage.getItem('lp_inst') === 'done'; } catch (e) {} return standalone() || (!bip && (dn || !isMobile())) ? '' : '<button class="g-inst" data-a="install">' + icon('dl', 20) + '<span><b>' + esc(t('instBtn')) + '</b><small>' + esc(t(bip ? 'instOneTap' : 'instIosShort')) + '</small></span></button>'; }
+  function instBtnHtml() { return standalone() || !isMobile() ? '' : '<button class="g-inst" data-a="install">' + icon('dl', 20) + '<span><b>' + esc(t('instBtn')) + '</b><small>' + esc(t('instIosShort')) + '</small></span></button>'; }
   function roleView() {
     var globe = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
     function card(r, img, tt, sub) { return '<button class="rcard r-' + r + '" data-a="role" data-r="' + r + '"><img src="' + IMG + 'role_' + r + '.webp?v=3" alt=""><span class="rtx"><b>' + esc(t(tt)) + '</b><small>' + esc(t(sub)) + '</small></span><span class="rchev">›</span></button>'; }
@@ -1705,7 +1704,7 @@
       el.textContent = '…';
       trFetch([mm.body]).then(function () { msgTr[mid] = 1; render(); });
     }
-    else if (a === 'install') { sheet = false; if (bip) { instDirect(); return; } render(); instOpen(); }
+    else if (a === 'install') { sheet = false; render(); instOpen(); }
     else if (a === 'refresh') hardRefresh();
     else if (a === 'logout') { sheet = false; sb.auth.signOut(); }
     else if (a === 'retry') claim();
