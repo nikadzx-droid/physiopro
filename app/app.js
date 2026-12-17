@@ -391,7 +391,7 @@
   function standalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
   // ── App installieren (PWA) ──
   var bip = null;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; if (document.getElementById('instov')) instRender(false); });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; if (document.getElementById('instov')) instRender(false); else if (!user) { try { render(); } catch (x) {} } });
   window.addEventListener('appinstalled', function () { bip = null; try { localStorage.setItem('lp_inst', 'done'); } catch (e) {} if (document.getElementById('instov')) instRender(true); });
   function iosDev() { return isIos() || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
   function inAppBrowser() { return /FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp|Snapchat|TikTok/i.test(navigator.userAgent); }
@@ -457,6 +457,12 @@
     });
     instRender(false);
     try { if (!localStorage.getItem('lp_inst')) localStorage.setItem('lp_inst', 'shown'); } catch (e) {}
+  }
+  // Ein Tipp → der Browser installiert die App direkt (Android/Chrome, Edge, Samsung, Laptop)
+  function instDirect() {
+    var p = bip; bip = null; if (!p) return instOpen();
+    try { p.prompt(); } catch (e) { return instOpen(); }
+    p.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { try { localStorage.setItem('lp_inst', 'done'); } catch (x) {} toast(t('instDone')); } render(); }).catch(function () { render(); });
   }
   function instClose() { var o = document.getElementById('instov'); if (o) o.remove(); try { document.body.style.overflow = ''; } catch (e) {} }
   function instAuto() { try { if (!standalone() && !localStorage.getItem('lp_inst')) setTimeout(instOpen, 1200); } catch (e) {} }
@@ -689,13 +695,14 @@
   }
 
   // ── Rollenwahl ──
+  function instBtnHtml() { var dn = false; try { dn = localStorage.getItem('lp_inst') === 'done'; } catch (e) {} return standalone() || (!bip && (dn || !isMobile())) ? '' : '<button class="g-inst" data-a="install">' + icon('dl', 20) + '<span><b>' + esc(t('instBtn')) + '</b><small>' + esc(t(bip ? 'instOneTap' : 'instIosShort')) + '</small></span></button>'; }
   function roleView() {
     var globe = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
     function card(r, img, tt, sub) { return '<button class="rcard r-' + r + '" data-a="role" data-r="' + r + '"><img src="' + IMG + 'role_' + r + '.webp?v=3" alt=""><span class="rtx"><b>' + esc(t(tt)) + '</b><small>' + esc(t(sub)) + '</small></span><span class="rchev">›</span></button>'; }
     return '<div class="rhero"><span class="rorb o1"></span><span class="rorb o2"></span><div class="rhero-in"><div class="logo">' + '<span style="color:#fff">' + icon('pulse', 34) + '</span></div>' +
       '<h1>' + esc(t('roleT')) + '</h1><p>' + esc(t('roleSub')) + '</p></div></div>' +
       '<div class="rsheet">' + card('patient', 0, 'iamPatient', 'iamPatientSub') + card('physio', 0, 'iamPhysio', 'iamPhysioSub') +
-      '<label class="rlang">' + globe + '<span>' + esc(t('language')) + ':</span><select id="lsel" data-a="lang" aria-label="' + esc(t('language')) + '">' + LANGS.map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + esc(L[k].name) + '</option>'; }).join('') + '</select></label></div>';
+      '<label class="rlang">' + globe + '<span>' + esc(t('language')) + ':</span><select id="lsel" data-a="lang" aria-label="' + esc(t('language')) + '">' + LANGS.map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + esc(L[k].name) + '</option>'; }).join('') + '</select></label>' + instBtnHtml() + '</div>';
   }
 
   // ── Physio-Suche ──
@@ -1371,7 +1378,7 @@
       '<h1>' + esc(reset ? t('newPw') : ch ? t('chooseT') : su ? t('signup') : t('welcomeBack')) + '</h1><p>' + esc(reset ? '' : ch ? t('chooseSub') : su ? t('createSub') : t('loginSub')) + '</p></div><div class="g-form">';
     if (ch) return h + '<button class="g-btn" data-a="tologin">' + esc(t('login')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>' +
       '<button class="g-ghost" data-a="tosignup">' + esc(t('signup')) + '</button>' +
-      '<p class="g-hint">' + esc(t('chooseHint')) + '</p></div><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
+      '<p class="g-hint">' + esc(t('chooseHint')) + '</p>' + instBtnHtml() + '</div><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
     var eye = '<button type="button" class="g-eye" data-a="peye" aria-label="' + esc(t('password')) + '">' + I('eyeoff', 20) + '</button>';
     if (reset) {
       h += gField('lock', '<input id="pw" type="password" autocomplete="new-password" minlength="8" placeholder="' + esc(t('newPw')) + '">', eye) +
@@ -1698,7 +1705,7 @@
       el.textContent = '…';
       trFetch([mm.body]).then(function () { msgTr[mid] = 1; render(); });
     }
-    else if (a === 'install') { sheet = false; render(); instOpen(); }
+    else if (a === 'install') { sheet = false; if (bip) { instDirect(); return; } render(); instOpen(); }
     else if (a === 'refresh') hardRefresh();
     else if (a === 'logout') { sheet = false; sb.auth.signOut(); }
     else if (a === 'retry') claim();
