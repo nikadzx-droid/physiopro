@@ -2410,7 +2410,7 @@ select{padding-right:30px}
           <button class="dropdown-item" id="nav-preise" onclick="showPage('preise');closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>Leistungen &amp; Preise</button>
           <button class="dropdown-item" onclick="showPage(&#39;dsgvo&#39;);closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>Datenschutzerklärung</button>
           <button class="dropdown-item" onclick="showPage(&#39;terminbed&#39;);closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>Terminbedingungen</button>
-          <button type="button" class="dropdown-item" id="nav-empfang" onclick="window.open('empfangsbestaetigung.pdf','_blank','noopener');closeDropdown()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg> Empfangsbestätigung (PDF)</button>
+          <button type="button" class="dropdown-item" id="nav-empfang" onclick="ppEmpfang();closeDropdown()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg> Empfangsbestätigung (PDF)</button>
           </div>
           <button type="button" class="dd-group" onclick="ddGroup(this)"><span class="dd-lbl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Verwaltung</span><span class="dd-arrow">▾</span></button>
           <div class="dd-sub">
@@ -2539,35 +2539,14 @@ select{padding-right:30px}
     <!-- ═══ PATIENTEN ═══ -->
 
     <div class="page" id="page-patienten">
-
-      <div class="card">
-
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-
-          <div class="search-wrap" style="flex:1;max-width:300px;"><input type="text" id="patient-search" placeholder="Patient suchen…" oninput="renderPatienten()"></div>
-
-          <button class="btn btn-primary btn-sm" onclick="openPatientModal()">+ Patient</button>
-
-        </div>
-
-        <div class="table-wrap">
-
-          <table><thead><tr><th>Name</th><th>Diagnose</th><th>Telefon</th><th></th></tr></thead>
-
-          <tbody id="patienten-table"></tbody></table>
-
-        </div>
-
-        <div id="patienten-empty" class="empty-state" style="display:none;"><div class="empty-icon">○</div><p>Noch keine Patienten</p></div>
-
+      <div class="pl-head">
+        <label class="pl-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="patient-search" placeholder="Patient:in suchen" aria-label="Patient:in suchen" oninput="renderPatienten()"></label>
+        <button class="btn btn-primary pl-add" onclick="openPatientModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Patient:in</button>
       </div>
-
+      <div class="pl-count" id="patienten-count"></div>
+      <div id="patienten-table" class="pl-list"></div>
+      <div id="patienten-empty" class="pl-empty" style="display:none;"><div class="pl-eic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg></div><b>Noch keine Patient:innen</b><p>Lege deine erste Patientin oder deinen ersten Patienten an.</p><button class="btn btn-primary" onclick="openPatientModal()">Patient:in anlegen</button></div>
     </div>
-
-
-
-
-
     <!-- Postal address label editor -->
 
     <div class="page" id="page-adressetiketten">
@@ -11308,54 +11287,39 @@ function renderDashCalendar() { updateDashboard(); }
 
 
 function renderPatienten() {
-
-  var tbody = document.getElementById('patienten-table');
-
-  var empty = document.getElementById('patienten-empty');
-
-  if (!tbody) return;
-
-  if (!patienten.length) {
-
-    tbody.innerHTML = '';
-
-    if (empty) empty.style.display = 'block';
-
-    return;
-
-  }
-
+  var box = document.getElementById('patienten-table'), empty = document.getElementById('patienten-empty'), cnt = document.getElementById('patienten-count');
+  if (!box) return;
+  if (!patienten.length) { box.innerHTML = ''; if (cnt) cnt.textContent = ''; if (empty) empty.style.display = 'flex'; return; }
   if (empty) empty.style.display = 'none';
-
-  var search = (document.getElementById('pat-search') ? document.getElementById('pat-search').value.toLowerCase() : '');
-
-  var filtered = patienten.filter(function(p) {
-
-    return !search || (p.vorname+' '+p.nachname+' '+(p.diagnose||'')).toLowerCase().includes(search);
-
-  });
-
+  var _ps = document.getElementById('patient-search'), search = _ps ? _ps.value.toLowerCase().trim() : '';
   function _e(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function I(n){return window.ppIco?ppIco(n):'';}
-  tbody.innerHTML = filtered.map(function(p, i) {
-
-    var ri = patienten.indexOf(p);
-
-    return '<tr>'
-
-      + '<td><button type="button" class="pa-name" onclick="openPatientDetail(' + ri + ')">' + _e(p.vorname||'') + ' ' + _e(p.nachname||'') + '</button></td>'
-      + '<td' + (p.diagnose ? '' : ' class="pa-nodiag"') + ' style="font-size:0.8rem;">' + _e(p.diagnose||'–') + '</td>'
-      + '<td style="font-size:0.8rem;">' + _e(p.telefon||'–') + '</td>'
-      + '<td><div class="pa-acts">'
-      + '<button type="button" class="pa-act" onclick="openPatientDetail(' + ri + ')">' + I('folder') + '<span>Akte</span></button>'
-      + '<button type="button" class="pa-act" onclick="loadPatientToForm(' + ri + ')">' + I('notes') + '<span>Protokoll</span></button>'
-      + '<button type="button" class="pa-act pa-del" onclick="deletePatient(' + ri + ')" aria-label="' + _e((p.vorname||'') + ' ' + (p.nachname||'')) + ' löschen" title="Löschen">' + I('trash') + '</button>'
-      + '</div></td>'
-
-      + '</tr>';
-
+  function age(g){ if(!g) return ''; var b=new Date(g+'T00:00:00'), n=new Date(); if(isNaN(b)) return ''; var a=n.getFullYear()-b.getFullYear(); if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate())) a--; return a+' J.'; }
+  var COL=['#E6EEFF:#2459E6','#E2F6EE:#0F7A50','#FFF1D1:#8A5A00','#F3EBFF:#6B3FD1','#FFE8EE:#B4235A','#E3F6F6:#0E7480'];
+  var list = patienten.map(function(p,i){return {p:p,i:i};}).filter(function(x){ var p=x.p; return !search || ((p.vorname||'')+' '+(p.nachname||'')+' '+(p.diagnose||'')+' '+(p.telefon||'')).toLowerCase().indexOf(search) >= 0; });
+  list.sort(function(a,b){ return ((a.p.nachname||'')+' '+(a.p.vorname||'')).localeCompare((b.p.nachname||'')+' '+(b.p.vorname||''),'de'); });
+  if (cnt) cnt.textContent = search ? (list.length + ' von ' + patienten.length + ' Patient:innen') : (patienten.length + (patienten.length === 1 ? ' Patient:in' : ' Patient:innen'));
+  if (!list.length) { box.innerHTML = '<div class="pl-none">Keine Treffer für „' + _e(search) + '“.</div>'; return; }
+  var letter = '';
+  box.innerHTML = list.map(function(x){
+    var p = x.p, ri = x.i, name = ((p.vorname||'') + ' ' + (p.nachname||'')).trim() || 'Ohne Namen';
+    var ini = ((p.vorname||' ').charAt(0) + (p.nachname||' ').charAt(0)).trim().toUpperCase() || '?';
+    var c = COL[(name.charCodeAt(0)+name.length) % COL.length].split(':');
+    var L = ((p.nachname||p.vorname||'#').charAt(0) || '#').toUpperCase(), sec = '';
+    if (!search && L !== letter) { letter = L; sec = '<div class="pl-letter">' + _e(L) + '</div>'; }
+    var meta = [age(p.geb), p.telefon].filter(Boolean).map(_e).join(' · ');
+    return sec + '<div class="pl-card">'
+      + '<button type="button" class="pl-main" onclick="openPatientDetail(' + ri + ')" aria-label="Akte von ' + _e(name) + ' öffnen">'
+      +   '<span class="pl-av" style="background:' + c[0] + ';color:' + c[1] + '">' + _e(ini) + '</span>'
+      +   '<span class="pl-tx"><b>' + _e(name) + '</b><span class="pl-meta">' + (p.diagnose ? '<i class="pl-chip">' + _e(p.diagnose) + '</i>' : '') + (meta ? '<small>' + meta + '</small>' : '') + '</span></span>'
+      + '</button>'
+      + '<div class="pl-acts">'
+      +   '<button type="button" class="pl-btn" onclick="openPatientDetail(' + ri + ')" title="Akte">' + I('folder') + '<span>Akte</span></button>'
+      +   '<button type="button" class="pl-btn" onclick="loadPatientToForm(' + ri + ')" title="Protokoll">' + I('notes') + '<span>Protokoll</span></button>'
+      +   (p.telefon ? '<a class="pl-btn pl-ic" href="tel:' + _e(String(p.telefon).replace(/\s/g,'')) + '" title="Anrufen" aria-label="' + _e(name) + ' anrufen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>' : '')
+      +   '<button type="button" class="pl-btn pl-ic pl-del" onclick="deletePatient(' + ri + ')" aria-label="' + _e(name) + ' löschen" title="Löschen">' + I('trash') + '</button>'
+      + '</div></div>';
   }).join('');
-
 }
 
 
@@ -12938,7 +12902,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pp-hit.js?v=2"></script>
 <script src="pt-photos.js?v=2"></script>
 <script src="/pp-chips.js?v=6"></script>
-<script src="/pp-fix.js?v=6"></script>
+<script src="/pp-fix.js?v=7"></script>
 <script src="/pp-video.js?v=2"></script>
 <style id="ub-bar-css">@media(max-width:760px){.ub-bar .cat-trig{flex:1 1 100%;justify-content:center}.ub-bar>.btn{flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding-left:8px;padding-right:8px}.ub-bar .ub-long{display:none}}</style>
 </body></html>

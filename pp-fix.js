@@ -107,6 +107,28 @@
     // Patientenakte auf Tablet/Laptop: großes Fenster mit fester Höhe, Inhalt scrollt
     '@media(min-width:700px){#patient-detail-overlay .modal{width:min(900px,94vw)!important;max-width:900px!important;height:min(88vh,980px)!important;max-height:88vh!important}}',
     '#sy-ov .syfeat{display:none;position:relative;flex-direction:column;gap:12px;margin:30px 0 0;padding:0;list-style:none}#sy-ov .syfeat li{display:flex;align-items:center;gap:12px;color:#E6EEFF;font-weight:700;font-size:1rem}#sy-ov .syfeat i{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;flex:none}',
+    // Patientenliste
+    '#page-patienten .pl-head{display:flex;gap:10px;align-items:center;margin-bottom:8px}',
+    '.pl-search{flex:1;display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;border-radius:16px;background:var(--white,#fff);box-shadow:0 8px 20px rgba(31,64,140,.07);color:var(--muted)}',
+    '.pl-search input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;font:inherit;font-size:16px;color:var(--text);outline:none;padding:0!important;height:auto!important}',
+    '.pl-add{height:50px;border-radius:16px!important;display:inline-flex!important;align-items:center;gap:6px;padding:0 18px!important;white-space:nowrap;font-weight:800}',
+    '.pl-count{font-size:.82rem;font-weight:700;color:var(--muted);margin:4px 4px 10px}',
+    '.pl-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}@media(min-width:900px){.pl-list{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-letter{display:none}}@media(min-width:1400px){.pl-list{grid-template-columns:repeat(3,minmax(0,1fr))}}',
+    '.pl-letter{font-size:.78rem;font-weight:900;letter-spacing:.08em;color:var(--primary,#2F66F0);margin:8px 6px -2px}',
+    '.pl-card{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:22px;background:var(--white,#fff);box-shadow:0 10px 24px rgba(31,64,140,.07);border:1px solid transparent;transition:border-color .15s}.pl-card:hover{border-color:#C9D7F7}',
+    '.pl-main{display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}',
+    '.pl-av{width:48px;height:48px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;flex:none}',
+    '.pl-tx{flex:1;min-width:0}.pl-tx b{display:block;font-size:1.02rem;font-weight:800;color:var(--navy,#1B2230);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.pl-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:3px}.pl-meta small{font-size:.8rem;color:var(--muted)}',
+    '.pl-chip{font-style:normal;font-size:.74rem;font-weight:700;background:#EEF2FB;color:#3A4A6B;border-radius:999px;padding:2px 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.pl-acts{display:flex;gap:8px}.pl-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;border-radius:12px;border:1px solid var(--border,#DDE1E7);background:var(--white,#fff);color:var(--text);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:none}',
+    '.pl-btn svg{width:16px;height:16px}.pl-btn.pl-ic{flex:0 0 40px;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:0}.pl-btn.pl-ic svg{display:block;margin:0!important}.pl-btn.pl-del{color:#C62828;border-color:#F6D3D3;background:#FDF0F0}',
+    '.pl-empty{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:40px 20px;border-radius:24px;background:var(--white,#fff)}.pl-empty p{margin:0;color:var(--muted)}.pl-eic{width:64px;height:64px;border-radius:20px;background:#E6EEFF;color:#2F66F0;display:flex;align-items:center;justify-content:center}',
+    '.pl-none{padding:30px;text-align:center;color:var(--muted);background:var(--white,#fff);border-radius:20px}',
+    'html[data-theme="dark"] .pl-search,html[data-theme="dark"] .pl-card,html[data-theme="dark"] .pl-empty,html[data-theme="dark"] .pl-none{background:var(--pd-card,#1E2438);box-shadow:none;border-color:var(--pd-line,#2D3348)}',
+    'html[data-theme="dark"] .pl-tx b{color:var(--pd-text,#E8EAF0)}html[data-theme="dark"] .pl-chip{background:var(--pd-raised,#252D42);color:var(--pd-soft,#C9D3E3)}',
+    'html[data-theme="dark"] .pl-btn{background:var(--pd-raised,#252D42);border-color:var(--pd-line,#2D3348);color:var(--pd-text,#E8EAF0)}html[data-theme="dark"] .pl-btn.pl-del{background:#3A1E22;border-color:#5A2A30;color:#FF8A80}',
+    'html[data-theme="dark"] .pl-av{filter:saturate(.9) brightness(.95)}html[data-theme="dark"] .pl-eic{background:#1B2B47;color:#A9C3FF}',
     // Rechnungen → Lexware
     '.pda-tabs button[data-t="rech"]::after{content:" ↗";font-weight:800}',
     '.pda-pane[data-pane="rech"]>*:not(.ppf-lex){display:none!important}',
@@ -368,6 +390,31 @@
     c.innerHTML = '<b>Rechnungen in Lexware</b><p>Rechnungen schreibst und verwaltest du rechtssicher in Lexware – nicht in der App.</p><a class="ppf-lexa" href="' + LEX + '" target="_blank" rel="noopener">Lexware öffnen ' + EXT + '</a>';
     pane.insertBefore(c, pane.firstChild);
   }
+
+
+  /* ───────────── Empfangsbestätigung direkt drucken / als PDF speichern ───────────── */
+  window.ppEmpfang = function () {
+    var form = function () {
+      var rows = ''; for (var i = 1; i <= 10; i++) rows += '<tr><td class="n">' + i + '.</td><td></td><td></td><td></td></tr>';
+      return '<div class="f"><h1>Empfangsbestätigung</h1><div class="top"><p>Ich bestätige als Versicherter, die im Folgenden<br>aufgeführten Behandlungen erhalten zu haben.</p><div class="nm"><span></span><small>Vorname, Nachname des Versicherten</small></div></div>' +
+        '<table><thead><tr><th class="n"></th><th class="d">Datum</th><th>Maßnahme/n<small>(erhaltene Hilfsmittel, ggf. auch Hausbesuche)</small></th><th class="u">Unterschrift</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    };
+    var html = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Empfangsbestätigung</title><style>' +
+      '@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}html,body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+      '.pg{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:281mm;height:194mm}' +
+      '.f{padding:4mm 6mm;border-right:1px dotted #555;border-bottom:1px dotted #555}.f:nth-child(2n){border-right:0}.f:nth-child(n+3){border-bottom:0}' +
+      'h1{font-size:17pt;margin:0 0 2mm}.top{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;font-size:7pt;margin-bottom:2.5mm}.top p{margin:0;line-height:1.35}' +
+      '.nm{flex:1;max-width:48%;text-align:center}.nm span{display:block;border-bottom:1px solid #000;height:5mm}.nm small{font-size:6pt}' +
+      'table{width:100%;border-collapse:collapse;font-size:6.5pt}th,td{border:1px solid #000;height:5.6mm;padding:0 1.5mm}th{font-size:7pt;text-align:center;height:7mm}th small{display:block;font-weight:normal;font-size:5.5pt}' +
+      '.n{width:6mm;text-align:left}.d{width:19mm}.u{width:28mm}' +
+      '</style></head><body><div class="pg">' + form() + form() + form() + form() + '</div></body></html>';
+    var f = D.createElement('iframe'); f.setAttribute('aria-hidden', 'true');
+    f.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
+    D.body.appendChild(f);
+    var d = f.contentDocument; d.open(); d.write(html); d.close();
+    var go = function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { var w = window.open('', '_blank'); if (w) { w.document.write(html); w.document.close(); w.print(); } } setTimeout(function () { f.remove(); }, 60000); };
+    setTimeout(go, 300);
+  };
 
   /* ───────────── Menü: Bewegungsanalyse ───────────── */
   function addAnalyseLink() {
