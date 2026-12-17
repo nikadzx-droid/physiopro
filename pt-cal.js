@@ -96,6 +96,8 @@
   function setMode(m) {
     var cur = dashStart ? new Date(dashStart) : new Date();
     if (mode === 'month' && m !== 'month') { var t = new Date(); cur = (t.getMonth() === cur.getMonth() && t.getFullYear() === cur.getFullYear()) ? t : cur; }
+    // Von Woche zu Tag/Tagesliste: liegt heute in der angezeigten Woche, mit heute beginnen (nicht mit Montag)
+    if (mode === 'week' && m !== 'week') { var td = new Date(); td.setHours(0, 0, 0, 0); var st = new Date(cur); st.setHours(0, 0, 0, 0); var en = new Date(st); en.setDate(en.getDate() + (dwSpan ? dwSpan() : 7)); if (td >= st && td < en) cur = td; }
     mode = m; save(); dashStart = null; goto(cur);
   }
   window.dcHours = function () { if (window.ppHours) ppHours('kalender'); };

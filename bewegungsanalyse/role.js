@@ -11,10 +11,11 @@
   var home=r==='physio'?'/':'/app/';document.querySelectorAll('.nav.only-p a:not(.on),.topbar a.sq').forEach(function(a){a.href=r==='physio'&&a.closest('.nav')?'/app/':home});
   document.querySelectorAll('[data-role]').forEach(b=>{if(b.tagName==='BUTTON'){const on=b.dataset.role===r;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)}});
  }
- document.querySelectorAll('button[data-role]').forEach(b=>b.onclick=()=>setRole(b.dataset.role));
- var def='patient';try{if(localStorage.getItem('pp_role')==='physio'||localStorage.getItem('physio_owner_uid'))def='physio'}catch(e){}
- setRole(document.documentElement.getAttribute('data-role')||def);
+ setRole(document.documentElement.getAttribute('data-role')||'patient');
  const sel=$('patSel');
+ // echte Patient:innen aus PhysioPro (gleiches Gerät) statt Beispielnamen
+ try{var P=JSON.parse(localStorage.getItem('physio_patienten')||'[]');if(P.length){sel.innerHTML=P.map(function(p){var n=((p.vorname||'')+' '+(p.nachname||'')).trim();var ini=((p.vorname||' ')[0]+(p.nachname||' ')[0]).toUpperCase();return '<option value="'+ini.replace(/"/g,'')+'">'+n.replace(/</g,'&lt;')+'</option>'}).join('')}}catch(e){}
+ var svgU='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';['meAv','meAvF','meAv2'].forEach(function(i){var e=$(i);if(e)e.innerHTML=svgU});
  const pat=()=>sel.options[sel.selectedIndex].text;
  function syncPat(){document.querySelectorAll('.patName').forEach(e=>e.textContent=pat());$('patAv').textContent=sel.value;$('patAv2').textContent=sel.value}
  sel.onchange=syncPat;syncPat();

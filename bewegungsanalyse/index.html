@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Bewegungsanalyse im neuen PhysioPro-App-Design, für Patient:innen und Physiotherapeut:innen: Video hochladen oder Live-Kamera, die KI erkennt die Übung, markiert fehlerhafte Gelenke rot und zeigt die Korrektur. Bericht mit Fehlern, Zeitpunkt, Gelenk und richtiger Ausführung; an die Physio senden oder in der Patientenakte speichern. Deutsch, Spanisch, Englisch.">
 <meta name="theme-color" content="#2F66F0">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.getItem('physio_theme');if(t)document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('physio_lang');if(l)document.documentElement.lang=l;var r=localStorage.getItem('ba_role');if(r)document.documentElement.setAttribute('data-role',r)}catch(e){}</script>
+<script>try{var t=localStorage.getItem('physio_theme');if(t)document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('physio_lang');if(l)document.documentElement.lang=l;var r=(new URLSearchParams(location.search)).get('r')||(localStorage.getItem('pp_role')==='physio'||localStorage.getItem('physio_owner_uid')?'physio':'patient');document.documentElement.setAttribute('data-role',r==='physio'?'physio':'patient')}catch(e){}</script>
 <style>
 /* Neues PhysioPro-App-Design: Plus Jakarta Sans, helles Blau-Grau, weiße runde Karten, Blau-Verlauf, Pill-Navigation unten */
 :root{color-scheme:light;--primary:#2F66F0;--primary-d:#2459E6;--grad:linear-gradient(135deg,#4A86FF,#2652D9);--hero:linear-gradient(135deg,#5B8DFF 0%,#2F66F0 55%,#2450CF 100%);--primary-faint:#E6EEFF;--violet:#6E5BFF;--navy:#1B2230;--text:#1B2230;--muted:#4A5363;--soft:#5A6788;--bg:#F3F6FD;--bg2:#EEF2FB;--card:#FFFFFF;--field:#F3F6FD;--border:#DDE1E7;--line:#E3E7ED;--green:#16A06A;--green-faint:#E2F6EE;--red:#E5484D;--red-faint:#FDECEC;--amber:#F5A524;--amber-faint:#FFF1D1;--radius:22px;--shadow:0 10px 24px rgba(31,64,140,.07);--shadow-b:0 12px 24px rgba(47,102,240,.38)}
@@ -131,13 +131,10 @@ h1,h2,h3,h4{letter-spacing:-.02em}
 .priv b{display:block;font-size:12px;letter-spacing:.5px;color:var(--primary-d)}
 </style>
 <section id="start" class="wrap">
-  <div class="role" role="tablist" aria-label="Rolle">
-    <button type="button" data-role="patient" role="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span data-t="roleP">Ich bin Patient:in</span></button>
-    <button type="button" data-role="physio" role="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span data-t="roleF">Ich bin Physio</span></button>
-  </div>
 
-  <div class="hello only-p"><div class="av">L</div><div><h2 data-t="helloP">Hallo, Laura</h2><p data-t="helloPSub">Zeig deiner Physio, wie du übst.</p></div></div>
-  <div class="hello only-f"><div class="av g">AB</div><div><h2 data-t="helloF">Hallo, Anna</h2><p data-t="helloFSub">Technik deiner Patient:innen prüfen</p></div></div>
+
+  <div class="hello only-p"><div class="av" id="meAv"></div><div><h2 data-t="helloP">Hallo, Laura</h2><p data-t="helloPSub">Zeig deiner Physio, wie du übst.</p></div></div>
+  <div class="hello only-f"><div class="av g" id="meAvF"></div><div><h2 data-t="helloF">Hallo, Anna</h2><p data-t="helloFSub">Technik deiner Patient:innen prüfen</p></div></div>
 
   <div class="grid">
     <div class="col">
@@ -145,7 +142,7 @@ h1,h2,h3,h4{letter-spacing:-.02em}
         <div class="k" data-t="planK">Heute von Anna geplant</div>
         <h3 data-t="planT">Kniebeuge · 3 × 10</h3>
         <p data-t="heroP">Die KI erkennt die Übung, markiert Fehler rot und zeigt, wie es richtig geht. Das Video bleibt auf diesem Gerät.</p>
-        <div class="bar"><i></i></div><div class="bs" data-t="planS">3 von 5 Übungen · 60 %</div>
+        
       </div>
       <div class="hero only-f">
         <div class="k" data-t="sub">KI‑Technikcheck für Übungen</div>
@@ -167,7 +164,7 @@ h1,h2,h3,h4{letter-spacing:-.02em}
       </div>
       <p class="mstat" id="mstat">…</p>
 
-      <div class="only-f col">
+      <div class="only-f col" hidden>
         <div class="sec"><h3 data-t="inboxT">Eingesandte Videos</h3><span data-t="inboxN">2 neu</span></div>
         <div class="list" id="inbox">
           <button type="button" class="item" data-demo="1"><span class="ti b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span class="tx"><b>Laura Meier</b><small data-t="inb1">Kniebeuge · heute, 09:14</small></span><span class="badge n" data-t="bNew">Neu</span></button>
@@ -176,7 +173,7 @@ h1,h2,h3,h4{letter-spacing:-.02em}
         </div>
       </div>
 
-      <div class="only-p col">
+      <div class="only-p col" hidden>
         <div class="sec"><h3 data-t="lastT">Deine letzten Analysen</h3></div>
         <div class="list">
           <div class="item" style="cursor:default"><span class="ti g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span class="tx"><b data-t="last1">Bridging</b><small data-t="last1s">14. Dez · von Anna geprüft</small></span><span class="badge ok num">82</span></div>
@@ -327,7 +324,7 @@ th{color:var(--soft);font-size:12px;font-weight:800}
     <div><h2 id="rTitle"></h2><p id="rLead"></p></div>
     <div class="acts"><button type="button" id="copy" data-t="copy">Bericht kopieren</button><button type="button" id="aiBtn" hidden data-t="ai">KI‑Analyse</button><button type="button" class="w" id="newA" data-t="newA">Neue Analyse</button></div>
   </div>
-  <div class="share only-p"><span class="av" style="width:48px;height:48px;font-size:16px">AB</span><div class="tx"><b data-t="shareP">Bericht an Anna Becker senden</b><small data-t="sharePS">Deine Physio sieht Fehler, Wiederholungen und Note.</small></div><button type="button" class="btn-p" data-act="sendPhysio" data-t="sendPhysio">An meine Physio senden</button></div>
+  <div class="share only-p"><span class="av" style="width:48px;height:48px;font-size:16px" id="meAv2"></span><div class="tx"><b data-t="shareP">Bericht an Anna Becker senden</b><small data-t="sharePS">Deine Physio sieht Fehler, Wiederholungen und Note.</small></div><button type="button" class="btn-p" data-act="sendPhysio" data-t="sendPhysio">An meine Physio senden</button></div>
   <div class="share only-f"><span class="av" style="width:48px;height:48px;font-size:16px" id="patAv2">LM</span><div class="tx"><b class="patName">Laura Meier</b><small data-t="shareFS">Bericht in der Patientenakte ablegen oder mit Korrekturen zurückschicken.</small></div><button type="button" data-act="saveFile" data-t="saveFile">In Akte speichern</button><button type="button" class="btn-p" data-act="sendPat" data-t="sendPat">An Patient:in senden</button></div>
   <div class="cards" id="rCards"></div>
   <div class="good" id="rGood"></div>

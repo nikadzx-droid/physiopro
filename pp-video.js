@@ -72,7 +72,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href*="meet.ffmuc.net/"]');
     if (!a) return;
-    e.preventDefault(); e.stopPropagation();
+    e.preventDefault();
     window.ppVideo(a.getAttribute('href'));
   }, true);
 

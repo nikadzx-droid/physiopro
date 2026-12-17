@@ -13,7 +13,7 @@
   var links = [], tinfo = {}, disc = { q: '', all: null, list: null, geo: null, busy: false, msg: '' }, tprof = null, consent = null;
   function role() { try { return localStorage.getItem('pp_role'); } catch (e) { return null; } }
   function setRole(r) { try { if (r) localStorage.setItem('pp_role', r); else localStorage.removeItem('pp_role'); } catch (e) {} }
-  var view = (function () { try { var v = sessionStorage.getItem('lp_view'); return /^(home|appts|progress|chat|avatar)$/.test(v || '') ? v : 'home'; } catch (e) { return 'home'; } })(), exId = null, pain = null, celebrate = null, sheet = false, authMode = 'login', authMsg = '', authOk = false;
+  var view = (function () { try { var v = sessionStorage.getItem('lp_view'); return /^(home|appts|progress|chat|avatar)$/.test(v || '') ? v : 'home'; } catch (e) { return 'home'; } })(), exId = null, pain = null, celebrate = null, sheet = false, authMode = 'choose', authMsg = '', authOk = false;
   var toastTimer = null, pollTimer = null, booting = true;
 
   // ── Hilfen ──
@@ -64,7 +64,10 @@
       bolt: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
       shield: '<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/>',
       star: '<path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/>',
-      bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>'
+      bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+      globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+      out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
+      stop: '<circle cx="12" cy="12" r="9"/><path d="M6.5 6.5l11 11"/>',
     }[name];
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
   }
@@ -539,7 +542,7 @@
         '<div style="display:flex;gap:14px;align-items:center"><div style="background:var(--gl);color:var(--g);border-radius:14px;padding:8px 10px;text-align:center;min-width:64px"><b style="font-size:1.3rem;display:block">' + esc(a.zeit) + '</b><span style="font-size:.75rem;font-weight:800">' + esc(a.dauer) + ' min</span></div>' +
         '<div style="min-width:0"><b style="font-size:1.05rem">' + esc(dayLabel(a.datum, true)) + '</b><div class="mu" style="font-weight:700">' + esc(a.art || '') + '</div>' +
         '<div class="mu" style="font-size:.85rem;display:flex;gap:4px;align-items:center">' + icon(a.video ? 'video' : 'pin', 14) + esc(place) + '</div></div></div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (a.room ? '<a class="btn" style="height:46px;flex:1;text-decoration:none" target="_blank" rel="noopener" href="' + esc(VIDEO_BASE + a.room) + '">' + icon('video', 20) + esc(t('joinVideo')) + '</a>' : '') +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (a.room ? '<a class="btn btn-video" target="_blank" rel="noopener" href="' + esc(VIDEO_BASE + a.room) + '">' + icon('video', 20) + '<span>' + esc(t('joinVideo')) + '</span></a>' : '') +
         '<button class="btn ghost" style="height:46px;flex:1" data-a="ics" data-id="' + esc(a.id) + '">' + icon('cal', 20) + esc(t('addCal')) + '</button>' +
         (!a.video && !a.room && !a.hausbesuch && (tiP.lat || tiP.city) ? '<a class="btn ghost" style="height:46px;flex:1;text-decoration:none" target="_blank" rel="noopener" href="' + esc(routeUrl(tiP)) + '">' + icon('nav', 20) + esc(t('routeT')) + '</a>' : '') + '</div></div>';
     }).join('') + '</div></div>';
@@ -637,7 +640,7 @@
   // ── Rollenwahl ──
   function roleView() {
     var globe = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
-    function card(r, img, tt, sub) { return '<button class="rcard r-' + r + '" data-a="role" data-r="' + r + '"><img src="' + IMG + 'role_' + r + '.webp?v=2" alt=""><span class="rtx"><b>' + esc(t(tt)) + '</b><small>' + esc(t(sub)) + '</small></span><span class="rchev">›</span></button>'; }
+    function card(r, img, tt, sub) { return '<button class="rcard r-' + r + '" data-a="role" data-r="' + r + '"><img src="' + IMG + 'role_' + r + '.webp?v=3" alt=""><span class="rtx"><b>' + esc(t(tt)) + '</b><small>' + esc(t(sub)) + '</small></span><span class="rchev">›</span></button>'; }
     return '<div class="rhero"><span class="rorb o1"></span><span class="rorb o2"></span><div class="rhero-in"><div class="logo">' + '<span style="color:#fff">' + icon('pulse', 34) + '</span></div>' +
       '<h1>' + esc(t('roleT')) + '</h1><p>' + esc(t('roleSub')) + '</p></div></div>' +
       '<div class="rsheet">' + card('patient', 0, 'iamPatient', 'iamPatientSub') + card('physio', 0, 'iamPhysio', 'iamPhysioSub') +
@@ -998,8 +1001,8 @@
     var cur = avPick.a, fr = avPick.f;
     return '<div class="ov" data-a="avclose"><div class="sheet avsh" data-stop="1">' +
       '<div style="display:flex;align-items:center;gap:12px"><h2 style="flex:1">' + esc(t('avT')) + '</h2><button class="icon-btn" data-a="avclose" aria-label="' + esc(t('back')) + '">✕</button></div>' +
-      '<div class="avbig" style="box-shadow:0 0 0 5px ' + AV_FR[fr] + '"><img src="' + IMG + cur + '.webp?v=2" alt=""></div>' +
-      '<div class="avgrid">' + AV_KEYS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-label="Avatar"><img src="' + IMG + k + '.webp?v=2" alt="" loading="lazy"></button>'; }).join('') + '</div>' +
+      '<div class="avbig" style="box-shadow:0 0 0 5px ' + AV_FR[fr] + '"><img src="' + IMG + cur + '.webp?v=3" alt=""></div>' +
+      '<div class="avgrid">' + AV_KEYS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-label="Avatar"><img src="' + IMG + k + '.webp?v=3" alt="" loading="lazy"></button>'; }).join('') + '</div>' +
       '<b style="font-size:.95rem">' + esc(t('avFrame')) + '</b><div class="avfr">' + AV_FR.map(function (c, i) { return '<button type="button" data-a="avfr" data-n="' + i + '" class="' + (i === fr ? 'on' : '') + '" style="background:' + c + '" aria-label="' + esc(t('avFrame')) + ' ' + (i + 1) + '"></button>'; }).join('') + '</div>' +
       '<button class="btn" data-a="avsave">' + esc(t('avSave')) + '</button></div></div>';
   }
@@ -1052,7 +1055,7 @@
     if (!standalone()) h += '<button class="btn ghost" data-a="install" style="display:flex;align-items:center;justify-content:center;gap:8px">' + icon('phone', 20) + esc(t('instBtn')) + '</button>';
     var pd = pendingDocs();
     if (pd.length) h += '<button class="card sgcard" data-a="signdocs"><span class="sgic">' + icon('pen', 26) + '</span><span style="flex:1;text-align:left"><b>' + esc(t('docsT').replace('{n}', pd.length)) + '</b><small>' + esc(t('docsSub')) + '</small></span><span class="sgbtn">' + esc(t('docGo')) + '</span></button>';
-    if (!myAv()) h += '<button class="card avcard" data-a="avatar"><span class="avst">' + ['w1', 'cm1', 'dw3', 'em4'].map(function (k) { return '<img src="' + IMG + k + '.webp?v=2" alt="">'; }).join('') + '</span><span style="flex:1;text-align:left"><b>' + esc(t('avPickT')) + '</b><small>' + esc(t('avPickS')) + '</small></span><span class="ar">›</span></button>';
+    if (!myAv()) h += '<button class="card avcard" data-a="avatar"><span class="avst">' + ['w1', 'cm1', 'dw3', 'em4'].map(function (k) { return '<img src="' + IMG + k + '.webp?v=3" alt="">'; }).join('') + '</span><span style="flex:1;text-align:left"><b>' + esc(t('avPickT')) + '</b><small>' + esc(t('avPickS')) + '</small></span><span class="ar">›</span></button>';
     var cm = cloudMood(n, left, s, hr);
     h += '<div class="card mcard' + (left === 0 && items.length ? ' won' : '') + (cm[0] === 'muede' ? ' sad' : '') + '">' + cloud(cm[0], 96) + '<div class="bubble">' + esc(cm[1]) + '</div></div>';
     waveLater();
@@ -1168,13 +1171,29 @@
     }
     if (consent) h += consentView();
     if (sheet) {
-      h += '<div class="ov" data-a="closesheet"><div class="sheet" data-stop="1"><h2>' + esc(t('settings')) + '</h2>' +
-        (links.length > 1 ? links.map(function (l) { var ti = tinfo[l.physio_id] || {}; return '<button class="btn ghost" style="justify-content:flex-start;gap:12px' + (link && l.id === link.id ? ';border-color:var(--g)' : '') + '" data-a="swlink" data-id="' + esc(l.id) + '">' + avatar(ti, 32) + esc(ti.name || 'Physio') + '</button>'; }).join('') : '') +
-        '<button class="btn ghost" data-a="gofind">' + icon('search', 20) + esc(t('findPhysio')) + '</button>' + (signed.length ? '<button class="btn ghost" data-a="mydocs">' + icon('pen', 20) + esc(t('myDocs')) + '</button>' : '') + kasseSelect('ksel') + langSelect('lsel2') +
-        (standalone() ? '' : '<button class="btn" data-a="install">' + esc(t('instBtn')) + '</button>') +
-        '<button class="btn" data-a="push">' + esc(t('notif')) + '</button><div id="pmsg" class="msg"></div>' +
-        (link ? '<button class="btn endbtn" data-a="endtherapy">' + esc(t('endT')) + '</button>' : '') +
-        '<button class="btn ghost" data-a="logout">' + esc(t('logout')) + '</button><button class="btn link" data-a="closesheet">' + esc(t('close')) + '</button></div></div>';
+      var row = function (a, ic, label, sub, cls) { return '<button type="button" class="st-row' + (cls ? ' ' + cls : '') + '" data-a="' + a + '"><span class="st-ic">' + icon(ic, 20) + '</span><span class="st-tx"><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="st-ch">›</span></button>'; };
+      var tiS = (link && tinfo[link.physio_id]) || {};
+      var kv = kasse();
+      h += '<div class="ov" data-a="closesheet"><div class="sheet st-sheet" data-stop="1">' +
+        '<div class="st-head"><h2>' + esc(t('settings')) + '</h2><button type="button" class="st-x" data-a="closesheet" aria-label="' + esc(t('close')) + '">' + icon('x', 20) + '</button></div>' +
+        '<div class="st-me">' + meAv(48, false) + '<div><b>' + esc(link ? link.patient_name || '' : '') + '</b><small>' + esc(user && user.email || '') + '</small></div></div>' +
+        '<div class="st-grp"><div class="st-gt">' + esc(t('stPhysio')) + '</div>' +
+          (link ? '<div class="st-row st-static"><span class="st-ic">' + avatar(tiS, 36) + '</span><span class="st-tx"><b>' + esc(tiS.name || 'Physio') + '</b><small>' + esc(t('stYourPhysio')) + '</small></span></div>' : '') +
+          (links.length > 1 ? links.filter(function (l) { return !link || l.id !== link.id; }).map(function (l) { var ti = tinfo[l.physio_id] || {}; return '<button type="button" class="st-row" data-a="swlink" data-id="' + esc(l.id) + '"><span class="st-ic">' + avatar(ti, 36) + '</span><span class="st-tx"><b>' + esc(ti.name || 'Physio') + '</b><small>' + esc(t('stSwitch')) + '</small></span><span class="st-ch">›</span></button>'; }).join('') : '') +
+          row('gofind', 'search', t('findPhysio'), '') +
+          (signed.length ? row('mydocs', 'pen', t('myDocs'), '') : '') +
+        '</div>' +
+        '<div class="st-grp"><div class="st-gt">' + esc(t('stApp')) + '</div>' +
+          '<label class="st-row st-sel"><span class="st-ic">' + icon('globe', 20) + '</span><span class="st-tx"><b>' + esc(t('language')) + '</b></span><select id="lsel2" data-a="lang">' + LANGS.map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + esc(L[k].name) + '</option>'; }).join('') + '</select></label>' +
+          '<label class="st-row st-sel"><span class="st-ic">' + icon('shield', 20) + '</span><span class="st-tx"><b>' + esc(t('insT')) + '</b></span><select id="ksel" data-a="kasse"><option value="">' + esc(t('insSkip')) + '</option><option value="privat"' + (kv === 'privat' ? ' selected' : '') + '>' + esc(t('insPriv')) + '</option><option value="gkv"' + (kv === 'gkv' ? ' selected' : '') + '>' + esc(t('insGkv')) + '</option></select></label>' +
+          row('push', 'bell', t('notif'), '') + '<div id="pmsg" class="msg"></div>' +
+          (standalone() ? '' : row('install', 'phone', t('instBtn'), '')) +
+        '</div>' +
+        '<div class="st-grp"><div class="st-gt">' + esc(t('stAccount')) + '</div>' +
+          row('logout', 'out', t('logout'), '') +
+          (link ? row('endtherapy', 'stop', t('endT'), '', 'danger') : '') +
+        '</div>' +
+        '</div></div>';
     }
     return h;
   }
@@ -1254,12 +1273,15 @@
 
   // ── Anmelden / Registrieren ──
   function authView() {
-    var reset = authMode === 'reset', su = authMode === 'signup';
+    var reset = authMode === 'reset', su = authMode === 'signup', ch = authMode === 'choose';
     var keep = true; try { keep = localStorage.getItem('lp_nokeep') !== '1'; } catch (e) {}
     var h = '<div class="g-wrap"><i class="g-o o1"></i><i class="g-o o2"></i><i class="g-o o3"></i><i class="g-o o4"></i><i class="g-o o5"></i>' +
-      '<div class="g-top">' + langPill('lsel') + '<button class="g-sq" data-a="rolereset" aria-label="' + esc(t('roleBack')) + '">' + I('back', 20, 2.4) + '</button></div>' +
+      '<div class="g-top">' + langPill('lsel') + '<button class="g-sq" data-a="' + (ch || reset ? 'rolereset' : 'tochoose') + '" aria-label="' + esc(t('roleBack')) + '">' + I('back', 20, 2.4) + '</button></div>' +
       '<div class="g-head"><div class="g-tile"><div class="g-logo">' + LOGO + '</div></div><div class="g-word"><span>Physio</span><span>Pro</span></div>' +
-      '<h1>' + esc(reset ? t('newPw') : su ? t('signup') : t('welcomeBack')) + '</h1><p>' + esc(reset ? '' : su ? t('createSub') : t('loginSub')) + '</p></div><div class="g-form">';
+      '<h1>' + esc(reset ? t('newPw') : ch ? t('chooseT') : su ? t('signup') : t('welcomeBack')) + '</h1><p>' + esc(reset ? '' : ch ? t('chooseSub') : su ? t('createSub') : t('loginSub')) + '</p></div><div class="g-form">';
+    if (ch) return h + '<button class="g-btn" data-a="tologin">' + esc(t('login')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>' +
+      '<button class="g-ghost" data-a="tosignup">' + esc(t('signup')) + '</button>' +
+      '<p class="g-hint">' + esc(t('chooseHint')) + '</p></div><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
     var eye = '<button type="button" class="g-eye" data-a="peye" aria-label="' + esc(t('password')) + '">' + I('eyeoff', 20) + '</button>';
     if (reset) {
       h += gField('lock', '<input id="pw" type="password" autocomplete="new-password" minlength="8" placeholder="' + esc(t('newPw')) + '">', eye) +
@@ -1409,7 +1431,7 @@
     var left = items.length - n, pct = items.length ? Math.round(n / items.length * 100) : 0, ti = tinfo[link.physio_id] || {}, hr = new Date().getHours();
     var doy = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 864e5);
     var nextIdx = -1; items.forEach(function (x, i) { if (nextIdx < 0 && !doneToday(x.id)) nextIdx = i; });
-    var h = '<div class="h-wrap"><div class="h-top"><button class="d-ib" data-a="sheet" aria-label="' + esc(t('settings')) + '" style="position:relative">' + I('menu', 20, 2.2) + (otherUnread ? '<span class="dot" style="top:-4px;right:-4px;left:auto">' + otherUnread + '</span>' : '') + '</button>' +
+    var h = '<div class="h-wrap"><div class="h-top"><span></span>' +
       '<div class="h-tr"><span class="h-fire"><img src="' + IMG + 'fire.webp" alt="">' + s + ' ' + esc(s === 1 ? t('dayS') : t('daysS')) + '</span><button class="d-ib sm" data-a="refresh" aria-label="' + esc(t('refresh')) + '">' + I('refresh', 18, 2.2) + '</button></div></div>' +
       '<div class="h-hi">' + meAv(60, true) + '<div><h1>' + esc(t('dHello')) + ', ' + esc(first()) + '</h1><p>' + esc(t('readyQ')) + '</p></div></div>';
     var av = myAv();
@@ -1423,14 +1445,15 @@
     if (!standalone()) h += '<button class="h-card h-inst" data-a="install">' + icon('phone', 22) + '<b>' + esc(t('instBtn')) + '</b></button>';
     var pd = pendingDocs();
     if (pd.length) h += '<button class="card sgcard" data-a="signdocs"><span class="sgic">' + icon('pen', 26) + '</span><span style="flex:1;text-align:left"><b>' + esc(t('docsT').replace('{n}', pd.length)) + '</b><small>' + esc(t('docsSub')) + '</small></span><span class="sgbtn">' + esc(t('docGo')) + '</span></button>';
-    if (!av) h += '<button class="card avcard" data-a="avatar"><span class="avst">' + ['w1', 'cm1', 'dw3', 'em4'].map(function (k) { return '<img src="' + IMG + k + '.webp?v=2" alt="">'; }).join('') + '</span><span style="flex:1;text-align:left"><b>' + esc(t('avPickT')) + '</b><small>' + esc(t('avPickS')) + '</small></span><span class="ar">›</span></button>';
+    if (!av) h += '<button class="card avcard" data-a="avatar"><span class="avst">' + ['w1', 'cm1', 'dw3', 'em4'].map(function (k) { return '<img src="' + IMG + k + '.webp?v=3" alt="">'; }).join('') + '</span><span style="flex:1;text-align:left"><b>' + esc(t('avPickT')) + '</b><small>' + esc(t('avPickS')) + '</small></span><span class="ar">›</span></button>';
     if (items.length) {
-      h += '<div class="d-sec"><h2>' + esc(t('yourEx')) + '</h2><span class="d-cnt">' + n + '/' + items.length + '</span></div><div class="h-list">' + items.map(function (x, i) {
+      h += '<div class="d-sec"><h2>' + esc(t('yourEx')) + '</h2><a class="d-ba" href="/bewegungsanalyse/?r=patient"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>' + esc(t('baShort')) + '</a><span class="d-cnt">' + n + '/' + items.length + '</span></div><div class="h-list">' + items.map(function (x, i) {
         var on = doneToday(x.id), nx = i === nextIdx, tc = ['b', 'y', 'v', 'p'][i % 4];
         return '<button class="h-ex' + (on ? ' done' : nx ? ' next' : '') + '" data-a="open" data-id="' + esc(x.id) + '"><span class="h-t ' + (on ? 'ok' : nx ? 'b' : tc) + '">' + (on ? I('check', 24, 2.6) : x.foto ? '<img src="' + esc(x.foto) + '" alt="">' : I('dumb', 24)) + '</span>' +
           '<span class="h-tx"><b>' + esc(x.name) + '</b><small>' + esc((x.sets ? x.sets + ' · ' : '') + (on ? t('doneShort') : nx ? '+10 ' + t('xpT') : t('openShort'))) + '</small><i class="h-pb"><i style="width:' + (on ? 100 : 0) + '%"></i></i></span>' +
           (on ? '' : '<span class="h-ch">' + I('chev', 20, 2.4) + '</span>') + '</button>';
       }).join('') + '</div>';
+      h += '<a class="card ba-card" href="/bewegungsanalyse/?r=patient"><img src="/bewegungsanalyse/img/demo.jpg" alt=""><div><b>' + esc(t('baT')) + '</b><p>' + esc(t('baP')) + '</p></div><span aria-hidden="true">›</span></a>';
       h += '<div class="h-card"><span class="h-goal">' + I('target', 24) + '</span><div style="flex:1"><div class="h-gr"><b>' + esc(t('goalToday')) + '</b><span>' + n + ' / ' + items.length + '</span></div><div class="h-gbar"><i style="width:' + pct + '%"></i></div></div></div>';
     }
     if (items.length && left === 0 && !hasNextAppt()) h += '<button class="h-card" data-a="book"><span class="h-date">' + I('cal', 22) + '</span><div style="flex:1;text-align:left"><b>' + esc(t('reviewApptBtn')) + '</b><small>' + esc(t('reviewApptQ')) + '</small></div><span class="h-ch">' + I('chev', 20, 2.4) + '</span></button>';
@@ -1508,8 +1531,8 @@
     if (!avPick) avPick = { a: myAv() || 'w1', f: myFrI() };
     var cur = avPick.a, fr = avPick.f, dirty = cur !== myAv() || fr !== myFrI();
     var h = '<div class="h-wrap av-wrap"><div class="f-top"><h1>' + esc(t('avT')) + '</h1></div>' +
-      '<div class="av-prev"><span class="av-circ" style="box-shadow:0 0 0 5px ' + AV_FR[fr] + '"><img src="' + IMG + cur + '.webp?v=2" alt="' + esc(t('avT')) + '"></span><b>' + esc(first2(pname()) || '') + '</b></div>' +
-      '<div class="d-sec"><h2>' + esc(t('avPickT')) + '</h2></div><div class="avgrid av-faces">' + AV_KEYS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-pressed="' + (k === cur) + '" aria-label="Avatar"><img src="' + IMG + k + '.webp?v=2" alt="" loading="lazy"></button>'; }).join('') + '</div>' +
+      '<div class="av-prev"><span class="av-circ" style="box-shadow:0 0 0 5px ' + AV_FR[fr] + '"><img src="' + IMG + cur + '.webp?v=3" alt="' + esc(t('avT')) + '"></span><b>' + esc(first2(pname()) || '') + '</b></div>' +
+      '<div class="d-sec"><h2>' + esc(t('avPickT')) + '</h2></div><div class="avgrid av-faces">' + AV_KEYS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-pressed="' + (k === cur) + '" aria-label="Avatar"><img src="' + IMG + k + '.webp?v=3" alt="" loading="lazy"></button>'; }).join('') + '</div>' +
       '<div class="d-sec"><h2>' + esc(t('avFrame')) + '</h2></div><div class="avfr">' + AV_FR.map(function (c, i) { return '<button type="button" data-a="avfr" data-n="' + i + '" class="' + (i === fr ? 'on' : '') + '" style="background:' + c + '" aria-label="' + esc(t('avFrame')) + ' ' + (i + 1) + '"></button>'; }).join('') + '</div></div>';
     if (dirty) h += '<div class="p-bar wn"><div><small>' + esc(t('avT')) + '</small><b>' + esc(t('avChanged')) + '</b></div><button data-a="avsave">' + esc(t('avSave')) + '</button></div>';
     return h;
@@ -1586,11 +1609,12 @@
     else if (a === 'logout') { sheet = false; sb.auth.signOut(); }
     else if (a === 'retry') claim();
     else if (a === 'login' || a === 'signup' || a === 'forgot' || a === 'savepw' || a === 'resend') { if (a === 'login') { var kp = document.getElementById('keep'); try { localStorage.setItem('lp_nokeep', kp && !kp.checked ? '1' : '0'); sessionStorage.setItem('lp_alive', '1'); } catch (x) {} } authAction(a); }
-    else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?register=1'; } else { setRole('patient'); authMode = 'signup'; authMsg = ''; render(); } }
+    else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?register=1'; } else { setRole('patient'); authMode = 'choose'; authMsg = ''; render(); } }
     else if (a === 'rolereset') { setRole(null); authMode = 'login'; authMsg = ''; render(); }
     else if (a === 'skasse') { var nmv = (document.getElementById('nm') || {}).value, phv = (document.getElementById('ph') || {}).value, emv = (document.getElementById('em') || {}).value, pwv = (document.getElementById('pw') || {}).value; signKasse = el.getAttribute('data-k'); render(); [['nm', nmv], ['ph', phv], ['em', emv], ['pw', pwv]].forEach(function (p) { var f = document.getElementById(p[0]); if (f && p[1]) f.value = p[1]; }); }
     else if (a === 'tosignup') { authMode = 'signup'; authMsg = ''; render(); }
     else if (a === 'tologin') { authMode = 'login'; authMsg = ''; render(); }
+    else if (a === 'tochoose') { authMode = 'choose'; authMsg = ''; render(); }
     else if (a === 'dsearch') doSearch();
     else if (a === 'dnear') nearMe();
     else if (a === 'gofind') { sheet = false; view = 'find'; render(); window.scrollTo(0, 0); }

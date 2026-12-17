@@ -105,7 +105,7 @@
     '@media(min-width:700px) and (max-width:999px){#sy-ov{justify-content:center!important}}',
     // Patientenakte auf Tablet/Laptop: großes Fenster mit fester Höhe, Inhalt scrollt
     '@media(min-width:700px){#patient-detail-overlay .modal{width:min(900px,94vw)!important;max-width:900px!important;height:min(88vh,980px)!important;max-height:88vh!important}}',
-    '#sy-ov .syfeat{display:none;position:relative;flex-direction:column;gap:12px;margin:30px 0 0;padding:0;list-style:none}#sy-ov .syfeat li{display:flex;align-items:center;gap:12px;color:#E6EEFF;font-weight:700;font-size:1rem}#sy-ov .syfeat i{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.14);display:inline-flex;align-items:center;justify-content:center;font-style:normal}',
+    '#sy-ov .syfeat{display:none;position:relative;flex-direction:column;gap:12px;margin:30px 0 0;padding:0;list-style:none}#sy-ov .syfeat li{display:flex;align-items:center;gap:12px;color:#E6EEFF;font-weight:700;font-size:1rem}#sy-ov .syfeat i{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;flex:none}',
     // Rechnungen → Lexware
     '.pda-tabs button[data-t="rech"]::after{content:" ↗";font-weight:800}',
     '.pda-pane[data-pane="rech"]>*:not(.ppf-lex){display:none!important}',
@@ -337,6 +337,7 @@
       if (!goingBack && now !== from) { pageHist.push(from); if (pageHist.length > 30) pageHist.shift(); if (pendingHub === null) delete pageFromHub[now]; }
       if (now === 'start') { pageHist = []; pageFromHub = {}; }
       curPage = now; schedule();
+      if (now === 'uebungen') { var acts = D.getElementById('topbar-actions'); if (acts && !D.getElementById('ppf-bab')) { var bb = D.createElement('button'); bb.id = 'ppf-bab'; bb.type = 'button'; bb.className = 'btn btn-outline btn-sm'; bb.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;vertical-align:-2px"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Analyse'; bb.onclick = function () { location.href = '/bewegungsanalyse/?r=physio'; }; acts.appendChild(bb); } }
       return r;
     };
     w.__ppf = true;
@@ -363,7 +364,7 @@
     var dd = D.getElementById('main-dropdown'); if (!dd || D.getElementById('ppf-ba')) return;
     var firstGroup = dd.querySelector('.dd-group'); if (!firstGroup) return;
     var b = D.createElement('button'); b.className = 'dropdown-item'; b.id = 'ppf-ba'; b.type = 'button';
-    b.setAttribute('onclick', "location.href='/bewegungsanalyse/'");
+    b.setAttribute('onclick', "location.href='/bewegungsanalyse/?r=physio'");
     b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Bewegungs&shy;analyse';
     dd.insertBefore(b, firstGroup);
   }
@@ -371,7 +372,11 @@
   function loginFeatures() {
     var h = D.querySelector('#sy-ov .syh'); if (!h || h.querySelector('.syfeat')) return;
     var ul = D.createElement('ul'); ul.className = 'syfeat';
-    ul.innerHTML = [['📅', 'Termine & Kalender'], ['🗂️', 'Patientenakte, Befund & Dokumente'], ['💪', 'Übungspläne mit Videos & Bewegungsanalyse'], ['💬', 'Patienten-App mit Chat & Videoanruf']].map(function (f) { return '<li><i>' + f[0] + '</i>' + f[1] + '</li>'; }).join('');
+    var sv = function (p) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+    ul.innerHTML = [[sv('<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>'), 'Termine & Kalender'],
+      [sv('<path d="M4 5h6l2 2h8v12H4z"/><path d="M9 13h6M9 16h4"/>'), 'Patientenakte, Befund & Dokumente'],
+      [sv('<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'), 'Übungspläne & Bewegungsanalyse'],
+      [sv('<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>'), 'Patienten-App mit Chat & Videoanruf']].map(function (f) { return '<li><i>' + f[0] + '</i>' + f[1] + '</li>'; }).join('');
     h.appendChild(ul);
   }
 
