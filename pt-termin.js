@@ -113,11 +113,11 @@
     '.qd-c input{width:46px!important;min-height:0!important;height:30px;border:0!important;background:transparent!important;font:inherit;font-weight:800;text-align:right;color:inherit!important;padding:0!important;box-shadow:none!important}' +
     '.qm-prow{display:flex;justify-content:space-between;align-items:center;gap:8px}.qm-prow label{margin:0}' +
     '.qm-akte{border:1px solid var(--border);background:var(--white);color:var(--primary);border-radius:999px;padding:4px 10px;font:inherit;font-size:.74rem;font-weight:800;cursor:pointer;min-height:28px;margin-bottom:4px}.qm-akte:hover{border-color:var(--primary)}' +
-    'html[data-theme="dark"] .qm-akte{background:#252D42;border-color:#2D3348;color:#A3BFCB}' +
+    'html[data-theme="dark"] .qm-akte{background:#252D42;border-color:#2D3348;color:#3F6FE8}' +
     '.qm-nh{font-size:.74rem;color:var(--muted);margin:-2px 0 2px 24px;line-height:1.35}.qm-nh.warn{color:#B45309}' +
     '#pp-mailtoast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:100002;background:#1B2230;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:.9rem;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:all .25s;max-width:min(92vw,460px);text-align:center}' +
     '#pp-mailtoast.show{opacity:1;transform:translate(-50%,0)}#pp-mailtoast.bad{background:#9A3412}' +
-    'html[data-theme="dark"] .qd.on{background:#A3BFCB;border-color:#A3BFCB;color:#0A1428}html[data-theme="dark"] .qd.on small,html[data-theme="dark"] .qd.on span{color:#0A1428}' +
+    'html[data-theme="dark"] .qd.on{background:#3F6FE8;border-color:#3F6FE8;color:#FFFFFF}html[data-theme="dark"] .qd.on small,html[data-theme="dark"] .qd.on span{color:#FFFFFF}' +
     'html[data-theme="dark"] .qd{background:#252D42;border-color:#2D3348;color:#E8EAF0}html[data-theme="dark"] .qd small,html[data-theme="dark"] .qd-c span{color:#9AA5B5}' +
     'html[data-theme="dark"] .qm-nh{color:#9AA5B5}html[data-theme="dark"] .qm-nh.warn{color:#FDBA74}';
   document.head.appendChild(st);

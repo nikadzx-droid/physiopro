@@ -72,11 +72,16 @@
         '<button class="btn btn-outline btn-sm" onclick="ptCopy()">Link kopieren</button></div>';
     }
     if (l.active === false) h += '<div class="pta-mu" style="background:#FDECEC;border-radius:10px;padding:8px 10px;margin:6px 0">Der Patient hat die Therapie beendet' + (l.end_reason ? ' – Grund: <b>' + esc(l.end_reason) + '</b>' : '') + '. Offene Termine bitte im Kalender absagen.</div><div id="pta-rev" class="pta-mu"></div>';
-    h += '<div id="pta-stats" class="pta-mu"></div><div id="pta-docs" class="pta-mu"></div>' +
-      '<textarea id="pta-note" rows="2" placeholder="Hinweis für den Patienten (optional)"></textarea>' +
-      '<div class="pta-row"><button class="btn btn-primary btn-sm" onclick="ptPicker()">Übungen auswählen</button><button class="btn btn-outline btn-sm" onclick="ptSend()">Erneut senden</button><span id="pta-msg" class="pta-mu"></span></div>' +
+    var SEND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>';
+    var CAM = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>';
+    h += '<div id="pta-docs"></div>' +
+      '<div class="pta-chatbox"><div class="pta-chathd"><span class="pta-cav">' + esc(((p.vorname || '?').charAt(0) + (p.nachname || '').charAt(0)).toUpperCase()) + '</span><b>' + esc(pname(p)) + '</b>' +
+      '<button type="button" class="pta-ib" onclick="ptVideo()" aria-label="Videoanruf starten" title="Videoanruf">' + CAM + '</button></div>' +
       '<div class="pta-chat" id="pta-chat"></div>' +
-      '<div class="pta-row"><textarea id="pta-in" rows="1" placeholder="Nachricht an ' + esc(p.vorname || 'Patient') + ' …"></textarea><button class="btn btn-primary btn-sm" onclick="ptMsg()">Senden</button><button class="btn btn-outline btn-sm" onclick="ptVideo()">📹 Videoanruf</button></div>' +
+      '<div class="pta-compose"><textarea id="pta-in" rows="1" placeholder="Nachricht an ' + esc(p.vorname || 'Patient') + ' …"></textarea><button type="button" class="pta-send" onclick="ptMsg()" aria-label="Senden">' + SEND + '</button></div></div>' +
+      '<details class="pta-plan"><summary>Übungsplan in der App</summary><textarea id="pta-note" rows="2" placeholder="Hinweis für den Patienten (optional)"></textarea>' +
+      '<div class="pta-row"><button class="btn btn-primary btn-sm" onclick="ptPicker()">Übungen auswählen</button><button class="btn btn-outline btn-sm" onclick="ptSend()">Erneut senden</button><span id="pta-msg" class="pta-mu"></span></div>' +
+      '<p class="pta-mu" style="margin:0">Wie fleißig geübt wird, siehst du im Reiter „Fortschritt“.</p></details>' +
       '<button class="pta-link" onclick="ptStop()">Zugang beenden</button>';
     box(h);
     var c = sb();
@@ -91,9 +96,8 @@
       var seen = {}, rows = (r.data || []).filter(function (x) { if (seen[x.kind]) return false; seen[x.kind] = 1; return true; });
       var need = window.PP_DOCS ? PP_DOCS.raw(window.ppMyProfile ? window.ppMyProfile() : null).filter(function (d) { return d.on; }) : [];
       var miss = need.filter(function (d) { return !seen[d.key]; });
-      el.innerHTML = '<div style="margin:6px 0 10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Unterschriebene Dokumente</b>' + (rows.length ? '<button class="btn btn-primary btn-sm" onclick="ptDocPrint(\'all\')">Alle als PDF</button>' : '') + '</div>' +
-        (rows.length ? rows.map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)"><span>✍️ ' + esc(x.title || x.kind) + ' <small>· ' + new Date(x.accepted_at).toLocaleDateString('de-DE') + '</small></span><button class="btn btn-outline btn-sm" onclick="ptDocPrint(' + x.id + ')">Ansehen / Drucken</button></div>'; }).join('') : '<div>Noch nichts unterschrieben.</div>') +
-        (miss.length ? '<div style="color:#B45309;margin-top:6px">Offen: ' + miss.map(function (d) { return esc(d.title); }).join(', ') + ' – der Patient wird in der App zum Unterschreiben aufgefordert.</div>' : '') + '</div>';
+      el.innerHTML = (miss.length ? '<div class="pta-note warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><div><b>Noch nicht unterschrieben</b><span>' + miss.map(function (d) { return esc(d.title); }).join(', ') + ' – die App erinnert den Patienten daran.</span></div></div>' : '') +
+        (rows.length ? '<div class="pta-note ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><div><b>Unterschrieben</b><span>' + rows.map(function (x) { return esc(x.title || x.kind); }).join(', ') + '</span></div><button type="button" onclick="ptDocPrint(\'all\')">Drucken</button></div>' : '');
     });
     c.from('pt_plans').select('items, note, updated_at').eq('link_id', l.id).maybeSingle().then(function (r) {
       var n = document.getElementById('pta-note'); if (n && r.data && r.data.note) n.value = r.data.note;
@@ -227,7 +231,7 @@
     cnt();
   };
   // Körperregion wählen statt suchen (LWS, Knie, Schulter …)
-  var CATS = [['LWS / Rücken', 'LWS'], ['HWS / Nacken', 'HWS'], ['BWS / Brustwirbelsäule', 'BWS'], ['Schulter', 'Schulter'], ['Hand & Ellenbogen', 'Hand / Ellenbogen'], ['Hüfte', 'Hüfte'], ['Knie', 'Knie'], ['Sprunggelenk', 'Fuß / OSG'], ['Beckenboden', 'Beckenboden'], ['Allgemein / Kraft', 'Kraft'], ['Kraft & Ausdauer', 'Ausdauer'], ['Gleichgewicht & Sturzprävention', 'Balance'], ['Neurologie & Koordination', 'Neuro'], ['Atemtherapie', 'Atmung'], ['Fasziendehnung', 'Faszien'], ['Yoga & Entspannung', 'Entspannung'], ['Brust', 'Brust']];
+  var CATS = [['LWS / Rücken', 'LWS'], ['HWS / Nacken', 'HWS'], ['BWS / Brustwirbelsäule', 'BWS'], ['Schulter', 'Schulter'], ['Hand & Ellenbogen', 'Hand / Ellenbogen'], ['Hüfte', 'Hüfte'], ['Knie', 'Knie'], ['Sprunggelenk', 'Fuß / OSG'], ['Beckenboden', 'Beckenboden'], ['Allgemein / Kraft', 'Kraft'], ['Kraft & Ausdauer', 'Ausdauer'], ['Gleichgewicht & Sturzprävention', 'Balance'], ['Neurologie & Koordination', 'Neuro'], ['Atemtherapie', 'Atmung'], ['Fasziendehnung', 'Faszien'], ['Yoga & Entspannung', 'Entspannung'], ['Brust', 'Brust'], ['Plyometrie', 'Plyometrie'], ['Isometrie', 'Isometrie']];
   var pickCat = '', catList = [], catHave = {}, catTotal = 0;
   function catLabel(v) { var c = catList.filter(function (x) { return x[0] === v; })[0]; return c ? c[1] : 'Alle Körperregionen'; }
   function catChips(lib) {
@@ -312,7 +316,7 @@
   window.ptVideo = function () {
     var l = cur.link, c = sb(); if (!l) return;
     var url = VIDEO_BASE + roomFor(l);
-    window.open(url, '_blank', 'noopener');
+    if (window.ppVideo) ppVideo(url, l.patient_name || ''); else window.open(url, '_blank', 'noopener');
     c.from('pt_messages').insert({ link_id: l.id, from_physio: true, body: '📹 Videoanruf: ' + url }).select('id').single().then(function (r) {
       if (r.data) c.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {});
       loadChat();

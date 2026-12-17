@@ -87,8 +87,8 @@
     else if (prof.status === 'rejected') h += '<div class="pp-banner" style="background:linear-gradient(135deg,#7A1F16,#B42318)"><div><b>Profil nicht freigegeben</b><span>' + esc(prof.review_note || 'Bitte Urkunde und Angaben prüfen.') + '</span></div><button class="btn" onclick="ppWizard()">Bearbeiten</button></div>';
     if (appPatients.length) {
       h += '<div style="grid-column:1/-1"><div class="st-h"><h3>Neue Patienten aus der App</h3></div>' + appPatients.map(function (l) {
-        return '<div class="pp-card"><div class="av">' + esc((l.patient_name || '?').charAt(0)) + '</div><div style="flex:1;min-width:0"><b>' + esc(l.patient_name) + '</b><div style="color:var(--muted);font-size:.85rem">' + esc(l.email) + (l.phone ? ' · ' + esc(l.phone) : '') + '</div></div>' +
-          '<button class="btn btn-primary btn-sm" data-id="' + esc(l.id) + '" onclick="ppAddPatient(this.getAttribute(\'data-id\'))">Als Patient anlegen</button></div>';
+        return '<div class="pp-card pp-newpat"><div class="pp-np-top"><div class="av">' + esc((l.patient_name || '?').charAt(0).toUpperCase()) + '</div><div class="pp-np-tx"><b>' + esc(l.patient_name) + '</b><span>' + esc(l.email) + '</span>' + (l.phone ? '<span>' + esc(l.phone) + '</span>' : '') + '</div></div>' +
+          '<button class="btn btn-primary" data-id="' + esc(l.id) + '" onclick="ppAddPatient(this.getAttribute(\'data-id\'))">Als Patient anlegen</button></div>';
       }).join('') + '</div>';
     }
     if (!h) return;

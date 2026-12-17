@@ -228,9 +228,10 @@
       var t = termine[parseInt(el.getAttribute('data-idx'), 10)]; if (!t) return;
       if (!visible(t)) { el.style.display = 'none'; return; }
       var tall = el.offsetHeight >= 34, st = t.status || 'geplant';
+      el.classList.toggle('st-done', st === 'abgeschlossen' || st === 'erledigt'); el.classList.toggle('st-off', st === 'abgesagt');
       if (window.innerWidth <= 760) {
         var pp = String(t.patient || '').trim().split(/\s+/), ln = pp.length > 1 ? pp.pop() : pp[0] || '', fn = pp.length ? pp.join(' ') : '';
-        el.innerHTML = '<div class="dc-m1"><b>' + esc(ln.toUpperCase()) + '</b>' + (fn ? ' ' + esc(fn) : '') + (t.online || t.video_room ? ' <span class="dc-vi">' + VIDEO + '</span>' : '') + (t.hausbesuch ? ' 🏠' : '') + '</div>' +
+        el.innerHTML = '<div class="dc-m1">' + (st === 'abgeschlossen' ? '<i class="dc-ok">✓</i>' : '') + '<b>' + esc(ln.toUpperCase()) + '</b>' + (fn ? ' ' + esc(fn) : '') + (t.online || t.video_room ? ' <span class="dc-vi">' + VIDEO + '</span>' : '') + (t.hausbesuch ? ' 🏠' : '') + '</div>' +
           (el.offsetHeight >= 40 ? '<div class="dc-m2">' + esc(t.art || t.uhrzeit) + '</div>' : '');
         return;
       }

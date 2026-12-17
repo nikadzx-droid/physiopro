@@ -25,7 +25,7 @@
     + '.cat-opt:focus-visible,.cat-trig:focus-visible{outline:2px solid var(--primary,#1e3a6e);outline-offset:2px}'
     + 'html[data-theme="dark"] .cat-trig,html[data-theme="dark"] .cat-opt{background:var(--pd-card,#1E2438);border-color:var(--pd-line,#2D3348);color:var(--pd-text,#E8EAF0)}'
     + 'html[data-theme="dark"] .cat-sh{background:#161b2b}html[data-theme="dark"] .cat-hd b{color:#E8EAF0}'
-    + 'html[data-theme="dark"] .cat-trig.act,html[data-theme="dark"] .cat-opt.on{background:var(--pd-acc,#A3BFCB);border-color:var(--pd-acc,#A3BFCB);color:#0f1626}';
+    + 'html[data-theme="dark"] .cat-trig.act,html[data-theme="dark"] .cat-opt.on{background:var(--pd-acc,#3F6FE8);border-color:var(--pd-acc,#3F6FE8);color:#0f1626}';
   var st = document.createElement('style'); st.id = 'cat-chips-css'; st.textContent = css; document.head.appendChild(st);
 
   var CARET = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';

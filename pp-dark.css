@@ -9,8 +9,8 @@ html[data-theme="dark"] {
   --pd-text: #E8EAF0;
   --pd-soft: #C9D3E3;      /* Nebentexte */
   --pd-mute: #9AA5B5;      /* leise Texte (≥ 4,5:1 auf Karten) */
-  --pd-acc: #A3BFCB;       /* Akzent-Fläche */
-  --pd-on-acc: #0A1428;    /* Text auf Akzent */
+  --pd-acc: #3F6FE8;       /* Akzent-Fläche */
+  --pd-on-acc: #FFFFFF;    /* Text auf Akzent */
   --pd-red: #FF8A80;
   --pd-green: #6EE7A8;
   --pd-orange: #FDBA74;

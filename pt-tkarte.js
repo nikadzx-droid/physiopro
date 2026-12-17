@@ -91,7 +91,19 @@
 
   ov.addEventListener('click', function (e) {
     var h = e.target.closest('.tk-h'); if (h) { var k = parseInt(h.getAttribute('data-k'), 10); if (k !== curIdx) openEditTermin(k); return; }
-    var s = e.target.closest('.tk-s'); if (s) { el('qm-status').value = s.getAttribute('data-s'); right(); dirty(); return; }
+    var s = e.target.closest('.tk-s'); if (s) {
+      var nv = s.getAttribute('data-s'); el('qm-status').value = nv; right();
+      // Beim Bearbeiten sofort speichern – der Kalender zeigt den Status direkt an
+      if (mode === 'edit' && T()[curIdx]) {
+        T()[curIdx].status = nv;
+        try { DB.set('termine', T()); } catch (x) {}
+        try { if (typeof renderCalendar === 'function') renderCalendar(); } catch (x) {}
+        try { if (window.renderStart) renderStart(); if (typeof updateDashboard === 'function') updateDashboard(); } catch (x) {}
+        left();
+        toast(nv === 'abgeschlossen' ? '✓ Als behandelt markiert' : nv === 'abgesagt' ? 'Termin als abgesagt markiert' : 'Termin wieder geplant');
+      } else dirty();
+      return;
+    }
     var a = e.target.closest('[data-a]'); if (!a) return;
     var w = a.getAttribute('data-a'), name = (el('qm-patient').value || '').trim(), i = pIdx(name);
     if (w === 'akte') { if (window.qmOpenAkte) qmOpenAkte(); else if (i >= 0) { closeQuickModal(); openPatientDetail(i); } }
@@ -203,10 +215,10 @@
     'html[data-theme="dark"] .tk-akte,html[data-theme="dark"] .tk-a,html[data-theme="dark"] .tk-s,html[data-theme="dark"] .tk-h,html[data-theme="dark"] .tk-rz{background:var(--pd-card,#1E2438);border-color:var(--pd-line,#2D3348);color:var(--pd-text,#E8EAF0)}' +
     'html[data-theme="dark"] .tk-h b,html[data-theme="dark"] .tk-dl dd,html[data-theme="dark"] .tk-pn,html[data-theme="dark"] .tk-crumb b,html[data-theme="dark"] .tk-empty b{color:var(--pd-text,#E8EAF0)}' +
     'html[data-theme="dark"] .tk-h span,html[data-theme="dark"] .tk-dl dt,html[data-theme="dark"] .tk-hsum,html[data-theme="dark"] .tk-pg,html[data-theme="dark"] .tk-left h4,html[data-theme="dark"] .tk-right h4,html[data-theme="dark"] .tk-crumb,html[data-theme="dark"] .tk-empty{color:var(--pd-mute,#9AA5B5)}' +
-    'html[data-theme="dark"] .tk-h.cur{background:#1B2B47;box-shadow:inset 0 0 0 1px var(--pd-acc,#A3BFCB)}html[data-theme="dark"] .tk-h{border-left-color:var(--pd-acc,#A3BFCB)}html[data-theme="dark"] .tk-h.done{border-left-color:#6EE7A8}' +
-    'html[data-theme="dark"] .tk-s.on{background:var(--pd-acc,#A3BFCB);border-color:var(--pd-acc,#A3BFCB);color:var(--pd-on-acc,#0A1428)}html[data-theme="dark"] .tk-s.s-abgeschlossen.on{background:#6EE7A8;border-color:#6EE7A8;color:#062414}html[data-theme="dark"] .tk-s.s-abgesagt.on{background:#FF8A80;border-color:#FF8A80;color:#2A0A08}' +
-    'html[data-theme="dark"] .tk-a.del{color:var(--pd-red,#FF8A80)}html[data-theme="dark"] .tk-x,html[data-theme="dark"] .tk-dl a{color:var(--pd-acc,#A3BFCB)}html[data-theme="dark"] .tk-x:hover{background:#1B2B47}' +
-    'html[data-theme="dark"] .tk-av{background:var(--pd-acc,#A3BFCB);color:var(--pd-on-acc,#0A1428)}' +
+    'html[data-theme="dark"] .tk-h.cur{background:#1B2B47;box-shadow:inset 0 0 0 1px var(--pd-acc,#3F6FE8)}html[data-theme="dark"] .tk-h{border-left-color:var(--pd-acc,#3F6FE8)}html[data-theme="dark"] .tk-h.done{border-left-color:#6EE7A8}' +
+    'html[data-theme="dark"] .tk-s.on{background:var(--pd-acc,#3F6FE8);border-color:var(--pd-acc,#3F6FE8);color:var(--pd-on-acc,#FFFFFF)}html[data-theme="dark"] .tk-s.s-abgeschlossen.on{background:#6EE7A8;border-color:#6EE7A8;color:#062414}html[data-theme="dark"] .tk-s.s-abgesagt.on{background:#FF8A80;border-color:#FF8A80;color:#2A0A08}' +
+    'html[data-theme="dark"] .tk-a.del{color:var(--pd-red,#FF8A80)}html[data-theme="dark"] .tk-x,html[data-theme="dark"] .tk-dl a{color:var(--pd-acc,#3F6FE8)}html[data-theme="dark"] .tk-x:hover{background:#1B2B47}' +
+    'html[data-theme="dark"] .tk-av{background:var(--pd-acc,#3F6FE8);color:var(--pd-on-acc,#FFFFFF)}' +
     'html[data-theme="dark"] #quick-modal.in-tk .btn-row{background:var(--pd-panel,#161B2B)!important;border-color:var(--pd-line,#2D3348)!important}' +
     'html[data-theme="dark"] .tk-head,html[data-theme="dark"] .tk-right,html[data-theme="dark"] .tk-left{border-color:var(--pd-line,#2D3348)}' +
     '@media(prefers-reduced-motion:reduce){#tk-toast{transition:none}#qm-save-btn.tk-pulse{animation:none}}';

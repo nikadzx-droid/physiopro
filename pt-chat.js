@@ -178,7 +178,7 @@
     else if (x === 'send') { var t = document.getElementById('ppc-t'); var v = t.value.trim(); if (v) { t.value = ''; post(v); } }
     else if (x === 'video' && open) {
       var url = VIDEO + 'PhysioPro-' + String(open.id).replace(/-/g, '').slice(0, 20);
-      window.open(url, '_blank', 'noopener'); post('📹 Videoanruf: ' + url);
+      if (window.ppVideo) ppVideo(url, open.patient_name || ''); else window.open(url, '_blank', 'noopener'); post('📹 Videoanruf: ' + url);
     }
   });
   pan.addEventListener('change', function (e) {

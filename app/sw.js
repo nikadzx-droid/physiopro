@@ -17,7 +17,7 @@ self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   if (e.action === 'dismiss') return;
   var url = (e.notification.data && e.notification.data.url) || '/app/';
-  if (/^https:\/\/meet\./.test(url)) { e.waitUntil(self.clients.openWindow(url)); return; }
+  if (/^https:\/\/meet\./.test(url)) url = '/app/' + '?video=' + encodeURIComponent(url);
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
     for (var i = 0; i < list.length; i++) { if ('focus' in list[i]) { list[i].navigate(url); return list[i].focus(); } }
     return self.clients.openWindow(url);

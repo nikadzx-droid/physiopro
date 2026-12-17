@@ -34,7 +34,7 @@
     '.pda-pane>div{margin-bottom:18px}',
     '#pd-info>div{background:var(--white,#fff)!important;border:1px solid var(--border);border-radius:16px!important;gap:12px 16px!important}',
     '.pda-empty{color:var(--muted);font-size:.9rem}',
-    '[data-theme="dark"] #patient-detail-overlay .modal-header{background:var(--pd-card,#1E2438)}[data-theme="dark"] .pda-av{background:#1B2B47;color:#A3BFCB}[data-theme="dark"] .pda-acts .pri{background:#A3BFCB;color:#0A1428}'
+    '[data-theme="dark"] #patient-detail-overlay .modal-header{background:var(--pd-card,#1E2438)}[data-theme="dark"] .pda-av{background:#1B2B47;color:#3F6FE8}[data-theme="dark"] .pda-acts .pri{background:#3F6FE8;color:#FFFFFF}'
   ].join('\n');
   document.head.appendChild(css);
 

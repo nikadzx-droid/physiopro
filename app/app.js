@@ -507,7 +507,7 @@
   function roomFor() { return 'PhysioPro-' + String(link.id).replace(/-/g, '').slice(0, 20); }
   function startVideo() {
     var url = VIDEO_BASE + roomFor();
-    window.open(url, '_blank', 'noopener');
+    if (window.ppVideo) ppVideo(url); else window.open(url, '_blank', 'noopener');
     sb.from('pt_messages').insert({ link_id: link.id, from_physio: false, body: '📹 ' + t('videoCall') + ': ' + url }).select('id').single().then(function (r) {
       if (r.data) sb.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {});
       loadMsgs();
@@ -637,7 +637,7 @@
   // ── Rollenwahl ──
   function roleView() {
     var globe = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
-    function card(r, img, tt, sub) { return '<button class="rcard r-' + r + '" data-a="role" data-r="' + r + '"><img src="' + IMG + 'role_' + r + '.webp" alt=""><span class="rtx"><b>' + esc(t(tt)) + '</b><small>' + esc(t(sub)) + '</small></span><span class="rchev">›</span></button>'; }
+    function card(r, img, tt, sub) { return '<button class="rcard r-' + r + '" data-a="role" data-r="' + r + '"><img src="' + IMG + 'role_' + r + '.webp?v=2" alt=""><span class="rtx"><b>' + esc(t(tt)) + '</b><small>' + esc(t(sub)) + '</small></span><span class="rchev">›</span></button>'; }
     return '<div class="rhero"><span class="rorb o1"></span><span class="rorb o2"></span><div class="rhero-in"><div class="logo">' + '<span style="color:#fff">' + icon('pulse', 34) + '</span></div>' +
       '<h1>' + esc(t('roleT')) + '</h1><p>' + esc(t('roleSub')) + '</p></div></div>' +
       '<div class="rsheet">' + card('patient', 0, 'iamPatient', 'iamPatientSub') + card('physio', 0, 'iamPhysio', 'iamPhysioSub') +

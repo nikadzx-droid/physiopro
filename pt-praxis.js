@@ -336,7 +336,7 @@
     'html.pp-ther #pd-rezepte button,html.pp-ther [onclick*="createRechnungFromPatient"],html.pp-ther [onclick*="openAddressLabelForPatient"],html.pp-ther [onclick*="deletePatient"],html.pp-ther #patient-detail-overlay .card:has(.card-title),html.pp-ther .topext,html.pp-ther #qm-delete-btn{display:none!important}' +
     'html.pp-ther #patient-detail-overlay div:has(> button[onclick*="createRechnungFromDetail"]){display:none!important}' +
     'html.pp-ther #patient-detail-overlay div:has(> #pd-rechnungen){display:none!important}' +
-    'html[data-theme="dark"] .prx-box{background:#1E2438;color:#E8EAF0}html[data-theme="dark"] .prx-btn{background:#A3BFCB;color:#0A1428}html[data-theme="dark"] .prx-btn.ghost{background:transparent;color:#E8EAF0;border-color:#2D3348}html[data-theme="dark"] .prx-btn.danger{background:#B42318;color:#fff}' +
+    'html[data-theme="dark"] .prx-box{background:#1E2438;color:#E8EAF0}html[data-theme="dark"] .prx-btn{background:#3F6FE8;color:#FFFFFF}html[data-theme="dark"] .prx-btn.ghost{background:transparent;color:#E8EAF0;border-color:#2D3348}html[data-theme="dark"] .prx-btn.danger{background:#B42318;color:#fff}' +
     'html[data-theme="dark"] .prx-code{background:#2A3A5C}html[data-theme="dark"] .prx-hint{background:#252D42;color:#C9D3E3}html[data-theme="dark"] .prx-p,html[data-theme="dark"] .prx-m .tx small{color:#9AA5B5}html[data-theme="dark"] .prx-m .av{background:#2A3A5C;color:#C9D8F5}' +
     'html[data-theme="dark"] .prx-tag{background:#0F2E22;color:#6EE7A8}html[data-theme="dark"] .pd-ther label,html[data-theme="dark"] .pd-ther span{color:#9AA5B5}html[data-theme="dark"] .prx-err{color:#FF8A80}';
   document.head.appendChild(st);

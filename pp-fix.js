@@ -52,6 +52,60 @@
     '.ppd-vx{width:44px;height:44px;border-radius:14px;border:0;background:rgba(255,255,255,.14);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}',
     '.ppd-vdl{height:44px;padding:0 16px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-weight:800;display:inline-flex;align-items:center;text-decoration:none}',
     '.ppd-vimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 8px calc(16px + env(safe-area-inset-bottom));overflow:auto}.ppd-vimg img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}',
+    // App & Chat in der Patientenakte: Hinweise + normales Chatfenster
+    '.pta{background:transparent!important;padding:0!important;gap:12px!important}',
+    '.pta-note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;font-size:.85rem;line-height:1.4;margin-bottom:8px}.pta-note svg{flex:none;margin-top:1px}.pta-note b{display:block;font-weight:800}.pta-note div{flex:1;min-width:0}',
+    '.pta-note.warn{background:#FFF4E0;color:#7A4100}.pta-note.ok{background:#E3F4EC;color:#11603A}',
+    '.pta-note button{border:0;background:rgba(255,255,255,.75);color:inherit;font:inherit;font-size:.8rem;font-weight:800;border-radius:10px;padding:6px 10px;cursor:pointer;flex:none}',
+    '.pta-chatbox{display:flex;flex-direction:column;border:1px solid var(--border,#DDE1E7);border-radius:20px;overflow:hidden;background:var(--white,#fff)}',
+    '.pta-chathd{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border,#DDE1E7)}.pta-chathd b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.pta-cav{width:36px;height:36px;border-radius:50%;background:#E6EEFF;color:#2F66F0;font-weight:800;font-size:.8rem;display:inline-flex;align-items:center;justify-content:center;flex:none}',
+    '.pta-ib{width:42px;height:42px;border-radius:14px;border:0;background:#E6EEFF;color:#2F66F0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}',
+    '.pta-chatbox .pta-chat{max-height:none!important;height:min(52vh,460px);border-radius:0!important;background:var(--silver,#EEF2FB)!important;padding:12px!important;gap:8px!important}',
+    '.pta-chatbox .pta-b{border-radius:18px;padding:9px 13px;box-shadow:0 2px 6px rgba(27,34,48,.05)}.pta-chatbox .pta-b.me{border-bottom-right-radius:6px}.pta-chatbox .pta-b.them{background:var(--white,#fff)!important;border-bottom-left-radius:6px}',
+    '.pta-compose{display:flex;gap:8px;align-items:flex-end;padding:8px;border-top:1px solid var(--border,#DDE1E7);background:var(--white,#fff)}',
+    '.pta-compose textarea{flex:1;min-width:0;min-height:44px!important;max-height:140px;resize:none!important;border-radius:22px!important;padding:11px 14px!important;font:inherit;border:1px solid var(--border,#DDE1E7);background:var(--silver,#EEF2FB);color:inherit}',
+    '.pta-send{width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(135deg,#4A86FF,#2652D9);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;box-shadow:0 6px 14px rgba(47,102,240,.35)}',
+    'details.pta-plan{border:1px solid var(--border,#DDE1E7);border-radius:16px;padding:0 14px;background:var(--white,#fff)}details.pta-plan[open]{padding-bottom:14px}',
+    'details.pta-plan summary{cursor:pointer;font-weight:800;padding:12px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}details.pta-plan summary::-webkit-details-marker{display:none}details.pta-plan summary::after{content:"›";font-size:1.4rem;color:var(--muted);transition:transform .2s}details.pta-plan[open] summary::after{transform:rotate(90deg)}',
+    'details.pta-plan textarea{width:100%;box-sizing:border-box;margin-bottom:8px}',
+    'html[data-theme="dark"] .pta-note.warn{background:#3A2C10;color:#FDBA74}html[data-theme="dark"] .pta-note.ok{background:#123A2A;color:#6EE7A8}html[data-theme="dark"] .pta-note button{background:rgba(255,255,255,.1)}',
+    'html[data-theme="dark"] .pta-chatbox,html[data-theme="dark"] .pta-compose,html[data-theme="dark"] details.pta-plan{background:var(--pd-card,#1E2438);border-color:var(--pd-line,#2D3348)}',
+    'html[data-theme="dark"] .pta-chathd{border-color:var(--pd-line,#2D3348)}html[data-theme="dark"] .pta-chatbox .pta-chat{background:var(--pd-bg,#111622)!important}',
+    'html[data-theme="dark"] .pta-chatbox .pta-b.them{background:var(--pd-raised,#252D42)!important;color:var(--pd-text,#E8EAF0)}',
+    'html[data-theme="dark"] .pta-compose textarea{background:var(--pd-raised,#252D42);border-color:var(--pd-line,#2D3348)}',
+    'html[data-theme="dark"] .pta-cav,html[data-theme="dark"] .pta-ib{background:#1B2B47;color:#A9C3FF}',
+    // Neue Patienten aus der App: Name/E-Mail ganz sichtbar, Knopf darunter
+    '.pp-card.pp-newpat{flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding:16px!important}',
+    '.pp-np-top{display:flex;align-items:center;gap:12px;min-width:0}.pp-np-top .av{width:48px!important;height:48px!important;flex:none}',
+    '.pp-np-tx{flex:1;min-width:0}.pp-np-tx b{display:block;font-size:1.02rem;font-weight:800;overflow-wrap:anywhere}.pp-np-tx span{display:block;color:var(--muted);font-size:.86rem;overflow-wrap:anywhere;line-height:1.35}',
+    '.pp-newpat .btn{width:100%;min-height:48px;border-radius:14px;font-weight:800;justify-content:center}',
+    '@media(min-width:700px){.pp-card.pp-newpat{flex-direction:row!important;align-items:center!important}.pp-newpat .btn{width:auto;padding:0 20px}}',
+    // Dunkelmodus: Logo blau wie im Hellmodus, ruhigerer Begrüßungsbereich
+    'html[data-theme="dark"] .logo-mark{background:linear-gradient(135deg,#4A86FF,#2652D9)!important;border-color:transparent!important}html[data-theme="dark"] .logo-mark svg{stroke:#fff!important;color:#fff!important}',
+    'html[data-theme="dark"] .db-hero{background:linear-gradient(135deg,#22345F 0%,#1B2A4E 100%)!important;box-shadow:0 10px 24px rgba(0,0,0,.35)!important;border:1px solid #2D3F6B}',
+    'html[data-theme="dark"] .db-hero .db-date,html[data-theme="dark"] .db-hero p{color:#AFC2E8!important}html[data-theme="dark"] .db-hero h1{color:#F1F4FA!important}',
+    'html[data-theme="dark"] .db-hero .db-qa button{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.14)!important;color:#E8EAF0!important}',
+    'html[data-theme="dark"] .db-hero .db-qa button.pri{background:#3F6FE8!important;border-color:#3F6FE8!important;color:#fff!important}',
+    // Kalender: Terminstatus sichtbar; doppeltes Feld „Status“ ausblenden (die Knöpfe „Terminstatus“ reichen)
+    '#quick-modal.in-tk div:has(> #qm-status){display:none!important}',
+    '.dw-ev.st-done{background:#DCFCE7!important;border-left-color:#16A34A!important;color:#14532D!important}.dw-ev.st-done b,.dw-ev.st-done .dc-l1{color:#14532D!important}',
+    '.dw-ev.st-off{opacity:.55;background:repeating-linear-gradient(45deg,rgba(148,163,184,.18) 0 6px,rgba(148,163,184,.06) 6px 12px)!important}.dw-ev.st-off .dc-l1,.dw-ev.st-off .dc-m1,.dw-ev.st-off .dw-art{text-decoration:line-through}',
+    '.dc-ok{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:#16A34A;color:#fff;font-size:9px;font-weight:900;margin-right:3px;vertical-align:1px}',
+    'html[data-theme="dark"] .dw-ev.st-done{background:#123A2A!important;border-left-color:#3DD598!important;color:#C9F5DD!important}html[data-theme="dark"] .dw-ev.st-done b,html[data-theme="dark"] .dw-ev.st-done .dc-l1{color:#C9F5DD!important}',
+    '.ppd-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.ppd-acts .btn{display:inline-flex;align-items:center;gap:6px;margin:0}',
+    '.pda-pane[data-pane="dok"] .card-header{flex-wrap:wrap;gap:10px}',
+    '#pda-signed div{flex-wrap:wrap}#pda-signed button{white-space:nowrap}',
+    'html[data-theme="dark"] #pda-signed>div{background:#1B2B47!important;color:#E8EAF0!important}html[data-theme="dark"] #pda-signed>div div{border-color:rgba(255,255,255,.1)!important}',
+    // Anmeldung: Tablet = Karte schwebt auf Blau; Laptop = zweigeteilt (links Marke, rechts Formular)
+    '@media(min-width:700px){#sy-ov{background:radial-gradient(120% 80% at 80% 0%,#3B6FD8 0%,#1F4FB0 45%,#163A86 100%)!important}#sy-ov .syh{background:none!important;padding-bottom:70px!important}#sy-ov .sycard{flex:none!important;border-radius:30px!important;margin:-40px auto 40px!important;max-width:480px!important;padding:30px 30px 26px!important;box-shadow:0 30px 60px rgba(8,24,70,.35)}}',
+    '@media(min-width:1000px){#sy-ov{flex-direction:row!important;align-items:stretch!important}#sy-ov .syh{flex:1 1 55%;display:flex;flex-direction:column;justify-content:center;text-align:left!important;padding:48px 6vw!important}',
+    '#sy-ov .sytop{position:absolute!important;top:24px;left:6vw;right:6vw;max-width:none!important;margin:0!important}#sy-ov .sybrand{justify-content:flex-start!important}#sy-ov .syh h2{font-size:2.3rem!important;max-width:16ch}#sy-ov .syh p{font-size:1.1rem}',
+    '#sy-ov .sycard{align-self:center;margin:0 6vw 0 0!important;width:440px!important;max-width:440px!important}#sy-ov .syfeat{display:flex!important}}',
+    '@media(min-width:700px) and (max-width:999px){#sy-ov{justify-content:center!important}}',
+    // Patientenakte auf Tablet/Laptop: großes Fenster mit fester Höhe, Inhalt scrollt
+    '@media(min-width:700px){#patient-detail-overlay .modal{width:min(900px,94vw)!important;max-width:900px!important;height:min(88vh,980px)!important;max-height:88vh!important}}',
+    '#sy-ov .syfeat{display:none;position:relative;flex-direction:column;gap:12px;margin:30px 0 0;padding:0;list-style:none}#sy-ov .syfeat li{display:flex;align-items:center;gap:12px;color:#E6EEFF;font-weight:700;font-size:1rem}#sy-ov .syfeat i{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.14);display:inline-flex;align-items:center;justify-content:center;font-style:normal}',
     // Rechnungen → Lexware
     '.pda-tabs button[data-t="rech"]::after{content:" ↗";font-weight:800}',
     '.pda-pane[data-pane="rech"]>*:not(.ppf-lex){display:none!important}',
@@ -61,6 +115,10 @@
     // Menü (Kachel-Ansicht): ganzes Fenster sichtbar, auch ganz unten
     '@media(max-width:600px){#pph{display:none;padding:0!important}#pph.show{display:block!important}#pph .pph-in{min-height:100%;min-height:100dvh;box-sizing:border-box;padding-top:calc(14px + env(safe-area-inset-top))!important;padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}}',
     '.pph-hd h2{display:flex;align-items:center;gap:10px}',
+    '.pph-back{display:inline-flex!important;align-items:center;justify-content:center;font-size:0!important;padding:0!important;width:42px!important;height:42px!important;border-radius:14px!important}',
+    '.pph-back::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M15 18l-6-6 6-6%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M15 18l-6-6 6-6%27/%3E%3C/svg%3E") center/contain no-repeat}',
+    '.ppf-back svg{display:block;margin:0 auto}',
+    '#ppc .hd .ppf-back{width:34px;height:34px;min-width:34px;margin:0;background:rgba(255,255,255,.14);border:0;color:#fff;box-shadow:none}',
     // ── Dunkelmodus ──
     'html[data-theme="dark"]{background:#111622;color-scheme:dark}',
     'html[data-theme="dark"] .ppf-back,html[data-theme="dark"] .ppd-btn{background:var(--pd-raised,#252D42);border-color:var(--pd-line,#2D3348);color:var(--pd-text,#E8EAF0)}',
@@ -84,6 +142,11 @@
     'html[data-theme="dark"] .ppf-lex{background:linear-gradient(135deg,#2A3F73,#1E2F5C)}'
   ].join('\n');
   D.head.appendChild(css);
+
+  D.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && e.target && e.target.id === 'pta-in' && window.matchMedia('(hover:hover)').matches) { e.preventDefault(); if (window.ptMsg) ptMsg(); }
+  });
+  D.addEventListener('input', function (e) { if (e.target && e.target.id === 'pta-in') { e.target.style.height = 'auto'; e.target.style.height = Math.min(140, e.target.scrollHeight + 2) + 'px'; } });
 
   /* ───────────── Statusleiste im Dunkelmodus ───────────── */
   function syncThemeColor() {
@@ -195,7 +258,7 @@
 
   /* ───────────── Zurück-Pfeile einsetzen ───────────── */
   function headerOf(el) {
-    var cand = el.querySelector('.modal-header,.pph-hd,.pda-top,.ppst-top,.pps-top,.prx-h,.tk-hd,.tn-hd,.ppr-hd,.rzk-hd,header,[class$="-hd"],[class*="-hd "],[class$="-h"],[class$="-head"],[class$="header"]');
+    var cand = el.querySelector(':scope > .hd,:scope > .top,:scope > div > .hd,.modal-header,.pph-hd,.pda-top,.ppst-top,.pps-top,.prx-h,.tk-hd,.tn-hd,.ppr-hd,.rzk-hd,header,[class$="-hd"],[class*="-hd "],[class$="-h"],[class$="-head"],[class$="header"]');
     if (!cand) return null;
     var r = cand.getBoundingClientRect(); if (r.height === 0 || r.top > innerHeight * 0.5) return null;
     return cand;
@@ -204,6 +267,8 @@
     if (el.id === 'ppd-view') return;            // hat schon einen Zurück-Knopf
     if (el.querySelector('.pph-back') ) { var f0 = el.querySelector(':scope > .ppf-back'); if (f0) f0.remove(); var o0 = el.querySelector('.ppf-back'); if (o0) o0.remove(); return; }
     if (el.querySelector('.ppf-back')) return;
+    var hd0 = headerOf(el);
+    if (hd0 && [].some.call(hd0.querySelectorAll('button,a'), function (x) { var t = (x.textContent || '').trim(); return /^(‹|←|<|❮)$/.test(t) || /zurück/i.test((x.getAttribute('aria-label') || '') + ' ' + (x.title || '')); })) return;
     var b = D.createElement('button'); b.type = 'button'; b.className = 'ppf-back'; b.setAttribute('aria-label', 'Zurück'); b.title = 'Zurück'; b.innerHTML = BACK;
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); back(); });
     var hd = headerOf(el);
@@ -303,7 +368,15 @@
     dd.insertBefore(b, firstGroup);
   }
 
+  function loginFeatures() {
+    var h = D.querySelector('#sy-ov .syh'); if (!h || h.querySelector('.syfeat')) return;
+    var ul = D.createElement('ul'); ul.className = 'syfeat';
+    ul.innerHTML = [['📅', 'Termine & Kalender'], ['🗂️', 'Patientenakte, Befund & Dokumente'], ['💪', 'Übungspläne mit Videos & Bewegungsanalyse'], ['💬', 'Patienten-App mit Chat & Videoanruf']].map(function (f) { return '<li><i>' + f[0] + '</i>' + f[1] + '</li>'; }).join('');
+    h.appendChild(ul);
+  }
+
   function init() {
+    loginFeatures();
     wrapNav(); lexCard(); addAnalyseLink(); refresh();
     // andere Module setzen showPage evtl. später neu → nochmal einhängen
     setTimeout(wrapNav, 800); setTimeout(wrapNav, 2500); setTimeout(lexCard, 1500);
