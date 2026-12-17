@@ -1184,8 +1184,8 @@
           (signed.length ? row('mydocs', 'pen', t('myDocs'), '') : '') +
         '</div>' +
         '<div class="st-grp"><div class="st-gt">' + esc(t('stApp')) + '</div>' +
-          '<label class="st-row st-sel"><span class="st-ic">' + icon('globe', 20) + '</span><span class="st-tx"><b>' + esc(t('language')) + '</b></span><select id="lsel2" data-a="lang">' + LANGS.map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + esc(L[k].name) + '</option>'; }).join('') + '</select></label>' +
-          '<label class="st-row st-sel"><span class="st-ic">' + icon('shield', 20) + '</span><span class="st-tx"><b>' + esc(t('insT')) + '</b></span><select id="ksel" data-a="kasse"><option value="">' + esc(t('insSkip')) + '</option><option value="privat"' + (kv === 'privat' ? ' selected' : '') + '>' + esc(t('insPriv')) + '</option><option value="gkv"' + (kv === 'gkv' ? ' selected' : '') + '>' + esc(t('insGkv')) + '</option></select></label>' +
+          '<label class="st-row st-pick"><span class="st-ic">' + icon('globe', 20) + '</span><span class="st-tx"><b>' + esc(t('language')) + '</b><small>' + esc(L[lang].name) + '</small></span><span class="st-ch">›</span><select id="lsel2" data-a="lang" aria-label="' + esc(t('language')) + '">' + LANGS.map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + esc(L[k].name) + '</option>'; }).join('') + '</select></label>' +
+          '<label class="st-row st-pick"><span class="st-ic">' + icon('shield', 20) + '</span><span class="st-tx"><b>' + esc(t('insShort')) + '</b><small>' + esc(kv === 'privat' ? t('insPriv') : kv === 'gkv' ? t('insGkv') : t('insNone')) + '</small></span><span class="st-ch">›</span><select id="ksel" data-a="kasse" aria-label="' + esc(t('insT')) + '"><option value="">' + esc(t('insNone')) + '</option><option value="privat"' + (kv === 'privat' ? ' selected' : '') + '>' + esc(t('insPriv')) + '</option><option value="gkv"' + (kv === 'gkv' ? ' selected' : '') + '>' + esc(t('insGkv')) + '</option></select></label>' +
           row('push', 'bell', t('notif'), '') + '<div id="pmsg" class="msg"></div>' +
           (standalone() ? '' : row('install', 'phone', t('instBtn'), '')) +
         '</div>' +
@@ -1431,8 +1431,8 @@
     var left = items.length - n, pct = items.length ? Math.round(n / items.length * 100) : 0, ti = tinfo[link.physio_id] || {}, hr = new Date().getHours();
     var doy = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 864e5);
     var nextIdx = -1; items.forEach(function (x, i) { if (nextIdx < 0 && !doneToday(x.id)) nextIdx = i; });
-    var h = '<div class="h-wrap"><div class="h-top"><span></span>' +
-      '<div class="h-tr"><span class="h-fire"><img src="' + IMG + 'fire.webp" alt="">' + s + ' ' + esc(s === 1 ? t('dayS') : t('daysS')) + '</span><button class="d-ib sm" data-a="refresh" aria-label="' + esc(t('refresh')) + '">' + I('refresh', 18, 2.2) + '</button></div></div>' +
+    var h = '<div class="h-wrap"><div class="h-top"><span class="h-fire"><img src="' + IMG + 'fire.webp" alt="">' + s + ' ' + esc(s === 1 ? t('dayS') : t('daysS')) + '</span>' +
+      '<div class="h-tr"><a class="h-ba" href="/bewegungsanalyse/?r=patient"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>' + esc(t('baShort')) + '</a><button class="d-ib sm" data-a="refresh" aria-label="' + esc(t('refresh')) + '">' + I('refresh', 18, 2.2) + '</button></div></div>' +
       '<div class="h-hi">' + meAv(60, true) + '<div><h1>' + esc(t('dHello')) + ', ' + esc(first()) + '</h1><p>' + esc(t('readyQ')) + '</p></div></div>';
     var av = myAv();
     h += '<div class="h-hero"><i class="o"></i>' + (n > 0 ? '<span class="h-super">' + esc(t('superT')) + '</span>' : '') +
@@ -1543,7 +1543,7 @@
     if (e.target && e.target.id === 'cmsg') { var ta = e.target; ta.style.height = '48px'; var h = Math.min(ta.scrollHeight, 120); ta.style.height = h + 'px'; ta.style.overflowY = ta.scrollHeight > 120 ? 'auto' : 'hidden'; }
   });
   app.addEventListener('change', function (e) {
-    if (e.target && e.target.getAttribute('data-a') === 'kasse') { setKasse(e.target.value); return; }
+    if (e.target && e.target.getAttribute('data-a') === 'kasse') { setKasse(e.target.value); if (sheet) render(); return; }
     if (e.target && e.target.getAttribute('data-a') === 'file') { var f = e.target.files && e.target.files[0]; e.target.value = ''; sendFile(f); return; }
     if (e.target && e.target.getAttribute('data-a') === 'lang') {
       lang = e.target.value; try { localStorage.setItem('lp_lang', lang); } catch (x) {}

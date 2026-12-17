@@ -130,6 +130,23 @@ h1,h2,h3,h4{letter-spacing:-.02em}
 [data-theme=dark] .priv{background:linear-gradient(160deg,#1C2A4D,#16223F);color:#C9D6F5}
 .priv b{display:block;font-size:12px;letter-spacing:.5px;color:var(--primary-d)}
 </style>
+<style>
+.pk-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 14px;border-radius:14px;border:0;background:var(--field);color:var(--text);font:inherit;font-weight:800;text-align:left;cursor:pointer}
+.pk-btn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk-btn svg{color:var(--muted);flex:none}
+.pk-ov{position:fixed;inset:0;z-index:60;background:rgba(11,19,38,.45);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.pk-ov{align-items:center}}
+.pk-sh{width:min(520px,100%);max-height:80vh;display:flex;flex-direction:column;background:var(--card);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.2);padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.pk-sh{border-radius:28px}}
+.pk-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.pk-hd h3{margin:0;font-size:18px;font-weight:800}
+.pk-x{width:42px;height:42px;min-height:42px;padding:0;border-radius:14px;border:0;background:var(--field);color:var(--text);display:grid;place-items:center;box-shadow:none}
+.pk-s{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:var(--field);margin-bottom:10px}.pk-s svg{color:var(--muted);flex:none}
+.pk-s input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16px;color:var(--text);outline:none}
+.pk-list{overflow:auto;display:flex;flex-direction:column;gap:6px;padding:2px}
+.pk-it{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 12px;border-radius:16px;border:2px solid transparent;background:var(--field);color:var(--text);font:inherit;font-weight:700;text-align:left;cursor:pointer;box-shadow:none}
+.pk-it .av{width:40px;height:40px;font-size:14px;flex:none}.pk-it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-it.on{border-color:var(--primary);background:var(--primary-faint)}.pk-it .ok{color:var(--primary);flex:none}
+.pk-empty{color:var(--muted);font-size:14px;padding:14px;text-align:center}
+</style>
 <section id="start" class="wrap">
 
 
@@ -151,7 +168,7 @@ h1,h2,h3,h4{letter-spacing:-.02em}
       </div>
 
       <div class="card2 only-f">
-        <div class="pat"><div class="av" style="width:46px;height:46px;font-size:16px" id="patAv">LM</div><div style="flex:1"><label for="patSel" data-t="forLbl">Analyse für</label><select id="patSel"><option value="LM">Laura Meier</option><option value="JK">Jonas Klein</option><option value="SA">Selin Arslan</option></select></div></div>
+        <div class="pat"><div class="av" style="width:46px;height:46px;font-size:16px" id="patAv">LM</div><div style="flex:1"><label for="patSel" data-t="forLbl">Analyse für</label><button type="button" class="pk-btn" id="pkBtn" aria-haspopup="dialog"><b id="pkName">–</b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><select id="patSel" hidden><option value="LM">Laura Meier</option><option value="JK">Jonas Klein</option><option value="SA">Selin Arslan</option></select></div></div>
       </div>
 
       <div class="choices">

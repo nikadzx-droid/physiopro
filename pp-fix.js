@@ -76,6 +76,7 @@
     'html[data-theme="dark"] .pta-compose textarea{background:var(--pd-raised,#252D42);border-color:var(--pd-line,#2D3348)}',
     'html[data-theme="dark"] .pta-cav,html[data-theme="dark"] .pta-ib{background:#1B2B47;color:#A9C3FF}',
     // Neue Patienten aus der App: Name/E-Mail ganz sichtbar, Knopf darunter
+    '#pp-start-extra .st-h{margin:6px 0 12px!important}#pp-start-extra>div>.pp-card+.pp-card{margin-top:10px}',
     '.pp-card.pp-newpat{flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding:16px!important}',
     '.pp-np-top{display:flex;align-items:center;gap:12px;min-width:0}.pp-np-top .av{width:48px!important;height:48px!important;flex:none}',
     '.pp-np-tx{flex:1;min-width:0}.pp-np-tx b{display:block;font-size:1.02rem;font-weight:800;overflow-wrap:anywhere}.pp-np-tx span{display:block;color:var(--muted);font-size:.86rem;overflow-wrap:anywhere;line-height:1.35}',
@@ -100,7 +101,7 @@
     // Anmeldung: Tablet = Karte schwebt auf Blau; Laptop = zweigeteilt (links Marke, rechts Formular)
     '@media(min-width:700px){#sy-ov{background:radial-gradient(120% 80% at 80% 0%,#3B6FD8 0%,#1F4FB0 45%,#163A86 100%)!important}#sy-ov .syh{background:none!important;padding-bottom:70px!important}#sy-ov .sycard{flex:none!important;border-radius:30px!important;margin:-40px auto 40px!important;max-width:480px!important;padding:30px 30px 26px!important;box-shadow:0 30px 60px rgba(8,24,70,.35)}}',
     '@media(min-width:1000px){#sy-ov{flex-direction:row!important;align-items:stretch!important}#sy-ov .syh{flex:1 1 55%;display:flex;flex-direction:column;justify-content:center;text-align:left!important;padding:48px 6vw!important}',
-    '#sy-ov .sytop{position:absolute!important;top:24px;left:6vw;right:6vw;max-width:none!important;margin:0!important}#sy-ov .sybrand{justify-content:flex-start!important}#sy-ov .syh h2{font-size:2.3rem!important;max-width:16ch}#sy-ov .syh p{font-size:1.1rem}',
+    '#sy-ov .syorb{display:none!important}#sy-ov .sytop{position:fixed!important;top:24px;left:6vw;right:32px;max-width:none!important;margin:0!important;z-index:3}#sy-ov .sybrand{justify-content:flex-start!important}#sy-ov .syh h2{font-size:2.3rem!important;max-width:16ch}#sy-ov .syh p{font-size:1.1rem}',
     '#sy-ov .sycard{align-self:center;margin:0 6vw 0 0!important;width:440px!important;max-width:440px!important}#sy-ov .syfeat{display:flex!important}}',
     '@media(min-width:700px) and (max-width:999px){#sy-ov{justify-content:center!important}}',
     // Patientenakte auf Tablet/Laptop: großes Fenster mit fester Höhe, Inhalt scrollt
@@ -272,17 +273,20 @@
     var b = D.createElement('button'); b.type = 'button'; b.className = 'ppf-back'; b.setAttribute('aria-label', 'Zurück'); b.title = 'Zurück'; b.innerHTML = BACK;
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); back(); });
     var hd = headerOf(el);
-    if (hd) {
-      var cs = getComputedStyle(hd);
-      if (cs.display !== 'flex' && cs.display !== 'inline-flex') { hd.style.display = 'flex'; hd.style.alignItems = 'center'; hd.style.gap = hd.style.gap || '8px'; }
-      var tgt = hd.querySelector('.pda-top') || hd;
-      if (hd.id === 'pda-hero' || hd.classList.contains('pda-top')) tgt = hd;
-      var first = tgt.firstElementChild;
-      if (hd.classList.contains('pph-hd')) { var h2 = hd.querySelector('h2'); if (h2) { h2.insertBefore(b, h2.firstChild); return; } }
-      tgt.insertBefore(b, first);
-    } else {
-      b.classList.add('ppf-float'); el.appendChild(b);
+    if (!hd) return;                                   // ohne passende Kopfzeile kein Pfeil (nichts darf überdeckt werden)
+    if (hd.classList.contains('pph-hd')) { var h2 = hd.querySelector('h2'); if (h2) { h2.insertBefore(b, h2.firstChild); } return; }
+    var isRow = function (x) { var c = getComputedStyle(x); return /flex/.test(c.display) && !/column/.test(c.flexDirection); };
+    if (!isRow(hd)) {
+      // Kopf ist kein Zeilen-Layout: die Zeile mit dem Schließen-Knopf darin nehmen
+      var x = [].filter.call(hd.querySelectorAll('.pda-x,.modal-close,.pph-x,.prx-x,[aria-label="Schließen"]'), function (e) { return e.offsetParent !== null; })[0];
+      var row = x && x.parentElement;
+      while (row && row !== hd.parentElement && !isRow(row)) row = row.parentElement;
+      if (!row || !hd.contains(row) && row !== hd) return;
+      hd = row;
     }
+    // nur einsetzen, wenn links nichts absolut Positioniertes liegt
+    if ([].some.call(hd.children, function (c) { var p = getComputedStyle(c).position; return p === 'absolute' || p === 'fixed'; })) return;
+    hd.insertBefore(b, hd.firstChild);
   }
 
   // Zurück-Pfeil in der Kopfzeile der Seiten (Rechnungsverwaltung, Übungen, …)
@@ -298,6 +302,7 @@
   var raf = 0;
   function refresh() {
     raf = 0;
+    [].forEach.call(D.querySelectorAll('.ppf-back.ppf-float'), function (x) { x.remove(); });
     var ovs = openOverlays();
     lock(ovs.length > 0);
     ovs.forEach(function (el) { if (el.style.overscrollBehavior !== 'contain') el.style.overscrollBehavior = 'contain'; addBack(el); });
@@ -324,7 +329,8 @@
   }, true);
 
   /* ───────────── Seitenwechsel merken + Rechnungen → Lexware ───────────── */
-  function lex() { window.open(LEX, '_blank', 'noopener'); }
+  // Echter Link statt Pop-up: Ist die Lexware-App auf dem Handy installiert, kann das Handy den Link direkt dort öffnen
+  function lex() { var a = D.createElement('a'); a.href = LEX; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('data-ppf-lex', '1'); D.body.appendChild(a); a.click(); a.remove(); }
   window.ppLexware = lex;
   function wrapNav() {
     var sp = window.showPage;
@@ -346,6 +352,11 @@
     var act = D.querySelector('.page.active'); if (act) curPage = act.id.replace(/^page-/, '');
   }
 
+  // Alle Lexware-Knöpfe (Start, Menü, Kopfzeile) über denselben echten Link öffnen
+  D.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[onclick*="lexware.de"],a[href*="lexware.de"]');
+    if (!b || b.hasAttribute('data-ppf-lex') || b.classList.contains('ppf-lexa')) return; e.preventDefault(); e.stopPropagation(); lex(); try { closeDropdown(); } catch (x) {}
+  }, true);
   // Patientenakte: Reiter „Rechnungen“ öffnet Lexware
   D.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('.pda-tabs button[data-t="rech"]');
@@ -355,7 +366,7 @@
     var pane = D.querySelector('.pda-pane[data-pane="rech"]');
     if (!pane || pane.querySelector('.ppf-lex')) return;
     var c = D.createElement('div'); c.className = 'ppf-lex';
-    c.innerHTML = '<b>Rechnungen in Lexware</b><p>Rechnungen schreibst und verwaltest du rechtssicher in Lexware – nicht in der App.</p><a href="' + LEX + '" target="_blank" rel="noopener">Lexware öffnen ' + EXT + '</a>';
+    c.innerHTML = '<b>Rechnungen in Lexware</b><p>Rechnungen schreibst und verwaltest du rechtssicher in Lexware – nicht in der App.</p><a class="ppf-lexa" href="' + LEX + '" target="_blank" rel="noopener">Lexware öffnen ' + EXT + '</a>';
     pane.insertBefore(c, pane.firstChild);
   }
 

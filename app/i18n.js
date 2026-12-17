@@ -1,6 +1,7 @@
 // PhysioPro Patienten-App – Texte in mehreren Sprachen
 window.LP_I18N = {
   de: {
+    insShort: "Versicherung", insNone: "Nicht angegeben",
     chooseT: "Willkommen", chooseSub: "Hast du schon ein Konto?", chooseHint: "Neu hier? Dann erstelle in einer Minute dein Konto – deine Physio sieht dich danach sofort.",
     stPhysio: "Meine Physio", stYourPhysio: "Deine Physiotherapeutin / dein Physiotherapeut", stSwitch: "Wechseln", stApp: "App", stAccount: "Konto",
     baShort: "KI-Analyse",
@@ -235,6 +236,7 @@ window.LP_I18N = {
     navToday: 'Heute', navProgress: 'Fortschritt', navChat: 'Chat', days: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], sets: 'Serien'
   },
   en: {
+    insShort: "Insurance", insNone: "Not specified",
     chooseT: "Welcome", chooseSub: "Do you already have an account?", chooseHint: "New here? Create your account in one minute – your physio will see you right away.",
     stPhysio: "My physio", stYourPhysio: "Your physiotherapist", stSwitch: "Switch", stApp: "App", stAccount: "Account",
     baShort: "AI check",
@@ -469,6 +471,7 @@ window.LP_I18N = {
     navToday: 'Today', navProgress: 'Progress', navChat: 'Chat', days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], sets: 'sets'
   },
   es: {
+    insShort: "Seguro", insNone: "Sin indicar",
     chooseT: "Bienvenido/a", chooseSub: "¿Ya tienes una cuenta?", chooseHint: "¿Eres nuevo/a? Crea tu cuenta en un minuto y tu fisio te verá al instante.",
     stPhysio: "Mi fisio", stYourPhysio: "Tu fisioterapeuta", stSwitch: "Cambiar", stApp: "App", stAccount: "Cuenta",
     baShort: "Análisis IA",
@@ -703,6 +706,7 @@ window.LP_I18N = {
     navToday: 'Hoy', navProgress: 'Progreso', navChat: 'Chat', days: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], sets: 'series'
   },
   tr: {
+    insShort: "Sigorta", insNone: "Belirtilmedi",
     chooseT: "Hoş geldin", chooseSub: "Zaten bir hesabın var mı?", chooseHint: "Yeni misin? Bir dakikada hesabını oluştur – fizyoterapistin seni hemen görür.",
     stPhysio: "Fizyoterapistim", stYourPhysio: "Fizyoterapistin", stSwitch: "Değiştir", stApp: "Uygulama", stAccount: "Hesap",
     baShort: "YZ analizi",
@@ -937,6 +941,7 @@ window.LP_I18N = {
     navToday: 'Bugün', navProgress: 'İlerleme', navChat: 'Sohbet', days: ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'], sets: 'set'
   },
   uk: {
+    insShort: "Страхування", insNone: "Не вказано",
     chooseT: "Ласкаво просимо", chooseSub: "У тебе вже є акаунт?", chooseHint: "Вперше тут? Створи акаунт за хвилину – твій фізіотерапевт одразу тебе побачить.",
     stPhysio: "Мій фізіотерапевт", stYourPhysio: "Твій фізіотерапевт", stSwitch: "Змінити", stApp: "Застосунок", stAccount: "Акаунт",
     baShort: "ШІ-аналіз",
@@ -1171,6 +1176,7 @@ window.LP_I18N = {
     navToday: 'Сьогодні', navProgress: 'Прогрес', navChat: 'Чат', days: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'], sets: 'підх.'
   },
   ru: {
+    insShort: "Страховка", insNone: "Не указано",
     chooseT: "Добро пожаловать", chooseSub: "У тебя уже есть аккаунт?", chooseHint: "Впервые здесь? Создай аккаунт за минуту – твой физиотерапевт сразу тебя увидит.",
     stPhysio: "Мой физиотерапевт", stYourPhysio: "Твой физиотерапевт", stSwitch: "Сменить", stApp: "Приложение", stAccount: "Аккаунт",
     baShort: "ИИ-анализ",
@@ -1405,6 +1411,7 @@ window.LP_I18N = {
     navToday: 'Сегодня', navProgress: 'Прогресс', navChat: 'Чат', days: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], sets: 'подх.'
   },
   pl: {
+    insShort: "Ubezpieczenie", insNone: "Nie podano",
     chooseT: "Witaj", chooseSub: "Masz już konto?", chooseHint: "Jesteś tu nowy/a? Załóż konto w minutę – twój fizjoterapeuta od razu cię zobaczy.",
     stPhysio: "Mój fizjoterapeuta", stYourPhysio: "Twój fizjoterapeuta", stSwitch: "Zmień", stApp: "Aplikacja", stAccount: "Konto",
     baShort: "Analiza AI",
