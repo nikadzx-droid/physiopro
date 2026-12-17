@@ -1077,6 +1077,7 @@
         '<span class="ptx"><b>' + esc(x.name) + '</b><small>' + esc(x.sets || '') + ' · +10 ' + esc(t('xpT')) + '</small></span>' +
         (on ? '<span class="pst ok">' + icon('check', 18) + '</span>' : nx2 ? '<span class="pst go">' + esc(t('start')) + ' ›</span>' : '<span class="pst ar">›</span>') + '</button>';
     }).join('') + '</div>';
+    h += '<a class="card ba-card" href="/bewegungsanalyse/"><img src="/bewegungsanalyse/img/demo.jpg" alt=""><div><b>' + esc(t('baT')) + '</b><p>' + esc(t('baP')) + '</p></div><span aria-hidden="true">›</span></a>';
     h += '<div class="card tip">' + cloud('tipp', 78) + '<div><b>' + esc(t('tipT')) + '</b><p>' + esc(t('tip' + (1 + doy % 5))) + '</p></div></div>';
     return h + '</div>';
   }

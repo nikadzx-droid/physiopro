@@ -11598,193 +11598,154 @@ function printUebungsplan() {
 
 
 // ═══ PATIENT DOKUMENTE ═══
-
-
-
-function uploadPatientDokument(event) {
-
-  var files = event.target.files;
-
-  if (!files || !files.length) return;
-
-  var i = currentPatientDetailIdx;
-
-  var p = patienten[i];
-
-  if (!p) return;
-
-  if (!p.dokumente) p.dokumente = [];
-
-
-
-  var pending = files.length;
-
-  Array.from(files).forEach(function(file) {
-
-    var reader = new FileReader();
-
-    reader.onload = function(e) {
-
-      p.dokumente.push({
-
-        id: Date.now() + Math.random(),
-
-        name: file.name,
-
-        type: file.type,
-
-        size: file.size,
-
-        data: e.target.result,
-
-        datum: new Date().toISOString().split('T')[0]
-
-      });
-
-      pending--;
-
-      if (pending === 0) {
-
-        patienten[i] = p;
-
-        DB.set('patienten', patienten);
-
-        renderPatientDokumente();
-
-      }
-
+// Fotos werden vor dem Speichern verkleinert (max. 1600 px, JPEG) – so passen sie in den Gerätespeicher,
+// erscheinen sofort in der Liste und werden schnell mit der Cloud abgeglichen.
+var PP_DOC_MAX_PDF = 4 * 1024 * 1024, ppDocBusy = {};
+function ppDocShrink(src, type) {
+  return new Promise(function (res) {
+    if (!/^image\//.test(type || '') || /svg|gif/.test(type)) return res(null);
+    var img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      var c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      var out = c.toDataURL('image/jpeg', 0.8);
+      res({ data: out, size: Math.round((out.length - 23) * 3 / 4), type: 'image/jpeg' });
     };
-
-    reader.readAsDataURL(file);
-
+    img.onerror = function () { res(null); };
+    img.src = src;
   });
-
+}
+function ppDocSave() {
+  try { DB.set('patienten', patienten); return true; }
+  catch (e) {
+    alert('Der Speicher auf diesem Gerät ist voll. Das Dokument konnte nicht gespeichert werden.\n\nTipp: alte oder doppelte Dokumente löschen oder PDFs vorher verkleinern.');
+    return false;
+  }
+}
+function ppDocBadge() {
+  var p = patienten[currentPatientDetailIdx], n = (p && p.dokumente || []).filter(function (d) { return !d.pending; }).length;
+  var b = document.querySelector('.pda-tabs button[data-t="dok"]'); if (!b) return;
+  var i = b.querySelector('i'); if (!n) { if (i) i.remove(); return; }
+  if (!i) { i = document.createElement('i'); b.appendChild(i); } i.textContent = n;
+}
+function uploadPatientDokument(event) {
+  var files = Array.from(event.target.files || []);
   event.target.value = '';
-
-}
-
-
-
-function renderPatientDokumente() {
-
-  var i = currentPatientDetailIdx;
-
-  var p = patienten[i];
-
-  var el = document.getElementById('pd-dokumente');
-
-  if (!el || !p) return;
-
-  var docs = p.dokumente || [];
-
-  if (!docs.length) {
-
-    el.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);padding:8px 0;">Noch keine Dokumente hochgeladen.</div>';
-
-    return;
-
-  }
-
-  el.innerHTML = docs.map(function(doc, di) {
-
-    var isImage = doc.type && doc.type.startsWith('image/');
-
-    var isPDF = doc.type === 'application/pdf' || doc.name.endsWith('.pdf');
-
-    var icon = isPDF ? '📄' : isImage ? '🖼️' : '📎';
-
-    var sizeMB = (doc.size / 1024 / 1024).toFixed(1);
-
-    var datStr = doc.datum ? new Date(doc.datum+'T00:00:00').toLocaleDateString('de-DE') : '';
-
-    return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">'
-
-      + (isImage ? '<img src="' + doc.data + '" style="width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border);flex-shrink:0;">' 
-
-                 : '<div style="width:48px;height:48px;background:var(--primary-faint);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;">' + icon + '</div>')
-
-      + '<div style="flex:1;min-width:0;">'
-
-      +   '<div style="font-size:0.85rem;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + doc.name + '</div>'
-
-      +   '<div style="font-size:0.72rem;color:var(--muted);">' + datStr + ' · ' + sizeMB + ' MB</div>'
-
-      + '</div>'
-
-      + '<div style="display:flex;gap:5px;flex-shrink:0;">'
-
-      +   '<button class="btn btn-outline btn-xs" onclick="viewPatientDokument(' + di + ')">Öffnen</button>'
-
-      +   '<button class="btn btn-danger btn-xs" onclick="deletePatientDokument(' + di + ')">&#215;</button>'
-
-      + '</div>'
-
-      + '</div>';
-
-  }).join('');
-
-}
-
-
-
-function viewPatientDokument(di) {
-
-  var i = currentPatientDetailIdx;
-
-  var p = patienten[i];
-
-  var doc = p && p.dokumente && p.dokumente[di];
-
-  if (!doc) return;
-
-  var win = window.open('', '_blank');
-
-  if (!win) { alert('Popup blockiert. Bitte Popup-Blocker deaktivieren.'); return; }
-
-  var isImage = doc.type && doc.type.startsWith('image/');
-
-  if (isImage) {
-
-    win.document.write('<html><body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="' + doc.data + '" style="max-width:100%;max-height:100vh;object-fit:contain;"></body></html>');
-
-  } else {
-
-    win.document.write('<html><body style="margin:0;"><iframe src="' + doc.data + '" style="width:100%;height:100vh;border:none;"></iframe></body></html>');
-
-  }
-
-  win.document.close();
-
-}
-
-
-
-function deletePatientDokument(di) {
-
-  if (!confirm('Dokument löschen?')) return;
-
-  var i = currentPatientDetailIdx;
-
-  var p = patienten[i];
-
-  if (!p || !p.dokumente) return;
-
-  p.dokumente.splice(di, 1);
-
-  patienten[i] = p;
-
-  DB.set('patienten', patienten);
-
+  if (!files.length) return;
+  var i = currentPatientDetailIdx, p = patienten[i];
+  if (!p) return;
+  if (!p.dokumente) p.dokumente = [];
+  var tooBig = files.filter(function (f) { return !/^image\//.test(f.type) && f.size > PP_DOC_MAX_PDF; });
+  if (tooBig.length) alert(tooBig.map(function (f) { return f.name; }).join(', ') + '\n\nDiese Datei ist größer als 4 MB und kann nicht auf dem Gerät gespeichert werden. Bitte als kleineres PDF oder als Foto hinzufügen.');
+  files = files.filter(function (f) { return tooBig.indexOf(f) < 0; });
+  if (!files.length) return;
+  // Sofort anzeigen (mit „wird hinzugefügt …“)
+  var temp = files.map(function (f) {
+    var d = { id: Date.now() + Math.random(), name: f.name, type: f.type, size: f.size, data: '', datum: new Date().toISOString().split('T')[0], pending: true };
+    p.dokumente.push(d); return d;
+  });
+  ppDocBusy['u' + p.id] = (ppDocBusy['u' + p.id] || 0) + 1;
   renderPatientDokumente();
-
+  var jobs = files.map(function (file, k) {
+    return new Promise(function (res) {
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        ppDocShrink(e.target.result, file.type).then(function (sm) {
+          var d = temp[k]; d.data = sm ? sm.data : e.target.result; d.size = sm ? sm.size : file.size; d.type = sm ? sm.type : file.type;
+          if (sm && !/\.jpe?g$/i.test(d.name)) d.name = d.name.replace(/\.\w+$/, '') + '.jpg';
+          delete d.pending; res();
+        });
+      };
+      reader.onerror = function () { p.dokumente.splice(p.dokumente.indexOf(temp[k]), 1); res(); };
+      reader.readAsDataURL(file);
+    });
+  });
+  Promise.all(jobs).then(function () {
+    ppDocBusy['u' + p.id]--;
+    if (!ppDocSave()) temp.forEach(function (d) { var x = p.dokumente.indexOf(d); if (x >= 0) p.dokumente.splice(x, 1); });
+    if (currentPatientDetailIdx === i) { renderPatientDokumente(); ppDocBadge(); }
+  });
 }
-
-
-
-
-
-
-
+function ppDocLabel(doc) {
+  var n = String(doc.name || 'Dokument');
+  // Kamera-Dateinamen (nur Ziffern) lesbar machen: „Foto 1“, „Foto 2“ …
+  if (/^[\d_\-\s.]+\.(jpe?g|png|heic|webp)$/i.test(n) || /^(IMG|PXL|DSC|image|photo)[_\-]?\d*/i.test(n)) {
+    var p = patienten[currentPatientDetailIdx], k = 0, nr = 0;
+    ((p && p.dokumente) || []).forEach(function (d) { if (d.type && d.type.indexOf('image/') === 0) { k++; if (d === doc) nr = k; } });
+    return 'Foto' + (nr ? ' ' + nr : '');
+  }
+  return n.replace(/\.(pdf|jpe?g|png|webp|heic)$/i, '');
+}
+function renderPatientDokumente() {
+  var i = currentPatientDetailIdx;
+  var p = patienten[i];
+  var el = document.getElementById('pd-dokumente');
+  if (!el || !p) return;
+  if (!ppDocBusy['u' + p.id] && (p.dokumente || []).some(function (d) { return d.pending; })) p.dokumente = p.dokumente.filter(function (d) { return !d.pending; });
+  var docs = p.dokumente || [];
+  if (!docs.length) {
+    el.innerHTML = '<div class="ppd-empty">Noch keine Dokumente. Tippe auf „Dokument hinzufügen“, um ein Foto oder PDF abzulegen.</div>';
+    return;
+  }
+  var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  el.innerHTML = '<div class="ppd-list">' + docs.map(function (doc, di) {
+    var isImage = doc.type && doc.type.indexOf('image/') === 0;
+    var sizeTxt = doc.size >= 1048576 ? (doc.size / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(doc.size / 1024)) + ' KB';
+    var datStr = doc.datum ? new Date(doc.datum + 'T00:00:00').toLocaleDateString('de-DE') : '';
+    var thumb = doc.pending ? '<span class="ppd-th ppd-spin" aria-hidden="true"></span>'
+      : isImage ? '<img class="ppd-th" src="' + doc.data + '" alt="">'
+      : '<span class="ppd-th ppd-pdf" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>PDF</span>';
+    return '<div class="ppd-row' + (doc.pending ? ' is-pending' : '') + '">'
+      + (doc.pending ? thumb : '<button type="button" class="ppd-open" onclick="viewPatientDokument(' + di + ')" aria-label="' + E(ppDocLabel(doc)) + ' öffnen">' + thumb + '</button>')
+      + '<div class="ppd-tx"><b title="' + E(doc.name) + '">' + E(ppDocLabel(doc)) + '</b><small>' + (doc.pending ? 'wird hinzugefügt …' : E(datStr + ' · ' + sizeTxt)) + '</small></div>'
+      + (doc.pending ? '' : '<button type="button" class="ppd-btn" onclick="viewPatientDokument(' + di + ')">Öffnen</button>'
+      + '<button type="button" class="ppd-del" onclick="deletePatientDokument(' + di + ')" aria-label="Dokument löschen" title="Löschen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>')
+      + '</div>';
+  }).join('') + '</div>';
+  // Ältere, sehr große Fotos einmalig verkleinern (spart Speicher, macht die App schneller)
+  var big = docs.filter(function (d) { return !d.pending && !d.shrunk && d.type && d.type.indexOf('image/') === 0 && d.data && d.data.length > 700000; });
+  if (big.length && !ppDocBusy['s' + p.id]) {
+    ppDocBusy['s' + p.id] = 1;
+    Promise.all(big.map(function (d) { return ppDocShrink(d.data, d.type).then(function (sm) { if (sm && sm.data.length < d.data.length) { d.data = sm.data; d.size = sm.size; d.type = sm.type; } d.shrunk = 1; }); }))
+      .then(function () { delete ppDocBusy['s' + p.id]; ppDocSave(); if (currentPatientDetailIdx === i) renderPatientDokumente(); });
+  }
+}
+function viewPatientDokument(di) {
+  var p = patienten[currentPatientDetailIdx];
+  var doc = p && p.dokumente && p.dokumente[di];
+  if (!doc || !doc.data) return;
+  var isImage = doc.type && doc.type.indexOf('image/') === 0;
+  if (!isImage) {
+    try {
+      var parts = doc.data.split(','), bin = atob(parts[1]), arr = new Uint8Array(bin.length);
+      for (var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+      var url = URL.createObjectURL(new Blob([arr], { type: doc.type || 'application/pdf' }));
+      var w = window.open(url, '_blank');
+      if (!w) location.href = url;
+    } catch (e) { alert('Das Dokument konnte nicht geöffnet werden.'); }
+    return;
+  }
+  var ov = document.getElementById('ppd-view');
+  if (!ov) {
+    ov = document.createElement('div'); ov.id = 'ppd-view'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Dokument');
+    ov.innerHTML = '<div class="ppd-vhd"><button type="button" class="ppd-vx" aria-label="Zurück" onclick="ppDocViewClose()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><b></b><a class="ppd-vdl" download>Speichern</a></div><div class="ppd-vimg"><img alt=""></div>';
+    document.body.appendChild(ov);
+  }
+  ov.querySelector('b').textContent = ppDocLabel(doc);
+  ov.querySelector('img').src = doc.data;
+  var a = ov.querySelector('.ppd-vdl'); a.href = doc.data; a.setAttribute('download', doc.name || 'dokument.jpg');
+  ov.classList.add('show');
+}
+function ppDocViewClose() { var ov = document.getElementById('ppd-view'); if (ov) ov.classList.remove('show'); }
+function deletePatientDokument(di) {
+  var p = patienten[currentPatientDetailIdx];
+  if (!p || !p.dokumente || !p.dokumente[di]) return;
+  if (!confirm('„' + ppDocLabel(p.dokumente[di]) + '“ löschen?')) return;
+  var removed = p.dokumente.splice(di, 1)[0];
+  renderPatientDokumente(); ppDocBadge();
+  if (!ppDocSave()) { p.dokumente.splice(di, 0, removed); renderPatientDokumente(); ppDocBadge(); }
+}
 function closePatientModal(e) {
 
   if (!e || e.target === document.getElementById('patient-modal-overlay'))
@@ -12885,7 +12846,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pp-befund.js?v=4"></script><script src="/pp-scan.js?v=1"></script><script src="/pp-proto.js?v=2"></script><script src="/pp-rezept.js?v=2"></script>
 <script src="/pp-akte.js?v=8"></script>
 <script src="pt-chat.js?v=16"></script>
-<script src="pt-stats.js?v=4"></script>
+<script src="pt-stats.js?v=5"></script>
 <script src="pt-cal.js?v=8"></script>
 <script src="pt-hub.js?v=14"></script>
 <script src="/pp-lock.js?v=3"></script>
@@ -12893,5 +12854,6 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pp-hit.js?v=2"></script>
 <script src="pt-photos.js?v=2"></script>
 <script src="/pp-chips.js?v=5"></script>
+<script src="/pp-fix.js?v=1"></script>
 <style id="ub-bar-css">@media(max-width:760px){.ub-bar .cat-trig{flex:1 1 100%;justify-content:center}.ub-bar>.btn{flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding-left:8px;padding-right:8px}.ub-bar .ub-long{display:none}}</style>
 </body></html>

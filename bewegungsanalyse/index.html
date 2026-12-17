@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bewegungsanalyse</title>
+<meta name="claude:search" content="Bewegungsanalyse im neuen PhysioPro-App-Design, für Patient:innen und Physiotherapeut:innen: Video hochladen oder Live-Kamera, die KI erkennt die Übung, markiert fehlerhafte Gelenke rot und zeigt die Korrektur. Bericht mit Fehlern, Zeitpunkt, Gelenk und richtiger Ausführung; an die Physio senden oder in der Patientenakte speichern. Deutsch, Spanisch, Englisch.">
+<meta name="theme-color" content="#2F66F0">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('physio_theme');if(t)document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('physio_lang');if(l)document.documentElement.lang=l;var r=localStorage.getItem('ba_role');if(r)document.documentElement.setAttribute('data-role',r)}catch(e){}</script>
+<style>
+/* Neues PhysioPro-App-Design: Plus Jakarta Sans, helles Blau-Grau, weiße runde Karten, Blau-Verlauf, Pill-Navigation unten */
+:root{color-scheme:light;--primary:#2F66F0;--primary-d:#2459E6;--grad:linear-gradient(135deg,#4A86FF,#2652D9);--hero:linear-gradient(135deg,#5B8DFF 0%,#2F66F0 55%,#2450CF 100%);--primary-faint:#E6EEFF;--violet:#6E5BFF;--navy:#1B2230;--text:#1B2230;--muted:#4A5363;--soft:#5A6788;--bg:#F3F6FD;--bg2:#EEF2FB;--card:#FFFFFF;--field:#F3F6FD;--border:#DDE1E7;--line:#E3E7ED;--green:#16A06A;--green-faint:#E2F6EE;--red:#E5484D;--red-faint:#FDECEC;--amber:#F5A524;--amber-faint:#FFF1D1;--radius:22px;--shadow:0 10px 24px rgba(31,64,140,.07);--shadow-b:0 12px 24px rgba(47,102,240,.38)}
+[data-theme=dark]{color-scheme:dark;--primary:#5B8DFF;--primary-d:#7FA6FF;--primary-faint:#1C2A4D;--navy:#EAF0FF;--text:#EAF0FF;--muted:#A3AEC6;--soft:#8C98B4;--bg:#0F1524;--bg2:#0C1220;--card:#18213A;--field:#111A2E;--border:#2A3554;--line:#26304B;--green:#3DD598;--green-faint:#0E2E24;--red:#FF6B6B;--red-faint:#3A1C22;--amber-faint:#3A2C10;--shadow:0 10px 24px rgba(0,0,0,.35);--shadow-b:0 12px 24px rgba(0,0,0,.45)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%) fixed;color:var(--text);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:110px}
+@media(min-width:900px){body{padding-bottom:30px}}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,select{font:inherit;min-height:46px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);padding:0 14px;cursor:pointer;font-weight:700}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235A6788' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;border:0;box-shadow:var(--shadow)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:2px}
+.btn-p{background:var(--grad);border:0;color:#fff;font-weight:800;box-shadow:0 10px 20px rgba(47,102,240,.35)}
+h1,h2,h3,h4{letter-spacing:-.02em}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(3vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.topbar .wrap{display:flex;align-items:center;gap:12px;min-height:72px;padding-top:6px;padding-bottom:6px}
+.sq{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:14px;background:var(--card);color:var(--text);display:grid;place-items:center;flex:none;box-shadow:var(--shadow);text-decoration:none}
+.tb-title{flex:1;display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:13px;background:var(--grad);display:grid;place-items:center;flex:none;box-shadow:0 8px 16px rgba(47,102,240,.35)}
+.tb-title h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;font-size:17px;line-height:1.2;font-weight:800;color:var(--navy)}
+.tb-title p{margin:0;font-size:12px;color:var(--muted);font-weight:600}
+.tb-right{display:flex;gap:8px;align-items:center}
+.lang{display:flex;align-items:center;gap:2px;height:44px;padding:4px;border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.lang svg{margin:0 4px 0 6px;flex:none}
+.lang button{border:0;min-height:36px;height:36px;padding:0 9px;font-size:12.5px;font-weight:800;background:transparent;color:var(--muted);border-radius:10px}
+.lang button.on{background:var(--grad);color:#fff}
+@media(max-width:560px){.tb-title p,.lang svg,.logo{display:none}}
+.role{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);max-width:460px;margin:6px 0 4px}
+.role button{border:0;min-height:44px;border-radius:14px;background:transparent;color:var(--muted);font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.role button.on{background:var(--grad);color:#fff;box-shadow:0 8px 16px rgba(47,102,240,.35)}
+/* Rollen-Sichtbarkeit */
+:root:not([data-role=physio]) .only-f{display:none!important}
+[data-role=physio] .only-p{display:none!important}
+</style>
+<header class="topbar">
+ <div class="wrap">
+  <a class="sq" href="/" aria-label="Zurück zu PhysioPro" data-ta="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+  <div class="tb-title"><span class="logo"><svg width="26" height="26" viewBox="0 0 512 512" aria-hidden="true"><path d="M86 281h82l58-148 62 233 52-110h86" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h1 data-t="title">Bewegungsanalyse</h1><p data-t="sub">KI‑Technikcheck für Übungen</p></div></div>
+  <div class="tb-right">
+   <div class="lang" role="group" aria-label="Sprache / Idioma / Language"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F66F0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><button type="button" data-lang="de">DE</button><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button></div>
+   <button type="button" class="sq" id="themeBtn" aria-label="Dark mode">🌙</button>
+  </div>
+ </div>
+</header>
+
+<style>
+#start{padding-top:8px;padding-bottom:30px}
+.hello{display:flex;align-items:center;gap:14px;margin:14px 0 16px}
+.av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#6E9BFF,#2652D9);color:#fff;font-weight:800;font-size:20px;display:grid;place-items:center;flex:none;box-shadow:0 8px 18px rgba(31,64,140,.18)}
+.av.g{background:linear-gradient(135deg,#2BB3A0,#14897A)}
+.hello h2{margin:0;font-size:25px;font-weight:800;line-height:1.15}
+.hello p{margin:3px 0 0;font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:16px}
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:22px;background:var(--hero);color:#fff;box-shadow:var(--shadow-b)}
+.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero .k{position:relative;font-size:12px;font-weight:700;color:#DCE7FF}
+.hero h3{position:relative;margin:6px 0 6px;font-size:clamp(22px,3.4vw,30px);line-height:1.15;font-weight:800;text-wrap:balance}
+.hero p{position:relative;margin:0;font-size:14px;color:#E6EEFF;max-width:46ch}
+.hero .bar{position:relative;margin-top:14px;height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.hero .bar i{display:block;width:60%;height:100%;border-radius:99px;background:#fff}
+.hero .bs{position:relative;margin-top:6px;font-size:12px;color:#DCE7FF}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.choice{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;border-radius:24px;border:0;text-align:left;color:var(--text);background:var(--card);min-height:150px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s;font-weight:500;cursor:pointer}
+.choice:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(31,64,140,.12)}
+.choice .ic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;margin-bottom:8px}
+.choice.up .ic{background:var(--grad);box-shadow:0 8px 16px rgba(47,102,240,.35)}
+.choice.cam .ic{background:linear-gradient(135deg,#2BC48A,#129160);box-shadow:0 8px 16px rgba(22,160,106,.35)}
+.choice b{font-size:16.5px;line-height:1.2;font-weight:800}
+.choice span{font-size:13px;color:var(--muted);line-height:1.35}
+.choice .go{position:absolute;right:14px;top:16px;width:30px;height:30px;border-radius:50%;background:var(--primary-faint);color:var(--primary);display:grid;place-items:center;margin:0}
+.choice input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.opts{display:flex;gap:10px;flex-wrap:wrap}
+.opts select{flex:1 1 180px;background-color:var(--card)}
+.mstat{margin:0;font-size:13px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px}
+.mstat::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber);flex:none}
+.mstat.ok::before{background:var(--green)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 -4px}
+.sec h3{margin:0;font-size:18px;font-weight:800}
+.sec a,.sec span{font-size:13px;font-weight:700;color:var(--primary-d);text-decoration:none}
+.card2{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.pat{display:flex;align-items:center;gap:12px}
+.pat label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.pat select{width:100%;box-shadow:none;background-color:var(--field)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:22px;background:var(--card);box-shadow:var(--shadow);border:2px solid transparent;cursor:pointer;width:100%;text-align:left;min-height:0;font-weight:500}
+.item:hover{border-color:var(--primary)}
+.item .ti{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;flex:none}
+.ti.b{background:var(--primary-faint);color:var(--primary)}.ti.g{background:var(--green-faint);color:var(--green)}.ti.a{background:var(--amber-faint);color:#B87500}.ti.r{background:var(--red-faint);color:var(--red)}
+.item .tx{flex:1;min-width:0}
+.item b{display:block;font-size:14.5px;font-weight:800}
+.item small{display:block;font-size:12px;color:var(--muted)}
+.badge{font-size:11.5px;font-weight:800;border-radius:99px;padding:4px 10px;white-space:nowrap}
+.badge.n{background:var(--primary-faint);color:var(--primary-d)}.badge.ok{background:var(--green-faint);color:var(--green)}.badge.w{background:var(--red-faint);color:var(--red)}
+.demo{position:relative;border-radius:28px;background:#14204A;aspect-ratio:4/5;overflow:hidden;box-shadow:var(--shadow-b)}
+.demo .demo-img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.tip-img{flex:none;width:64px;height:64px;border-radius:20px;display:block;object-fit:cover}
+.demo .pill{position:absolute;left:14px;right:14px;bottom:14px;background:var(--red);color:#fff;border-radius:18px;padding:12px 14px;font-size:13.5px;line-height:1.4;box-shadow:0 10px 20px rgba(229,72,77,.35)}
+.demo .pill b{display:block;font-weight:800}
+.demo .chip{position:absolute;top:14px;left:14px;background:var(--grad);color:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800}
+.demo .cnt{position:absolute;top:12px;right:16px;color:#fff;text-align:right;font-weight:800;font-size:36px;line-height:1}
+.demo .cnt small{display:block;font-size:11px;font-weight:600;opacity:.75}
+.demo{aspect-ratio:auto!important;height:auto!important}
+.demo .pill{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;margin:-6px 12px 12px}
+.tips{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.tip-c{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:20px;padding:12px;box-shadow:var(--shadow)}
+.tip-c .ti{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center}
+.tip-c b{display:block;font-size:14.5px;font-weight:800}
+.tip-c span{font-size:12.5px;color:var(--muted)}
+.priv{display:flex;gap:10px;align-items:flex-start;padding:14px;border-radius:22px;background:linear-gradient(160deg,#E6F0FF,#D6E6FB);color:#22305A;font-size:13px;line-height:1.45}
+[data-theme=dark] .priv{background:linear-gradient(160deg,#1C2A4D,#16223F);color:#C9D6F5}
+.priv b{display:block;font-size:12px;letter-spacing:.5px;color:var(--primary-d)}
+</style>
+<section id="start" class="wrap">
+  <div class="role" role="tablist" aria-label="Rolle">
+    <button type="button" data-role="patient" role="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span data-t="roleP">Ich bin Patient:in</span></button>
+    <button type="button" data-role="physio" role="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span data-t="roleF">Ich bin Physio</span></button>
+  </div>
+
+  <div class="hello only-p"><div class="av">L</div><div><h2 data-t="helloP">Hallo, Laura</h2><p data-t="helloPSub">Zeig deiner Physio, wie du übst.</p></div></div>
+  <div class="hello only-f"><div class="av g">AB</div><div><h2 data-t="helloF">Hallo, Anna</h2><p data-t="helloFSub">Technik deiner Patient:innen prüfen</p></div></div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="hero only-p">
+        <div class="k" data-t="planK">Heute von Anna geplant</div>
+        <h3 data-t="planT">Kniebeuge · 3 × 10</h3>
+        <p data-t="heroP">Die KI erkennt die Übung, markiert Fehler rot und zeigt, wie es richtig geht. Das Video bleibt auf diesem Gerät.</p>
+        <div class="bar"><i></i></div><div class="bs" data-t="planS">3 von 5 Übungen · 60 %</div>
+      </div>
+      <div class="hero only-f">
+        <div class="k" data-t="sub">KI‑Technikcheck für Übungen</div>
+        <h3 data-t="heroT">Technik prüfen – in Echtzeit</h3>
+        <p data-t="heroP">Die KI erkennt die Übung, markiert Fehler rot und zeigt, wie es richtig geht. Das Video bleibt auf diesem Gerät.</p>
+      </div>
+
+      <div class="card2 only-f">
+        <div class="pat"><div class="av" style="width:46px;height:46px;font-size:16px" id="patAv">LM</div><div style="flex:1"><label for="patSel" data-t="forLbl">Analyse für</label><select id="patSel"><option value="LM">Laura Meier</option><option value="JK">Jonas Klein</option><option value="SA">Selin Arslan</option></select></div></div>
+      </div>
+
+      <div class="choices">
+        <label class="choice up"><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg></span><b data-t="upT">Video hochladen</b><span data-t="upP">10–30 Sekunden, ganze Person im Bild</span><input id="file" type="file" accept="video/*" aria-label="Video"></label>
+        <button type="button" class="choice cam" id="cam"><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><b data-t="liveT">Live‑Kamera</b><span data-t="liveP">Patient:in steht vor dem Handy oder Laptop</span></button>
+      </div>
+      <div class="opts">
+        <select id="exSel" aria-label="Übung"></select>
+        <select id="speed" aria-label="Tempo"><option value="1" data-t="speed1">Tempo 1×</option><option value="0.5" selected data-t="speed05">Tempo 0,5× (genauer)</option></select>
+      </div>
+      <p class="mstat" id="mstat">…</p>
+
+      <div class="only-f col">
+        <div class="sec"><h3 data-t="inboxT">Eingesandte Videos</h3><span data-t="inboxN">2 neu</span></div>
+        <div class="list" id="inbox">
+          <button type="button" class="item" data-demo="1"><span class="ti b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span class="tx"><b>Laura Meier</b><small data-t="inb1">Kniebeuge · heute, 09:14</small></span><span class="badge n" data-t="bNew">Neu</span></button>
+          <button type="button" class="item" data-demo="1"><span class="ti b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span class="tx"><b>Jonas Klein</b><small data-t="inb2">Ausfallschritt · gestern</small></span><span class="badge n" data-t="bNew">Neu</span></button>
+          <button type="button" class="item" data-demo="1"><span class="ti g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span class="tx"><b>Selin Arslan</b><small data-t="inb3">Bridging · 14. Dez · 82/100</small></span><span class="badge ok" data-t="bDone">Geprüft</span></button>
+        </div>
+      </div>
+
+      <div class="only-p col">
+        <div class="sec"><h3 data-t="lastT">Deine letzten Analysen</h3></div>
+        <div class="list">
+          <div class="item" style="cursor:default"><span class="ti g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span class="tx"><b data-t="last1">Bridging</b><small data-t="last1s">14. Dez · von Anna geprüft</small></span><span class="badge ok num">82</span></div>
+          <div class="item" style="cursor:default"><span class="ti a"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><span class="tx"><b data-t="last2">Kniebeuge</b><small data-t="last2s">11. Dez · Knie nach innen</small></span><span class="badge w num">64</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="demo" aria-hidden="true">
+        <img src="img/demo.jpg" alt="" class="demo-img">
+        <span class="chip" id="demoChip">Kniebeuge</span>
+        <span class="cnt">4<small data-t="reps">Wiederholungen</small></span>
+        <div class="pill"><b id="demoT">⚠ Rumpf / Hüfte: Oberkörper zu weit vorgeneigt</b><span id="demoR">→ Brust raus, Blick nach vorn; Hüfte nach hinten‑unten führen.</span></div>
+      </div>
+      <div class="tips">
+        <div class="tip-c"><img class="tip-img" src="img/tip1.jpg" alt="" width="64" height="64"><div><b data-t="tip1T">Seitlich filmen</b><span data-t="tip1P">Tiefe, Rumpf, Fersen</span></div></div>
+        <div class="tip-c"><img class="tip-img" src="img/tip2.jpg" alt="" width="64" height="64"><div><b data-t="tip2T">Frontal filmen</b><span data-t="tip2P">Knie, Becken, Symmetrie</span></div></div>
+        <div class="tip-c"><img class="tip-img" src="img/tip3.jpg" alt="" width="64" height="64"><div><b data-t="tip3T">Gutes Bild</b><span data-t="tip3P">Ganzer Körper, eine Person, helles Licht</span></div></div>
+      </div>
+      <div class="priv"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none;color:var(--primary)"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b data-t="privK">DATENSCHUTZ</b><span data-t="privP">Die Analyse läuft direkt auf dem Gerät. Das Video wird nicht hochgeladen.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#work{max-width:1400px;margin:0 auto;padding:10px max(3vw,14px) 8px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){#work{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:#0B1326;border-radius:28px;overflow:hidden;aspect-ratio:16/10;max-height:74vh;margin:0 auto;width:100%;box-shadow:var(--shadow-b)}
+@media(max-width:600px){.stage{aspect-ratio:3/4;max-height:70vh}}
+.stage canvas{width:100%;height:100%;object-fit:contain;display:block}
+.stage video{display:none}
+.ov{position:absolute;display:flex;gap:6px;align-items:center}
+.ov-tl{top:14px;left:14px;right:110px;flex-wrap:wrap}
+.pill-s{background:rgba(11,19,38,.72);color:#fff;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:999px;backdrop-filter:blur(6px)}
+.pill-s.ex{background:var(--grad);font-weight:800}
+.dot{width:9px;height:9px;border-radius:50%;background:#E5484D;display:inline-block;margin-right:6px;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.25}}
+.ov-tr{top:12px;right:16px;flex-direction:column;align-items:flex-end;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.ov-tr b{font-size:clamp(36px,5vw,56px);line-height:1;font-weight:800}
+.ov-tr small{font-size:12px;font-weight:600;opacity:.85}
+.fix{margin-top:12px;border-radius:22px;padding:14px 16px;min-height:78px;display:flex;gap:14px;align-items:center;background:var(--card);color:var(--muted);font-size:15px;line-height:1.4;transition:background .2s;box-shadow:var(--shadow)}
+.fix .fi{flex:none;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--primary-faint);color:var(--primary);font-size:22px;font-weight:800}
+.fix b{display:block;color:inherit;font-size:16.5px;font-weight:800}
+.fix.bad{background:var(--red);color:#fff;box-shadow:0 12px 24px rgba(229,72,77,.35)}.fix.bad .fi{background:rgba(255,255,255,.22);color:#fff}
+.fix.good{background:var(--green);color:#fff;box-shadow:0 12px 24px rgba(22,160,106,.3)}.fix.good .fi{background:rgba(255,255,255,.22);color:#fff}
+.ctrl{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.ctrl button{flex:1 1 130px;min-height:54px;border-radius:18px;border:0;box-shadow:var(--shadow)}
+.ctrl .btn-p{flex:2 1 200px;box-shadow:0 12px 24px rgba(47,102,240,.4)}
+.panel{background:var(--card);border-radius:26px;padding:18px;box-shadow:var(--shadow);align-self:start}
+.kick{margin:0;font-size:12px;color:var(--primary-d);font-weight:800;letter-spacing:.4px}
+.panel h3{margin:2px 0 2px;font-size:24px;line-height:1.15;color:var(--navy);font-weight:800}
+.panel .sub{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+.forwho{display:flex;align-items:center;gap:8px;margin:-4px 0 12px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.forwho b{color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--field);border-radius:18px;padding:10px 8px 12px;text-align:center}
+.stat b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;color:var(--navy)}
+.stat span{font-size:11.5px;color:var(--soft);font-weight:700}
+.stat.r b{color:var(--red)}
+.flist{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px}
+.flist li{padding:10px 12px;border-radius:16px;font-size:13.5px;line-height:1.35;background:var(--field)}
+.flist li.on{background:var(--red-faint);box-shadow:inset 4px 0 0 var(--red)}
+.flist li b{display:block;font-weight:800}
+.flist .ok{color:var(--muted)}
+details.ang summary{cursor:pointer;font-weight:800;font-size:13.5px;padding:8px 0;color:var(--muted)}
+.live{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;font-size:13.5px}
+.live span:nth-child(even){text-align:right;font-weight:800}
+.note{font-size:12px;color:var(--soft);margin:12px 0 0}
+</style>
+<main id="work" hidden>
+<section>
+  <div class="stage" id="stage">
+    <canvas id="out" width="960" height="600"></canvas>
+    <video id="vid" playsinline muted></video>
+    <div class="ov ov-tl"><span class="pill-s" id="status">…</span><span class="pill-s ex" id="exChip" hidden></span></div>
+    <div class="ov ov-tr"><b class="num" id="repsBig">0</b><small data-t="reps">Wiederholungen</small></div>
+  </div>
+  <div class="fix" id="fix" aria-live="assertive"><span class="fi">i</span><div id="fixTxt">Hier erscheinen die Korrekturen in Echtzeit.</div></div>
+  <div class="ctrl">
+    <button id="play" type="button" data-t="pause">Pause</button>
+    <button id="restart" type="button" data-t="restart">Neu starten</button>
+    <button id="finish" type="button" class="btn-p" data-t="finish">Beenden & Bericht</button>
+  </div>
+</section>
+<aside class="panel" aria-live="polite">
+  <p class="kick" id="kick">Übung</p>
+  <h3 id="exName">—</h3>
+  <p class="sub" id="exSub"></p>
+  <div class="forwho only-f"><span data-t="forLbl">Analyse für</span> <b class="patName">Laura Meier</b></div>
+  <div class="stats">
+    <div class="stat"><b class="num" id="reps">0</b><span data-t="reps">Wiederholungen</span></div>
+    <div class="stat"><b class="num" id="score">–</b><span data-t="score">Ø Bewertung</span></div>
+    <div class="stat r"><b class="num" id="nf">0</b><span data-t="faults">Fehler</span></div>
+  </div>
+  <ul class="flist" id="flist"></ul>
+  <details class="ang"><summary data-t="angles">Gelenkwinkel live</summary><div class="live" id="live"></div></details>
+  <p class="note" data-t="note"></p>
+</aside>
+</main>
+
+<style>
+#report{max-width:1400px;margin:0 auto;padding:10px max(3vw,14px) 40px}
+.sum{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--hero);color:#fff;border-radius:28px;padding:22px 24px;margin-top:14px;box-shadow:var(--shadow-b)}
+.sum::after{content:"";position:absolute;right:-50px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.1);pointer-events:none}
+@media(max-width:700px){.sum{grid-template-columns:auto minmax(0,1fr)}.sum .acts{grid-column:1/-1}}
+.ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.25) 0)}
+.ring b{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:#2F66F0;font-size:28px;font-weight:800}
+.sum h2{margin:0 0 4px;font-size:clamp(21px,3vw,28px);line-height:1.15;text-wrap:balance;font-weight:800}
+.sum p{margin:0;color:#E6EEFF;font-size:14px}
+.acts{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px}
+.acts button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:14px}
+.acts button.w{background:#fff;color:var(--primary-d);border-color:#fff;box-shadow:0 8px 16px rgba(0,0,0,.12)}
+.share{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:14px;border-radius:24px;background:var(--card);box-shadow:var(--shadow)}
+.share .tx{flex:1 1 220px}
+.share b{display:block;font-size:15px;font-weight:800}
+.share small{font-size:12.5px;color:var(--muted)}
+.share button{min-height:50px;border-radius:16px;flex:1 1 160px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin-top:16px}
+.card{background:var(--card);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.card img{width:100%;aspect-ratio:16/10;object-fit:contain;background:#0B1326;display:block}
+.card .bd{padding:14px 16px 16px}
+.card .tag{display:inline-block;font-size:11.5px;font-weight:800;color:var(--red);background:var(--red-faint);border-radius:999px;padding:4px 10px;margin-bottom:6px}
+.card h4{margin:0 0 4px;font-size:17px;line-height:1.25;color:var(--navy);font-weight:800}
+.card .meta{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.card .row{border-radius:16px;padding:10px 12px;font-size:14px;line-height:1.4;margin:6px 0}
+.card .row.w{background:var(--red-faint)}.card .row.r{background:var(--green-faint)}
+.card .row b{display:block;font-size:12px;font-weight:800}
+.card .row.w b{color:var(--red)}.card .row.r b{color:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:32px;padding:0 11px;font-size:12.5px;border-radius:999px;background:var(--field);border:0}
+.good{background:var(--card);border-radius:24px;padding:14px 18px;margin-top:14px;box-shadow:var(--shadow)}
+.good h4{margin:0 0 8px;font-size:16px;font-weight:800}
+.good ul{margin:0;padding-left:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.good li{background:var(--green-faint);color:var(--green);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;margin-top:14px;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+tr:last-child td{border-bottom:0}
+th:first-child,td:first-child,th:nth-child(4),td:nth-child(4){text-align:left}
+th{color:var(--soft);font-size:12px;font-weight:800}
+.sc{display:inline-block;min-width:42px;text-align:center;border-radius:10px;padding:2px 7px;font-weight:800;color:#fff}
+#ai{display:none;background:var(--card);border-radius:22px;box-shadow:var(--shadow);border-left:5px solid var(--violet);padding:14px 18px;margin-top:14px;white-space:pre-wrap;line-height:1.55}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--muted)}}
+</style>
+<section id="report" hidden aria-live="polite">
+  <div class="sum">
+    <div class="ring" id="ring" style="--p:0"><b class="num" id="ringV">–</b></div>
+    <div><h2 id="rTitle"></h2><p id="rLead"></p></div>
+    <div class="acts"><button type="button" id="copy" data-t="copy">Bericht kopieren</button><button type="button" id="aiBtn" hidden data-t="ai">KI‑Analyse</button><button type="button" class="w" id="newA" data-t="newA">Neue Analyse</button></div>
+  </div>
+  <div class="share only-p"><span class="av" style="width:48px;height:48px;font-size:16px">AB</span><div class="tx"><b data-t="shareP">Bericht an Anna Becker senden</b><small data-t="sharePS">Deine Physio sieht Fehler, Wiederholungen und Note.</small></div><button type="button" class="btn-p" data-act="sendPhysio" data-t="sendPhysio">An meine Physio senden</button></div>
+  <div class="share only-f"><span class="av" style="width:48px;height:48px;font-size:16px" id="patAv2">LM</span><div class="tx"><b class="patName">Laura Meier</b><small data-t="shareFS">Bericht in der Patientenakte ablegen oder mit Korrekturen zurückschicken.</small></div><button type="button" data-act="saveFile" data-t="saveFile">In Akte speichern</button><button type="button" class="btn-p" data-act="sendPat" data-t="sendPat">An Patient:in senden</button></div>
+  <div class="cards" id="rCards"></div>
+  <div class="good" id="rGood"></div>
+  <table class="stack"><thead><tr><th data-t="thRep">Wdh.</th><th data-t="thRange">Bewegungsumfang</th><th data-t="thDur">Dauer</th><th data-t="thFaults">Fehler</th><th data-t="thScore">Note</th></tr></thead><tbody id="rRows"></tbody></table>
+  <div id="ai"></div>
+</section>
+
+<style>
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(560px,calc(100% - 28px));height:70px;border-radius:26px;background:var(--card);box-shadow:0 14px 34px rgba(31,64,140,.18);display:flex;align-items:center;justify-content:space-around;padding:0 8px;z-index:30}
+.nav a{height:46px;min-width:46px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-decoration:none;border-radius:20px;font-size:13.5px;font-weight:800}
+.nav a.on{padding:0 16px;background:var(--grad);color:#fff;box-shadow:0 8px 18px rgba(47,102,240,.4)}
+.nav a:not(.on) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(min-width:900px){.nav{display:none}}
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);opacity:0;background:var(--navy);color:var(--bg);padding:12px 18px;border-radius:16px;font-size:14px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.25);transition:.25s;z-index:40;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<nav class="nav only-p" aria-label="Navigation">
+  <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span data-t="navToday">Heute</span></a>
+  <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span data-t="navAppt">Termine</span></a>
+  <a href="#" class="on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span data-t="navAna">Analyse</span></a>
+  <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg><span data-t="navProg">Fortschritt</span></a>
+  <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span data-t="navProf">Profil</span></a>
+</nav>
+<nav class="nav only-f" aria-label="Navigation">
+  <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span data-t="navDash">Übersicht</span></a>
+  <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.5 2.3 3.5 5.2"/></svg><span data-t="navPats">Patient:innen</span></a>
+  <a href="#" class="on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span data-t="navAna">Analyse</span></a>
+  <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span data-t="navCal">Kalender</span></a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="i18n.js"></script>
+<script src="i18n-app.js"></script>
+<script src="mp/pose.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const vid=$('vid'),out=$('out'),ctx=out.getContext('2d');
+const SEG=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[28,30],[29,31],[30,32],[27,31],[28,32],[7,11],[8,12]];
+const deg=r=>r*180/Math.PI;
+const ang=(a,b,c)=>{let g=Math.abs(deg(Math.atan2(c.y-b.y,c.x-b.x)-Math.atan2(a.y-b.y,a.x-b.x)));return g>180?360-g:g};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+const tiltH=(a,b)=>{let g=deg(Math.atan2(b.y-a.y,b.x-a.x));if(g>90)g-=180;if(g<-90)g+=180;return g};
+const fmt=t=>{t=Math.max(0,t);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Sprache & Design (mit PhysioPro geteilt) ---------- */
+let lang='de';try{lang=localStorage.getItem('physio_lang')||'de'}catch(e){}
+if(!TX[lang])lang='de';
+const t=k=>TX[lang][k]??TX.de[k];
+const exT=k=>(TX_EX[lang]||TX_EX.de)[k]||['',''];
+const rT=k=>(TX_R[lang]||TX_R.de)[k];
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{const v=t(el.dataset.t);if(typeof v!=='string')return;if(el.dataset.h){const p=v.split(' – ');el.innerHTML=p.length>1?esc(p[0])+' – <em>'+esc(p[1])+'</em>':esc(v)}else el.textContent=v});
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
+  $('exSel').innerHTML=`<option value="auto">${esc(t('exAuto'))}</option>`+Object.keys(EXS).map(k=>`<option value="${k}">${esc(exT(k)[0])}</option>`).join('');$('exSel').value=manual;
+  $('demoChip').textContent=exT('squat')[0];const d=rT('sqTrunk');$('demoT').textContent='⚠ '+d[0]+': '+d[1];$('demoR').textContent='→ '+d[3];
+  $('kick').textContent=t('exLabel');
+  $('mstat').textContent=ready?'✓ '+t('ready'):t('loading');
+  if(!running&&!$('work').hidden)$('status').textContent=t('done');
+  showEx();panel();tip();if(lastF)liveVals(lastF,true);if(!$('report').hidden)report(true);
+  $('play').textContent=(vid.paused||!running)?'▶ '+t('play'):'⏸ '+t('pause');
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem('physio_lang',lang)}catch(e){}applyLang()});
+function setTheme(th){document.documentElement.setAttribute('data-theme',th);$('themeBtn').textContent=th==='dark'?'☀️':'🌙';try{localStorage.setItem('physio_theme',th)}catch(e){}}
+$('themeBtn').onclick=()=>setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+$('themeBtn').textContent=document.documentElement.getAttribute('data-theme')==='dark'?'☀️':'🌙';
+
+/* ---------- 1. Medidas por fotograma ---------- */
+function feats(P){
+  const F={};
+  const mS=mid(P[11],P[12]),mH=mid(P[23],P[24]),mA=mid(P[27],P[28]);
+  const torso=dist(mS,mH)||1,shW=dist(P[11],P[12]);
+  F.legLen=(dist(P[23],P[25])+dist(P[25],P[27])+dist(P[24],P[26])+dist(P[26],P[28]))/2||1;
+  const tv=deg(Math.atan2(mS.x-mH.x,mH.y-mS.y));
+  F.horiz=Math.abs(tv)>55;
+  F.view=shW/torso>0.42&&!F.horiz?'front':'side';
+  const visL=P[11].v+P[13].v+P[23].v+P[25].v+P[27].v,visR=P[12].v+P[14].v+P[24].v+P[26].v+P[28].v;
+  F.s=visL>=visR?'L':'R';
+  const facing=Math.sign(P[0].x-mS.x)||1;F.facing=facing;
+  F.trunkFwd=F.view==='side'?tv*facing:0;F.trunkLat=F.view==='front'?tv:0;
+  for(const [k,s,e,w,h,kn,a,he,t] of [['L',11,13,15,23,25,27,29,31],['R',12,14,16,24,26,28,30,32]]){
+    F['knee'+k]=ang(P[h],P[kn],P[a]);F['hip'+k]=ang(P[s],P[h],P[kn]);F['elb'+k]=ang(P[s],P[e],P[w]);F['sh'+k]=ang(P[h],P[s],P[e]);
+    const footLen=dist(P[he],P[t])||1;F['heel'+k]=(P[t].y-P[he].y)/footLen;
+    const ty=(P[kn].y-P[h].y)/((P[a].y-P[h].y)||1),lineX=P[h].x+(P[a].x-P[h].x)*ty;
+    const medial=Math.abs(P[kn].x-mH.x)<Math.abs(lineX-mH.x);
+    F['valg'+k]=(medial?1:-1)*Math.abs(lineX-P[kn].x)/F.legLen;
+    F['toe'+k]=(P[kn].x-P[t].x)*facing/F.legLen;
+    F['wrUp'+k]=P[w].y<P[s].y;
+  }
+  const pick=(n,how)=>F.view==='side'?F[n+F.s]:how(F[n+'L'],F[n+'R']);
+  F.knee=pick('knee',Math.min);F.hip=pick('hip',Math.min);F.elb=pick('elb',Math.min);F.sh=pick('sh',Math.max);
+  F.toe=F.view==='side'?Math.max(F.toeL,F.toeR):0;
+  F.heel=F.view==='side'?F['heel'+F.s]:0;
+  F.shTilt=F.view==='front'?tiltH(P[11],P[12]):0;F.pelTilt=F.view==='front'?tiltH(P[23],P[24]):0;
+  F.earSh=(Math.abs(P[11].y-P[7].y)+Math.abs(P[12].y-P[8].y))/2/(shW||1);
+  F.stance=Math.abs(P[27].x-P[28].x)/F.legLen;F.footDy=Math.abs(P[27].y-P[28].y)/F.legLen;F.hipPx=mH.y;
+  // desviación de la cadera respecto a la línea hombro‑tobillo (positivo = hundida)
+  const sA=P[F.s==='L'?11:12],aA=P[F.s==='L'?27:28],hA=P[F.s==='L'?23:24];
+  const lx=aA.x-sA.x,ly=aA.y-sA.y,len=Math.hypot(lx,ly)||1;
+  const cross=((hA.x-sA.x)*ly-(hA.y-sA.y)*lx)/len;const ny=-lx/len;
+  F.bodyDev=(ny>=0?-cross:cross)/len;F.bodyLine=ang(sA,hA,aA);
+  F.bridgeHip=pick('hip',Math.max);
+  return F;
+}
+
+
+/* ---------- 2. Übungskatalog ---------- */
+const EXS={
+  squat:{p:F=>pKnee(F),start:'high',rom:r=>r.view==='side'&&r.min>110?{v:Math.round(r.min)+'°',id:'rom_squat'}:null},
+  lunge:{p:F=>pKnee(F),start:'high',rom:r=>r.view==='side'&&r.min>115?{v:Math.round(r.min)+'°',id:'rom_lunge'}:null},
+  hinge:{p:F=>F.hip,start:'high'},
+  pushup:{p:F=>F.elb,start:'high',rom:r=>r.min>110?{v:Math.round(r.min)+'°',id:'rom_push'}:null},
+  plank:{p:F=>F.bodyLine,start:'high',static:true},
+  bridge:{p:F=>F.bridgeHip,start:'low',rom:r=>r.max<160?{v:Math.round(r.max)+'°',id:'rom_bridge'}:null},
+  press:{p:F=>F.sh,start:'low',rom:r=>r.elbMax<155?{v:Math.round(r.elbMax)+'°',id:'rom_press'}:null},
+  lateral:{p:F=>F.sh,start:'low',rom:r=>r.max<70?{v:Math.round(r.max)+'°',id:'rom_arm'}:null},
+  frontal:{p:F=>F.sh,start:'low',rom:r=>r.max<80?{v:Math.round(r.max)+'°',id:'rom_arm'}:null},
+  curl:{p:F=>F.elb,start:'high',rom:r=>r.min>70?{v:Math.round(r.min)+'°',id:'rom_curl'}:null},
+  kneeext:{p:F=>F.knee,start:'auto'},
+  generic:{p:null,start:'auto'}
+};
+const pKnee=F=>F.view==='front'?180-Math.max(0,F.hipDrop||0)*200:F.knee;
+function classify(H){
+  if(H.length<20)return null;const tEnd=H[H.length-1].t;H=H.filter(h=>h.t>tEnd-4.5);
+  const q=(k,p)=>{const a=H.map(h=>h.F[k]).filter(Number.isFinite).sort((x,y)=>x-y);return a[Math.floor(p*(a.length-1))]};
+  const R=k=>q(k,.92)-q(k,.08);
+  const knee=R('knee'),hip=R('hip'),elb=R('elb'),sh=R('sh');
+  const last=H[H.length-1].F,horiz=H.filter(h=>h.F.horiz).length>H.length/2,front=H.filter(h=>h.F.view==='front').length>H.length/2;
+  if(horiz){if(elb>35)return'pushup';if(R('bridgeHip')>25)return'bridge';if(Math.max(knee,hip,elb,sh)<15)return'plank';}
+  else{
+    if(knee>35&&(hip>30||R('hipDrop')>0.2))return (!front&&q('stance',.5)>0.45)||(front&&q('footDy',.5)>0.12)?'lunge':'squat';
+    if(hip>35&&knee<30)return'hinge';
+    if(sh>45){const up=H.filter(h=>h.F.wrUpL||h.F.wrUpR).length>H.length*.2;if(elb>45&&up)return'press';return front?'lateral':'frontal'}
+    if(elb>45&&sh<35)return'curl';
+    if(knee>35)return'kneeext';
+  }
+  if(Math.max(knee,hip,elb,sh)>25){const m={knee,hip,elb,sh};genericKey=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];return'generic'}
+  return horiz?'plank':'generic';
+}
+let genericKey='knee';
+
+
+/* ---------- 3. Fehlerregeln ---------- */
+const side=(F,l,r)=>F.view==='side'?[F.s==='L'?l:r]:[l,r];
+const RULES=[
+  {id:'valgus',view:'front',ex:['squat','lunge','hinge','generic','kneeext'],when:F=>F.knee<155,test:F=>Math.max(F.valgL,F.valgR),bad:v=>v>0.07,j:F=>F.valgL>F.valgR?[25]:[26],},
+  {id:'lat',view:'front',ex:['*'],noHoriz:true,test:F=>Math.abs(F.trunkLat),bad:v=>v>10,j:()=>[11,12,23,24],},
+  {id:'shtilt',view:'front',ex:['press','lateral','curl','squat','hinge','generic'],noHoriz:true,test:F=>Math.abs(F.shTilt),bad:v=>v>8,j:F=>[F.shTilt>0?11:12],},
+  {id:'pelvis',view:'front',ex:['squat','lunge','generic','kneeext'],noHoriz:true,test:F=>Math.abs(F.pelTilt),bad:v=>v>7,j:()=>[23,24],},
+  {id:'asym',view:'front',ex:['squat','press','lateral','curl','hinge'],test:(F,e)=>{const k={squat:'knee',hinge:'hip',press:'sh',lateral:'sh',curl:'elb'}[e];return Math.abs(F[k+'L']-F[k+'R'])},bad:v=>v>18,j:(F,e)=>{const k={squat:[25,26],hinge:[23,24],press:[13,14],lateral:[13,14],curl:[13,14]}[e];return k},},
+  {id:'heel',view:'side',ex:['squat','hinge'],test:(F,e,B)=>B.heel==null?0:F.heel-B.heel,bad:v=>v>0.3,j:F=>side(F,29,30).concat(side(F,27,28)),},
+  {id:'shrug',view:'front',ex:['press','lateral','frontal','curl'],test:(F,e,B)=>B.earSh?F.earSh/B.earSh:1,bad:v=>v<0.7,j:()=>[11,12],},
+  {id:'sqTrunk',view:'side',ex:['squat'],when:(F,st)=>st==='work',test:F=>F.trunkFwd,bad:v=>v>45,j:F=>side(F,11,12).concat(side(F,23,24)),},
+  {id:'luTrunk',view:'side',ex:['lunge'],test:F=>Math.abs(F.trunkFwd),bad:v=>v>20,j:F=>side(F,11,12).concat(side(F,23,24)),},
+  {id:'luKnee',view:'side',ex:['lunge'],when:(F,st)=>st==='work',test:F=>F.toe,bad:v=>v>0.15,j:F=>[F.toeL>F.toeR?25:26],},
+  {id:'hgKnee',view:'side',ex:['hinge'],when:(F,st)=>st==='work',test:F=>F.knee,bad:v=>v<120,j:F=>side(F,25,26),},
+  {id:'hgBack',view:'side',ex:['hinge','press','frontal'],test:F=>-F.trunkFwd,bad:v=>v>10,j:F=>side(F,11,12).concat(side(F,23,24)),},
+  {id:'sag',ex:['pushup','plank'],test:F=>F.bodyDev,bad:v=>v>0.06,j:()=>[23,24],},
+  {id:'pike',ex:['pushup','plank'],test:F=>-F.bodyDev,bad:v=>v>0.08,j:()=>[23,24],},
+  {id:'latHigh',view:'front',ex:['lateral'],test:F=>F.sh,bad:v=>v>105,j:()=>[11,12,13,14],},
+  {id:'elbBent',ex:['lateral','frontal'],when:(F,st)=>st==='work',test:F=>F.elb,bad:v=>v<140,j:()=>[13,14],},
+  {id:'curlElb',view:'side',ex:['curl'],test:F=>F.sh,bad:v=>v>25,j:F=>side(F,11,12).concat(side(F,13,14)),},
+  {id:'curlSwing',view:'side',ex:['curl'],test:F=>Math.abs(F.trunkFwd),bad:v=>v>10,j:F=>side(F,11,12).concat(side(F,23,24)),}
+];
+
+const isRule=id=>RULES.some(r=>r.id===id);
+
+/* ---------- 4. Zustand ---------- */
+let H=[],ex=null,cand=null,manual='auto',base={},state='start',startDir='high',cur=null,reps=[],events={},deb={},active=new Set(),t0=0,mode='file',running=false,review=false,ready=false,busy=false,stream=null,lastF=null,detectAt=0,tClock=null;
+function now(){if(tClock!=null)return tClock;return mode==='file'?vid.currentTime:(performance.now()-t0)/1000}
+function resetAll(){H=[];ex=manual==='auto'?null:manual;cand=null;base={};state='start';cur=null;startDir=null;reps=[];events={};deb={};active.clear();detectAt=0;t0=performance.now();$('report').hidden=true;$('ai').style.display='none';showEx();panel()}
+function showEx(){
+  const e=ex?exT(ex):null;
+  $('exName').textContent=e?e[0]:t('detecting');
+  $('exSub').textContent=e?e[1]+(ex==='generic'?' ('+t('mainJoint')+': '+t({knee:'knee',hip:'hip',elb:'elbow',sh:'shoulder'}[genericKey])+')':''):t('detectSub');
+  $('exChip').hidden=!e;if(e)$('exChip').textContent=e[0];
+}
+function primary(F){const e=EXS[ex];if(!e)return null;return e.p?e.p(F):F[genericKey]}
+function step(F,t){
+  base.hipPx=Math.min(base.hipPx??F.hipPx,F.hipPx);base.legLen=Math.max(base.legLen??0,F.legLen);F.hipDrop=(F.hipPx-base.hipPx)/base.legLen;
+  H.push({t,F});while(H.length&&t-H[0].t>8)H.shift();
+  if(t<1.2){base.heel=(base.heel??F.heel)*.9+F.heel*.1;base.earSh=(base.earSh??F.earSh)*.9+F.earSh*.1}
+  if(manual==='auto'&&t-detectAt>1){detectAt=t;const c=classify(H);if(c&&c!==ex){if(c===cand){ex=c;showEx();replay()}else cand=c}else cand=null}
+  countRep(F,t);
+  evalRules(F,t);
+}
+function countRep(F,t){
+  const s=primary(F);
+  if(s==null||EXS[ex].static)return;
+  const vals=H.filter(h=>h.t<=t).map(h=>primary(h.F)).filter(Number.isFinite).sort((a,b)=>a-b);
+  const lo0=vals[Math.floor(vals.length*.05)],hi0=vals[Math.floor(vals.length*.95)],r=hi0-lo0;
+  if(!(r>20))return;
+  const lo=lo0+r*.3,hi=lo0+r*.7;
+  let dir=EXS[ex].start;if(dir==='auto'){if(!startDir)startDir=s>(lo0+hi0)/2?'high':'low';dir=startDir}
+  const inStart=dir==='high'?s>hi:s<lo,inWork=dir==='high'?s<lo:s>hi;
+  if(state==='start'&&inWork){state='work';cur={t:t,min:s,max:s,elbMax:F.elb,faults:new Set(),view:F.view}}
+  else if(state==='work'){cur.min=Math.min(cur.min,s);cur.max=Math.max(cur.max,s);cur.elbMax=Math.max(cur.elbMax,F.elb);
+    if(inStart){state='start';cur.dur=t-cur.t;finishRep(cur);cur=null}}
+}
+function replay(){
+  reps=[];state='start';cur=null;startDir=null;
+  for(const h of H.slice(0,-1))countRep(h.F,h.t);
+  for(const E of Object.values(events))for(const hit of E.hits){const r=reps.find(r=>hit.t>=r.t&&hit.t<=r.t+r.dur);if(r){hit.rep=r.n;E.reps.add(r.n);r.faults.add(E.id);r.score=Math.max(0,r.score-15)}}
+  panel();
+}
+function finishRep(r){
+  const e=EXS[ex];r.n=reps.length+1;
+  const rom=e.rom&&e.rom(r);if(rom){r.faults.add(rom.id);log(rom.id,r.t+r.dur/2,rom.v,null,true)}
+  if(r.dur<0.8)r.fast=true;
+  r.score=Math.max(0,100-[...r.faults].reduce((a,id)=>a+(id.startsWith('rom')?20:15),0)-(r.fast?10:0));
+  r.ex=ex;reps.push(r);panel();
+}
+function evalRules(F,t){
+  const exk=ex||'generic';
+  for(const R of RULES){
+    const applies=(R.ex.includes('*')||R.ex.includes(exk))&&(!R.view||R.view===F.view)&&!(R.noHoriz&&F.horiz)&&(!R.when||R.when(F,state));
+    const v=applies?R.test(F,exk,base):0,b=applies&&Number.isFinite(v)&&R.bad(v);
+    const d=deb[R.id]||(deb[R.id]={on:0,off:0});
+    if(b){d.on++;d.off=0}else{d.off++;d.on=0}
+    if(!active.has(R.id)&&d.on>=4){active.add(R.id);if(!review)log(R.id,t,v,F)}
+    else if(active.has(R.id)&&d.off>=4)active.delete(R.id);
+    else if(active.has(R.id)&&b&&!review){const E=events[R.id],last=E.hits[E.hits.length-1];if(Math.abs(v)>Math.abs(last.v)*1.15){last.v=v;last.snapPending=true}}
+  }
+}
+function log(id,t,v,F,isRom){
+  const E=events[id]||(events[id]={id,hits:[],reps:new Set()});
+  const repN=cur?reps.length+1:null;if(cur)cur.faults.add(id);if(repN)E.reps.add(repN);
+  const last=E.hits[E.hits.length-1];
+  if(last&&t-last.t<1.5&&!isRom)return;
+  E.hits.push({t,v,rep:repN??(isRom?reps.length+1:null),snapPending:!isRom});
+  if(isRom)E.reps.add(reps.length+1);
+  panel();
+}
+function snap(){
+  for(const E of Object.values(events))for(const h of E.hits)if(h.snapPending){
+    const c=document.createElement('canvas'),w=Math.min(480,out.width);c.width=w;c.height=Math.round(out.height*w/out.width);
+    c.getContext('2d').drawImage(out,0,0,c.width,c.height);
+    try{h.img=c.toDataURL('image/jpeg',.75)}catch(e){}h.snapPending=false;
+  }
+}
+
+/* ---------- 5. Live-Zeichnung ---------- */
+function drawPose(img,lm){
+  const W=img.width||out.width,H2=img.height||out.height;
+  if(out.width!==W||out.height!==H2){out.width=W;out.height=H2}
+  ctx.save();if(mode==='live'){ctx.translate(W,0);ctx.scale(-1,1)}ctx.drawImage(img,0,0,W,H2);ctx.restore();
+  if(!lm){if(running&&!review)$('status').textContent=t('noPerson');tip();return}
+  let P=lm.map(p=>({x:p.x*W,y:p.y*H2,v:p.visibility??1}));
+  if(mode==='live')P=P.map(p=>({...p,x:W-p.x}));
+  const F=feats(P);lastF=F;const tt=now();
+  if(review){active.clear();const exk=ex||'generic';for(const R of RULES){const ok=(R.ex.includes('*')||R.ex.includes(exk))&&(!R.view||R.view===F.view)&&!(R.noHoriz&&F.horiz);if(ok){const v=R.test(F,exk,base);if(Number.isFinite(v)&&R.bad(v))active.add(R.id)}}}
+  else if(running)step(F,tt);
+  if(running&&!review)$('status').innerHTML=(mode==='live'?'<span class="dot"></span>'+esc(t('live')):esc(t('analyzing')))+' · '+fmt(tt)+' · '+esc(F.view==='front'?t('front'):t('side'));
+  const exk=ex||'generic',red=new Set();
+  for(const id of active){const R=RULES.find(r=>r.id===id);R.j(F,exk).forEach(j=>red.add(j))}
+  const lw=Math.max(2.5,W/220);
+  const fx=(P[27].x+P[28].x+P[31].x+P[32].x)/4;ctx.setLineDash([lw*2,lw*2]);ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=lw*.6;ctx.beginPath();ctx.moveTo(fx,0);ctx.lineTo(fx,H2);ctx.stroke();ctx.setLineDash([]);
+  ctx.lineCap='round';
+  for(const [a,b] of SEG){if(P[a].v<.4||P[b].v<.4)continue;const bad=red.has(a)||red.has(b);ctx.strokeStyle=bad?'#ef4444':'#c6f432';ctx.lineWidth=bad?lw*1.7:lw;ctx.beginPath();ctx.moveTo(P[a].x,P[a].y);ctx.lineTo(P[b].x,P[b].y);ctx.stroke()}
+  for(const i of [11,12,13,14,15,16,23,24,25,26,27,28]){if(P[i].v<.4)continue;const bad=red.has(i);ctx.fillStyle=bad?'#ef4444':'#0b1220';ctx.strokeStyle=bad?'#fff':'#c6f432';ctx.lineWidth=lw*.8;ctx.beginPath();ctx.arc(P[i].x,P[i].y,bad?lw*3:lw*1.8,0,7);ctx.fill();ctx.stroke()}
+  const angAt={25:F.kneeL,26:F.kneeR,23:F.hipL,24:F.hipR,13:F.elbL,14:F.elbR,11:F.shL,12:F.shR};
+  const pj=EXS[exk]&&EXS[exk].p?{squat:[25,26],lunge:[25,26],kneeext:[25,26],hinge:[23,24],bridge:[23,24],pushup:[13,14],curl:[13,14],press:[11,12],lateral:[11,12],frontal:[11,12]}[exk]:null;
+  const show=new Set([...red].filter(j=>angAt[j]!=null));
+  if(pj)(F.view==='side'?[F.s==='L'?pj[0]:pj[1]]:pj).forEach(j=>show.add(j));
+  const fs=Math.max(14,W/36);ctx.font=`800 ${fs}px "Plus Jakarta Sans",system-ui,sans-serif`;
+  for(const j of show){if(P[j].v<.4)continue;const txt=Math.round(angAt[j])+'°',tw=ctx.measureText(txt).width,bad=red.has(j);
+    ctx.fillStyle=bad?'#ef4444':'#c6f432';ctx.beginPath();ctx.roundRect?ctx.roundRect(P[j].x+lw*4,P[j].y-fs*.9,tw+fs*.6,fs*1.25,fs*.25):ctx.rect(P[j].x+lw*4,P[j].y-fs*.9,tw+fs*.6,fs*1.25);ctx.fill();ctx.fillStyle=bad?'#fff':'#0b1220';ctx.fillText(txt,P[j].x+lw*4+fs*.3,P[j].y+fs*.1)}
+  if(!review)snap();
+  tip();liveVals(F);
+}
+function tip(){
+  const el=$('fix'),ids=[...active];
+  if(ids.length){const r=rT(ids[ids.length-1]);el.className='fix bad';el.innerHTML=`<span class="fi">!</span><div><b>${esc(r[0])}: ${esc(r[1])}</b>→ ${esc(r[3])}</div>`}
+  else if(state==='work'&&ex){el.className='fix good';el.innerHTML=`<span class="fi">✓</span><div><b>${esc(t('good'))}</b>${esc(t('goodP'))}</div>`}
+  else{el.className='fix';el.innerHTML=`<span class="fi">i</span><div>${esc(running?t('noneNow'):t('hint'))}</div>`}
+}
+let lvT=0;
+function liveVals(F,force){
+  if(!force&&performance.now()-lvT<150)return;lvT=performance.now();
+  const rows=[[t('knee'),F.knee],[t('hip'),F.hip],[t('shoulder'),F.sh],[t('elbow'),F.elb]];
+  if(F.view==='side')rows.push([t('trunk'),F.trunkFwd]);else rows.push([t('trunkLat'),F.trunkLat],[t('shLevel'),F.shTilt],[t('pelLevel'),F.pelTilt]);
+  $('live').innerHTML=rows.map(([k,v])=>`<span>${esc(k)}</span><span class="num">${Math.round(v)}°</span>`).join('')+`<span>${esc(t('view'))}</span><span>${esc(F.view==='front'?t('front'):t('side')+' ('+(F.s==='L'?t('left'):t('right'))+')')}</span>`;
+}
+function panel(){
+  $('reps').textContent=reps.length;$('repsBig').textContent=reps.length;
+  $('score').textContent=reps.length?Math.round(reps.reduce((a,r)=>a+r.score,0)/reps.length):'–';
+  const list=Object.values(events);$('nf').textContent=list.length;
+  $('flist').innerHTML=list.length?list.map(E=>{const r=rT(E.id);return`<li class="${active.has(E.id)?'on':''}"><b>${esc(r[1])}</b>${esc(r[0])} · ${E.hits.length}× · ${E.hits.map(h=>fmt(h.t)).slice(0,4).join(', ')}</li>`}).join(''):`<li class="ok">${esc(t('noFaults'))}</li>`;
+}
+setInterval(()=>{if(running)panel()},800);
+
+/* ---------- 6. Bericht ---------- */
+const col=s=>s>=85?'#10b981':s>=65?'#f59e0b':'#ef4444';
+function report(keepScroll){
+  snap();const e=exT(ex||'generic'),list=Object.values(events).sort((a,b)=>b.hits.length-a.hits.length);
+  const avg=reps.length?Math.round(reps.reduce((a,r)=>a+r.score,0)/reps.length):null;
+  $('ring').style.setProperty('--p',avg??0);$('ringV').textContent=avg??'–';
+  $('rTitle').textContent=e[0]+': '+(list.length?t('rTitleBad')(list.length):t('rTitleOk'));
+  $('rLead').textContent=t('rLead')(reps.length,avg)+(list.length?t('rMain')(rT(list[0].id)[1]):t('rNone'));
+  $('rCards').innerHTML=list.map(E=>{const r=rT(E.id),img=E.hits.find(h=>h.img);
+    const rr=E.reps.size&&reps.length?t('inReps')(E.reps.size,Math.max(reps.length,...E.reps)):t('times')(E.hits.length);
+    return`<article class="card">${img?`<img src="${img.img}" alt="${esc(r[1])}">`:''}<div class="bd"><span class="tag">${esc(t('joint'))}: ${esc(r[0])}</span><h4>${esc(r[1])}</h4><p class="meta">${esc(rr)}</p>
+    <div class="row w"><b>✗ ${esc(t('wrong'))}</b>${esc(r[2])}</div><div class="row r"><b>✓ ${esc(t('right'))}</b>${esc(r[3])}</div>
+    <div class="chips">${E.hits.slice(0,8).map(h=>`<button type="button" data-tm="${h.t}">${fmt(h.t)}${h.rep?' · '+esc(t('rep'))+' '+h.rep:''}</button>`).join('')}</div></div></article>`}).join('');
+  const checked=RULES.filter(R=>(R.ex.includes('*')||R.ex.includes(ex||'generic'))&&!events[R.id]&&(!R.view||H.some(h=>h.F.view===R.view)));
+  const v0=H[0]?H[0].F.view:'side';
+  $('rGood').innerHTML=checked.length?`<h4>${esc(t('wentWell'))}</h4><ul>${checked.map(R=>`<li>✓ ${esc(rT(R.id)[1])}: ${esc(t('notFound'))}</li>`).join('')}</ul><p class="note">${esc(t('filmAlso')(v0))}</p>`:`<p class="note" style="margin:0">${esc(t('filmAlso')(v0))}</p>`;
+  $('rRows').innerHTML=reps.length?reps.map(r=>`<tr><td data-l="${esc(t('thRep'))}">${r.n} · ${fmt(r.t)}</td><td class="num" data-l="${esc(t('thRange'))}">${r.view==='front'&&(r.ex==='squat'||r.ex==='lunge')?esc(t('frontal')):Math.round(r.min)+'°–'+Math.round(r.max)+'°'}</td><td class="num" data-l="${esc(t('thDur'))}">${r.dur.toFixed(1)} s${r.fast?' ⚡':''}</td><td data-l="${esc(t('thFaults'))}">${r.faults.size?[...r.faults].map(id=>esc(rT(id)[1])).join(', '):'—'}</td><td data-l="${esc(t('thScore'))}"><span class="sc num" style="background:${col(r.score)}">${r.score}</span></td></tr>`).join(''):`<tr><td colspan="5">${esc(t('noReps'))}</td></tr>`;
+  $('report').hidden=false;if(!keepScroll)$('report').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('rCards').addEventListener('click',ev=>{const b=ev.target.closest('button[data-tm]');if(!b||mode!=='file')return;vid.pause();vid.currentTime=+b.dataset.tm;review=true;vid.onseeked=async()=>{vid.onseeked=null;await pose.send({image:vid});review=false};$('stage').scrollIntoView({behavior:'smooth'})});
+function reportText(){
+  const e=exT(ex||'generic');
+  return`${e[0]} – ${reps.length} ${t('reps')}\n\n`+Object.values(events).map(E=>{const r=rT(E.id);return`✗ ${r[1]} (${r[0]}) – ${E.hits.map(h=>fmt(h.t)).join(', ')}\n  ${t('wrong')}: ${r[2]}\n  ${t('right')}: ${r[3]}`}).join('\n\n')+`\n\n${t('reps')}:\n`+reps.map(r=>`${t('rep')} ${r.n}: ${Math.round(r.min)}°–${Math.round(r.max)}°, ${r.dur.toFixed(1)} s, ${r.score}/100`).join('\n');
+}
+$('copy').onclick=()=>navigator.clipboard.writeText(reportText()).then(()=>{$('copy').textContent=t('copied');setTimeout(()=>$('copy').textContent=t('copy'),1500)}).catch(()=>{$('copy').textContent=t('copyErr')});
+$('newA').onclick=()=>{stopCam();vid.pause();running=false;$('work').hidden=true;$('report').hidden=true;$('start').hidden=false;window.scrollTo({top:0,behavior:'smooth'})};
+
+/* ---------- 7. KI-Analyse (optional, nur in Claude) ---------- */
+const toBlob=d=>{const [m,b]=d.split(',');const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:m.slice(5).split(';')[0]})};
+let sample=null;
+(async()=>{try{if(window.claude&&claude.use){sample=await claude.use('sample');if(sample)$('aiBtn').hidden=false}}catch(e){}})();
+$('aiBtn').onclick=async()=>{
+  const box=$('ai');box.style.display='block';box.textContent=t('thinking');$('aiBtn').disabled=true;
+  try{
+    const imgs=[];for(const E of Object.values(events)){const h=E.hits.find(h=>h.img);if(h&&imgs.length<3)imgs.push(toBlob(h.img))}
+    if(!imgs.length){const c=document.createElement('canvas');c.width=480;c.height=Math.round(out.height*480/out.width);c.getContext('2d').drawImage(out,0,0,c.width,c.height);imgs.push(toBlob(c.toDataURL('image/jpeg',.75)))}
+    let useImgs=false;try{useImgs=!!(await sample.limits()).images}catch(e){}
+    const prompt=`You are an expert physiotherapist in therapeutic exercise. Analyse an exercise recorded with pose detection (MediaPipe, 2D, one camera). Images (if any) show moments with the skeleton: green lines = fine, red = detected fault.
+Measured data (angles in degrees):
+${reportText()}
+Exercise estimated by rules: ${exT(ex||'generic')[0]}. Main view: ${H[0]?H[0].F.view:'?'}.
+Answer in ${t('aiLang')}, plain text without markdown, max 220 words, with these sections:
+1) Which exercise you think it is (correct the estimate if it does not fit).
+2) Main faults and which joint they involve.
+3) How to do it correctly (clear cues for the patient).
+4) One recommended progression or regression.
+Do not invent measurements that are not in the data.`;
+    const res=await sample(prompt,{images:useImgs?imgs:undefined,modelTier:'default',onText:({text})=>{box.textContent=text}});
+    box.textContent=res.text;
+  }catch(e){box.textContent=e&&e.code==='rate_limited'?t('aiRate'):t('aiErr')}
+  $('aiBtn').disabled=false;
+};
+
+/* ---------- 8. Modell & Video ---------- */
+const of=window.fetch.bind(window);
+window.fetch=(u,o)=>{const n=String(u).split('/').pop();const b=(window.__MP||{})[n];if(b){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return Promise.resolve(new Response(a))}return of(u,o)};
+const load=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(src);document.head.appendChild(s)});
+const pose=new Pose({locateFile:f=>'mp/'+f});
+pose.setOptions({modelComplexity:1,smoothLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});
+pose.onResults(r=>drawPose(r.image,r.poseLandmarks));
+Promise.all(['mp/a_graph.js','mp/a_data.js','mp/a_model.js'].map(load)).then(()=>pose.initialize())
+  .then(()=>{ready=true;$('mstat').textContent='✓ '+t('ready');$('mstat').classList.add('ok');if(running)$('status').textContent=t('analyzing')}).catch(e=>{$('mstat').textContent=t('modelErr')+': '+e});
+
+async function loop(){
+  if(!running)return;
+  if(ready&&!busy&&vid.readyState>=2&&!vid.paused){busy=true;try{await pose.send({image:vid})}catch(e){$('status').textContent='Error: '+e}busy=false}
+  if(mode==='file'&&vid.ended){end();return}
+  requestAnimationFrame(loop);
+}
+function fit(){const w=vid.videoWidth,h=vid.videoHeight;if(w&&h){const st=$('stage');st.style.aspectRatio=w+'/'+h;st.style.maxWidth=h>w?'min(100%, calc(74vh * '+(w/h).toFixed(3)+'))':''}}
+function start(){
+  $('start').hidden=true;$('work').hidden=false;fit();
+  $('play').hidden=mode!=='file';$('restart').hidden=mode!=='file';$('finish').disabled=false;
+  resetAll();running=true;$('play').textContent='⏸ '+t('pause');$('status').textContent=ready?t('analyzing'):t('loading');tip();loop();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function end(){running=false;$('status').textContent=t('done')+' · '+reps.length+' '+t('reps');$('play').textContent='▶ '+t('play');$('finish').disabled=true;tip();panel();report()}
+
+$('file').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;stopCam();mode='file';
+  vid.srcObject=null;vid.src=URL.createObjectURL(f);
+  vid.onloadeddata=()=>{vid.onloadeddata=null;vid.playbackRate=+$('speed').value;vid.play().then(start).catch(()=>{start();vid.pause();$('play').textContent='▶ '+t('play')})};
+  e.target.value='';
+});
+$('play').onclick=()=>{if(mode!=='file')return;if(vid.paused){if(vid.ended){resetAll();vid.currentTime=0}if(!running){running=true;loop()}vid.play();$('play').textContent='⏸ '+t('pause')}else{vid.pause();$('play').textContent='▶ '+t('play');$('status').textContent=t('paused')}};
+$('restart').onclick=()=>{vid.currentTime=0;vid.play();start()};
+$('finish').onclick=()=>{if(mode==='live')stopCam();else vid.pause();end()};
+$('speed').onchange=()=>{vid.playbackRate=+$('speed').value};
+$('exSel').onchange=()=>{manual=$('exSel').value;ex=manual==='auto'?null:manual;state='start';cur=null;startDir=null;showEx()};
+$('cam').onclick=async()=>{
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+    mode='live';vid.removeAttribute('src');vid.srcObject=stream;await vid.play();start();
+  }catch(e){$('mstat').textContent=t('camErr');$('mstat').style.color='var(--red)'}
+};
+function stopCam(){if(stream){stream.getTracks().forEach(tr=>tr.stop());stream=null}}
+
+applyLang();
+window.__poseTest={dbg(){return {ex,state,reps:reps.length}},run(){mode='live';$('start').hidden=true;$('work').hidden=false;resetAll();running=true},frame(img,lm,tm){tClock=tm;drawPose(img,lm)},end(){end();tClock=null},lang(l){lang=l;applyLang()}};
+}
+</script>
+<script src="role.js"></script>
+</body>
+</html>
