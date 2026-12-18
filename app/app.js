@@ -7,7 +7,7 @@
   var LANGS = ['de', 'en', 'es', 'uk', 'ru', 'tr', 'pl', 'ka'];
 
   var app = document.getElementById('app');
-  var insPick = false;
+  var insPick = false, langPick = false;
   var ratings = {}, reviews = {}, lastView = null, signed = [], sgs = null, signKasse = '', sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
   var VIDEO_BASE = 'https://meet.ffmuc.net/';
   var bk = null, incoming = null, seenCall = {};
@@ -385,7 +385,19 @@
       sb.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {});
     });
   }
-  function scrollChat() { setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 30); }
+  function scrollChat() { setTimeout(function () { var cw = document.querySelector('.chatv .chatwrap'); if (cw) cw.scrollTop = cw.scrollHeight; else window.scrollTo(0, document.body.scrollHeight); }, 30); }
+  // Chat wie WhatsApp: Kopf und Eingabe bleiben stehen, nur die Nachrichten scrollen
+  var chatPos = null;
+  function fitChat() {
+    var w = document.querySelector('.wrap.chatv'), cp = document.querySelector('.compose');
+    document.documentElement.classList.toggle('lp-chatmode', !!w);
+    if (!w) return;
+    var r = app.getBoundingClientRect(), vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    w.style.left = r.left + 'px'; w.style.width = r.width + 'px';
+    w.style.bottom = Math.max(0, (window.innerHeight - (cp ? cp.getBoundingClientRect().top : window.innerHeight))) + 'px';
+    var cw = w.querySelector('.chatwrap'); if (cw) { if (!chatPos || chatPos.bottom) cw.scrollTop = cw.scrollHeight; else cw.scrollTop = chatPos.top; } chatPos = null;
+  }
+  window.addEventListener('resize', fitChat); if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { fitChat(); scrollChat(); });
 
   function urlB64(b) { var p = '='.repeat((4 - b.length % 4) % 4); var s = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
   function isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
@@ -702,7 +714,7 @@
     return '<div class="rhero"><span class="rorb o1"></span><span class="rorb o2"></span><div class="rhero-in"><div class="logo"><img src="/logo-glyph.png" alt="" style="width:100%;height:100%;display:block"></div>' +
       '<h1>' + esc(t('roleT')) + '</h1><p>' + esc(t('roleSub')) + '</p></div></div>' +
       '<div class="rsheet">' + card('patient', 0, 'iamPatient', 'iamPatientSub') + card('physio', 0, 'iamPhysio', 'iamPhysioSub') +
-      '<label class="rlang">' + globe + '<span>' + esc(t('language')) + ':</span><select id="lsel" data-a="lang" aria-label="' + esc(t('language')) + '">' + LANGS.map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + esc(L[k].name) + '</option>'; }).join('') + '</select></label>' + instBtnHtml() + '</div>';
+      '<button type="button" class="rlang" data-a="langpick">' + globe + '<span>' + esc(t('language')) + ':</span><b style="margin-left:4px">' + esc(L[lang].name) + '</b></button>' + instBtnHtml() + '</div>';
   }
 
   // ── Physio-Suche ──
@@ -1198,8 +1210,9 @@
         return '<div class="' + (best >= d ? 'on' : '') + '"><span>' + fireImg(40) + '</span>' + d + ' ' + esc(d === 1 ? t('dayS') : t('daysS')) + '</div>';
       }).join('') + '</div></div>';
   }
+  function hasVideoAppt() { var d0 = today(); return (appts || []).some(function (a) { return a && (a.video || a.room) && a.datum >= d0 && a.status !== 'abgesagt'; }); }
   function chatView() {
-    var h = '<div class="wrap"><div class="top"><div class="av">' + icon('pulse', 22) + '</div><h1 style="font-size:1.3rem;flex:1">' + esc(t('chat')) + '</h1>' + ((tinfo[link.physio_id] || {}).pays_online ? '<button class="icon-btn tipbtn" data-a="tip" aria-label="' + esc(t('tipBtn')) + '">💝<span class="tl"> ' + esc(t('tipBtn')) + '</span></button>' : '') + '<button class="icon-btn" data-a="video" aria-label="' + esc(t('videoCall')) + '" style="width:auto;padding:0 14px;border-radius:22px;gap:6px;font-weight:800;color:var(--g)">' + icon('video', 20) + esc(t('videoCall')) + '</button></div>' + pushCard() + '<div class="chatwrap">';
+    var h = '<div class="wrap chatv"><div class="top"><div class="av">' + icon('pulse', 22) + '</div><h1 style="font-size:1.3rem;flex:1">' + esc(t('chat')) + '</h1>' + ((tinfo[link.physio_id] || {}).pays_online ? '<button class="icon-btn tipbtn" data-a="tip" aria-label="' + esc(t('tipBtn')) + '">💝<span class="tl"> ' + esc(t('tipBtn')) + '</span></button>' : '') + (hasVideoAppt() ? '<button class="icon-btn" data-a="video" aria-label="' + esc(t('videoCall')) + '" style="width:auto;padding:0 14px;border-radius:22px;gap:6px;font-weight:800;color:var(--g)">' + icon('video', 20) + esc(t('videoCall')) + '</button>' : '') + '</div>' + pushCard() + '<div class="chatwrap">';
     if (!msgs.length) h += '<p class="empty">' + esc(t('chatEmpty')) + '</p>';
     h += msgs.map(function (m) {
       var tm = new Date(m.created_at); var lbl = tm.toLocaleDateString(lang, { day: '2-digit', month: '2-digit' }) + ' ' + ('0' + tm.getHours()).slice(-2) + ':' + ('0' + tm.getMinutes()).slice(-2);
@@ -1233,6 +1246,7 @@
     }
     if (apMove) h += apMoveView();
     if (consent) h += consentView();
+    if (langPick) h += langSheet();
     if (insPick) {
       var kp = kasse(), opt = function (v, ic, lab, sub) { return '<button type="button" class="kp-opt' + (kp === v ? ' on' : '') + '" data-a="kpick" data-k="' + v + '"><span class="kp-ic">' + icon(ic, 22) + '</span><span class="kp-tx"><b>' + esc(lab) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="kp-ck">' + (kp === v ? icon('check', 18) : '') + '</span></button>'; };
       h += '<div class="ov" data-a="kpclose" style="z-index:80"><div class="sheet kp-sheet" data-stop="1">' +
@@ -1253,7 +1267,7 @@
           (signed.length ? row('mydocs', 'pen', t('myDocs'), '') : '') +
         '</div>' +
         '<div class="st-grp"><div class="st-gt">' + esc(t('stApp')) + '</div>' +
-          '<label class="st-row st-pick"><span class="st-ic">' + icon('globe', 20) + '</span><span class="st-tx"><b>' + esc(t('language')) + '</b><small>' + esc(L[lang].name) + '</small></span><span class="st-ch">›</span><select id="lsel2" data-a="lang" aria-label="' + esc(t('language')) + '">' + LANGS.map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + esc(L[k].name) + '</option>'; }).join('') + '</select></label>' +
+          row('langpick', 'globe', t('language'), L[lang].name) +
           row('inspick', 'shield', t('insShort'), kv === 'privat' ? t('insPriv') : kv === 'gkv' ? t('insGkv') : t('insNone')) +
           row('push', 'bell', t('notif'), '') + '<div id="pmsg" class="msg"></div>' +
           (standalone() ? '' : row('install', 'phone', t('instBtn'), '')) +
@@ -1274,18 +1288,25 @@
     else { var id = k.slice(2), x = tinfo[id] || (disc.list || []).filter(function (d) { return String(d.id) === id; })[0]; o.list = x ? [x] : []; o.single = true; }
     window.ppMountMap(app, o);
   }
+  function langSheet() {
+    return '<div class="ov" data-a="lpclose" style="z-index:80"><div class="sheet kp-sheet" data-stop="1">' +
+        '<div class="st-head"><h2>' + esc(t('language')) + '</h2><button type="button" class="st-x" data-a="lpclose" aria-label="' + esc(t('close')) + '">' + icon('x', 20) + '</button></div>' +
+        '<div class="kp-list">' + LANGS.map(function (k) { return '<button type="button" class="kp-opt' + (k === lang ? ' on' : '') + '" data-a="lpick" data-k="' + k + '"><span class="kp-ic kp-lc">' + esc(k.toUpperCase()) + '</span><span class="kp-tx"><b>' + esc(L[k].name) + '</b></span><span class="kp-ck">' + (k === lang ? icon('check', 18) : '') + '</span></button>'; }).join('') + '</div></div></div>';
+  }
   function render() {
     document.documentElement.lang = lang;
     if (booting) return;
     if (document.documentElement.classList.contains('pp-pre')) requestAnimationFrame(function () { document.documentElement.classList.remove('pp-pre'); });
+    var cw0 = document.querySelector('.chatv .chatwrap'); chatPos = cw0 ? { top: cw0.scrollTop, bottom: cw0.scrollHeight - cw0.scrollTop - cw0.clientHeight < 60 } : null;
     if (view === 'chat' && user && link && [].some.call(document.querySelectorAll('.ppm video'), function (v) { return !v.paused; })) return;
-    if (!user) { app.innerHTML = (role() === 'patient' || authMode === 'reset') ? authView() : roleView(); return; }
+    if (!user) { app.innerHTML = ((role() === 'patient' || authMode === 'reset') ? authView() : roleView()) + (langPick ? langSheet() : ''); return; }
     try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
     if (!link || view === 'find' || view === 'tprof' || (view === 'book' && bk && bk.pre)) {
       if (!link && !/^(tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find';
       if (!disc.list && !disc.busy) { disc.busy = true; loadTherapists().then(function () { sortByGeo(); disc.busy = false; render(); }); }
       app.innerHTML = (view === 'tprof' ? tprofView() : view === 'book' ? bookView() : view === 'avatar' ? avatarView() : (!link && /^(appts|chat|progress)$/.test(view)) ? needLinkView() : findView()) + navHtml() + overlays();
       var dq = document.getElementById('dq'); if (dq) dq.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
+      fitChat();
       mountMap();
       return;
     }
@@ -1297,6 +1318,7 @@
     if (enter) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); setTimeout(function () { app.classList.remove('enter'); }, 900); }
     var ta = document.getElementById('cmsg'); if (ta && draft) { ta.value = draft; ta.style.height = '48px'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; ta.style.overflowY = ta.scrollHeight > 120 ? 'auto' : 'hidden'; }
     if (view === 'chat' && window.PP_MEDIA) PP_MEDIA.hydrate(sb, app);
+    fitChat();
     mountMap();
   }
 
@@ -1346,8 +1368,7 @@
   function first2(nm) { return String(nm || '').split(' ')[0]; }
   function initials(nm) { return String(nm || '?').split(' ').filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join(''); }
   function langPill(id) {
-    return '<label class="g-pill">' + I('globe', 16) + '<span>' + esc(L[lang].name) + '</span>' + I('down', 14, 2.6) + '<select id="' + id + '" data-a="lang" aria-label="' + esc(t('language')) + '">' +
-      LANGS.map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + esc(L[k].name) + '</option>'; }).join('') + '</select></label>';
+    return '<button type="button" class="g-pill" data-a="langpick">' + I('globe', 16) + '<span>' + esc(L[lang].name) + '</span>' + I('down', 14, 2.6) + '</button>';
   }
   function gField(ic, inner, extra) { return '<label class="g-in">' + I(ic, 20) + inner + (extra || '') + '</label>'; }
 
@@ -1466,8 +1487,10 @@
     var ti = (bk.tid ? tinfo[bk.tid] : link && tinfo[link.physio_id]) || {};
     var h = '<div class="b-wrap"><div class="b-top"><button class="d-ib" data-a="bback" aria-label="' + esc(t('back')) + '">' + I('back', 20, 2.2) + '</button><div><small>' + esc(ti.name || '') + '</small><h1>' + esc(t('book')) + '</h1></div></div>';
     if (!bk.arten) return h + '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p></div>';
-    h += '<div class="p-lbl">' + esc(t('chooseService')) + '</div><div class="b-arts">' + Object.keys(bk.arten).map(function (k, i) {
-      return '<button data-a="bart" data-n="' + i + '" class="' + (bk.art === k ? 'on' : '') + '"><b>' + esc(k) + '</b><small>' + bk.arten[k] + ' min</small></button>';
+    var svIc = function (k) { k = k.toLowerCase(); return /massage|lymph|manuell/.test(k) ? 'target' : /wärme|waerme|fango|heiß|heiss/.test(k) ? 'refresh' : /elektro|tens|ems|ultraschall/.test(k) ? 'nav' : /gerät|kgg|training|kg\b|kranken/.test(k) ? 'dumb' : 'check'; };
+    h += '<div class="p-lbl">' + esc(t('chooseService')) + '</div><div class="b-arts b-list">' + Object.keys(bk.arten).map(function (k, i) {
+      var on = bk.art === k;
+      return '<button data-a="bart" data-n="' + i + '" class="b-svc' + (on ? ' on' : '') + '" aria-pressed="' + on + '"><span class="b-si">' + I(svIc(k), 22, 2.2) + '</span><span class="b-st"><b>' + esc(k) + '</b><small>' + bk.arten[k] + ' min</small></span><span class="b-sr">' + (on ? I('check', 16, 3) : '') + '</span></button>';
     }).join('') + '</div>';
     var bar = '';
     if (bk.art) {
@@ -1661,7 +1684,7 @@
     else if (a === 'tip') tipOpen();
     else if (a === 'endtherapy') { sheet = false; render(); endOpen(); }
     else if (a === 'emo' && window.PP_EMO) PP_EMO.open({ lang: lang, anchor: el, onEmoji: function (x) { PP_EMO.insertAt(document.getElementById('cmsg'), x); }, onSticker: sendSticker });
-    else if (a === 'video') startVideo();
+    else if (a === 'video') { if (hasVideoAppt()) startVideo(); }
     else if (a === 'acceptcall' || a === 'declinecall') { incoming = null; setTimeout(render, 50); }
     else if (a === 'book') openBooking();
     else if (a === 'signdocs') openSign(function () { render(); });
@@ -1679,6 +1702,9 @@
     else if (a === 'sheet') { sheet = true; render(); }
     else if (a === 'closesheet') { sheet = false; render(); }
     else if (a === 'inspick') { insPick = true; render(); }
+    else if (a === 'langpick') { langPick = true; render(); }
+    else if (a === 'lpclose') { if (e.target.closest('[data-stop]') && el.classList.contains('ov')) return; langPick = false; render(); }
+    else if (a === 'lpick') { var nl = el.getAttribute('data-k'); langPick = false; var ls = document.createElement('select'); ls.setAttribute('data-a', 'lang'); ls.innerHTML = '<option value="' + nl + '" selected></option>'; ls.value = nl; ls.style.display = 'none'; app.appendChild(ls); ls.dispatchEvent(new Event('change', { bubbles: true })); ls.remove(); render(); }
     else if (a === 'kpclose') { if (e.target.closest('[data-stop]') && el.classList.contains('ov')) return; insPick = false; render(); }
     else if (a === 'kpick') { setKasse(el.getAttribute('data-k') || ''); insPick = false; render(); }
     else if (a === 'push') enablePush();

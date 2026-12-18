@@ -100,12 +100,18 @@
       }).join('') : '<div class="em">Noch keine Patienten in der App.<br>Lade Patienten in ihrer Akte unter „Patienten-App“ ein.</div>') + '</div>';
   }
 
+  // Videoanruf nur, wenn mit diesem Patienten ein Video-Termin (heute oder später) geplant ist
+  function hasVid(l) {
+    var d = new Date(), d0 = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), all = [];
+    try { all = DB.get('termine') || []; } catch (e) {}
+    return all.some(function (t) { return t && t.video_room && t.datum >= d0 && t.status !== 'abgesagt' && (t.link_id ? t.link_id === l.id : t.patient === l.patient_key); });
+  }
   function thread(id) {
     var l = links.filter(function (x) { return x.id === id; })[0]; if (!l) return;
     open = l;
     var nm = l.patient_name || l.patient_key || 'Patient';
-    pan.innerHTML = '<div class="hd"><button type="button" data-x="back" aria-label="Zurück">←</button><button type="button" data-x="akte" title="Akte öffnen" style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 6px;font:inherit;font-weight:800;color:inherit;cursor:pointer;text-align:left;width:auto;height:auto"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(nm) + '</span><span style="font-size:.72rem;font-weight:700;opacity:.7;white-space:nowrap">Akte ›</span></button>' +
-      '<button type="button" data-x="video" title="Videoanruf" aria-label="Videoanruf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg></button>' +
+    pan.innerHTML = '<div class="hd"><button type="button" data-x="back" aria-label="Zurück" class="ppc-back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" data-x="akte" title="Akte öffnen" style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 6px;font:inherit;font-weight:800;color:inherit;cursor:pointer;text-align:left;width:auto;height:auto"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(nm) + '</span><span style="font-size:.72rem;font-weight:700;opacity:.7;white-space:nowrap">Akte ›</span></button>' +
+      (hasVid(l) ? '<button type="button" data-x="video" title="Videoanruf" aria-label="Videoanruf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg></button>' : '') +
       '<button type="button" data-x="close" aria-label="Schließen">✕</button></div>' +
       '<div class="ms" id="ppc-ms"><div class="em">Lädt…</div></div>' +
       '<div class="in"><button type="button" class="att" data-emo-btn data-x="emo" aria-label="Emoji">'+(window.ppIco?ppIco('smile'):'☺')+'</button><label class="att" title="Foto oder Video senden" aria-label="Foto oder Video senden">📎<input type="file" id="ppc-f" accept="image/*,video/*" style="display:none"></label><textarea id="ppc-t" placeholder="Nachricht schreiben…"></textarea><button type="button" data-x="send" aria-label="Senden">'+(window.ppIco?ppIco('send'):'➤')+'</button></div>';
@@ -176,7 +182,7 @@
         onSticker: function (k) { var l = open, c = sb(); c.from('pt_messages').insert({ link_id: l.id, from_physio: true, body: PP_EMO.bodyText(k), file_type: 'sticker', file_name: k }).select('id').single().then(function (r) { if (r.data) c.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {}); load(); }); } });
     }
     else if (x === 'send') { var t = document.getElementById('ppc-t'); var v = t.value.trim(); if (v) { t.value = ''; post(v); } }
-    else if (x === 'video' && open) {
+    else if (x === 'video' && open && hasVid(open)) {
       var url = VIDEO + 'PhysioPro-' + String(open.id).replace(/-/g, '').slice(0, 20);
       if (window.ppVideo) ppVideo(url, open.patient_name || ''); else window.open(url, '_blank', 'noopener'); post('📹 Videoanruf: ' + url);
     }

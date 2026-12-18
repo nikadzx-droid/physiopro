@@ -6863,16 +6863,14 @@ function autoNotify(list) {
     var e = new Date(t.datum + 'T' + t.uhrzeit + ':00'); e.setMinutes(e.getMinutes() + (parseInt(t.dauer) || 45));
     var end = e.getFullYear() + '-' + pad(e.getMonth() + 1) + '-' + pad(e.getDate()) + 'T' + pad(e.getHours()) + ':' + pad(e.getMinutes()) + ':00';
     return window.PhysioSB.functions.invoke('notify-termin', { body: {
-      sms: (i === 0 && num) ? { to: num, text: text } : undefined,
       event: { summary: 'Termin ' + t.patient + (t.art ? ' – ' + t.art : '') + (t.hausbesuch ? ' (Hausbesuch)' : ''), location: (t.hausbesuch ? adr : ''), description: 'Patient: ' + t.patient + (adr ? '\nAdresse: ' + adr : '') + '\nUhrzeit: ' + t.uhrzeit + ' Uhr', start: t.datum + 'T' + t.uhrzeit + ':00', end: end }
     } });
   });
   if (stEl) stEl.textContent = 'Wird gesendet …';
   return Promise.all(calls).then(function (rs) {
     var errs = rs.filter(function (r) { return r.error || (r.data && r.data.error); });
-    var sms = rs[0] && rs[0].data && rs[0].data.sms;
     var msg = errs.length ? '⚠ Fehler: ' + (errs[0].error ? errs[0].error.message : errs[0].data.error)
-      : (sms ? (sms.ok ? '✓ SMS gesendet. ' : '⚠ SMS fehlgeschlagen. ') : 'Keine Nummer – keine SMS. ') + '✓ Kalender eingetragen.';
+      : '✓ Kalender eingetragen.';
     if (stEl) stEl.textContent = msg;
   });
 }
@@ -12934,7 +12932,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pp-plan.js?v=5"></script>
 <script src="/pp-befund.js?v=4"></script><script src="/pp-scan.js?v=1"></script><script src="/pp-proto.js?v=3"></script><script src="/pp-rezept.js?v=2"></script>
 <script src="/pp-akte.js?v=9"></script>
-<script src="pt-chat.js?v=17"></script>
+<script src="pt-chat.js?v=18"></script>
 <script src="pt-stats.js?v=5"></script>
 <script src="pt-cal.js?v=10"></script>
 <script src="pt-hub.js?v=14"></script>

@@ -1,6 +1,6 @@
 // Online-Buchung (verify_jwt = false): öffentliche Seite /termin/ und PhysioPro-App (/app/), für jede freigegebene Physio.
 // Aktionen: "slots", "book". Außerdem Stripe-Webhook (Header "stripe-signature").
-// Secrets: SEVEN_API_KEY, SMS_FROM, OWNER_PHONE, GOOGLE_* (wie bisher)
+// Secrets: GOOGLE_* (wie bisher) – Benachrichtigungen nur per E-Mail (Resend), keine SMS mehr
 // Optional: RESEND_API_KEY, MAIL_FROM, MAIL_REPLY_TO (Bestätigungs-E-Mail)
 //           STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, PLATFORM_FEE_PERCENT (Online-Zahlung)
 const cors = {
@@ -111,15 +111,6 @@ function slotsFor(cfg: Cfg, busy: Busy, from: string, to: string, dur: number) {
   return out;
 }
 
-async function sms(to: string, text: string) {
-  const key = Deno.env.get("SEVEN_API_KEY") || Deno.env.get("PhysioPro-Seven.io"); if (!key) return;
-  const num = to.replace(/[^\d]/g, ""); if (num.length < 8) return;
-  await fetch("https://gateway.seven.io/api/sms", {
-    method: "POST",
-    headers: { "X-Api-Key": key, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-    body: new URLSearchParams({ to: num, text, from: Deno.env.get("SMS_FROM") || "PhysioNika" }),
-  }).catch(() => {});
-}
 
 async function googleToken(): Promise<string | null> {
   if (!Deno.env.get("GOOGLE_REFRESH_TOKEN")) return null;
@@ -195,10 +186,7 @@ async function finalize(cfg: Cfg, b: Final) {
   if (b.link) await rest("pt_appts", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ link_id: b.link, datum: b.datum, zeit: b.zeit, dauer: b.dur, art: appArt(b.art), hausbesuch: b.haus, video: !!b.room, room: b.room, source: "app", paid: b.paid, price: b.price }) }).catch(() => {});
   if (cfg.isOwner) {
     await notifyOwner({ name: b.name, tel: b.tel, mail: b.mail, notiz: b.notiz, datum: b.datum, zeit: b.zeit, dur: b.dur, art: b.art, haus: b.haus, adr: b.adr }).catch(() => {});
-    const ownerTel = Deno.env.get("OWNER_PHONE");
-    if (ownerTel) await sms(ownerTel, `Neue Online-Buchung: ${b.name}, ${deDate(b.datum)} ${b.zeit}, ${b.art}${b.haus ? " (HAUSBESUCH " + b.adr + ")" : ""}${b.paid ? " – bezahlt" : ""}. Tel ${b.tel}`);
   }
-  if (b.tel) await sms(b.tel, `Ihr Termin ist bestätigt: ${deDate(b.datum)} um ${b.zeit} Uhr (${b.art}). ${b.room ? "Videoanruf: " + VIDEO_BASE + b.room : b.haus ? "Hausbesuch: " + b.adr : cfg.addr}. Zum Absagen bitte rechtzeitig melden. ${cfg.isOwner ? "PhysioNika" : "PhysioPro"}`);
   await confirmMail(cfg, b);
 }
 

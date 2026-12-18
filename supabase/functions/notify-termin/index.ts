@@ -1,5 +1,5 @@
-// Supabase Edge Function: Termin-E-Mails an Patienten (Resend) · SMS via seven.io + Google Kalender (nur Praxis-Inhaberin)
-// Secrets: RESEND_API_KEY, MAIL_FROM (z. B. "PhysioPro <termine@physiopro.website>"), SEVEN_API_KEY, SMS_FROM, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN, OWNER_UID
+// Supabase Edge Function: Termin-E-Mails an Patienten (Resend) · Google Kalender (nur Praxis-Inhaberin)
+// Secrets: RESEND_API_KEY, MAIL_FROM (z. B. "PhysioPro <termine@physiopro.website>"), GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN, OWNER_UID
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -104,23 +104,10 @@ Deno.serve(async (req) => {
     const tr = await fetch(SB + "/rest/v1/therapists?select=id&id=eq." + u.id, { headers: { apikey: SKEY, Authorization: "Bearer " + SKEY } });
     const isPhysio = tr.ok && ((await tr.json()) || []).length > 0;
     if (!isPhysio && u.id !== OWNER) return json({ error: "Nur für Physiotherapeut:innen" }, 403);
-    const { sms, event, mail } = await req.json();
+    const { event, mail } = await req.json();
     const out: Record<string, unknown> = {};
     if (mail) out.mail = await sendMail(mail);
     const owner = u.id === OWNER;
-
-    if (owner && sms && sms.to && sms.text) {
-      const to = String(sms.to).replace(/[^\d]/g, "");
-      if (to.length < 8 || String(sms.text).length > 600) throw new Error("SMS: ungültige Daten");
-      const body = new URLSearchParams({ to, text: String(sms.text), from: Deno.env.get("SMS_FROM") || "PhysioNika" });
-      const r = await fetch("https://gateway.seven.io/api/sms", {
-        method: "POST",
-        headers: { "X-Api-Key": (Deno.env.get("SEVEN_API_KEY") || Deno.env.get("PhysioPro-Seven.io"))!, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-        body,
-      });
-      const t = await r.text();
-      out.sms = { ok: r.ok, response: t.slice(0, 300) };
-    }
 
     if (owner && event && event.start && event.end && Deno.env.get("GOOGLE_REFRESH_TOKEN")) {
       const tok = await googleToken();
