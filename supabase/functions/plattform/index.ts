@@ -291,7 +291,7 @@ async function planCheckout(u: { id: string; email?: string }, b: { plan?: strin
     billing_address_collection: "required", tax_id_collection: { enabled: true }, customer_update: { address: "auto", name: "auto" },
     line_items: [{ price, quantity: 1 }],
     subscription_data: { metadata: { uid: u.id, plan } }, metadata: { uid: u.id, plan },
-    success_url: "https://physiopro.website/?abo=ok", cancel_url: "https://physiopro.website/?abo=abbruch",
+    success_url: "https://physiopros.de/?abo=ok", cancel_url: "https://physiopros.de/?abo=abbruch",
   });
   await rest("plan_subs?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: u.id, plan, status: old ? old.status : "incomplete", customer, email: u.email }) });
   return { ok: true, url: s.url };
@@ -300,7 +300,7 @@ async function planPortal(uid: string) {
   const sub = ((await rest(`plan_subs?select=customer&user_id=eq.${uid}`)) || [])[0];
   if (!sub || !sub.customer) return { ok: false, error: "Kein Abo gefunden." };
   const cfg = await billingCfg();
-  const p = await bs("POST", "billing_portal/sessions", { customer: sub.customer, return_url: "https://physiopro.website/", configuration: cfg && cfg.portal_config || undefined });
+  const p = await bs("POST", "billing_portal/sessions", { customer: sub.customer, return_url: "https://physiopros.de/", configuration: cfg && cfg.portal_config || undefined });
   return { ok: true, url: p.url };
 }
 async function saveSub(sub: Record<string, any>) {
@@ -417,7 +417,7 @@ Deno.serve(async (req) => {
         acct = a.id;
         await rest(`therapists?id=eq.${u.id}`, { method: "PATCH", body: JSON.stringify({ stripe_account: acct }) });
       }
-      const back = body.return_url && /^https:\/\/physiopro\.website\//.test(body.return_url) ? body.return_url : "https://physiopro.website/";
+      const back = body.return_url && /^https:\/\/(physiopros\.de|physiopro\.website)\//.test(body.return_url) ? body.return_url : "https://physiopros.de/";
       const l = await stripe2("POST", "core/account_links", { account: acct, use_case: { type: "account_onboarding", account_onboarding: { refresh_url: back + "?stripe=refresh", return_url: back + "?stripe=done" } } });
       return json({ ok: true, url: l.url });
     }

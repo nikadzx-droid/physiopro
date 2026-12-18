@@ -179,7 +179,7 @@ async function confirmMail(cfg: Cfg, b: Final) {
 <tr><td style="padding:4px 12px 4px 0;color:#5B6676">Ort</td><td>${escH(ort)}</td></tr>
 ${b.price ? `<tr><td style="padding:4px 12px 4px 0;color:#5B6676">Preis</td><td>${b.price.toFixed(2).replace(".", ",")} €${b.paid ? " (bezahlt)" : ""}</td></tr>` : ""}</table>
 ${b.room ? `<p style="margin-top:16px"><a href="${VIDEO_BASE + b.room}" style="background:#1D3A6B;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Zum Videoanruf</a></p><p style="font-size:13px;color:#5B6676">Der Link funktioniert im Browser, ohne Anmeldung. Bitte Kamera und Mikrofon erlauben.</p>` : ""}
-${b.link ? `<p>Sie finden den Termin auch in Ihrer <a href="https://physiopro.website/app/">PhysioPro-App</a>.</p>` : ""}
+${b.link ? `<p>Sie finden den Termin auch in Ihrer <a href="https://physiopros.de/app/">PhysioPro-App</a>.</p>` : ""}
 <p style="font-size:13px;color:#5B6676">Absagen bitte mindestens 24 Stunden vorher.</p>
 <p>Viele Grüße<br>${escH(cfg.name)} · PhysioPro</p></div>`;
   await fetch("https://api.resend.com/emails", {
@@ -282,7 +282,7 @@ Deno.serve(async (req) => {
       if (!(amt >= 1 && amt <= 200)) return json({ error: "Betrag zwischen 1 und 200 €" }, 400);
       // Stripe-Gebühr (1,5 % + 0,25 €) trägt der Empfänger, plus optional Plattform-Anteil
       const fee = Math.round(amt * 100 * 0.015 + 25) + Math.round(amt * 100 * (parseFloat(Deno.env.get("PLATFORM_FEE_PERCENT") || "0") / 100));
-      const back = "https://physiopro.website/app/";
+      const back = "https://physiopros.de/app/";
       const p: Record<string, string> = {
         mode: "payment", "success_url": back + "?tip=" + amt, "cancel_url": back + "?tip=0",
         "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "eur", "line_items[0][price_data][unit_amount]": String(amt * 100),
@@ -332,7 +332,7 @@ Deno.serve(async (req) => {
       const fin: Final = { name, mail, tel, notiz, datum, zeit, dur, art, haus, adr, room, link: link ? link.id : null, price, paid: false };
       if (pay) {
         const fee = Math.round(price! * 100 * (parseFloat(Deno.env.get("PLATFORM_FEE_PERCENT") || "0") / 100));
-        const back = "https://physiopro.website/app/";
+        const back = "https://physiopros.de/app/";
         const p: Record<string, string> = {
           mode: "payment", "customer_email": mail, "success_url": back + "?paid=1#appts", "cancel_url": back + "?paid=0#appts",
           "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "eur", "line_items[0][price_data][unit_amount]": String(Math.round(price! * 100)),
