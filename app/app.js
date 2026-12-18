@@ -1049,7 +1049,7 @@
       (a ? '<img src="' + avHead(a) + '" alt="">' : '<span>' + esc((pname() || '?').charAt(0).toUpperCase()) + '</span>') + (edit ? '<i>' + icon('pen', 12) + '</i>' : '') + '</button>';
   }
   function lvTier(lv) { var r = 1; LV_T.forEach(function (x) { if (lv >= x) r = x; }); return r; }
-  function lvImg(lv, size) { return '<img src="' + IMG + 'lv' + lvTier(lv) + '.webp" alt="" width="' + size + '" height="' + size + '" style="object-fit:contain">'; }
+  function lvImg(lv, size) { return '<img src="' + IMG + 'lv' + lvTier(lv) + '.webp?v=2" alt="" width="' + size + '" height="' + size + '" style="object-fit:contain">'; }
   function fireImg(size) { return '<img src="' + IMG + 'fire.webp" alt="" width="' + size + '" height="' + size + '" style="object-fit:contain">'; }
   function cloud(pose, size, cls) { return '<img class="cloud c-' + pose + ' ' + (cls || '') + '" src="' + IMG + 'n_' + pose + '.webp" alt="" width="' + size + '" height="' + size + '" data-a="cloudtap" draggable="false">'; }
   // Die Wolke entscheidet selbst, wie sie sich fühlt
@@ -1204,7 +1204,7 @@
       '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>' + esc(t('painTrend')) + '</h2>' + bars + '</div>' +
       '<div class="card lvcard"><div style="display:flex;align-items:center;gap:14px">' + lvImg(lv, 64) + '<div style="flex:1"><b style="font-size:1.25rem">' + esc(t('levelT')) + ' ' + lv + '</b><div class="lvbar"><i style="width:' + (xp % 100) + '%"></i></div><small class="mu" style="font-weight:800">' + esc(t('lvNext').replace('{n}', 100 - xp % 100).replace('{l}', lv + 1)) + '</small></div></div></div>' +
       '<h2>' + esc(t('lvPath')) + '</h2><div class="lvpath">' + LV_T.map(function (x) {
-        return '<div class="' + (x === tier ? 'cur' : lv >= x ? 'got' : 'off') + '"><span><img src="' + IMG + 'lv' + x + '.webp" alt="" loading="lazy"></span>' + esc(t('levelT')) + ' ' + x + '</div>';
+        return '<div class="' + (x === tier ? 'cur' : lv >= x ? 'got' : 'off') + '"><span><img src="' + IMG + 'lv' + x + '.webp?v=2" alt="" loading="lazy"></span>' + esc(t('levelT')) + ' ' + x + '</div>';
       }).join('') + '</div>' +
       '<h2>' + esc(t('streakB')) + '</h2><div class="sbadges">' + [1, 3, 7, 14, 30].map(function (d) {
         return '<div class="' + (best >= d ? 'on' : '') + '"><span>' + fireImg(40) + '</span>' + d + ' ' + esc(d === 1 ? t('dayS') : t('daysS')) + '</div>';
@@ -1212,7 +1212,7 @@
   }
   function hasVideoAppt() { var d0 = today(); return (appts || []).some(function (a) { return a && (a.video || a.room) && a.datum >= d0 && a.status !== 'abgesagt'; }); }
   function chatView() {
-    var h = '<div class="wrap chatv"><div class="top"><div class="av">' + icon('pulse', 22) + '</div><h1 style="font-size:1.3rem;flex:1">' + esc(t('chat')) + '</h1>' + ((tinfo[link.physio_id] || {}).pays_online ? '<button class="icon-btn tipbtn" data-a="tip" aria-label="' + esc(t('tipBtn')) + '">💝<span class="tl"> ' + esc(t('tipBtn')) + '</span></button>' : '') + (hasVideoAppt() ? '<button class="icon-btn" data-a="video" aria-label="' + esc(t('videoCall')) + '" style="width:auto;padding:0 14px;border-radius:22px;gap:6px;font-weight:800;color:var(--g)">' + icon('video', 20) + esc(t('videoCall')) + '</button>' : '') + '</div>' + pushCard() + '<div class="chatwrap">';
+    var h = '<div class="wrap chatv"><div class="top"><img class="av-logo" src="/icon-192.png" alt="PhysioPro" width="46" height="46"><h1 style="font-size:1.3rem;flex:1">' + esc(t('chat')) + '</h1>' + ((tinfo[link.physio_id] || {}).pays_online ? '<button class="icon-btn tipbtn" data-a="tip" aria-label="' + esc(t('tipBtn')) + '">💝<span class="tl"> ' + esc(t('tipBtn')) + '</span></button>' : '') + (hasVideoAppt() ? '<button class="icon-btn" data-a="video" aria-label="' + esc(t('videoCall')) + '" style="width:auto;padding:0 14px;border-radius:22px;gap:6px;font-weight:800;color:var(--g)">' + icon('video', 20) + esc(t('videoCall')) + '</button>' : '') + '</div>' + pushCard() + '<div class="chatwrap">';
     if (!msgs.length) h += '<p class="empty">' + esc(t('chatEmpty')) + '</p>';
     h += msgs.map(function (m) {
       var tm = new Date(m.created_at); var lbl = tm.toLocaleDateString(lang, { day: '2-digit', month: '2-digit' }) + ' ' + ('0' + tm.getHours()).slice(-2) + ':' + ('0' + tm.getMinutes()).slice(-2);
@@ -1527,7 +1527,7 @@
   // ── Heute ──
   function statTiles(xp, s, lv) {
     return '<div class="h-stats"><div><img src="' + IMG + 'xp.webp" alt=""><b>' + xp + '</b><small>' + esc(t('xpT')) + '</small></div><div><img src="' + IMG + 'fire.webp" alt=""><b>' + s + ' ' + esc(s === 1 ? t('dayS') : t('daysS')) + '</b><small>' + esc(t('seriesT')) + '</small></div>' +
-      '<div><img src="' + IMG + 'lv' + lvTier(lv) + '.webp" alt=""><b>' + esc(t('levelT')) + ' ' + lv + '</b><small>' + esc(t('xpLeft').replace('{n}', 100 - xp % 100)) + '</small></div></div>';
+      '<div><img src="' + IMG + 'lv' + lvTier(lv) + '.webp?v=2" alt=""><b>' + esc(t('levelT')) + ' ' + lv + '</b><small>' + esc(t('xpLeft').replace('{n}', 100 - xp % 100)) + '</small></div></div>';
   }
   function homeView() {
     var n = items.filter(function (x) { return doneToday(x.id); }).length, s = streak(), xp = xpTotal(), lv = levelOf(xp);
@@ -1604,7 +1604,7 @@
         return '<i style="height:' + Math.max(8, v * 10) + '%;background:' + (i === weeks.length - 1 ? '#0F6B5C' : v >= 6 ? '#F2C6BC' : v >= 4 ? '#F5DCB4' : '#C9E6DB') + '" title="' + v + '"></i>';
       }).join('') + '</div><small class="f-note">' + esc(t('painNote')) + '</small>' : '<small class="f-note">' + esc(t('noPain')) + '</small>') + '</div>';
     h += '<div class="d-sec"><h2>' + esc(t('lvPath')) + '</h2><span class="f-s">' + esc(t('lvNext').replace('{n}', 100 - xp % 100).replace('{l}', lv + 1)) + '</span></div><div class="lvpath f-white">' + LV_T.map(function (x) {
-      return '<div class="' + (x === tier ? 'cur' : lv >= x ? 'got' : 'off') + '"><span><img src="' + IMG + 'lv' + x + '.webp" alt="" loading="lazy"></span>' + esc(t('levelT')) + ' ' + x + '</div>';
+      return '<div class="' + (x === tier ? 'cur' : lv >= x ? 'got' : 'off') + '"><span><img src="' + IMG + 'lv' + x + '.webp?v=2" alt="" loading="lazy"></span>' + esc(t('levelT')) + ' ' + x + '</div>';
     }).join('') + '</div>';
     var B = [1, 3, 7, 14, 30], nxt = B.filter(function (d) { return d > s; })[0];
     h += '<div class="d-sec"><h2>' + esc(t('streakB')) + '</h2>' + (nxt ? '<span class="f-s">' + esc(t('nextBadge').replace('{n}', nxt)) + '</span>' : '') + '</div><div class="sbadges f-white">' + B.map(function (d) {
