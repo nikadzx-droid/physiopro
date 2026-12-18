@@ -147,7 +147,28 @@
     itemsOrig.forEach(function (x) { texts.push(x.name, x.desc, x.sets); });
     trFetch(texts).then(function (ch) { if (ch) { applyTr(); render(); } });
   }
-  function trBody(m) { return trOn() && msgTr[m.id] && trMap[m.body] != null ? trMap[m.body] : null; }
+  function trBody(m) { return trOn() && !msgTr[m.id] && trMap[m.body] != null ? trMap[m.body] : null; }
+  var trMsgBusy = false;
+  function trMsgsAuto() {
+    if (!trOn() || trMsgBusy) return; trLoad();
+    var need = msgs.filter(function (m) { return m.from_physio && m.body && !m.file_type && !/^(📹|📅|✅|💝|📷|🎬|📎|🛑|✍️)/.test(m.body) && trMap[m.body] == null; }).slice(-40).map(function (m) { return m.body; });
+    if (!need.length) return; trMsgBusy = true;
+    trFetch(need).then(function (ch) { trMsgBusy = false; if (ch && view === 'chat' && !sgs) { var cw = document.querySelector('.chatv .chatwrap'), b = !cw || cw.scrollHeight - cw.scrollTop - cw.clientHeight < 80; render(); if (b) scrollChat(); } });
+  }
+  function deDay(d) { try { var r = new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }); return r; } catch (e) { return d; } }
+  // Systemnachrichten: gespeichert auf Deutsch (für die Physio), angezeigt in der App-Sprache
+  function sysBody(m) {
+    var b = String(m.body || ''), x;
+    if (lang === 'de') return null;
+    if (m.file_type === 'appt') { try { var i = JSON.parse(m.file_name || '{}'); return i.act === 'cancel' ? t('apMsgCancel').replace('{d}', dayLabel(i.datum, true) + ', ' + i.zeit) : t('apMsgMove').replace('{d}', dayLabel(i.datum, true) + ', ' + i.zeit).replace('{n}', dayLabel(i.neu_datum, true) + ', ' + i.neu_zeit); } catch (e) { return null; } }
+    if ((x = b.match(/^✅ Alle Übungen von heute geschafft \((\d+)\/(\d+)\)!/))) return '✅ ' + t('sysAll').replace('{n}', x[1]).replace('{m}', x[2]) + (/📅/.test(b) ? '\n📅 ' + t('sysAskAppt') : '');
+    if ((x = b.match(/^🛑 Therapie beendet – Grund: ([\s\S]*)$/))) return '🛑 ' + t('sysEnded') + ': ' + x[1];
+    if ((x = b.match(/^📹 Videoanruf: (\S+)/))) return '📹 ' + t('videoCall') + ': ' + x[1];
+    if ((x = b.match(/^✍️ Dokumente unterschrieben: ([\s\S]*)$/))) return '✍️ ' + t('docSignedMsg') + ': ' + x[1];
+    if ((x = b.match(/^💝 Trinkgeld von (.+?) – Danke!/))) return '💝 ' + t('sysTip').replace('{a}', x[1]);
+    if ((x = b.match(/^📅 Termin abgesagt: ([\s\S]*)$/))) return '📅 ' + t('sysApptCancelled') + ': ' + x[1];
+    return null;
+  }
   // ── Live-Aktualisierung: Nachrichten, Übungen, Termine (ohne App neu zu öffnen) ──
   var planSig = '', apptSig = '', otherUnread = 0, liveCh = null, kickT = null, refreshing = false;
   function msgSig(a) { a = a.filter(function (m) { return String(m.id).indexOf('tmp') !== 0; }); return a.length + ':' + (a.length ? a[a.length - 1].id : '') + ':' + a.filter(function (m) { return m.read_at; }).length; }
@@ -525,13 +546,31 @@
       '<button class="btn ghost" style="width:auto;padding:10px 18px;min-height:44px" data-a="pushlater">' + esc(t('later')) + '</button></div></div></div>';
   }
 
+  // Gleich zu Beginn nach Benachrichtigungen fragen (einmal pro Sitzung, „Später“ = 3 Tage Ruhe)
+  var pushAsked = false;
+  function maybeAskPush() {
+    if (pushAsked || !user || sgs || document.getElementById('pushov') || document.getElementById('sigov')) return;
+    var st = pushState(); if (st !== 'ask' && st !== 'ios') return;
+    try { if (Date.now() - Number(localStorage.getItem('lp_push_later') || 0) < 3 * 86400000) return; } catch (e) {}
+    pushAsked = true;
+    var ios = st === 'ios', el = document.createElement('div'); el.id = 'pushov'; el.className = 'ov'; el.style.zIndex = '85';
+    el.innerHTML = '<div class="sheet push-sheet"><div class="push-ic">' + icon('bell', 30) + '</div><h2>' + esc(t(ios ? 'pushIosT' : 'pushT')) + '</h2><p>' + esc(t(ios ? 'pushIosS' : 'pushS')) + '</p>' +
+      '<button class="btn" data-pa="go">' + esc(t(ios ? 'instBtn' : 'pushBtn')) + '</button><button class="btn ghost" data-pa="later">' + esc(t('later')) + '</button></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pa]'); if (!b && e.target !== el) return;
+      var go = b && b.getAttribute('data-pa') === 'go'; el.remove();
+      if (go) { if (ios) instOpen(); else enablePush(); }
+      else { try { localStorage.setItem('lp_push_later', String(Date.now())); } catch (x) {} render(); }
+    });
+  }
   // ── Ansichten ──
   function linkify(h) { return h.replace(/https:\/\/meet\.ffmuc\.net\/[A-Za-z0-9\-]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener" style="color:inherit;font-weight:800;text-decoration:underline">' + esc(t('joinVideo')) + '</a>'; }); }
   function roomFor() { return 'PhysioPro-' + String(link.id).replace(/-/g, '').slice(0, 20); }
   function startVideo() {
     var url = VIDEO_BASE + roomFor();
     if (window.ppVideo) ppVideo(url); else window.open(url, '_blank', 'noopener');
-    sb.from('pt_messages').insert({ link_id: link.id, from_physio: false, body: '📹 ' + t('videoCall') + ': ' + url }).select('id').single().then(function (r) {
+    sb.from('pt_messages').insert({ link_id: link.id, from_physio: false, body: '📹 Videoanruf: ' + url }).select('id').single().then(function (r) {
       if (r.data) sb.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {});
       loadMsgs();
     });
@@ -563,8 +602,8 @@
     if (!link) return;
     var info = { act: act, datum: ap.datum, zeit: ap.zeit, art: ap.art || '' };
     if (act === 'move') { info.neu_datum = nd; info.neu_zeit = nt; }
-    var body = act === 'cancel' ? t('apMsgCancel').replace('{d}', dayLabel(ap.datum, true) + ', ' + ap.zeit)
-      : t('apMsgMove').replace('{d}', dayLabel(ap.datum, true) + ', ' + ap.zeit).replace('{n}', dayLabel(nd, true) + ', ' + nt);
+    var body = act === 'cancel' ? L.de.apMsgCancel.replace('{d}', deDay(ap.datum) + ', ' + ap.zeit)
+      : L.de.apMsgMove.replace('{d}', deDay(ap.datum) + ', ' + ap.zeit).replace('{n}', deDay(nd) + ', ' + nt);
     sb.from('pt_messages').insert({ link_id: link.id, from_physio: false, body: body, file_type: 'appt', file_name: JSON.stringify(info) }).select('id').single().then(function (r) {
       if (r.error) { toast(t('errNet')); return; }
       if (r.data) sb.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {});
@@ -598,6 +637,7 @@
     var url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }));
     var el = document.createElement('a'); el.href = url; el.download = 'Termin-' + a.datum + '.ics'; document.body.appendChild(el); el.click(); el.remove();
   }
+  function apNote() { return '<div class="ap-note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5.5M12 16.5h.01"/></svg><span><b>' + esc(t('cancelNoteT')) + '</b>' + esc(t('cancelNote')) + '</span></div>'; }
   function apptsView() {
     var h = '<div class="wrap"><div class="top"><h1 style="flex:1">' + esc(t('apptsT')) + '</h1></div>' +
       '<button class="btn" data-a="book">' + icon('plus', 22) + esc(t('book')) + '</button><h2>' + esc(t('upcoming')) + '</h2>';
@@ -609,12 +649,12 @@
         '<div style="min-width:0"><b style="font-size:1.05rem">' + esc(dayLabel(a.datum, true)) + '</b><div class="mu" style="font-weight:700">' + esc(a.art || '') + '</div>' +
         (a.pend ? '<div style="font-size:.8rem;font-weight:800;color:#B7791F">' + esc(t('apPendMove').replace('{d}', dayLabel(a.pend.datum) + ', ' + String(a.pend.zeit).slice(0, 5))) + '</div>' : '') +
         '<div class="mu" style="font-size:.85rem;display:flex;gap:4px;align-items:center">' + icon(a.video ? 'video' : 'pin', 14) + esc(place) + '</div></div></div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (a.room ? '<a class="btn btn-video" target="_blank" rel="noopener" href="' + esc(VIDEO_BASE + a.room) + '">' + icon('video', 20) + '<span>' + esc(t('joinVideo')) + '</span></a>' : '') +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (vidLive(a) ? '<a class="btn btn-video" target="_blank" rel="noopener" href="' + esc(VIDEO_BASE + a.room) + '">' + icon('video', 20) + '<span>' + esc(t('joinVideo')) + '</span></a>' : '') +
         '<button class="btn ghost" style="height:46px;flex:1" data-a="apmove" data-id="' + esc(a.id) + '">' + icon('cal', 20) + esc(t('apMove')) + '</button>' +
         '<button class="btn ghost apx" style="height:46px;flex:1" data-a="apcancel" data-id="' + esc(a.id) + '">' + icon('x', 20) + esc(t('apCancel')) + '</button>' +
         '<button class="btn ghost" style="height:46px;flex:1" data-a="ics" data-id="' + esc(a.id) + '">' + icon('cal', 20) + esc(t('addCal')) + '</button>' +
         (!a.video && !a.room && !a.hausbesuch && (tiP.lat || tiP.city) ? '<a class="btn ghost" style="height:46px;flex:1;text-decoration:none" target="_blank" rel="noopener" href="' + esc(routeUrl(tiP)) + '">' + icon('nav', 20) + esc(t('routeT')) + '</a>' : '') + '</div></div>';
-    }).join('') + '</div></div>';
+    }).join('') + '</div>' + apNote() + '</div>';
     return h;
   }
   function chipStyle(on) { return 'border:none;border-radius:14px;padding:10px 14px;font-weight:800;font-size:.95rem;background:' + (on ? 'var(--g)' : '#fff') + ';color:' + (on ? '#fff' : 'var(--ink)') + ';box-shadow:var(--sh);min-height:44px'; }
@@ -644,6 +684,7 @@
             var tiH = link && typeof tinfo !== 'undefined' ? tinfo[link.physio_id] : null;
             if (!video && (!tiH || tiH.home_visits !== false)) h += '<label style="display:flex;gap:10px;align-items:center;font-weight:800;min-height:44px"><input type="checkbox" id="bhaus"' + (bk.haus ? ' checked' : '') + ' data-a="bhaus" style="width:22px;height:22px;accent-color:var(--g)">' + esc(t('homeVisit')) + '</label>' +
               (bk.haus ? '<label class="field">' + esc(t('address')) + '<input id="badr" value="' + esc(bk.adr || '') + '" placeholder="Musterstr. 1, 47798 Krefeld"></label>' : '');
+            h += apNote();
             h += '<label class="field">' + esc(t('note')) + '<input id="bnote" maxlength="300" value="' + esc(bk.note || '') + '"></label>' +
               '<div class="msg">' + esc(bk.err || '') + '</div><button class="btn" data-a="bconfirm"' + (bk.busy ? ' disabled' : '') + '>' + icon('check', 22) + esc(t('confirmBook')) + '</button>';
           }
@@ -707,7 +748,8 @@
   }
 
   // ── Rollenwahl ──
-  function instBtnHtml() { return standalone() || !isMobile() ? '' : '<button class="g-inst" data-a="install">' + icon('dl', 20) + '<span><b>' + esc(t('instBtn')) + '</b><small>' + esc(t('instIosShort')) + '</small></span></button>'; }
+  function instHidden() { try { return localStorage.getItem('lp_inst_hide') === '1'; } catch (e) { return false; } }
+  function instBtnHtml() { return standalone() || !isMobile() || instHidden() ? '' : '<div class="g-instw"><button class="g-inst" data-a="install">' + icon('dl', 20) + '<span><b>' + esc(t('instBtn')) + '</b><small>' + esc(t('instIosShort')) + '</small></span></button><button type="button" class="g-instx" data-a="insthide" aria-label="' + esc(t('close')) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'; }
   function roleView() {
     var globe = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
     function card(r, img, tt, sub) { return '<button class="rcard r-' + r + '" data-a="role" data-r="' + r + '"><img src="' + IMG + 'role_' + r + '.webp?v=3" alt=""><span class="rtx"><b>' + esc(t(tt)) + '</b><small>' + esc(t(sub)) + '</small></span><span class="rchev">›</span></button>'; }
@@ -915,7 +957,9 @@
     el.innerHTML = '<div class="sg"><div class="sg-top"><button class="sg-x" data-sg="x" aria-label="' + esc(t('close')) + '">' + icon('x', 22) + '</button><div class="sg-prog"><i style="width:' + Math.round((sgs.i) / n * 100) + '%"></i></div><b>' + (sgs.i + 1) + '/' + n + '</b></div>' +
       '<div class="sg-in">' + (sgs.i === 0 ? '<div class="sg-intro">' + icon('pen', 22) + '<span>' + esc(t('docIntro').replace('{n}', n)) + '</span></div>' : '') +
       (function () { var tl = (link && tinfo[link.physio_id]) || {}; return '<div class="sg-brand">' + (tl.logo ? '<img src="' + esc(tl.logo) + '" alt="Logo">' : '') + '<span>' + esc(tl.name || '') + '</span></div>'; })() + '<p class="sg-step"><span>1</span>' + esc(t('docStep1')) + '</p><h2>' + esc(d.title) + '</h2>' + (lang !== 'de' ? '<p class="mu" style="font-weight:700;margin:0 0 8px">' + esc(t('docLang')) + '</p>' : '') +
-      '<div class="sg-doc">' + esc(d.body) + '</div>' + (lang !== 'de' ? '<button type="button" class="trl sg-trb" data-sg="trdoc">🌐 ' + esc(t('trDoc')) + '</button><div id="sg-tr"></div>' : '') +
+      (function () { if (lang === 'de') return '<div class="sg-doc">' + esc(d.body) + '</div>'; trLoad(); var tr = trMap[d.body], orig = sgs.orig || tr == null;
+        if (tr == null && !sgs.trBusy) { sgs.trBusy = true; var cur = sgs; trFetch([d.body]).then(function () { if (sgs === cur) { cur.trBusy = false; sgDraw(); } }); }
+        return (orig ? '' : '<p class="sg-trn">' + esc(t('trDocNote')) + '</p>') + '<div class="sg-doc">' + esc(orig ? d.body : tr) + '</div>' + (tr == null ? '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p>' : '<button type="button" class="trl sg-trb" data-sg="trdoc">🌐 ' + esc(orig ? t('trShow') : t('trOrig')) + '</button>'); })() +
       '<p class="sg-step"><span>2</span>' + esc(t('docStep2')) + '</p>' +
       '<div class="sg-padw"><canvas id="sg-pad"></canvas><span class="sg-hint" id="sg-hint">' + icon('pen', 18) + ' ' + esc(t('docSignHere')) + '</span><span class="sg-line"></span><button type="button" class="sg-clr" data-sg="clr">' + esc(t('docClear')) + '</button></div>' +
       '<label class="field">' + esc(t('docName')) + '<input id="sg-nm" value="' + esc(pname()) + '" autocomplete="name"></label>' +
@@ -953,7 +997,7 @@
       var row2 = r.data || row; if (!row2.accepted_at) row2.accepted_at = new Date().toISOString();
       signed.push(row2); sgs.done.push(d.title);
       if (sgs.i + 1 < sgs.docs.length) { sgs.i++; sgDraw(); return; }
-      sb.from('pt_messages').insert({ link_id: link.id, from_physio: false, body: '✍️ ' + t('docSignedMsg') + ': ' + sgs.done.join(', ') }).select('id').single().then(function (m) { if (m.data) sb.functions.invoke('push', { body: { message_id: m.data.id } }).catch(function () {}); });
+      sb.from('pt_messages').insert({ link_id: link.id, from_physio: false, body: '✍️ ' + L.de.docSignedMsg + ': ' + sgs.done.join(', ') }).select('id').single().then(function (m) { if (m.data) sb.functions.invoke('push', { body: { message_id: m.data.id } }).catch(function () {}); });
       var el = sgEl(), after = sgs.after;
       el.innerHTML = '<div class="sg"><div class="sg-in sg-fin"><div class="big">' + icon('check', 46) + '</div><h2>' + esc(t('docDoneT')) + '</h2><p class="mu">' + esc(t('docDoneSub')) + '</p><button class="btn" data-sg="fin">' + esc(t('cont')) + '</button></div></div>';
       sgs = { after: after, fin: true };
@@ -1012,14 +1056,7 @@
     else if (a === 'clr') { var c = document.getElementById('sg-pad'); if (c) { c.getContext('2d').clearRect(0, 0, c.width * 4, c.height * 4); sgInk = false; var h = document.getElementById('sg-hint'); if (h) h.style.display = ''; } }
     else if (a === 'go') sgSubmit(b);
     else if (a === 'pdf') { var sx = signed[+b.getAttribute('data-i')]; if (sx) sgPdf(sx, b); }
-    else if (a === 'trdoc') {
-      var dd = sgs && sgs.docs && sgs.docs[sgs.i], box = document.getElementById('sg-tr'); if (!dd || !box) return;
-      b.textContent = '…';
-      trFetch([dd.body]).then(function () {
-        b.style.display = 'none';
-        box.innerHTML = '<div class="sg-trbox"><b>' + esc(t('trDocNote')) + '</b><div>' + esc(trMap[dd.body] || dd.body) + '</div></div>';
-      });
-    }
+    else if (a === 'trdoc') { if (sgs && sgs.docs) { sgs.orig = !sgs.orig; sgDraw(); } }
     else if (a === 'fin') { var af = sgs && sgs.after; sgClose(); render(); if (af) af(); }
   });
 
@@ -1154,7 +1191,7 @@
         '<span class="ptx"><b>' + esc(x.name) + '</b><small>' + esc(x.sets || '') + ' · +10 ' + esc(t('xpT')) + '</small></span>' +
         (on ? '<span class="pst ok">' + icon('check', 18) + '</span>' : nx2 ? '<span class="pst go">' + esc(t('start')) + ' ›</span>' : '<span class="pst ar">›</span>') + '</button>';
     }).join('') + '</div>';
-    h += '<a class="card ba-card" href="/bewegungsanalyse/"><img src="/bewegungsanalyse/img/demo.jpg" alt=""><div><b>' + esc(t('baT')) + '</b><p>' + esc(t('baP')) + '</p></div><span aria-hidden="true">›</span></a>';
+    
     h += '<div class="card tip">' + cloud('tipp', 78) + '<div><b>' + esc(t('tipT')) + '</b><p>' + esc(t('tip' + (1 + doy % 5))) + '</p></div></div>';
     return h + '</div>';
   }
@@ -1210,8 +1247,10 @@
         return '<div class="' + (best >= d ? 'on' : '') + '"><span>' + fireImg(40) + '</span>' + d + ' ' + esc(d === 1 ? t('dayS') : t('daysS')) + '</div>';
       }).join('') + '</div></div>';
   }
-  function hasVideoAppt() { var d0 = today(); return (appts || []).some(function (a) { return a && (a.video || a.room) && a.datum >= d0 && a.status !== 'abgesagt'; }); }
+  function vidLive(a) { if (!a || !a.room || a.status === 'abgesagt' || a.pend) return false; var st = new Date(a.datum + 'T' + String(a.zeit || '00:00').slice(0, 5) + ':00'); if (isNaN(st)) return false; var en = st.getTime() + ((parseInt(a.dauer, 10) || 30) + 15) * 60000; return Date.now() < en; }
+  function hasVideoAppt() { return (appts || []).some(vidLive); }
   function chatView() {
+    setTimeout(trMsgsAuto, 0);
     var h = '<div class="wrap chatv"><div class="top"><img class="av-logo" src="/icon-192.png" alt="PhysioPro" width="46" height="46"><h1 style="font-size:1.3rem;flex:1">' + esc(t('chat')) + '</h1>' + ((tinfo[link.physio_id] || {}).pays_online ? '<button class="icon-btn tipbtn" data-a="tip" aria-label="' + esc(t('tipBtn')) + '">💝<span class="tl"> ' + esc(t('tipBtn')) + '</span></button>' : '') + (hasVideoAppt() ? '<button class="icon-btn" data-a="video" aria-label="' + esc(t('videoCall')) + '" style="width:auto;padding:0 14px;border-radius:22px;gap:6px;font-weight:800;color:var(--g)">' + icon('video', 20) + esc(t('videoCall')) + '</button>' : '') + '</div>' + pushCard() + '<div class="chatwrap">';
     if (!msgs.length) h += '<p class="empty">' + esc(t('chatEmpty')) + '</p>';
     h += msgs.map(function (m) {
@@ -1219,7 +1258,7 @@
       if (m.file_type === 'tip') return '<div class="bub tipb ' + (m.from_physio ? 'them' : 'me') + '"><span class="tipi">💝</span><span><b>' + esc(t('tipCard')) + ' ' + esc(m.file_name) + ' €</b><br>' + esc(t('tipThanks')) + '</span><small>' + esc(lbl) + '</small></div>';
       if (m.file_type === 'sticker' && window.PP_EMO && PP_EMO.has(m.file_name)) return '<div class="bub stk ' + (m.from_physio ? 'them' : 'me') + '">' + PP_EMO.sticker(m.file_name, lang) + '<small>' + esc(lbl) + '</small></div>';
       var med = m.file_path && window.PP_MEDIA ? PP_MEDIA.html(m, '⬇ ' + t('download')) : m.uploading ? '<div class="mu" style="font-weight:800">' + esc(t('sending')) + '</div>' : '';
-      var tb = trBody(m), canTr = trOn() && m.from_physio && !med && m.body && !/^(📹|📅|✅|💝)/.test(m.body);
+      var sy = sysBody(m), tb = sy != null ? sy : trBody(m), canTr = sy == null && trOn() && m.from_physio && !med && m.body && !/^(📹|📅|✅|💝|🛑|✍️)/.test(m.body) && trMap[m.body] != null;
       return '<div class="bub ' + (m.from_physio ? 'them' : 'me') + '">' + med + (med && /^(📷|🎬|📎)/.test(m.body) ? '' : linkify(esc(tb != null ? tb : m.body))) + (canTr ? '<button type="button" class="trl" data-a="trmsg" data-id="' + esc(m.id) + '">🌐 ' + esc(tb != null ? t('trOrig') : t('trBtn')) + '</button>' : '') + '<small>' + esc(lbl) + '</small></div>';
     }).join('');
     h += '</div></div><div class="compose"><div><label for="cmsg" class="sr">' + esc(t('chatPh')) + '</label><textarea id="cmsg" rows="1" maxlength="2000" placeholder="' + esc(t('chatPh')) + '"></textarea>' +
@@ -1308,6 +1347,7 @@
       var dq = document.getElementById('dq'); if (dq) dq.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
       fitChat();
       mountMap();
+      if (!pushAsked) setTimeout(maybeAskPush, 1200);
       return;
     }
     try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
@@ -1315,6 +1355,7 @@
     var enter = view !== lastView; lastView = view;
     var body = view === 'avatar' ? avatarView() : view === 'progress' ? progressView() : view === 'chat' ? chatView() : view === 'ex' ? exView() : view === 'appts' ? apptsView() : view === 'book' && bk ? bookView() : homeView();
     app.innerHTML = body + navHtml() + overlays();
+    if (!pushAsked) setTimeout(maybeAskPush, 1200);
     if (enter) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); setTimeout(function () { app.classList.remove('enter'); }, 900); }
     var ta = document.getElementById('cmsg'); if (ta && draft) { ta.value = draft; ta.style.height = '48px'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; ta.style.overflowY = ta.scrollHeight > 120 ? 'auto' : 'hidden'; }
     if (view === 'chat' && window.PP_MEDIA) PP_MEDIA.hydrate(sb, app);
@@ -1370,6 +1411,31 @@
   function langPill(id) {
     return '<button type="button" class="g-pill" data-a="langpick">' + I('globe', 16) + '<span>' + esc(L[lang].name) + '</span>' + I('down', 14, 2.6) + '</button>';
   }
+  // Ländervorwahl mit Flaggen
+  var phCc = (function () { try { return localStorage.getItem('lp_cc') || ''; } catch (e) { return ''; } })() || ({ es: 'ES', tr: 'TR', uk: 'UA', ru: 'RU', pl: 'PL', ka: 'GE', en: 'GB' }[lang] || 'DE');
+  function ccDial(c) { var r = (window.PP_CC || []).filter(function (x) { return x[0] === c; })[0]; return r ? r[1] : '49'; }
+  function ccName(c) { try { return new Intl.DisplayNames([lang, 'de'], { type: 'region' }).of(c) || c; } catch (e) { return c; } }
+  function ccFlag(c) { return '<img class="cc-fl" src="/app/flags/' + String(c).toLowerCase() + '.svg" alt="" width="24" height="18" loading="lazy">'; }
+  function ccBtnInner() { return ccFlag(phCc) + '<b>+' + ccDial(phCc) + '</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'; }
+  function ccOpen() {
+    var top = ['DE', 'AT', 'CH', 'NL', 'ES', 'TR', 'PL', 'UA', 'RU', 'GE', 'IT', 'FR', 'GB'];
+    var all = (window.PP_CC || []).map(function (x) { return [x[0], x[1], ccName(x[0])]; }).sort(function (a, b) { return a[2].localeCompare(b[2], lang); });
+    var row = function (x) { return '<button type="button" class="kp-opt cc-o' + (x[0] === phCc ? ' on' : '') + '" data-cc="' + x[0] + '" data-q="' + esc((x[2] + ' ' + x[0] + ' +' + x[1]).toLowerCase()) + '"><span class="kp-ic cc-ic">' + ccFlag(x[0]) + '</span><span class="kp-tx"><b>' + esc(x[2]) + '</b></span><span class="cc-d">+' + x[1] + '</span></button>'; };
+    var topL = top.map(function (c) { return all.filter(function (x) { return x[0] === c; })[0]; }).filter(Boolean);
+    var el = document.createElement('div'); el.id = 'ccov'; el.className = 'ov'; el.style.zIndex = '90';
+    el.innerHTML = '<div class="sheet kp-sheet cc-sheet"><div class="st-head"><h2>' + esc(t('ccT')) + '</h2><button type="button" class="st-x" data-cc="x" aria-label="' + esc(t('close')) + '">' + icon('x', 20) + '</button></div>' +
+      '<label class="cc-s">' + I('search', 18, 2.2) + '<input id="ccq" type="search" placeholder="' + esc(t('ccSearch')) + '" autocomplete="off"></label><div class="kp-list cc-list">' + topL.map(row).join('') + '<div class="cc-sep"></div>' + all.map(row).join('') + '</div></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cc]');
+      if (!b) { if (e.target === el) el.remove(); return; }
+      var c = b.getAttribute('data-cc'); if (c !== 'x') { phCc = c; try { localStorage.setItem('lp_cc', c); } catch (x) {} var bt = document.querySelector('.cc-btn'); if (bt) bt.innerHTML = ccBtnInner(); var ip = document.getElementById('ph'); if (ip) setTimeout(function () { ip.focus(); }, 50); }
+      el.remove();
+    });
+    var q = el.querySelector('#ccq'); q.addEventListener('input', function () { var v = q.value.trim().toLowerCase().replace(/^\+/, '+'); var sep = el.querySelector('.cc-sep');
+      sep.style.display = v ? 'none' : ''; [].forEach.call(el.querySelectorAll('.cc-o'), function (o, i) { var inTop = i < topL.length; o.style.display = v ? (inTop ? 'none' : (o.getAttribute('data-q').indexOf(v) >= 0 ? '' : 'none')) : ''; }); });
+  }
+  function fullPhone(v) { v = String(v || '').trim(); if (!v) return ''; if (/^(\+|00)/.test(v)) return v.replace(/^00/, '+'); return '+' + ccDial(phCc) + ' ' + v.replace(/^0+/, ''); }
   function gField(ic, inner, extra) { return '<label class="g-in">' + I(ic, 20) + inner + (extra || '') + '</label>'; }
 
   // ── Anmelden / Registrieren ──
@@ -1391,7 +1457,7 @@
       if (su) h += gField('user', '<input id="nm" autocomplete="name" placeholder="' + esc(t('yourName')) + '">');
       h += gField(su ? 'mail' : 'user', '<input id="em" type="email" autocomplete="username" inputmode="email" placeholder="' + esc(t('emailPh')) + '">') +
         gField('lock', '<input id="pw" type="password" autocomplete="' + (su ? 'new-password' : 'current-password') + '" placeholder="' + esc(t('password')) + '">', eye);
-      if (su) h += gField('phone', '<input id="ph" type="tel" autocomplete="tel" inputmode="tel" required placeholder="' + esc(t('phoneReq')) + ' (+49 …)">') + '<div class="g-kasse">' + kasseChips() + '</div>';
+      if (su) h += '<div class="g-in g-ph"><button type="button" class="cc-btn" data-a="ccopen" aria-label="' + esc(t('ccT')) + '">' + ccBtnInner() + '</button><input id="ph" type="tel" autocomplete="tel-national" inputmode="tel" required placeholder="' + esc(t('phoneReq')) + '"></div>' + '<div class="g-kasse">' + kasseChips() + '</div>';
       else h += '<div class="g-row"><label class="g-keep"><input type="checkbox" id="keep"' + (keep ? ' checked' : '') + '>' + esc(t('keepIn')) + '</label><button type="button" class="g-link" data-a="forgot">' + esc(t('forgot')) + '</button></div>';
       h += '<div class="msg' + (authOk ? ' ok' : '') + '">' + esc(authMsg) + '</div>' + (resendEmail ? resendBtn() : '') +
         '<button class="g-btn" data-a="' + (su ? 'signup' : 'login') + '">' + esc(su ? t('signup') : t('login')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>' + (su ? spamBox() : '') +
@@ -1487,10 +1553,29 @@
     var ti = (bk.tid ? tinfo[bk.tid] : link && tinfo[link.physio_id]) || {};
     var h = '<div class="b-wrap"><div class="b-top"><button class="d-ib" data-a="bback" aria-label="' + esc(t('back')) + '">' + I('back', 20, 2.2) + '</button><div><small>' + esc(ti.name || '') + '</small><h1>' + esc(t('book')) + '</h1></div></div>';
     if (!bk.arten) return h + '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p></div>';
-    var svIc = function (k) { k = k.toLowerCase(); return /massage|lymph|manuell/.test(k) ? 'target' : /wärme|waerme|fango|heiß|heiss/.test(k) ? 'refresh' : /elektro|tens|ems|ultraschall/.test(k) ? 'nav' : /gerät|kgg|training|kg\b|kranken/.test(k) ? 'dumb' : 'check'; };
+    var SVP = {
+      kg: '<path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/>',
+      waerme: '<rect x="3.5" y="13" width="17" height="7.5" rx="2.5"/><path d="M8 10c-1.3-1.6 1.3-2.6 0-4.5M12 10c-1.3-1.6 1.3-2.6 0-4.5M16 10c-1.3-1.6 1.3-2.6 0-4.5"/>',
+      elektro: '<path d="M12.5 2.5 7 11h4.5l-1 6 5.5-8.5h-4.5z"/><path d="M2 20.5h5l1.5-2.5 2 4 1.5-1.5H22"/>',
+      online: '<rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/>',
+      geraet: '<path d="M4.5 21V3.5M19.5 21V3.5M3 21h18M4.5 5h15M12 5v6"/><rect x="9" y="11" width="6" height="7" rx="1"/><path d="M9 14.5h6"/>',
+      mt: '<circle cx="12" cy="6.5" r="2.5"/><path d="M12 9v3M3.5 21v-4.5a3 3 0 0 1 3-3h1.5l3.5 3M20.5 21v-4.5a3 3 0 0 0-3-3H16l-3.5 3"/>',
+      massage: '<path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V11M10 10.5V4.5a1.5 1.5 0 0 1 3 0V11M13 11V5.5a1.5 1.5 0 0 1 3 0V12M16 12v-1.5a1.5 1.5 0 0 1 3 0V15a6.5 6.5 0 0 1-6.5 6.5h-1a6 6 0 0 1-5-2.8L4 15a1.5 1.5 0 0 1 2.5-1.6L7 14"/>',
+      lymph: '<path d="M2.5 6.5c2-1.8 3.8-1.8 5.8 0s3.8 1.8 5.8 0 3.8-1.8 5.8 0M2.5 11c2-1.8 3.8-1.8 5.8 0s3.8 1.8 5.8 0 3.8-1.8 5.8 0"/><path d="M12 14c-2.2 2.6-3.2 4.1-3.2 5.2a3.2 3.2 0 0 0 6.4 0c0-1.1-1-2.6-3.2-5.2z"/>',
+      kaelte: '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9 4.5l3 2 3-2M9 19.5l3-2 3 2"/>',
+      ultra: '<path d="M9.5 2.5h5l-.8 9h-3.4z"/><path d="M12 11.5v2.5M7.5 14h9l-1.2 3h-6.6z"/><path d="M7 20c3.2 1.6 6.8 1.6 10 0"/>',
+      stoss: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5" stroke-dasharray="2.5 2.5"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/>',
+      haus: '<path d="M3 11 12 3.8 21 11M5.5 9.5V20.5h13V9.5"/><path d="m12 18-2.6-2.5a1.7 1.7 0 0 1 2.6-2.1 1.7 1.7 0 0 1 2.6 2.1z"/>',
+      bobath: '<path d="M9.5 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5.2A3 3 0 0 0 7 17a3 3 0 0 0 5 1.5V5.5A3 3 0 0 0 9.5 4zM14.5 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5.2A3 3 0 0 1 17 17a3 3 0 0 1-5 1.5"/>'
+    };
+    var svKey = function (k) { k = String(k).toLowerCase();
+      return /video|online/.test(k) ? 'online' : /^elektro|tens\b|\bems\b|reizstrom/.test(k) ? 'elektro' : /lymph/.test(k) ? 'lymph' : /massage/.test(k) ? 'massage' : /manuell|\bmt\b/.test(k) ? 'mt' : /kälte|kaelte|kryo|\beis/.test(k) ? 'kaelte' : /stoß|stoss/.test(k) ? 'stoss' : /ultraschall/.test(k) ? 'ultra' :
+        /elektro|tens|ems|reizstrom/.test(k) ? 'elektro' : /wärme|waerme|fango|heiß|heiss|rotlicht/.test(k) ? 'waerme' : /gerät|geraet|kgg|training/.test(k) ? 'geraet' : /haus/.test(k) ? 'haus' : /bobath|pnf|neuro|zns/.test(k) ? 'bobath' : 'kg'; };
+    var svSvg = function (k) { var x = svKey(k); if (x !== 'bobath') return '<img src="/app/img/sv/' + x + '.webp?v=1" alt="" width="48" height="48">'; return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVP[svKey(k)] + '</svg>'; };
+    var svDesc = function (k) { var x = svKey(k); return x !== 'kg' || /krankengymnastik|\bkg\b/i.test(k) ? t('sv_' + x) : t('sv_other'); };
     h += '<div class="p-lbl">' + esc(t('chooseService')) + '</div><div class="b-arts b-list">' + Object.keys(bk.arten).map(function (k, i) {
       var on = bk.art === k;
-      return '<button data-a="bart" data-n="' + i + '" class="b-svc' + (on ? ' on' : '') + '" aria-pressed="' + on + '"><span class="b-si">' + I(svIc(k), 22, 2.2) + '</span><span class="b-st"><b>' + esc(k) + '</b><small>' + bk.arten[k] + ' min</small></span><span class="b-sr">' + (on ? I('check', 16, 3) : '') + '</span></button>';
+      return '<button data-a="bart" data-n="' + i + '" class="b-svc' + (on ? ' on' : '') + '" aria-pressed="' + on + '"><span class="b-si">' + svSvg(k) + '</span><span class="b-st"><b>' + esc(k) + '</b><em class="b-sd">' + esc(svDesc(k)) + '</em><small>' + bk.arten[k] + ' min</small></span><span class="b-sr">' + (on ? I('check', 16, 3) : '') + '</span></button>';
     }).join('') + '</div>';
     var bar = '';
     if (bk.art) {
@@ -1535,7 +1620,7 @@
     var doy = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 864e5);
     var nextIdx = -1; items.forEach(function (x, i) { if (nextIdx < 0 && !doneToday(x.id)) nextIdx = i; });
     var h = '<div class="h-wrap"><div class="h-top"><span class="h-fire"><img src="' + IMG + 'fire.webp" alt="">' + s + ' ' + esc(s === 1 ? t('dayS') : t('daysS')) + '</span>' +
-      '<div class="h-tr"><a class="h-ba" href="/bewegungsanalyse/?r=patient"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>' + esc(t('baShort')) + '</a><button class="d-ib sm" data-a="refresh" aria-label="' + esc(t('refresh')) + '">' + I('refresh', 18, 2.2) + '</button></div></div>' +
+      '<div class="h-tr"><button class="d-ib sm" data-a="refresh" aria-label="' + esc(t('refresh')) + '">' + I('refresh', 18, 2.2) + '</button></div></div>' +
       '<div class="h-hi">' + meAv(60, true) + '<div><h1>' + esc(t('dHello')) + ', ' + esc(first()) + '</h1><p>' + esc(t('readyQ')) + '</p></div></div>';
     var av = myAv();
     h += '<div class="h-hero"><i class="o"></i>' + (n > 0 ? '<span class="h-super">' + esc(t('superT')) + '</span>' : '') +
@@ -1550,13 +1635,13 @@
     if (pd.length) h += '<button class="card sgcard" data-a="signdocs"><span class="sgic">' + icon('pen', 26) + '</span><span style="flex:1;text-align:left"><b>' + esc(t('docsT').replace('{n}', pd.length)) + '</b><small>' + esc(t('docsSub')) + '</small></span><span class="sgbtn">' + esc(t('docGo')) + '</span></button>';
     if (!av) h += '<button class="card avcard" data-a="avatar"><span class="avst">' + ['w1', 'cm1', 'dw3', 'em4'].map(function (k) { return '<img src="' + IMG + k + '.webp?v=3" alt="">'; }).join('') + '</span><span style="flex:1;text-align:left"><b>' + esc(t('avPickT')) + '</b><small>' + esc(t('avPickS')) + '</small></span><span class="ar">›</span></button>';
     if (items.length) {
-      h += '<div class="d-sec"><h2>' + esc(t('yourEx')) + '</h2><a class="d-ba" href="/bewegungsanalyse/?r=patient"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>' + esc(t('baShort')) + '</a><span class="d-cnt">' + n + '/' + items.length + '</span></div><div class="h-list">' + items.map(function (x, i) {
+      h += '<div class="d-sec"><h2>' + esc(t('yourEx')) + '</h2><span class="d-cnt">' + n + '/' + items.length + '</span></div><div class="h-list">' + items.map(function (x, i) {
         var on = doneToday(x.id), nx = i === nextIdx, tc = ['b', 'y', 'v', 'p'][i % 4];
         return '<button class="h-ex' + (on ? ' done' : nx ? ' next' : '') + '" data-a="open" data-id="' + esc(x.id) + '"><span class="h-t ' + (on ? 'ok' : nx ? 'b' : tc) + '">' + (on ? I('check', 24, 2.6) : x.foto ? '<img src="' + esc(x.foto) + '" alt="">' : I('dumb', 24)) + '</span>' +
           '<span class="h-tx"><b>' + esc(x.name) + '</b><small>' + esc((x.sets ? x.sets + ' · ' : '') + (on ? t('doneShort') : nx ? '+10 ' + t('xpT') : t('openShort'))) + '</small><i class="h-pb"><i style="width:' + (on ? 100 : 0) + '%"></i></i></span>' +
           (on ? '' : '<span class="h-ch">' + I('chev', 20, 2.4) + '</span>') + '</button>';
       }).join('') + '</div>';
-      h += '<a class="card ba-card" href="/bewegungsanalyse/?r=patient"><img src="/bewegungsanalyse/img/demo.jpg" alt=""><div><b>' + esc(t('baT')) + '</b><p>' + esc(t('baP')) + '</p></div><span aria-hidden="true">›</span></a>';
+      
       h += '<div class="h-card"><span class="h-goal">' + I('target', 24) + '</span><div style="flex:1"><div class="h-gr"><b>' + esc(t('goalToday')) + '</b><span>' + n + ' / ' + items.length + '</span></div><div class="h-gbar"><i style="width:' + pct + '%"></i></div></div></div>';
     }
     if (items.length && left === 0 && !hasNextAppt()) h += '<button class="h-card" data-a="book"><span class="h-date">' + I('cal', 22) + '</span><div style="flex:1;text-align:left"><b>' + esc(t('reviewApptBtn')) + '</b><small>' + esc(t('reviewApptQ')) + '</small></div><span class="h-ch">' + I('chev', 20, 2.4) + '</span></button>';
@@ -1633,7 +1718,7 @@
   function avatarView() {
     if (!avPick) avPick = { a: myAv() || 'w1', f: myFrI() };
     var cur = avPick.a, fr = avPick.f, dirty = cur !== myAv() || fr !== myFrI();
-    var h = '<div class="h-wrap av-wrap"><div class="f-top"><h1>' + esc(t('avT')) + '</h1></div>' +
+    var h = '<div class="h-wrap av-wrap' + (dirty ? ' dirty' : '') + '"><div class="f-top"><h1>' + esc(t('avT')) + '</h1></div>' +
       '<div class="av-prev"><span class="av-circ" style="box-shadow:0 0 0 5px ' + AV_FR[fr] + '"><img src="' + IMG + cur + '.webp?v=3" alt="' + esc(t('avT')) + '"></span><b>' + esc(first2(pname()) || '') + '</b></div>' +
       '<div class="d-sec"><h2>' + esc(t('avPickT')) + '</h2></div><div class="avgrid av-faces">' + AV_KEYS.map(function (k) { return '<button type="button" data-a="avsel" data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '" aria-pressed="' + (k === cur) + '" aria-label="Avatar"><img src="' + IMG + k + '.webp?v=3" alt="" loading="lazy"></button>'; }).join('') + '</div>' +
       '<div class="d-sec"><h2>' + esc(t('avFrame')) + '</h2></div><div class="avfr">' + AV_FR.map(function (c, i) { return '<button type="button" data-a="avfr" data-n="' + i + '" class="' + (i === fr ? 'on' : '') + '" style="background:' + c + '" aria-label="' + esc(t('avFrame')) + ' ' + (i + 1) + '"></button>'; }).join('') + '</div></div>';
@@ -1701,6 +1786,8 @@
     else if (a === 'apmovesend') { var nd = (document.getElementById('apd') || {}).value, nt = (document.getElementById('apt') || {}).value; if (!nd || !nt) { toast(t('apPick')); return; } var o = apMove; apMove = null; apptMsg('move', o, nd, nt); }
     else if (a === 'sheet') { sheet = true; render(); }
     else if (a === 'closesheet') { sheet = false; render(); }
+    else if (a === 'ccopen') { ccOpen(); return; }
+    else if (a === 'insthide') { try { localStorage.setItem('lp_inst_hide', '1'); } catch (x) {} var w = el.closest('.g-instw'); if (w) w.remove(); return; }
     else if (a === 'inspick') { insPick = true; render(); }
     else if (a === 'langpick') { langPick = true; render(); }
     else if (a === 'lpclose') { if (e.target.closest('[data-stop]') && el.classList.contains('ov')) return; langPick = false; render(); }
@@ -1713,9 +1800,7 @@
     else if (a === 'trmsg') {
       var mid = id, mm = msgs.filter(function (q) { return String(q.id) === mid; })[0];
       if (!mm) return;
-      if (msgTr[mid]) { delete msgTr[mid]; render(); return; }
-      el.textContent = '…';
-      trFetch([mm.body]).then(function () { msgTr[mid] = 1; render(); });
+      if (msgTr[mid]) delete msgTr[mid]; else msgTr[mid] = 1; render();
     }
     else if (a === 'install') { sheet = false; render(); instOpen(); }
     else if (a === 'refresh') hardRefresh();
@@ -1785,7 +1870,7 @@
       return;
     }
     if (!em || !pw || pw.length < 8) { setAuthMsg(t('required')); return; }
-    var nm = ((document.getElementById('nm') || {}).value || '').trim(), ph = ((document.getElementById('ph') || {}).value || '').trim();
+    var nm = ((document.getElementById('nm') || {}).value || '').trim(), ph = fullPhone((document.getElementById('ph') || {}).value);
     if (a === 'signup' && nm.length < 3) { setAuthMsg(t('yourName')); return; }
     if (a === 'signup' && ph.replace(/\D/g, '').length < 6) { setAuthMsg(t('phoneBad')); var pe = document.getElementById('ph'); if (pe) pe.focus(); return; }
     if (a === 'signup' && signKasse && signKasse !== 'skip') { try { localStorage.setItem('lp_kasse', signKasse); } catch (e) {} }

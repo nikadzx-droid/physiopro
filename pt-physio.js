@@ -571,4 +571,32 @@
       });
     }).catch(function (e) { alert('Benachrichtigungen konnten nicht eingeschaltet werden: ' + (e && e.message || e)); });
   };
+
+  // Gleich nach dem Anmelden fragen, ob Benachrichtigungen an sein sollen (Später = 3 Tage Ruhe)
+  (function () {
+    var tries = 0;
+    function logged() { try { return !!localStorage.getItem('sb-unqodusmfnioetpcexab-auth-token'); } catch (e) { return false; } }
+    function blocked() { var o = document.getElementById('sy-ov'); return o && o.offsetParent !== null || !!document.querySelector('.modal-overlay.show'); }
+    function check() {
+      if (++tries > 40) return;
+      if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'default') return;
+      try { if (Date.now() - Number(localStorage.getItem('pp_push_later') || 0) < 3 * 86400000) return; } catch (e) {}
+      if (!logged() || blocked() || !sb()) { setTimeout(check, 3000); return; }
+      var o = document.createElement('div'); o.id = 'pp-pushov';
+      o.innerHTML = '<div class="pp-psh" role="dialog" aria-modal="true"><div class="pp-pic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>' +
+        '<h3>Benachrichtigungen einschalten</h3><p>Damit du sofort siehst, wenn Patienten schreiben, Termine buchen oder absagen.</p><button type="button" class="pp-pgo">Einschalten</button><button type="button" class="pp-plater">Später</button></div>';
+      var st = document.createElement('style');
+      st.textContent = '#pp-pushov{position:fixed;inset:0;z-index:100001;background:rgba(11,25,55,.55);display:flex;align-items:flex-end;justify-content:center}@media(min-width:600px){#pp-pushov{align-items:center}}' +
+        '#pp-pushov .pp-psh{background:#fff;color:#142A45;width:100%;max-width:420px;border-radius:26px 26px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;gap:10px;text-align:center}@media(min-width:600px){#pp-pushov .pp-psh{border-radius:26px}}' +
+        '#pp-pushov .pp-pic{width:64px;height:64px;border-radius:20px;background:#EEF4FF;color:#2A6EF2;display:flex;align-items:center;justify-content:center;margin:0 auto}#pp-pushov h3{margin:4px 0 0;font-size:1.25rem}#pp-pushov p{margin:0 0 6px;color:#5A6788;line-height:1.45}' +
+        '#pp-pushov button{min-height:50px;border-radius:16px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}#pp-pushov .pp-pgo{border:0;background:linear-gradient(135deg,#4A86FF,#2652D9);color:#fff}#pp-pushov .pp-plater{border:1.5px solid #E1E7F2;background:#fff;color:#142A45}' +
+        '[data-theme=dark] #pp-pushov .pp-psh{background:#18213A;color:#EAF0FF}[data-theme=dark] #pp-pushov .pp-plater{background:#111A2E;color:#EAF0FF;border-color:#2B3445}';
+      document.head.appendChild(st); document.body.appendChild(o);
+      o.addEventListener('click', function (e) {
+        if (e.target.closest('.pp-pgo')) { o.remove(); window.ptEnablePush(); return; }
+        if (e.target === o || e.target.closest('.pp-plater')) { try { localStorage.setItem('pp_push_later', String(Date.now())); } catch (x) {} o.remove(); }
+      });
+    }
+    setTimeout(check, 4000);
+  })();
 })();

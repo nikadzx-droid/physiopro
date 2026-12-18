@@ -99,34 +99,37 @@
 
   // ── Nachrichten von Patienten übersetzen (in die Sprache der Physio-App) ──
   var BTN = { de: ['Übersetzen', 'Original'], en: ['Translate', 'Original'], es: ['Traducir', 'Original'], tr: ['Çevir', 'Orijinal'], uk: ['Перекласти', 'Оригінал'], ru: ['Перевести', 'Оригинал'], pl: ['Przetłumacz', 'Oryginał'], ka: ['თარგმნა', 'ორიგინალი'] }[lang];
+  BTN = BTN || ['Übersetzen', 'Original']; BTN = [BTN[0] === 'Übersetzen' ? 'Übersetzung' : BTN[0], BTN[1]];
   var trc = null, shown = {};
   function trcLoad() { if (!trc) { try { trc = JSON.parse(localStorage.getItem('pp_trc_' + lang) || '{}') || {}; } catch (e) { trc = {}; } } return trc; }
   function trcSave() { try { var k = Object.keys(trc); if (k.length > 500) k.slice(0, k.length - 500).forEach(function (x) { delete trc[x]; }); localStorage.setItem('pp_trc_' + lang, JSON.stringify(trc)); } catch (e) {} }
+  // Nachrichten der Patienten: automatisch in die Sprache der Physio (Standard Deutsch), mit „Original“-Knopf
+  var hidden = {}, bodies = {}, trBusy = false, trAsked = {};
+  function trd(c, body) { var x = c[body]; return x != null && String(x).trim() && String(x).trim() !== String(body).trim() ? x : null; }
   window.ppTr = {
-    can: function (m) { return m && !m.from_physio && m.body && !m.file_type && !/^(📹|📅|✅|💝|📷|🎬|📎)/.test(m.body); },
-    text: function (m) { var c = trcLoad(); return shown[m.id] && c[m.body] != null ? c[m.body] : m.body; },
-    btn: function (m) { if (!window.ppTr.can(m)) return ''; return '<button type="button" class="pptr" data-notr="1" data-id="' + String(m.id).replace(/"/g, '') + '">🌐 ' + (shown[m.id] ? BTN[1] : BTN[0]) + '</button>'; },
-    wrap: function (m, html) { return '<span class="pptx" data-notr="1" data-id="' + String(m.id).replace(/"/g, '') + '">' + html + '</span>'; }
+    can: function (m) { return m && !m.from_physio && m.body && !m.file_type && !/^(📹|📅|✅|💝|📷|🎬|📎|🛑|✍️)/.test(m.body); },
+    text: function (m) { var c = trcLoad(), x = window.ppTr.can(m) ? trd(c, m.body) : null; return x != null && !hidden[m.id] ? x : m.body; },
+    btn: function (m) { if (!window.ppTr.can(m) || trd(trcLoad(), m.body) == null) return ''; return '<button type="button" class="pptr" data-notr="1" data-id="' + String(m.id).replace(/"/g, '') + '">🌐 ' + (hidden[m.id] ? BTN[0] : BTN[1]) + '</button>'; },
+    wrap: function (m, html) { return '<span class="pptx" data-notr="1" data-id="' + String(m.id).replace(/"/g, '') + '">' + html + '</span>'; },
+    remember: function (m) { if (m && m.id != null) bodies[m.id] = m.body; },
+    auto: function (list, redraw) {
+      if (trBusy) return; var c = trcLoad(), seen = {};
+      var need = (list || []).filter(function (m) { if (!window.ppTr.can(m) || c[m.body] != null || trAsked[m.body] || seen[m.body] || !/[A-Za-zÀ-ɏЀ-ӿ\u10A0-\u10FF]{3}/.test(m.body)) return false; seen[m.body] = 1; return true; }).slice(-30).map(function (m) { return m.body; });
+      var sb = window.PhysioSB; if (!need.length || !sb) return; trBusy = true; need.forEach(function (b) { trAsked[b] = 1; });
+      sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: need } }).then(function (r) {
+        trBusy = false; var out = r.data && r.data.texts; if (!out) return; need.forEach(function (b, k) { if (out[k] != null) c[b] = out[k]; }); trcSave();
+        if (need.some(function (b) { return trd(c, b) != null; }) && redraw) redraw();
+      }, function () { trBusy = false; });
+    }
   };
-  var bodies = {};
-  window.ppTr.remember = function (m) { if (m && m.id != null) bodies[m.id] = m.body; };
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.pptr'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     var id = b.getAttribute('data-id'), body = bodies[id]; if (body == null) return;
-    var spans = document.querySelectorAll('.pptx[data-id="' + id + '"]'), c = trcLoad();
-    function show() {
-      spans.forEach(function (sp) { sp.textContent = shown[id] ? c[body] : body; });
-      document.querySelectorAll('.pptr[data-id="' + id + '"]').forEach(function (x) { x.textContent = '🌐 ' + (shown[id] ? BTN[1] : BTN[0]); });
-    }
-    if (shown[id]) { delete shown[id]; show(); return; }
-    if (c[body] != null) { shown[id] = 1; show(); return; }
-    b.textContent = '…';
-    var sb = window.PhysioSB; if (!sb) return;
-    sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: [body] } }).then(function (r) {
-      var out = r.data && r.data.texts; if (out && out[0] != null) { c[body] = out[0]; trcSave(); shown[id] = 1; }
-      show();
-    }, function () { show(); });
+    var c = trcLoad(), x = trd(c, body); if (x == null) return;
+    if (hidden[id]) delete hidden[id]; else hidden[id] = 1;
+    document.querySelectorAll('.pptx[data-id="' + id + '"]').forEach(function (sp) { sp.textContent = hidden[id] ? body : x; });
+    document.querySelectorAll('.pptr[data-id="' + id + '"]').forEach(function (y) { y.textContent = '🌐 ' + (hidden[id] ? BTN[0] : BTN[1]); });
   }, true);
   (function () { var st = document.createElement('style'); st.textContent = '.pptr{display:block;background:none;border:0;padding:4px 0 0;font:inherit;font-size:.75rem;font-weight:800;color:inherit;opacity:.75;text-decoration:underline;cursor:pointer;min-height:28px;text-align:left}.pptx{white-space:pre-wrap}'; (document.head || document.documentElement).appendChild(st); })();
 

@@ -139,6 +139,7 @@
       if (window.PP_MEDIA) PP_MEDIA.hydrate(c, el);
       if (atEnd || !el.dataset.done) { el.scrollTop = el.scrollHeight; el.dataset.done = 1; }
       markRead(ms, l, c);
+      if (window.ppTr && ppTr.auto) ppTr.auto(ms, function () { var e = document.getElementById('ppc-ms'); if (e) e.dataset.n = ''; load(); });
     });
   }
   function markRead(ms, l, c) {

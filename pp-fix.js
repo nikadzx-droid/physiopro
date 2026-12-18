@@ -30,7 +30,7 @@
     '.modal-header .ppf-back+h3,.modal-header .ppf-back+*{min-width:0}',
     // Schließen-Knopf der Patientenakte: rund und ruhig
     '.pda-x{display:inline-flex!important;align-items:center;justify-content:center;width:42px!important;height:42px!important;border-radius:14px!important;font-size:0!important;padding:0!important}',
-    '.pda-x::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M6 6l12 12M18 6L6 18%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M6 6l12 12M18 6L6 18%27/%3E%3C/svg%3E") center/contain no-repeat}',
+    '.pda-x::before{content:none!important}.pda-x .ppx-i{width:18px!important;height:18px!important}',
     '.pda-top .ppf-back{margin-right:0}',
     // Dokumente
     '.ppd-list{display:flex;flex-direction:column}',

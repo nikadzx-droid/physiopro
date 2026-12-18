@@ -16,7 +16,7 @@
   var DL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>';
 
   var st = document.createElement('style');
-  st.textContent = '.ppi-btn{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:16px auto 0;padding:12px 14px;border-radius:18px;border:1.5px dashed #9DB6F2;background:#F3F7FF;color:#1F4FB0;font:inherit;text-align:left;cursor:pointer}' +
+  st.textContent = '.ppi-btn{position:relative;padding-right:52px!important}.ppi-x{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(15,27,61,.07);display:flex;align-items:center;justify-content:center;color:#0F1B3D}.ppi-btn{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:16px auto 0;padding:12px 14px;border-radius:18px;border:1.5px dashed #9DB6F2;background:#F3F7FF;color:#1F4FB0;font:inherit;text-align:left;cursor:pointer}' +
     '.ppi-btn>svg{flex:none;width:40px;height:40px;padding:9px;border-radius:12px;background:linear-gradient(135deg,#4A86FF,#2652D9);color:#fff;box-sizing:border-box}.ppi-btn b{display:block;font-weight:800;font-size:1rem}.ppi-btn small{display:block;color:#5B6B86;font-weight:600;font-size:.82rem;margin-top:1px}' +
     '[data-theme=dark] .ppi-btn{background:#18213A;border-color:#34477A;color:#AFC6FF}[data-theme=dark] .ppi-btn small{color:#A3AEC6}' +
     '#ppi-ov{position:fixed;inset:0;z-index:100000;background:rgba(11,25,55,.55);display:flex;align-items:flex-end;justify-content:center}@media(min-width:600px){#ppi-ov{align-items:center}}' +
@@ -43,8 +43,8 @@
   window.ppInstall = install;
   function btn(cls) {
     var x = T(), b = document.createElement('button'); b.type = 'button'; b.className = 'ppi-btn ' + (cls || '');
-    b.innerHTML = DL + '<span><b>' + x.btn + '</b><small>' + x.ios + '</small></span>';
-    b.onclick = install; return b;
+    b.innerHTML = DL + '<span><b>' + x.btn + '</b><small>' + x.ios + '</small></span><i class="ppi-x" role="button" aria-label="Schließen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></i>';
+    b.onclick = function (e) { if (e.target.closest('.ppi-x')) { e.stopPropagation(); try { localStorage.setItem('pp_inst_hide', '1'); } catch (x) {} b.remove(); return; } install(); }; return b;
   }
   function canShow() { return !standalone() && mobile(); }
   function paint() {
@@ -52,7 +52,7 @@
     var card = document.querySelector('#sy-ov .sycard');
     var old = document.querySelector('#sy-ov .ppi-btn');
     if (old) old.remove();
-    if (card && canShow()) card.appendChild(btn('ppi-login'));
+    if (card && canShow() && localStorage.getItem('pp_inst_hide') !== '1') card.appendChild(btn('ppi-login'));
     // Menü „Mehr“
     var m = document.getElementById('nav-ppi'), anchor = document.getElementById('nav-empfang');
     if (anchor && canShow() && !m) {
