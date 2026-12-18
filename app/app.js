@@ -812,10 +812,10 @@
     }).join('') + '</div>';
     return h + '</div>';
   }
-  function connectTo(tid) {
+  function connectTo(tid, onlyAsk) {
     var md = (user && user.user_metadata) || {};
     disc.msg = t('connecting'); render();
-    return sb.rpc('pt_connect', { t: tid, pname: md.name || '', pphone: md.phone || null }).then(function (r) {
+    return sb.rpc('pt_connect', { t: tid, pname: md.name || '', pphone: md.phone || null, nur_anfrage: !!onlyAsk }).then(function (r) {
       if (r.error) { disc.msg = r.error.message; render(); throw r.error; }
       disc.msg = '';
       var l = r.data; if (!links.some(function (x) { return x.id === l.id; })) links.push(l);
@@ -1735,7 +1735,7 @@
     else if (a === 'back2find') { view = 'find'; render(); }
     else if (a === 'tbook') openBookingPre(id);
     else if (a === 'bback') { if (bk && bk.tid) { tprof = bk.tid; view = 'tprof'; } else view = 'appts'; bk = null; render(); window.scrollTo(0, 0); }
-    else if (a === 'tmsg') { connectTo(id).then(function () { if (a === 'tmsg') { view = 'chat'; render(); scrollChat(); } }).catch(function () {}); }
+    else if (a === 'tmsg') { connectTo(id, true).then(function () { if (a === 'tmsg') { view = 'chat'; render(); scrollChat(); } }).catch(function () {}); }
     else if (a === 'csign') signConsent();
     else if (a === 'cclose') { consent = null; render(); }
     else if (a === 'swlink') { var l2 = links.filter(function (x) { return x.id === id; })[0]; if (l2) { sheet = false; useLink(l2).then(function () { view = 'home'; render(); }); } }

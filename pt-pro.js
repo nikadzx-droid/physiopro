@@ -51,7 +51,7 @@
       return Promise.all([
         c.from('therapists').select('*').eq('id', me.id).maybeSingle(),
         c.rpc('is_admin'),
-        c.from('pt_links').select('id, patient_key, patient_name, email, phone, created_at').eq('physio_id', me.id).eq('self_signup', true).eq('active', true)
+        c.from('pt_links').select('id, patient_key, patient_name, email, phone, created_at').eq('physio_id', me.id).eq('self_signup', true).eq('active', true).eq('anfrage', false)
       ]).then(function (r) {
         prof = (r[0] && r[0].data) || null; isAdmin = !!(r[1] && r[1].data); profLoaded = !r[0] || !r[0].error;
         var names = {}; try { (DB.get('patienten') || []).forEach(function (p) { names[((p.vorname || '') + ' ' + (p.nachname || '')).trim()] = 1; }); } catch (e) {}

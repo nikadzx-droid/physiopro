@@ -27,7 +27,7 @@
     '#ppc .it{display:flex;gap:12px;align-items:center;width:100%;padding:12px 16px;border:0;border-bottom:1px solid var(--border,#eef2f7);background:none;color:inherit;text-align:left;cursor:pointer;font:inherit}' +
     '#ppc .it:hover{background:rgba(19,49,92,.06)}' +
     '#ppc .av{width:42px;height:42px;border-radius:50%;background:#E6EEFF;color:#1B2230;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}' +
-    '#ppc .tx{flex:1;min-width:0}#ppc .tx b{display:block;font-size:.98rem}' +
+    '#ppc .tx{flex:1;min-width:0}#ppc .tx b{display:block;font-size:.98rem}#ppc .tx b .anf{font-style:normal;font-size:.68rem;font-weight:800;background:#FFF1D6;color:#8A5A00;border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:1px}' +
     '#ppc .tx small{display:block;color:var(--text-muted,#64748b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.85rem}' +
     '#ppc .mt{text-align:right;font-size:.75rem;color:var(--text-muted,#64748b);flex:none}' +
     '#ppc .mt i{display:block;margin:4px 0 0 auto;font-style:normal;background:#E5484D;color:#fff;border-radius:10px;min-width:20px;height:20px;line-height:20px;text-align:center;font-weight:800;padding:0 6px;width:max-content}' +
@@ -68,7 +68,7 @@
       var u = s.data && s.data.session && s.data.session.user;
       if (!u) { uid = null; bub.classList.remove('on'); pan.classList.remove('show'); return; }
       uid = u.id; bub.classList.add('on');
-      return c.from('pt_links').select('id, patient_name, patient_key, active').eq('physio_id', (window.ppPraxisOwner && ppPraxisOwner()) || uid).then(function (lr) {
+      return c.from('pt_links').select('id, patient_name, patient_key, active, anfrage').eq('physio_id', (window.ppPraxisOwner && ppPraxisOwner()) || uid).then(function (lr) {
         links = (lr.data || []).filter(function (l) { return l.active !== false; });
         if (!links.length) { last = {}; unread = {}; badge(); return; }
         var ids = links.map(function (l) { return l.id; });
@@ -95,7 +95,7 @@
       (rows.length ? rows.map(function (l) {
         var m = last[l.id], u = unread[l.id] || 0, nm = l.patient_name || l.patient_key || 'Patient';
         return '<button type="button" class="it' + (u ? ' unr' : '') + '" data-id="' + esc(l.id) + '"><span class="av">' + esc(initials(nm)) + '</span>' +
-          '<span class="tx"><b>' + esc(nm) + '</b><small>' + (m ? (m.from_physio ? 'Du: ' : '') + esc(m.body.replace(/https:\/\/meet\.ffmuc\.net\/\S+/, 'Videoanruf')) : 'Noch keine Nachrichten') + '</small></span>' +
+          '<span class="tx"><b>' + esc(nm) + (l.anfrage ? ' <i class="anf">Anfrage</i>' : '') + '</b><small>' + (m ? (m.from_physio ? 'Du: ' : '') + esc(m.body.replace(/https:\/\/meet\.ffmuc\.net\/\S+/, 'Videoanruf')) : 'Noch keine Nachrichten') + '</small></span>' +
           '<span class="mt">' + (m ? esc(when(m.created_at)) : '') + (u ? '<i>' + u + '</i>' : '') + '</span></button>';
       }).join('') : '<div class="em">Noch keine Patienten in der App.<br>Lade Patienten in ihrer Akte unter „Patienten-App“ ein.</div>') + '</div>';
   }
