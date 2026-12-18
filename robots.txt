@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /beta/
+Disallow: /img-proto/
+Disallow: /supabase/
+Disallow: /termin-web/
+
+Sitemap: https://physiopros.de/sitemap.xml
