@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="/physiotherapie/seo.css?v=2">
+<link rel="stylesheet" href="/physiotherapie/seo.css?v=3">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://physiopros.de/#org","name":"PhysioPro","url":"https://physiopros.de/","logo":"https://physiopros.de/icon-512.png"},
@@ -48,10 +48,24 @@
     <p>PhysioPro verbindet dich mit Physiotherapeut:innen in deiner Stadt. Freie Termine sehen, sofort buchen, Heimübungen mit Fotos machen und direkt mit deiner Physio schreiben – alles in einer kostenlosen App.</p>
     <div class="cta"><a class="btn" href="/app/">Physio finden</a><a class="btn ghost" href="#uebungen">Übungen ansehen</a></div>
   </div>
-  <img class="hero-img" src="/app/img/role_patient.webp" alt="Patient macht eine Dehnübung" width="320" height="320">
+  <div class="hero-logo"><img src="/icon-512.png" alt="PhysioPro App" width="220" height="220"><span>PhysioPro</span></div>
 </div></div>
 
 <main>
+
+<div class="stats" id="stats" aria-live="polite">
+  <div class="stat"><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.5.8 2.6 2.5 3 5.2"/></svg></span><span class="st-tx" data-k="patients"><b>Kostenlos</b><small>für Patient:innen</small></span></div>
+  <div class="stat"><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><path d="M12 7v5M9.5 9.5h5"/></svg></span><span class="st-tx" data-k="therapists"><b>Neue Physios</b><small>registrieren sich laufend</small></span></div>
+  <div class="stat"><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="st-tx"><b>Daten in der EU</b><small>verschlüsselt gespeichert</small></span></div>
+</div>
+<script>
+/* Echte Zahlen aus der Datenbank – erst ab einer sinnvollen Größe angezeigt, vorher neutrale Hinweise */
+(function(){var MIN={patients:100,therapists:10},L={patients:['Patient:innen','nutzen PhysioPro – und es werden mehr'],therapists:['Physios & Praxen','sind dabei – und es werden mehr']};
+fetch('https://unqodusmfnioetpcexab.supabase.co/rest/v1/rpc/public_stats',{method:'POST',headers:{apikey:'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8','Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json();}).then(function(d){
+['patients','therapists'].forEach(function(k){var n=d&&+d[k];if(!(n>=MIN[k]))return;var el=document.querySelector('.st-tx[data-k="'+k+'"]');if(!el)return;
+el.innerHTML='<b><span class="cnt">0</span> '+L[k][0]+'</b><small>'+L[k][1]+'</small>';var c=el.querySelector('.cnt'),t0=null,dur=1200;
+function step(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/dur);c.textContent=Math.round(n*(1-Math.pow(1-p,3))).toLocaleString('de-DE');if(p<1)requestAnimationFrame(step);}requestAnimationFrame(step);});}).catch(function(){});})();
+</script>
 <section>
   <h2>Alles für deine Physiotherapie an einem Ort</h2>
   <p class="lead">Ob Rückenschmerzen, Nackenverspannung, Knieprobleme oder Reha nach einer Sportverletzung: Mit PhysioPro findest du schnell die passende Behandlung und bleibst zwischen den Terminen am Ball.</p>

@@ -1,3 +1,4 @@
+@view-transition{navigation:auto}
 *{box-sizing:border-box}
 :root{--p:#1E3A5F;--b:#2A6EF2;--ink:#1B2230;--mut:#5b6678;--line:#e3e8f0;--bg:#F5F7FB;--soft:#EAF1FE}
 html{-webkit-text-size-adjust:100%}
@@ -19,7 +20,7 @@ img{max-width:100%;height:auto}
 .hero p{font-size:1.1rem;opacity:.92;margin:0 0 24px;max-width:560px}
 .hero .cta{display:flex;gap:12px;flex-wrap:wrap}
 .hero .btn.ghost{background:rgba(255,255,255,.12);color:#fff!important;border-color:rgba(255,255,255,.35)}
-.hero-img{justify-self:center;width:100%;max-width:340px;background:#fff;border-radius:32px;padding:22px;box-shadow:0 24px 50px rgba(8,20,50,.35)}
+
 main{max-width:1080px;margin:0 auto;padding:0 18px}
 section{padding:44px 0}
 h2{font-size:1.65rem;line-height:1.25;margin:0 0 14px;letter-spacing:-.01em}
@@ -67,8 +68,19 @@ footer{margin-top:40px;background:#fff;border-top:1px solid var(--line)}
 .foot .brand{font-size:1rem}
 @media(max-width:760px){
   .hero-in{grid-template-columns:1fr;padding:34px 18px 40px}
-  .hero-img{max-width:220px;padding:14px;border-radius:26px;order:-1}
   .top nav a.hide-m{display:none}
   section{padding:32px 0}
   body{font-size:16px}
 }
+
+.hero-logo{justify-self:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.hero-logo img{width:200px;height:200px;filter:drop-shadow(0 26px 40px rgba(5,15,45,.45));animation:hl 6s ease-in-out infinite}
+.hero-logo span{font-weight:800;font-size:1.5rem;letter-spacing:-.01em;color:#fff;opacity:.95}
+@keyframes hl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.hero-logo img{animation:none}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:-34px 0 0;position:relative;z-index:2}
+.stat{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 14px 34px rgba(27,34,48,.08)}
+.stat .st-ic{width:48px;height:48px;border-radius:15px;background:var(--soft);color:var(--b);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stat .st-ic svg{width:26px;height:26px}.stat b{display:block;font-size:1.08rem;line-height:1.25}.stat small{display:block;color:var(--mut);font-size:.88rem;line-height:1.35}
+.stat .cnt{font-variant-numeric:tabular-nums}
+@media(max-width:760px){.stats{grid-template-columns:1fr;margin-top:-22px}.hero-logo img{width:130px;height:130px}.hero-logo{order:-1}.hero-logo span{display:none}}

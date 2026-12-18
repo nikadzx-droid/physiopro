@@ -292,16 +292,39 @@
 
 
   // ── Zugewiesene Übungen: hinzufügen / entfernen ──
+  function sw(txt) { var m = String(txt || '').match(/(\d+)\s*(?:[x×]|sätze|saetze|sets?)\D{0,12}?(\d+)/i); return m ? [m[1], m[2]] : ['', '']; }
   window.ptRenderUeb = function (i) {
     var el = document.getElementById('pd-uebungen'), p = patienten[i]; if (!el || !p) return;
     var lib = []; try { lib = DB.get('uebungen') || []; } catch (e) {}
     var list = (p.uebungen || []).map(function (u) { return typeof u === 'string' ? { name: u } : u; });
-    el.innerHTML = (list.length ? '<div class="pta-chips">' + list.map(function (u, k) {
-      var l = lib.filter(function (x) { return x.name === u.name; })[0] || {};
-      return '<span class="pta-chip">' + (l.foto ? '<img src="' + esc(l.foto) + '" alt="">' : '') + '<b>' + esc(u.name) + '</b>' +
-        '<button type="button" aria-label="Entfernen" onclick="ptRemoveUeb(' + k + ')">×</button></span>';
+    if (!document.getElementById('pta-ueb-css')) { var st = document.createElement('style'); st.id = 'pta-ueb-css'; st.textContent =
+      '.pta-ul{display:grid;gap:8px}.pta-ur{display:flex;align-items:center;gap:10px;background:var(--card,#fff);border:1px solid var(--border,#E3E8F0);border-radius:14px;padding:8px 10px}' +
+      '.pta-ur img{width:42px;height:42px;border-radius:10px;object-fit:cover;flex-shrink:0}.pta-un{flex:1;min-width:0;font-weight:700;font-size:.9rem;line-height:1.25;overflow-wrap:anywhere}' +
+      '.pta-sw{display:flex;align-items:center;gap:4px;flex-shrink:0}.pta-sw label{display:flex;flex-direction:column;align-items:center;font-size:.62rem;font-weight:700;color:var(--muted,#6B7486);text-transform:uppercase;letter-spacing:.03em}' +
+      '.pta-sw input{width:48px;height:34px;border:1.5px solid var(--border,#E3E8F0);border-radius:9px;text-align:center;font:700 .95rem inherit;background:var(--bg,#F7F8FA);color:inherit;padding:0}' +
+      '.pta-sw .pta-x{font-weight:800;color:var(--muted,#6B7486);margin-top:12px}' +
+      '.pta-ur .pta-del{width:32px;height:32px;border:0;border-radius:9px;background:#FDECEC;color:#C0392B;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;padding:0}' +
+      '@media(max-width:420px){.pta-ur{flex-wrap:wrap}.pta-un{flex-basis:calc(100% - 100px)}.pta-sw{margin-left:52px}}';
+      document.head.appendChild(st); }
+    el.innerHTML = (list.length ? '<div class="pta-ul">' + list.map(function (u, k) {
+      var l = lib.filter(function (x) { return x.name === u.name; })[0] || {}, v = sw(u.sets || l.sets);
+      return '<div class="pta-ur">' + (l.foto ? '<img src="' + esc(l.foto) + '" alt="">' : '') + '<span class="pta-un">' + esc(u.name) + '</span>' +
+        '<span class="pta-sw"><label>Sätze<input type="number" inputmode="numeric" min="1" max="20" value="' + esc(v[0]) + '" onchange="ptSetSW(' + k + ',this,0)"></label><span class="pta-x">×</span>' +
+        '<label>Wdh.<input type="number" inputmode="numeric" min="1" max="200" value="' + esc(v[1]) + '" onchange="ptSetSW(' + k + ',this,1)"></label></span>' +
+        '<button type="button" class="pta-del" aria-label="Entfernen" title="Entfernen" onclick="ptRemoveUeb(' + k + ')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
     }).join('') + '</div>' : '<p class="pta-mu">Noch keine Übungen zugewiesen.</p>') +
       '<button type="button" class="btn btn-primary btn-sm" style="margin-top:8px" onclick="ptPicker()">+ Übungen hinzufügen / ändern</button>';
+  };
+  var swT = null;
+  window.ptSetSW = function (k, inp, which) {
+    var p = patienten[cur.idx]; if (!p || !p.uebungen || !p.uebungen[k]) return;
+    if (typeof p.uebungen[k] === 'string') p.uebungen[k] = { name: p.uebungen[k] };
+    var u = p.uebungen[k], lib = []; try { lib = DB.get('uebungen') || []; } catch (e) {}
+    var l = lib.filter(function (x) { return x.name === u.name; })[0] || {}, v = sw(u.sets || l.sets);
+    var n = String(parseInt(inp.value, 10) || ''); v[which] = n;
+    u.sets = (v[0] || '?') + ' × ' + (v[1] || '?');
+    DB.set('patienten', patienten);
+    clearTimeout(swT); if (cur.link) swT = setTimeout(function () { window.ptSend(true); }, 900);
   };
   window.ptRemoveUeb = function (k) {
     var p = patienten[cur.idx]; if (!p || !p.uebungen) return;

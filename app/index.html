@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script>try{if(!localStorage.getItem("lp-patient-auth"))document.documentElement.classList.add("pp-pre");setTimeout(function(){document.documentElement.classList.remove("pp-pre")},4000)}catch(e){}</script><style>@view-transition{navigation:auto}html.pp-pre,html.pp-pre body{background:#1B4AA8!important}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#EEF2FB">
@@ -425,6 +426,14 @@ html{background:#EEF2FB}html,body{background:linear-gradient(180deg,#F3F6FD 0%,#
 .f-sbar{height:10px;border-radius:99px;background:#E4E9F4;overflow:hidden;margin-bottom:-8px}.f-sbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FFB547,#F26B1D)}
 @media(min-width:760px){.d-wrap,.h-wrap,.b-wrap,.p-wrap{max-width:720px}.nav2{max-width:688px}}
 .logo,.g-logo{background:#2A6EF2!important;background-image:none!important;overflow:hidden}.logo img,.g-logo img{width:100%!important;height:100%!important}
+.kp-sheet{max-width:460px}.kp-list{display:grid;gap:10px;margin-top:6px}
+.kp-opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1.5px solid #E3E8F0;border-radius:18px;padding:14px 16px;font:inherit;color:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.kp-opt:hover{border-color:#BFD2F7}.kp-opt.on{border-color:#2A6EF2;background:#EEF4FF}
+.kp-ic{width:42px;height:42px;border-radius:14px;background:#EEF4FF;color:#2A6EF2;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.kp-tx{flex:1;min-width:0}.kp-tx b{display:block;font-size:1rem}.kp-tx small{display:block;color:#6B7486;font-size:.82rem;line-height:1.35;margin-top:2px}
+.kp-ck{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}.kp-opt.on .kp-ck{background:#2A6EF2}
+[data-theme=dark] .kp-opt{background:#1B2230;border-color:#2B3445}[data-theme=dark] .kp-opt.on{background:#1C2B4A}
+.p-map{height:190px}.p-map .p-mb{z-index:1001}.cmap[data-lmap]{background:#E9EEF3}.d-map{height:300px}
 </style>
 </head>
 <body>
@@ -434,7 +443,8 @@ html{background:#EEF2FB}html,body{background:linear-gradient(180deg,#F3F6FD 0%,#
 <script src="/pp-emoji.js?v=5"></script>
 <script src="/app/i18n.js?v=29"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="/app/app.js?v=46"></script>
+<script src="/app/lmap.js?v=1"></script>
+<script src="/app/app.js?v=47"></script>
 <script src="/pp-video.js?v=3"></script>
 <script src="/pp-lock.js?v=3"></script>
 <script src="/pp-update.js?v=3"></script>

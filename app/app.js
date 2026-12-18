@@ -7,6 +7,7 @@
   var LANGS = ['de', 'en', 'es', 'uk', 'ru', 'tr', 'pl', 'ka'];
 
   var app = document.getElementById('app');
+  var insPick = false;
   var ratings = {}, reviews = {}, lastView = null, signed = [], sgs = null, signKasse = '', sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
   var VIDEO_BASE = 'https://meet.ffmuc.net/';
   var bk = null, incoming = null, seenCall = {};
@@ -751,41 +752,7 @@
       ((x.languages || []).length > 1 ? '<span class="tb">' + esc((x.languages || []).join(' · ').toUpperCase()) + '</span>' : '');
   }
   // Illustrierte 3D-Karte (Stadt) mit Physio-Pins – Positionen relativ zum Suchort
-  function cityMap(list) {
-    var W = 390, H = 300, P = function (a) { return 'M' + a.map(function (q) { return q[0] + ' ' + q[1]; }).join(' L') + ' Z'; };
-    var pal = [['#B9C8D6', '#97A9BB', '#8396A9'], ['#EBDDC5', '#D3C1A3', '#C2AF90'], ['#E2DDD4', '#C9C2B6', '#B8B0A3'], ['#E3B9A4', '#CC9C85', '#BA8A73'], ['#B7CBB3', '#97AE93', '#849980']];
-    var g = '<rect width="' + W + '" height="' + H + '" fill="#F4F5F7"/>' +
-      '<path d="M-10 230 C 60 215, 110 265, 170 280 S 250 310, 280 320 L -10 320 Z" fill="#B9CDD6"/>' +
-      '<path d="M205 150 L255 125 L305 150 L255 175 Z" fill="#CFDCC5"/><path d="M40 110 L80 90 L120 110 L80 130 Z" fill="#CFDCC5"/>';
-    ['M-10 70 L400 275', 'M-10 200 L240 325', 'M150 -10 L400 115', 'M-10 210 L400 5', 'M60 320 L400 150'].forEach(function (d) {
-      g += '<path d="' + d + '" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/><path d="' + d + '" stroke="#DDE1E7" stroke-width="1.5" stroke-dasharray="6 8" fill="none"/>';
-    });
-    [[60, 175, 22, 48, 0], [150, 70, 18, 30, 2], [330, 95, 26, 70, 1], [250, 230, 20, 40, 2], [110, 255, 22, 34, 3], [350, 215, 22, 56, 0], [190, 190, 18, 60, 4], [20, 60, 16, 26, 1]].forEach(function (b) {
-      var cx = b[0], cy = b[1], s = b[2], h = b[3], c = pal[b[4]], hs = s / 2;
-      g += '<path d="' + P([[cx, cy + hs], [cx + s, cy], [cx + s + h * .5, cy + h * .15], [cx + h * .5, cy + hs + h * .15]]) + '" fill="#000" fill-opacity=".07"/>' +
-        '<path d="' + P([[cx - s, cy - h], [cx, cy - h + hs], [cx, cy + hs], [cx - s, cy]]) + '" fill="' + c[1] + '"/>' +
-        '<path d="' + P([[cx, cy - h + hs], [cx + s, cy - h], [cx + s, cy], [cx, cy + hs]]) + '" fill="' + c[2] + '"/>' +
-        '<path d="' + P([[cx, cy - h - hs], [cx + s, cy - h], [cx, cy - h + hs], [cx - s, cy - h]]) + '" fill="' + c[0] + '"/>';
-    });
-    [[230, 140], [250, 152], [270, 142], [70, 108], [92, 116], [300, 290], [15, 150], [372, 160]].forEach(function (t) {
-      g += '<ellipse cx="' + t[0] + '" cy="' + t[1] + '" rx="8" ry="3.5" fill="#000" fill-opacity=".08"/><circle cx="' + t[0] + '" cy="' + (t[1] - 9) + '" r="8" fill="#8FAE8B"/><circle cx="' + (t[0] - 3) + '" cy="' + (t[1] - 12) + '" r="3.5" fill="#A9C4A4"/>';
-    });
-    var cols = ['#1E3A5F', '#C97B5F', '#6F8F72', '#C9A66B', '#5D7A94'];
-    var items = (list || []).slice(0, 12), pins = '', maxd = 0;
-    items.forEach(function (x) { if (disc.geo && x.lat) { var dx = (x.lng - disc.geo.lng) * Math.cos(disc.geo.lat * Math.PI / 180), dy = (x.lat - disc.geo.lat); x._d = [dx, dy]; maxd = Math.max(maxd, Math.abs(dx), Math.abs(dy)); } });
-    items.forEach(function (x, i) {
-      var px, py;
-      if (x._d && maxd > 0) { px = 50 + 45 * (x._d[0] / maxd); py = 55 - 40 * (x._d[1] / maxd); }
-      else { var k = 0; for (var j = 0; j < String(x.id).length; j++) k = (k * 31 + String(x.id).charCodeAt(j)) % 9973; px = 12 + (k % 76); py = 22 + ((k * 7) % 60); }
-      px = Math.max(8, Math.min(92, px)); py = Math.max(18, Math.min(92, py));
-      var c = cols[i % cols.length];
-      pins += '<button class="mpin" data-a="tprof" data-id="' + esc(x.id) + '" style="left:' + px.toFixed(1) + '%;top:' + py.toFixed(1) + '%" aria-label="' + esc(x.name) + '">' +
-        (i === 0 ? '<span class="mlab">' + esc(x.name) + '</span>' : '') +
-        '<svg width="34" height="42" viewBox="0 0 34 42" aria-hidden="true"><path d="M17 40C17 40 31 25 31 15A14 14 0 0 0 3 15C3 25 17 40 17 40Z" fill="' + c + '" stroke="#fff" stroke-width="2.5"/><path d="M17 9v12M11 15h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>';
-    });
-    var me = disc.geo ? '<span class="mme" style="left:50%;top:55%"></span>' : '';
-    return '<div class="cmap"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + g + '</svg>' + me + pins + '</div>';
-  }
+  function cityMap(list) { return '<div class="cmap" data-lmap="find"></div>'; }
   function findView() {
     var h = '<div class="mhero">' + cityMap(disc.list) + '<div class="hero-in">' + (link ? '<button class="icon-btn" data-a="nav" data-v="home" aria-label="' + esc(t('back')) + '" style="margin-bottom:10px">' + icon('back', 22) + '</button>' : '<div style="display:flex;justify-content:flex-end"><button class="icon-btn" data-a="sheet" aria-label="' + esc(t('settings')) + '" >' + icon('gear', 22) + '</button></div>') +
       '<h1 style="font-size:1.6rem">' + esc(t('findT')) + '</h1><p class="mu" style="font-weight:700;margin-top:2px">' + esc(link ? t('findSub') : t('noPhysio') + ' ' + t('findSub')) + '</p>' +
@@ -1266,6 +1233,12 @@
     }
     if (apMove) h += apMoveView();
     if (consent) h += consentView();
+    if (insPick) {
+      var kp = kasse(), opt = function (v, ic, lab, sub) { return '<button type="button" class="kp-opt' + (kp === v ? ' on' : '') + '" data-a="kpick" data-k="' + v + '"><span class="kp-ic">' + icon(ic, 22) + '</span><span class="kp-tx"><b>' + esc(lab) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="kp-ck">' + (kp === v ? icon('check', 18) : '') + '</span></button>'; };
+      h += '<div class="ov" data-a="kpclose" style="z-index:80"><div class="sheet kp-sheet" data-stop="1">' +
+        '<div class="st-head"><h2>' + esc(t('insT')) + '</h2><button type="button" class="st-x" data-a="kpclose" aria-label="' + esc(t('close')) + '">' + icon('x', 20) + '</button></div>' +
+        '<div class="kp-list">' + opt('privat', 'shield', t('insPriv'), '') + opt('gkv', 'pulse', t('insGkv'), t('gkvOnly')) + opt('', 'x', t('insNone'), '') + '</div></div></div>';
+    }
     if (sheet) {
       var row = function (a, ic, label, sub, cls) { return '<button type="button" class="st-row' + (cls ? ' ' + cls : '') + '" data-a="' + a + '"><span class="st-ic">' + icon(ic, 20) + '</span><span class="st-tx"><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="st-ch">›</span></button>'; };
       var tiS = (link && tinfo[link.physio_id]) || {};
@@ -1281,7 +1254,7 @@
         '</div>' +
         '<div class="st-grp"><div class="st-gt">' + esc(t('stApp')) + '</div>' +
           '<label class="st-row st-pick"><span class="st-ic">' + icon('globe', 20) + '</span><span class="st-tx"><b>' + esc(t('language')) + '</b><small>' + esc(L[lang].name) + '</small></span><span class="st-ch">›</span><select id="lsel2" data-a="lang" aria-label="' + esc(t('language')) + '">' + LANGS.map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + esc(L[k].name) + '</option>'; }).join('') + '</select></label>' +
-          '<label class="st-row st-pick"><span class="st-ic">' + icon('shield', 20) + '</span><span class="st-tx"><b>' + esc(t('insShort')) + '</b><small>' + esc(kv === 'privat' ? t('insPriv') : kv === 'gkv' ? t('insGkv') : t('insNone')) + '</small></span><span class="st-ch">›</span><select id="ksel" data-a="kasse" aria-label="' + esc(t('insT')) + '"><option value="">' + esc(t('insNone')) + '</option><option value="privat"' + (kv === 'privat' ? ' selected' : '') + '>' + esc(t('insPriv')) + '</option><option value="gkv"' + (kv === 'gkv' ? ' selected' : '') + '>' + esc(t('insGkv')) + '</option></select></label>' +
+          row('inspick', 'shield', t('insShort'), kv === 'privat' ? t('insPriv') : kv === 'gkv' ? t('insGkv') : t('insNone')) +
           row('push', 'bell', t('notif'), '') + '<div id="pmsg" class="msg"></div>' +
           (standalone() ? '' : row('install', 'phone', t('instBtn'), '')) +
         '</div>' +
@@ -1293,9 +1266,18 @@
     }
     return h;
   }
+  function mountMap() {
+    if (!window.ppMountMap) return;
+    var ph = app.querySelector('[data-lmap]'); if (!ph) return;
+    var k = ph.getAttribute('data-lmap'), o = { routeUrl: routeUrl, profileLabel: t('profileT') || 'Profil', routeLabel: t('routeS') || 'Route' };
+    if (k === 'find') { o.list = disc.list || []; o.me = disc.geo || null; }
+    else { var id = k.slice(2), x = tinfo[id] || (disc.list || []).filter(function (d) { return String(d.id) === id; })[0]; o.list = x ? [x] : []; o.single = true; }
+    window.ppMountMap(app, o);
+  }
   function render() {
     document.documentElement.lang = lang;
     if (booting) return;
+    if (document.documentElement.classList.contains('pp-pre')) requestAnimationFrame(function () { document.documentElement.classList.remove('pp-pre'); });
     if (view === 'chat' && user && link && [].some.call(document.querySelectorAll('.ppm video'), function (v) { return !v.paused; })) return;
     if (!user) { app.innerHTML = (role() === 'patient' || authMode === 'reset') ? authView() : roleView(); return; }
     try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
@@ -1304,6 +1286,7 @@
       if (!disc.list && !disc.busy) { disc.busy = true; loadTherapists().then(function () { sortByGeo(); disc.busy = false; render(); }); }
       app.innerHTML = (view === 'tprof' ? tprofView() : view === 'book' ? bookView() : view === 'avatar' ? avatarView() : (!link && /^(appts|chat|progress)$/.test(view)) ? needLinkView() : findView()) + navHtml() + overlays();
       var dq = document.getElementById('dq'); if (dq) dq.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
+      mountMap();
       return;
     }
     try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
@@ -1314,6 +1297,7 @@
     if (enter) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); setTimeout(function () { app.classList.remove('enter'); }, 900); }
     var ta = document.getElementById('cmsg'); if (ta && draft) { ta.value = draft; ta.style.height = '48px'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; ta.style.overflowY = ta.scrollHeight > 120 ? 'auto' : 'hidden'; }
     if (view === 'chat' && window.PP_MEDIA) PP_MEDIA.hydrate(sb, app);
+    mountMap();
   }
 
 
@@ -1441,7 +1425,7 @@
   var wantWhere = 'praxis';
   function isFav(id) { try { return (JSON.parse(localStorage.getItem('lp_fav') || '[]')).indexOf(id) >= 0; } catch (e) { return false; } }
   function mapCard(x, lbl) {
-    return '<div class="p-map"><i class="gr"></i><i class="pk"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="dt"></i><div class="p-mb"><div><b>' + esc(lbl || x.name) + '</b><small>' + esc([(x.zip || '') + ' ' + (x.city || '')].join('').trim()) + (x.dist != null ? ' · ' + x.dist.toFixed(1).replace('.', ',') + ' km' : '') + ' · Google Maps</small></div>' +
+    return '<div class="p-map" data-lmap="p:' + esc(x.id || '') + '"><div class="p-mb"><div><b>' + esc(lbl || x.name) + '</b><small>' + esc([(x.zip || '') + ' ' + (x.city || '')].join('').trim()) + (x.dist != null ? ' · ' + x.dist.toFixed(1).replace('.', ',') + ' km' : '') + ' · Google Maps</small></div>' +
       '<a href="' + esc(routeUrl(x)) + '" target="_blank" rel="noopener">' + I('nav', 14, 2.4) + esc(t('routeS')) + '</a></div></div>';
   }
   function tprofView() {
@@ -1694,6 +1678,9 @@
     else if (a === 'apmovesend') { var nd = (document.getElementById('apd') || {}).value, nt = (document.getElementById('apt') || {}).value; if (!nd || !nt) { toast(t('apPick')); return; } var o = apMove; apMove = null; apptMsg('move', o, nd, nt); }
     else if (a === 'sheet') { sheet = true; render(); }
     else if (a === 'closesheet') { sheet = false; render(); }
+    else if (a === 'inspick') { insPick = true; render(); }
+    else if (a === 'kpclose') { if (e.target.closest('[data-stop]') && el.classList.contains('ov')) return; insPick = false; render(); }
+    else if (a === 'kpick') { setKasse(el.getAttribute('data-k') || ''); insPick = false; render(); }
     else if (a === 'push') enablePush();
     else if (a === 'pushlater') { try { localStorage.setItem('lp_push_later', String(Date.now())); } catch (x) {} render(); }
     else if (a === 'trorig') { showOrig = !showOrig; applyTr(); render(); }
@@ -1709,7 +1696,7 @@
     else if (a === 'logout') { sheet = false; sb.auth.signOut(); }
     else if (a === 'retry') claim();
     else if (a === 'login' || a === 'signup' || a === 'forgot' || a === 'savepw' || a === 'resend') { if (a === 'login') { var kp = document.getElementById('keep'); try { localStorage.setItem('lp_nokeep', kp && !kp.checked ? '1' : '0'); sessionStorage.setItem('lp_alive', '1'); } catch (x) {} } authAction(a); }
-    else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?register=1'; } else { setRole('patient'); authMode = 'choose'; authMsg = ''; render(); } }
+    else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?register=1'; } else { setRole('patient'); authMode = 'choose'; authMsg = ''; if (document.startViewTransition) document.startViewTransition(function () { render(); }); else render(); } }
     else if (a === 'rolereset') { setRole(null); authMode = 'login'; authMsg = ''; render(); }
     else if (a === 'skasse') { var nmv = (document.getElementById('nm') || {}).value, phv = (document.getElementById('ph') || {}).value, emv = (document.getElementById('em') || {}).value, pwv = (document.getElementById('pw') || {}).value; signKasse = el.getAttribute('data-k'); render(); [['nm', nmv], ['ph', phv], ['em', emv], ['pw', pwv]].forEach(function (p) { var f = document.getElementById(p[0]); if (f && p[1]) f.value = p[1]; }); }
     else if (a === 'tosignup') { authMode = 'signup'; authMsg = ''; render(); }
