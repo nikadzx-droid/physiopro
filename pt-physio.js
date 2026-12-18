@@ -373,14 +373,26 @@
         var rows = [];
         lr.data.forEach(function (l) {
           all.forEach(function (t) {
-            if (!t || t.patient !== l.patient_key || !t.datum || t.datum < d0 || t.status === 'abgesagt') return;
+            if (!t || (t.link_id ? t.link_id !== l.id : t.patient !== l.patient_key) || !t.datum || t.datum < d0 || t.status === 'abgesagt') return;
             rows.push({ link_id: l.id, datum: t.datum, zeit: pad(t.uhrzeit), dauer: parseInt(t.dauer, 10) || 30, art: t.art || 'Termin', hausbesuch: !!t.hausbesuch, video: !!t.video_room, room: t.video_room || null, source: 'praxis' });
           });
         });
         c.from('pt_appts').delete().in('link_id', ids).eq('source', 'praxis').then(function () {
           // vom Patienten gebuchte Termine löschen, sobald sie in PhysioPro übernommen sind (oder vorbei)
-          c.from('pt_appts').select('id, link_id, datum, zeit').in('link_id', ids).eq('source', 'app').then(function (ar) {
-            var drop = (ar.data || []).filter(function (a) { return a.datum < d0 || rows.some(function (r) { return r.link_id === a.link_id && r.datum === a.datum && r.zeit === a.zeit; }); }).map(function (a) { return a.id; });
+          Promise.all([
+            c.from('pt_appts').select('id, link_id, datum, zeit, created_at').in('link_id', ids).eq('source', 'app'),
+            c.from('buchungen').select('link_id, datum, zeit').eq('imported', false)
+          ]).then(function (rr) {
+            var ar = rr[0], open = (rr[1] && rr[1].data) || [], old = Date.now() - 3 * 60000;
+            // Vom Patienten gebuchte Termine aus der App nehmen, wenn sie vorbei sind, in PhysioPro übernommen wurden
+            // oder in PhysioPro abgesagt/gelöscht wurden (keine offene Buchung und kein aktiver Termin mehr zu dieser Zeit)
+            var drop = (ar.data || []).filter(function (a) {
+              if (a.datum < d0) return true;
+              if (rows.some(function (r) { return r.link_id === a.link_id && r.datum === a.datum && r.zeit === pad(a.zeit); })) return true;
+              if (new Date(a.created_at).getTime() > old) return false;
+              if (open.some(function (b) { return b.datum === a.datum && pad(b.zeit) === pad(a.zeit) && (!b.link_id || b.link_id === a.link_id); })) return false;
+              return !all.some(function (t) { return t && t.datum === a.datum && pad(t.uhrzeit) === pad(a.zeit) && t.status !== 'abgesagt'; });
+            }).map(function (a) { return a.id; });
             var next = function () { if (rows.length) c.from('pt_appts').insert(rows).then(function () {}); };
             if (drop.length) c.from('pt_appts').delete().in('id', drop).then(next); else next();
           });

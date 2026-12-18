@@ -41,31 +41,15 @@
     document.documentElement.classList.remove('ppv-on');
   }
   window.ppVideoClose = close;
-  window.ppVideo = function (url, title) {
+  // Der Videodienst erlaubt keine Einbettung mehr (Fenster in der App blieb leer).
+  // Darum öffnet der Anruf direkt in einem neuen Tab – ohne Vorschaltseite („Join meeting“).
+  function callUrl(r) { return 'https://' + HOST + '/' + r + '#config.prejoinConfig.enabled=false&config.prejoinPageEnabled=false&config.disableDeepLinking=true'; }
+  window.ppVideo = function (url, title, sameTab) {
     var r = room(url); if (!r) return;
-    if (!ov) {
-      ov = document.createElement('div'); ov.id = 'ppv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Videoanruf');
-      ov.innerHTML = '<div class="ppv-hd"><button type="button" class="ppv-b" data-v="back" aria-label="' + L.back + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b></b>' +
-        '<button type="button" class="ppv-b end" data-v="end"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" transform="rotate(135 12 12)"/></svg>' + L.end + '</button></div><div class="ppv-st"></div>';
-      ov.addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (!b) return; try { if (api && b.getAttribute('data-v') === 'end') api.executeCommand('hangup'); } catch (x) {} close(); });
-      document.body.appendChild(ov);
-    }
-    ov.querySelector('b').textContent = title || 'Videoanruf';
-    var st = ov.querySelector('.ppv-st'); st.innerHTML = '<div class="ppv-ld">' + L.load + '</div>';
-    ov.classList.add('show'); document.documentElement.classList.add('ppv-on');
-    loadApi().then(function () {
-      st.innerHTML = '';
-      api = new window.JitsiMeetExternalAPI(HOST, {
-        roomName: r, parentNode: st, width: '100%', height: '100%',
-        configOverwrite: { disableDeepLinking: true, prejoinPageEnabled: true, enableClosePage: false, disableInviteFunctions: true },
-        interfaceConfigOverwrite: { MOBILE_APP_PROMO: false, SHOW_PROMOTIONAL_CLOSE_PAGE: false }
-      });
-      try { var f = st.querySelector('iframe'); if (f) f.setAttribute('allow', 'camera; microphone; display-capture; autoplay; clipboard-write; fullscreen'); } catch (e) {}
-      api.on('readyToClose', close);
-      api.on('videoConferenceLeft', function () { setTimeout(close, 300); });
-    }).catch(function () {
-      close(); alert(L.fail); window.open('https://' + HOST + '/' + r, '_blank', 'noopener');
-    });
+    var u = callUrl(r);
+    if (sameTab) { location.href = u; return; }
+    var w = null; try { w = window.open(u, '_blank'); } catch (e) {}
+    if (w) { try { w.opener = null; } catch (e) {} } else location.href = u;
   };
 
   // Alle Links zu meet.ffmuc.net (Chat, Termine, Startseite) öffnen den Anruf in der App
@@ -81,7 +65,7 @@
     var q = new URLSearchParams(location.search).get('video');
     if (q) {
       history.replaceState(null, '', location.pathname + location.hash);
-      var go = function () { window.ppVideo(q); };
+      var go = function () { window.ppVideo(q, '', true); };
       if (document.readyState === 'complete') setTimeout(go, 400); else window.addEventListener('load', function () { setTimeout(go, 400); });
     }
   } catch (e) {}

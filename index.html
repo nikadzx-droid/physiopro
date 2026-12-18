@@ -11297,7 +11297,10 @@ function renderPatienten() {
   function age(g){ if(!g) return ''; var b=new Date(g+'T00:00:00'), n=new Date(); if(isNaN(b)) return ''; var a=n.getFullYear()-b.getFullYear(); if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate())) a--; return a+' J.'; }
   var COL=['#E6EEFF:#2459E6','#E2F6EE:#0F7A50','#FFF1D1:#8A5A00','#F3EBFF:#6B3FD1','#FFE8EE:#B4235A','#E3F6F6:#0E7480'];
   var list = patienten.map(function(p,i){return {p:p,i:i};}).filter(function(x){ var p=x.p; return !search || ((p.vorname||'')+' '+(p.nachname||'')+' '+(p.diagnose||'')+' '+(p.telefon||'')).toLowerCase().indexOf(search) >= 0; });
-  list.sort(function(a,b){ return ((a.p.nachname||'')+' '+(a.p.vorname||'')).localeCompare((b.p.nachname||'')+' '+(b.p.vorname||''),'de'); });
+  // Sortierung nach Nachname (fehlt er – z. B. bei Registrierung über die App – zählt das letzte Wort des Namens)
+  function sk(p){ var n=String(p.nachname||'').trim(), v=String(p.vorname||'').trim().replace(/\s+/g,' '); if(!n && v.indexOf(' ')>0){ n=v.slice(v.lastIndexOf(' ')+1); v=v.slice(0,v.lastIndexOf(' ')); } return { s: n||v, f: n?v:'' }; }
+  list.forEach(function(x){ x.k = sk(x.p); });
+  list.sort(function(a,b){ return a.k.s.localeCompare(b.k.s,'de',{sensitivity:'base'}) || a.k.f.localeCompare(b.k.f,'de',{sensitivity:'base'}); });
   if (cnt) cnt.textContent = search ? (list.length + ' von ' + patienten.length + ' Patient:innen') : (patienten.length + (patienten.length === 1 ? ' Patient:in' : ' Patient:innen'));
   if (!list.length) { box.innerHTML = '<div class="pl-none">Keine Treffer für „' + _e(search) + '“.</div>'; return; }
   var letter = '';
@@ -11305,7 +11308,8 @@ function renderPatienten() {
     var p = x.p, ri = x.i, name = ((p.vorname||'') + ' ' + (p.nachname||'')).trim() || 'Ohne Namen';
     var ini = ((p.vorname||' ').charAt(0) + (p.nachname||' ').charAt(0)).trim().toUpperCase() || '?';
     var c = COL[(name.charCodeAt(0)+name.length) % COL.length].split(':');
-    var L = ((p.nachname||p.vorname||'#').charAt(0) || '#').toUpperCase(), sec = '';
+    var L = ((x.k.s||'#').charAt(0) || '#').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), sec = '';
+    if (!/[A-Z]/.test(L)) L = '#';
     if (!search && L !== letter) { letter = L; sec = '<div class="pl-letter">' + _e(L) + '</div>'; }
     var meta = [age(p.geb), p.telefon].filter(Boolean).map(_e).join(' · ');
     return sec + '<div class="pl-card">'
@@ -12713,10 +12717,12 @@ function onlineImport(){
     if (!r.data || !r.data.session) { onlineBusy = false; return; }
     return sb.from('buchungen').select('*').eq('imported', false).order('created_at').then(function(q){
       if (q.error || !q.data || !q.data.length) { onlineBusy = false; return; }
+      return sb.from('pt_links').select('id, patient_key').in('id', q.data.map(function(b){ return b.link_id; }).filter(Boolean).concat(['00000000-0000-0000-0000-000000000000'])).then(function(lq){
+      var lk = {}; ((lq && lq.data) || []).forEach(function(l){ lk[l.id] = l.patient_key; });
       termine = DB.get('termine');
       var done = [], last = '';
       q.data.forEach(function(b){
-        termine.push({ patient: b.name, datum: b.datum, uhrzeit: b.zeit, dauer: String(b.dauer), art: b.art || 'Krankengymnastik', status: 'geplant', hausbesuch: !!b.hausbesuch, online: true, video_room: b.video_room || null,
+        termine.push({ patient: (b.link_id && lk[b.link_id]) || b.name, link_id: b.link_id || undefined, datum: b.datum, uhrzeit: b.zeit, dauer: String(b.dauer), art: b.art || 'Krankengymnastik', status: 'geplant', hausbesuch: !!b.hausbesuch, online: true, video_room: b.video_room || null,
           notizen: 'Online-Buchung · Tel: ' + b.telefon + (b.adresse ? ' · Adresse: ' + b.adresse : '') + (b.email ? ' · ' + b.email : '') + (b.notiz ? ' · ' + b.notiz : ''), id: Date.now() + Math.floor(Math.random() * 1000) });
         done.push(b.id); last = 'Neue Online-Buchung: ' + b.name + ', ' + abwFmt(b.datum) + ' ' + b.zeit;
       });
@@ -12727,6 +12733,7 @@ function onlineImport(){
         try { updateDashboard(); updateStats(); renderDashWeek(); } catch (e) {}
         onlineToast(done.length > 1 ? done.length + ' neue Online-Buchungen' : last.replace('Neue Online-Buchung: ', 'Online-Buchung: '), firstDate);
         onlineBusy = false;
+      });
       });
     });
   }).catch(function(e){ console.warn('online', e); onlineBusy = false; });
@@ -12879,7 +12886,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 })();
 </script>
 
-<script src="pt-physio.js?v=26"></script>
+<script src="pt-physio.js?v=27"></script>
 <script src="/pp-docs.js?v=2"></script>
 <script src="/pp-media.js?v=2"></script>
 <script src="/pp-emoji.js?v=5"></script>
@@ -12904,7 +12911,8 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pp-chips.js?v=6"></script>
 <script src="/pp-fix.js?v=7"></script>
 <script src="/pp-install.js?v=2"></script>
-<script src="/pp-video.js?v=2"></script>
+<script src="/pp-video.js?v=3"></script>
+<script src="/pp-xbtn.js?v=1"></script>
 <style id="ub-bar-css">@media(max-width:760px){.ub-bar .cat-trig{flex:1 1 100%;justify-content:center}.ub-bar>.btn{flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding-left:8px;padding-right:8px}.ub-bar .ub-long{display:none}}.logo-mark,.sylogo{background:#2A6EF2!important;background-image:none!important;overflow:hidden;padding:0!important}
 </style>
 </body></html>
