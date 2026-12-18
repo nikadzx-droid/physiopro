@@ -338,6 +338,67 @@ async function billingWebhook(req: Request) {
   return json({ received: true });
 }
 
+// ── Ratgeber-Artikel: Entwurf mit Claude + Websuche (nur echte, gefundene Quellen) ──
+const ARTIKEL_PROMPT = `Du schreibst einen Ratgeber-Artikel für Patientinnen und Patienten auf physiopros.de (Physiotherapie-Praxis in Krefeld, Physio Nika).
+Thema: {THEMA}
+
+Vorgehen:
+1. Recherchiere mit der Websuche in seriösen Quellen (z. B. Leitlinien der AWMF, gesundheitsinformation.de (IQWiG), gesund.bund.de, Fachgesellschaften, Universitätskliniken, PubMed, NHS). Keine Foren, keine Shops.
+2. Schreibe den Artikel komplett in eigenen Worten (keine Sätze oder Absätze aus den Quellen übernehmen, keine wörtlichen Zitate).
+
+Anforderungen an den Text:
+- Deutsch, verständlich, freundlich, per „du“, sachlich korrekt, keine Heilversprechen, keine Diagnosen.
+- 700–1100 Wörter, Markdown: Zwischenüberschriften mit "## ", kurze Absätze, Listen mit "- ".
+- Wenn Übungen vorkommen: klare Ausführung, Wiederholungen, und wann man aufhören soll.
+- Ein Abschnitt "## Wann zum Arzt?" mit Warnzeichen.
+- Am Ende ein kurzer Hinweis, dass eine Physiotherapie in der Praxis individuell hilft (ohne Werbesprache).
+- Setze im Text Quellenverweise als [1], [2] … passend zur Quellenliste.
+
+Antworte am Ende AUSSCHLIESSLICH mit einem JSON-Objekt (ohne Codeblock) in genau dieser Form:
+{"titel": "...", "kurz": "Meta-Beschreibung, max. 155 Zeichen", "slug": "kleinbuchstaben-mit-bindestrichen", "inhalt": "Markdown-Text", "quellen": [{"titel": "...", "herausgeber": "...", "url": "https://..."}]}
+Nimm in "quellen" nur Seiten auf, die du mit der Websuche wirklich gefunden und benutzt hast.`;
+
+function slugify(s: string) {
+  return String(s || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70) || "artikel";
+}
+async function artikelEntwurf(uid: string, body: { thema?: string }) {
+  const thema = String(body.thema || "").trim().slice(0, 300);
+  if (thema.length < 3) return { ok: false, error: "Bitte ein Thema eingeben." };
+  const key = Deno.env.get("ANTHROPIC_API_KEY"); if (!key) return { ok: false, error: "KI ist noch nicht eingerichtet (ANTHROPIC_API_KEY fehlt)." };
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({
+      model: Deno.env.get("AI_MODEL") || "claude-sonnet-5-5", max_tokens: 8000,
+      tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 6 }],
+      messages: [{ role: "user", content: ARTIKEL_PROMPT.replace("{THEMA}", thema) }],
+    }),
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j) return { ok: false, error: "KI-Fehler: " + String(j && j.error && j.error.message || r.status).slice(0, 200) };
+  // alle URLs, die die Websuche wirklich geliefert hat
+  const found = new Set<string>();
+  for (const c of j.content || []) {
+    if (c.type === "web_search_tool_result" && Array.isArray(c.content)) for (const x of c.content) if (x && x.url) found.add(String(x.url).replace(/[#?].*$/, "").replace(/\/$/, ""));
+  }
+  const txt = (j.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("");
+  const m = txt.match(/\{[\s\S]*"inhalt"[\s\S]*\}/);
+  let a: { titel?: string; kurz?: string; slug?: string; inhalt?: string; quellen?: { titel?: string; herausgeber?: string; url?: string }[] } | null = null;
+  try { a = m ? JSON.parse(m[0]) : null; } catch (_e) { a = null; }
+  if (!a || !a.titel || !a.inhalt) return { ok: false, error: "Die KI hat keinen gültigen Entwurf geliefert. Bitte nochmal versuchen." };
+  const quellen = (Array.isArray(a.quellen) ? a.quellen : []).map((q) => ({ titel: String(q.titel || "").slice(0, 200), herausgeber: String(q.herausgeber || "").slice(0, 120), url: String(q.url || "").slice(0, 500) }))
+    .filter((q) => /^https:\/\//.test(q.url))
+    .map((q) => ({ ...q, geprueft: found.has(q.url.replace(/[#?].*$/, "").replace(/\/$/, "")) }));
+  let slug = slugify(a.slug || a.titel);
+  const ex = await rest(`artikel?select=slug&slug=like.${encodeURIComponent(slug)}*`);
+  if (ex && ex.length) slug = slug + "-" + (ex.length + 1);
+  const row = await rest("artikel", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({
+    user_id: uid, slug, titel: String(a.titel).slice(0, 160), kurz: String(a.kurz || "").slice(0, 200), inhalt: String(a.inhalt).slice(0, 30000), quellen, thema, status: "entwurf",
+  }) });
+  return { ok: true, artikel: row && row[0] };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method === "POST" && req.headers.get("stripe-signature")) {
@@ -357,6 +418,10 @@ Deno.serve(async (req) => {
       // Oberflächen-Texte landen im öffentlichen Paket: nur Admins dürfen sie erzeugen
       if (body.kind === "ui") { const adm = await rest(`app_admins?select=user_id&user_id=eq.${u.id}`); if (!adm || !adm[0]) return json({ error: "Nur für Admins" }, 403); }
       return json(await translate(body));
+    }
+    if (body.action === "artikel_entwurf") {
+      const adm = await rest(`app_admins?select=user_id&user_id=eq.${u.id}`); if (!adm || !adm[0]) return json({ ok: false, error: "Nur für Admins" }, 403);
+      return json(await artikelEntwurf(u.id, body).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
     }
     if (body.action === "befund") return json(await befund(u.id, body));
     if (body.action === "rezept") return json(await rezept(u.id, body).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
