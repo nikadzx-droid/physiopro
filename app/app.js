@@ -1881,7 +1881,7 @@
         else setAuthMsg(t('loginFail'));
       });
     } else {
-      sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + '/app/', data: { name: nm, phone: ph, role: 'patient', kasse: signKasse === 'skip' ? '' : signKasse } } }).then(function (r) {
+      sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + '/app/', data: { name: nm, phone: ph, role: 'patient', lang: lang, kasse: signKasse === 'skip' ? '' : signKasse } } }).then(function (r) {
         if (r.error) setAuthMsg(authErr(r.error)); else if (!r.data.session) { setAuthMsg(t('checkMail') + ' ' + t('spamHint'), true); showResend(em); }
       });
     }

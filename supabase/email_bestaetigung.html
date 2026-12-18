@@ -1,0 +1,29 @@
+{{ $l := "de" }}{{ with .Data.lang }}{{ $l = . }}{{ end }}<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#EEF3FF;font-family:Arial,Helvetica,sans-serif;color:#0F1B3D">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3FF;padding:32px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0 10px 30px rgba(31,64,140,.10)">
+<tr><td align="center" style="background:linear-gradient(135deg,#4A86FF,#2652D9);background-color:#2F66F0;padding:32px 24px 28px">
+<img src="https://physiopros.de/icon-192.png" width="72" height="72" alt="PhysioPro" style="display:block;border-radius:18px;border:3px solid rgba(255,255,255,.35)">
+<div style="margin-top:12px;font-size:22px;font-weight:800;color:#ffffff;letter-spacing:.2px">PhysioPro</div>
+</td></tr>
+<tr><td style="padding:32px 30px 8px">
+{{ if eq $l "es" }}
+<h1 style="margin:0 0 12px;font-size:22px">¡Gracias por registrarte{{ with .Data.name }}, {{ . }}{{ end }}!</h1>
+<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#3C4A6B">Nos alegra tenerte en PhysioPro. Confirma tu correo electrónico para activar tu cuenta: después podrás pedir citas, chatear con tu fisioterapeuta y ver tus ejercicios.</p>
+<p style="margin:0 0 26px" align="center"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#2F66F0;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 30px;border-radius:14px">Confirmar correo electrónico</a></p>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#5A6788">Si no te has registrado en PhysioPro, puedes ignorar este correo.</p>
+{{ else if ne $l "de" }}
+<h1 style="margin:0 0 12px;font-size:22px">Thanks for signing up{{ with .Data.name }}, {{ . }}{{ end }}!</h1>
+<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#3C4A6B">We’re glad you’re here. Please confirm your email address to activate your account – then you can book appointments, chat with your physio and see your exercises.</p>
+<p style="margin:0 0 26px" align="center"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#2F66F0;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 30px;border-radius:14px">Confirm email address</a></p>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#5A6788">If you didn’t sign up for PhysioPro, you can ignore this email.</p>
+{{ else }}
+<h1 style="margin:0 0 12px;font-size:22px">Danke für deine Registrierung{{ with .Data.name }}, {{ . }}{{ end }}!</h1>
+<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#3C4A6B">Schön, dass du bei PhysioPro bist. Bitte bestätige deine E-Mail-Adresse, um dein Konto zu aktivieren.</p>
+<p style="margin:0 0 26px" align="center"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#2F66F0;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 30px;border-radius:14px">E-Mail-Adresse bestätigen</a></p>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#5A6788">Falls du dich nicht bei PhysioPro registriert hast, kannst du diese E-Mail ignorieren.</p>
+{{ end }}
+</td></tr>
+<tr><td style="padding:22px 30px 28px"><div style="border-top:1px solid #E3E8F0;padding-top:16px;font-size:12px;line-height:1.6;color:#7A86A6" align="center">PhysioPro · Friedrich-Ebert-Str. 229 · Krefeld<br><a href="https://physiopros.de" style="color:#2F66F0;text-decoration:none;font-weight:700">physiopros.de</a></div></td></tr>
+</table></td></tr></table></body></html>
