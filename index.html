@@ -22,7 +22,8 @@
 
 <title>PhysioPRO</title>
 
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230061ef'/><path d='M75 50H58L47 80L27 20L16 50H25' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 
@@ -1987,7 +1988,7 @@ tr:hover td { background: #fafbfc; }
 
 <link rel="manifest" href="/manifest.webmanifest">
 
-<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
 <meta name="theme-color" content="#EEF2FB">
 
@@ -2346,11 +2347,7 @@ select{padding-right:30px}
 
     <div class="topbar-left">
 
-      <div class="logo-mark" onclick="showPage('start')" title="Start">
-
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
-
-      </div>
+      <div class="logo-mark" onclick="showPage('start')" title="Start"><img src="/logo-glyph.png" alt="" style="width:100%;height:100%;display:block"></div>
 
       <div>
 
@@ -12291,7 +12288,7 @@ function pmTerminToggle(){
   overlay.innerHTML =
     '<div class="syh"><span class="syorb o1"></span><span class="syorb o2"></span>' +
     '<div class="sytop"><a class="syback" href="/app/" onclick="try{localStorage.removeItem(\'pp_role\')}catch(e){}">‹ Zurück</a></div>' +
-    '<div class="sybrand"><span class="sylogo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span><b>Physio<span>Pro</span></b></div>' +
+    '<div class="sybrand"><span class="sylogo"><img src="/logo-glyph.png" alt="" style="width:100%;height:100%;display:block"></span><b>Physio<span>Pro</span></b></div>' +
     '<h2>Anmelden für Physiotherapeut:innen</h2><p>Deine Praxis, Termine und Patienten.</p></div>' +
     '<div class="sycard">' +
     '<label for="sy-mail">E-Mail</label><div class="syin">' + syI.mail + '<input id="sy-mail" type="email" autocomplete="username" placeholder="name@praxis.de"></div>' +
@@ -12905,5 +12902,6 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pp-fix.js?v=7"></script>
 <script src="/pp-install.js?v=2"></script>
 <script src="/pp-video.js?v=2"></script>
-<style id="ub-bar-css">@media(max-width:760px){.ub-bar .cat-trig{flex:1 1 100%;justify-content:center}.ub-bar>.btn{flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding-left:8px;padding-right:8px}.ub-bar .ub-long{display:none}}</style>
+<style id="ub-bar-css">@media(max-width:760px){.ub-bar .cat-trig{flex:1 1 100%;justify-content:center}.ub-bar>.btn{flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding-left:8px;padding-right:8px}.ub-bar .ub-long{display:none}}.logo-mark,.sylogo{background:#2A6EF2!important;background-image:none!important;overflow:hidden;padding:0!important}
+</style>
 </body></html>

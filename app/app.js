@@ -698,7 +698,7 @@
   function roleView() {
     var globe = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
     function card(r, img, tt, sub) { return '<button class="rcard r-' + r + '" data-a="role" data-r="' + r + '"><img src="' + IMG + 'role_' + r + '.webp?v=3" alt=""><span class="rtx"><b>' + esc(t(tt)) + '</b><small>' + esc(t(sub)) + '</small></span><span class="rchev">›</span></button>'; }
-    return '<div class="rhero"><span class="rorb o1"></span><span class="rorb o2"></span><div class="rhero-in"><div class="logo">' + '<span style="color:#fff">' + icon('pulse', 34) + '</span></div>' +
+    return '<div class="rhero"><span class="rorb o1"></span><span class="rorb o2"></span><div class="rhero-in"><div class="logo"><img src="/logo-glyph.png" alt="" style="width:100%;height:100%;display:block"></div>' +
       '<h1>' + esc(t('roleT')) + '</h1><p>' + esc(t('roleSub')) + '</p></div></div>' +
       '<div class="rsheet">' + card('patient', 0, 'iamPatient', 'iamPatientSub') + card('physio', 0, 'iamPhysio', 'iamPhysioSub') +
       '<label class="rlang">' + globe + '<span>' + esc(t('language')) + ':</span><select id="lsel" data-a="lang" aria-label="' + esc(t('language')) + '">' + LANGS.map(function (k) { return '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + esc(L[k].name) + '</option>'; }).join('') + '</select></label>' + instBtnHtml() + '</div>';
@@ -899,7 +899,7 @@
           : '<button class="btn" data-a="login">' + esc(t('login')) + '</button><button class="btn ghost" data-a="tosignup">' + esc(t('signup')) + '</button><button class="btn link" data-a="forgot">' + esc(t('forgot')) + '</button>') +
         '<button class="btn link" data-a="rolereset" style="color:var(--mu)">← ' + esc(t('roleBack')) + '</button>';
     return '<div class="wrap" style="padding-top:calc(48px + env(safe-area-inset-top))">' +
-      '<div class="logo">' + '<span style="color:#fff">' + icon('pulse', 34) + '</span></div>' +
+      '<div class="logo"><img src="/logo-glyph.png" alt="" style="width:100%;height:100%;display:block"></div>' +
       '<div><h1>' + (authMode === 'reset' ? esc(title) : 'Physio<span style="color:#2F66F0">Pro</span>') + '</h1><p class="mu" style="font-weight:700;margin-top:4px">' + esc(t('authSub')) + '</p></div>' +
       form + langSelect('lsel') + '</div>';
   }
@@ -908,7 +908,7 @@
       '<span style="flex:none;color:#8A5A00">' + icon('mail', 20) + '</span><span>' + esc(t('spamBox')) + '</span></div>';
   }
   function nolinkView() {
-    return '<div class="wrap" style="padding-top:calc(48px + env(safe-area-inset-top))"><div class="logo"><span style="color:#fff">' + icon('pulse', 32) + '</span></div>' +
+    return '<div class="wrap" style="padding-top:calc(48px + env(safe-area-inset-top))"><div class="logo"><img src="/logo-glyph.png" alt="" style="width:100%;height:100%;display:block"></div>' +
       '<h1>' + esc(t('nolinkT')) + '</h1><p class="mu" style="font-size:1.05rem;line-height:1.5">' + esc(t('nolinkB')) + '</p>' +
       '<p style="font-weight:800">' + esc(user && user.email) + '</p>' +
       '<button class="btn" data-a="retry">' + esc(t('retry')) + '</button><button class="btn ghost" data-a="logout">' + esc(t('logout')) + '</button>' + langSelect('lsel') + '</div>';
@@ -1342,7 +1342,7 @@
   function I(k, s, w) { return '<svg aria-hidden="true" width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + SV[k] + '</svg>'; }
   var STAR = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#F5A524"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
   var HEART = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>';
-  var LOGO = '<svg role="img" aria-label="PhysioPro" viewBox="0 0 512 512"><path d="M86 281h82l58-148 62 233 52-110h86" fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var LOGO = '<img src="/logo-glyph.png" alt="PhysioPro" style="width:100%;height:100%;display:block">';
   var roomN = 0;
   function roomSvg() {
     var k = 'r' + (++roomN);
