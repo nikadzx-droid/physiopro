@@ -1788,13 +1788,20 @@
       });
     }
   }
+  // Direktlink zu einem Physio-Profil: /app/?physio=<id> (bleibt über Login/Registrierung erhalten)
+  var deepT = (function () { try { var q = new URLSearchParams(location.search).get('physio'); if (q) { localStorage.setItem('lp_deepT', q); history.replaceState(null, '', location.pathname + location.hash); } return localStorage.getItem('lp_deepT'); } catch (e) { return null; } })();
+  function deepOpen() {
+    if (!deepT) return; var id = deepT; deepT = null;
+    try { localStorage.removeItem('lp_deepT'); } catch (e) {}
+    sb.from('therapists_public').select('*').eq('id', id).maybeSingle().then(function (q) { if (!q || !q.data) return; tinfo[id] = q.data; tprof = id; view = 'tprof'; render(); window.scrollTo(0, 0); });
+  }
   function claim() {
     return sb.rpc('pt_claim').then(function (r) {
       links = r.data || [];
       var saved = null; try { saved = localStorage.getItem('lp_link'); } catch (e) {}
       link = links.filter(function (l) { return l.id === saved; })[0] || links[0] || null;
       setRole('patient');
-      if (!link) { booting = false; if (!/^(find|tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find'; render(); return; }
+      if (!link) { booting = false; if (!/^(find|tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find'; render(); deepOpen(); return; }
       sb.from('therapists_public').select('*').in('id', links.map(function (l) { return l.physio_id; })).then(function (q) { (q.data || []).forEach(function (x) { tinfo[x.id] = x; }); render(); });
       if (link.lang !== lang) sb.rpc('pt_set_lang', { l: lang }).then(function () {});
       return loadAll().then(function () {
@@ -1806,7 +1813,7 @@
         if (qs.get('tip') && qs.get('tip') !== '0') { view = 'chat'; celebrate = { tip: qs.get('tip') }; setTimeout(function () { loadAll().then(render); }, 4000); }
         if (qs.get('tip') === '0') { view = 'chat'; }
         if (qs.get('paid') || qs.get('tip')) history.replaceState(null, '', location.pathname + location.hash);
-        checkCall(); render(); if (view === 'chat') scrollChat();
+        checkCall(); render(); if (view === 'chat') scrollChat(); deepOpen();
         clearInterval(pollTimer);
         pollTimer = setInterval(function () { if (document.visibilityState === 'visible') refreshAll(); }, 10000);
         live(); autoPush(); refreshAll();
