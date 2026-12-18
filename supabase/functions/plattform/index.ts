@@ -182,7 +182,7 @@ Lies NUR ab, was auf dem Dokument steht. Rate nichts. Felder, die nicht lesbar s
 Gib ausschließlich JSON zurück, ohne Erklärung, genau in dieser Form:
 {"vorname":"","nachname":"","geb":"JJJJ-MM-TT","geschlecht":"m|w|d|","strasse":"","plz":"","ort":"","kasse":"","kassen_nr":"","versichertennr":"","status":"","arzt":"","arzt_ort":"","lanr":"","bsnr":"","datum":"JJJJ-MM-TT","icd10":["M54.5"],"diagnose":"","leitsymptomatik":"","diagnosegruppe":"","heilmittel":[{"name":"KG","einheiten":6}],"ergaenzend":"","einheiten":6,"frequenz":"","hausbesuch":false,"therapiebericht":false,"dringlich":false,"privat":false,"hinweise":"","lesbarkeit":"gut|mittel|schlecht"}
 Regeln: Datum immer als JJJJ-MM-TT. "einheiten" ist die Summe der Behandlungseinheiten der vorrangigen Heilmittel. "privat" ist true bei Privatrezept. Wenn das Bild kein Rezept ist, gib {"kein_rezept":true} zurück.`;
-async function rezept(uid: string, b: { images?: unknown }) {
+async function rezept(uid: string, b: { images?: unknown }, prompt?: string) {
   const key = Deno.env.get("ANTHROPIC_API_KEY"); if (!key) return { ok: false, error: "KI ist noch nicht eingerichtet (ANTHROPIC_API_KEY fehlt)." };
   const plan = await rest("rpc/plan_for", { method: "POST", body: JSON.stringify({ uid }) });
   if (!plan || (plan.plan !== "pro" && plan.plan !== "praxis")) return { ok: false, error: "Das Rezept-Auslesen gibt es ab dem Pro-Plan." };
@@ -198,7 +198,7 @@ async function rezept(uid: string, b: { images?: unknown }) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: Deno.env.get("AI_MODEL") || "claude-sonnet-5-5", max_tokens: 1500, messages: [{ role: "user", content: [...parts, { type: "text", text: REZEPT_PROMPT }] }] }),
+    body: JSON.stringify({ model: Deno.env.get("AI_MODEL") || "claude-sonnet-5-5", max_tokens: 1500, messages: [{ role: "user", content: [...parts, { type: "text", text: prompt || REZEPT_PROMPT }] }] }),
   });
   const j = await r.json();
   if (!r.ok) return { ok: false, error: "KI: " + (j.error && j.error.message || r.status) };
@@ -209,6 +209,14 @@ async function rezept(uid: string, b: { images?: unknown }) {
   if (res.kein_rezept) return { ok: false, error: "Auf dem Bild ist kein Rezept zu erkennen." };
   return { ok: true, result: res };
 }
+
+// ── Versichertenkarte (eGK) per Foto auslesen ──
+const KARTE_PROMPT = `Du liest eine deutsche elektronische Gesundheitskarte (eGK) bzw. Krankenversichertenkarte (Vorder- und ggf. Rückseite).
+Lies NUR ab, was auf der Karte steht. Rate nichts. Nicht lesbare oder fehlende Felder bleiben leer ("").
+Gib ausschließlich JSON zurück, ohne Erklärung, genau in dieser Form:
+{"vorname":"","nachname":"","titel":"","geb":"JJJJ-MM-TT","kasse":"","kassen_nr":"","versichertennr":"","gueltig_bis":""}
+Regeln: "kassen_nr" ist die 9-stellige Kennnummer der Krankenkasse. "versichertennr" ist die Versichertennummer (ein Buchstabe und 9 Ziffern). Das Geburtsdatum steht meist auf der Rückseite. Datum immer als JJJJ-MM-TT.
+Wenn das Bild keine Versichertenkarte zeigt, gib {"kein_rezept":true} zurück.`;
 
 // ── Abos für Physios über Stripe Billing ──
 // Secret: STRIPE_BILLING_KEY (im Testmodus der Sandbox-Schlüssel sk_test_…). Preise und Webhook legt "billing_setup" selbst an.
@@ -352,6 +360,7 @@ Deno.serve(async (req) => {
     }
     if (body.action === "befund") return json(await befund(u.id, body));
     if (body.action === "rezept") return json(await rezept(u.id, body).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
+    if (body.action === "karte") return json(await rezept(u.id, body, KARTE_PROMPT).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
     if (body.action === "billing_setup") return json(await billingSetup(u.id).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
     if (body.action === "plan_checkout") return json(await planCheckout(u, body).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
     if (body.action === "plan_portal") return json(await planPortal(u.id).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
