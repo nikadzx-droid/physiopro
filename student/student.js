@@ -6,7 +6,7 @@
   var PRICE = '5,99 €';
   var DOCCHECK = 'https://www.doccheck.com/welcome';
   var app = document.getElementById('app');
-  try { localStorage.setItem('pp_role', 'student'); } catch (e) {}
+  function markStudent(force) { try { if (force || !localStorage.getItem('pp_role')) localStorage.setItem('pp_role', 'student'); } catch (e) {} }
 
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'pp-student-auth', detectSessionInUrl: true } });
   var S = { user: null, plus: false, plusInfo: null, data: null, notes: [], auth: 'login', authMsg: null, busy: false, sheet: null, booted: false };
@@ -999,6 +999,7 @@
 
   // ── Start ──
   function enter(user) {
+    markStudent(user.user_metadata && user.user_metadata.role === 'student');
     S.user = user; S.data = loadLocal() || blank();
     Promise.all([pullCloud(), loadPlus(), loadNotes()]).then(function () { S.booted = true; render(); });
     if (/[?&]abo=ok/.test(location.search)) { toast('Danke! Student Plus wird freigeschaltet …'); var n = 0; var poll = setInterval(function () { loadPlus().then(function () { if (S.plus || ++n > 10) { clearInterval(poll); render(); if (S.plus) toast('Student Plus ist aktiv'); } }); }, 2500); history.replaceState(null, '', location.pathname + location.hash); }
