@@ -1,0 +1,14 @@
+{
+  "name": "PhysioPro Student",
+  "short_name": "PhysioPro Student",
+  "start_url": "/student/",
+  "scope": "/student/",
+  "display": "standalone",
+  "background_color": "#F3F6FC",
+  "theme_color": "#1F4FB0",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

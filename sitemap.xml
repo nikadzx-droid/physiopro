@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://physiopros.de/physiotherapie/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://physiopros.de/physiotherapie/uebungen-rueckenschmerzen/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://physiopros.de/physiotherapie/uebungen-nackenschmerzen/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://physiopros.de/physiotherapie/uebungen-knieschmerzen/</loc><lastmod>2026-12-18</lastmod></url>
-  <url><loc>https://physiopros.de/app/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://physiopros.de/app/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://physiopros.de/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://physiopros.de/physiotherapie/ratgeber/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 </urlset>

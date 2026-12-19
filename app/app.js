@@ -6,6 +6,7 @@
   var L = window.LP_I18N;
   var LANGS = ['de', 'en', 'es', 'uk', 'ru', 'tr', 'pl', 'ka'];
 
+  if (role() === 'student' && !/[?&]rolle=/.test(location.search)) { location.replace('/student/'); return; }
   var app = document.getElementById('app');
   var insPick = false, langPick = false;
   var ratings = {}, reviews = {}, lastView = null, signed = [], sgs = null, signKasse = '', sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
@@ -752,10 +753,10 @@
   function instBtnHtml() { return standalone() || !isMobile() || instHidden() ? '' : '<div class="g-instw"><button class="g-inst" data-a="install">' + icon('dl', 20) + '<span><b>' + esc(t('instBtn')) + '</b><small>' + esc(t('instIosShort')) + '</small></span></button><button type="button" class="g-instx" data-a="insthide" aria-label="' + esc(t('close')) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'; }
   function roleView() {
     var globe = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
-    function card(r, img, tt, sub) { return '<button class="rcard r-' + r + '" data-a="role" data-r="' + r + '"><img src="' + IMG + 'role_' + r + '.webp?v=3" alt=""><span class="rtx"><b>' + esc(t(tt)) + '</b><small>' + esc(t(sub)) + '</small></span><span class="rchev">›</span></button>'; }
+    function card(r, img, tt, sub) { return '<button class="rcard r-' + r + '" data-a="role" data-r="' + r + '"><img src="' + IMG + 'role_' + r + '.webp?v=4" alt=""><span class="rtx"><b>' + esc(t(tt)) + '</b><small>' + esc(t(sub)) + '</small></span><span class="rchev">›</span></button>'; }
     return '<div class="rhero"><span class="rorb o1"></span><span class="rorb o2"></span><div class="rhero-in"><div class="logo"><img src="/logo-glyph.png" alt="" style="width:100%;height:100%;display:block"></div>' +
       '<h1>' + esc(t('roleT')) + '</h1><p>' + esc(t('roleSub')) + '</p></div></div>' +
-      '<div class="rsheet">' + card('patient', 0, 'iamPatient', 'iamPatientSub') + card('physio', 0, 'iamPhysio', 'iamPhysioSub') +
+      '<div class="rsheet">' + card('patient', 0, 'iamPatient', 'iamPatientSub') + card('physio', 0, 'iamPhysio', 'iamPhysioSub') + card('student', 0, 'iamStudent', 'iamStudentSub') +
       '<button type="button" class="rlang" data-a="langpick">' + globe + '<span>' + esc(t('language')) + ':</span><b style="margin-left:4px">' + esc(L[lang].name) + '</b></button>' + instBtnHtml() + '</div>';
   }
 
@@ -1807,7 +1808,7 @@
     else if (a === 'logout') { sheet = false; sb.auth.signOut(); }
     else if (a === 'retry') claim();
     else if (a === 'login' || a === 'signup' || a === 'forgot' || a === 'savepw' || a === 'resend') { if (a === 'login') { var kp = document.getElementById('keep'); try { localStorage.setItem('lp_nokeep', kp && !kp.checked ? '1' : '0'); sessionStorage.setItem('lp_alive', '1'); } catch (x) {} } authAction(a); }
-    else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?register=1'; } else { setRole('patient'); authMode = 'choose'; authMsg = ''; if (document.startViewTransition) document.startViewTransition(function () { render(); }); else render(); } }
+    else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?register=1'; } else if (r === 'student') { setRole('student'); location.href = '/student/'; } else { setRole('patient'); authMode = 'choose'; authMsg = ''; if (document.startViewTransition) document.startViewTransition(function () { render(); }); else render(); } }
     else if (a === 'rolereset') { setRole(null); authMode = 'login'; authMsg = ''; render(); }
     else if (a === 'skasse') { var nmv = (document.getElementById('nm') || {}).value, phv = (document.getElementById('ph') || {}).value, emv = (document.getElementById('em') || {}).value, pwv = (document.getElementById('pw') || {}).value; signKasse = el.getAttribute('data-k'); render(); [['nm', nmv], ['ph', phv], ['em', emv], ['pw', pwv]].forEach(function (p) { var f = document.getElementById(p[0]); if (f && p[1]) f.value = p[1]; }); }
     else if (a === 'tosignup') { authMode = 'signup'; authMsg = ''; render(); }

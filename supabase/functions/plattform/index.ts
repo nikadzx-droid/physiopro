@@ -225,6 +225,7 @@ const PRICES: Record<string, { plan: string; interval: string; amount: number; n
   physiopro_pro_year: { plan: "pro", interval: "year", amount: 19000, name: "PhysioPro Pro" },
   physiopro_praxis_month: { plan: "praxis", interval: "month", amount: 4900, name: "PhysioPro Praxis" },
   physiopro_praxis_year: { plan: "praxis", interval: "year", amount: 49000, name: "PhysioPro Praxis" },
+  physiopro_student_month: { plan: "student", interval: "month", amount: 599, name: "PhysioPro Student Plus" },
 };
 function flat(o: Record<string, unknown>, pre = "", out: Record<string, string> = {}) {
   for (const [k, v] of Object.entries(o)) {
@@ -316,6 +317,13 @@ async function saveSub(sub: Record<string, any>) {
   const item = sub.items && sub.items.data && sub.items.data[0];
   const end = sub.current_period_end || (item && item.current_period_end);
   const lk = item && item.price && item.price.lookup_key;
+  if ((lk && PRICES[lk] && PRICES[lk].plan === "student") || sub.metadata.plan === "student") {
+    await rest("student_subs?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({
+      user_id: uid, status: sub.status, until: end ? new Date(end * 1000).toISOString() : null, cancel_at_end: !!sub.cancel_at_period_end,
+      customer: sub.customer, subscription: sub.id, updated_at: new Date().toISOString(),
+    }) });
+    return;
+  }
   const plan = (lk && PRICES[lk] && PRICES[lk].plan) || (sub.metadata.plan === "praxis" ? "praxis" : "pro");
   await rest("plan_subs?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({
     user_id: uid, plan, status: sub.status, until: end ? new Date(end * 1000).toISOString() : null, cancel_at_end: !!sub.cancel_at_period_end,
@@ -336,6 +344,86 @@ async function billingWebhook(req: Request) {
   if (ev.type === "checkout.session.completed" && o && o.mode === "subscription" && o.subscription) await saveSub(await bs("GET", "subscriptions/" + o.subscription));
   else if (ev.type && ev.type.startsWith("customer.subscription.") && o) await saveSub(o);
   return json({ received: true });
+}
+
+
+// ── Studierende: Abo "Student Plus" (5,99 €/Monat) und KI-Unterstützung ──
+async function studentPlus(uid: string) {
+  const st = await rest("rpc/student_status", { method: "POST", body: JSON.stringify({ uid }) }).catch(() => null);
+  return !!(st && st.plus);
+}
+async function studentCheckout(u: { id: string; email?: string }) {
+  const cfg = await billingCfg(); if (!cfg || !cfg.prices) return { ok: false, error: "Abos sind noch nicht eingerichtet." };
+  const price = cfg.prices["physiopro_student_month"];
+  if (!price) return { ok: false, error: "Das Student-Abo ist noch nicht eingerichtet (in der Physio-App unter Mitgliedschaft einmal „Abos einrichten“ ausführen)." };
+  const old = ((await rest(`student_subs?select=*&user_id=eq.${u.id}`)) || [])[0];
+  if (old && ["active", "trialing", "past_due"].includes(old.status)) return { ok: false, error: "Du hast schon Student Plus. Ändern kannst du es unter „Abo verwalten“." };
+  let customer = old && old.customer;
+  if (customer) { try { const cu = await bs("GET", "customers/" + customer); if (cu.deleted) customer = null; } catch { customer = null; } }
+  if (!customer) customer = (await bs("POST", "customers", { email: u.email, metadata: { uid: u.id, role: "student" } })).id;
+  const s = await bs("POST", "checkout/sessions", {
+    mode: "subscription", customer, client_reference_id: u.id, locale: "de", allow_promotion_codes: true,
+    line_items: [{ price, quantity: 1 }],
+    subscription_data: { metadata: { uid: u.id, plan: "student" } }, metadata: { uid: u.id, plan: "student" },
+    success_url: "https://physiopros.de/student/?abo=ok", cancel_url: "https://physiopros.de/student/?abo=abbruch",
+  });
+  await rest("student_subs?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: u.id, status: old ? old.status : "incomplete", customer, email: u.email }) });
+  return { ok: true, url: s.url };
+}
+async function studentPortal(uid: string) {
+  const sub = ((await rest(`student_subs?select=customer&user_id=eq.${uid}`)) || [])[0];
+  if (!sub || !sub.customer) return { ok: false, error: "Kein Abo gefunden." };
+  const cfg = await billingCfg();
+  const p = await bs("POST", "billing_portal/sessions", { customer: sub.customer, return_url: "https://physiopros.de/student/", configuration: cfg && cfg.portal_config || undefined });
+  return { ok: true, url: p.url };
+}
+const STUDENT_SYS = `Du bist ein Lern-Assistent für Auszubildende und Studierende der Physiotherapie in Deutschland (PhysioPro).
+Antworte auf Deutsch, fachlich korrekt, verständlich und prüfungsnah. Nutze die üblichen deutschen Fachbegriffe (mit lateinischen Bezeichnungen, wo sinnvoll).
+Erfinde nichts; sag klar, wenn etwas unsicher ist oder von der Schule/Lehrkraft abhängt. Du stellst keine Diagnosen und ersetzt keine Anleitung durch Lehrkräfte oder Praxisanleitung.
+Bei Patientendaten nur mit den gegebenen Angaben arbeiten; keine Namen ergänzen.`;
+async function studentKi(uid: string, b: Record<string, unknown>) {
+  const key = Deno.env.get("ANTHROPIC_API_KEY"); if (!key) return { ok: false, error: "KI ist noch nicht eingerichtet (ANTHROPIC_API_KEY fehlt)." };
+  if (!(await studentPlus(uid))) return { ok: false, plus: false, error: "Die KI-Unterstützung gibt es mit Student Plus (5,99 € im Monat)." };
+  const mode = String(b.mode || "");
+  const clip = (x: unknown, n: number) => String(x == null ? "" : x).slice(0, n);
+  let prompt = "", jsonOut = false, maxT = 1800;
+  if (mode === "frage") {
+    prompt = `Frage einer/eines Auszubildenden:\n${clip(b.text, 2000)}\n\nAntworte klar gegliedert (kurze Absätze oder Stichpunkte, Markdown mit "## " und "- " erlaubt), höchstens etwa 350 Wörter. Wenn passend: ein Merksatz am Ende.`;
+  } else if (mode === "karten") {
+    jsonOut = true; maxT = 2500;
+    prompt = `Erstelle Lernkarten (Karteikarten) für die Physiotherapie-Ausbildung.
+Thema oder Lerntext:\n${clip(b.text, 6000)}\n
+Regeln: ${Math.min(20, Math.max(3, Number(b.anzahl) || 10))} Karten, jede Vorderseite eine präzise Frage, Rückseite eine kurze, korrekte Antwort (max. 40 Wörter). Keine doppelten Karten.
+Antworte NUR mit JSON: {"karten":[{"v":"Frage","r":"Antwort"}]}`;
+  } else if (mode === "protokoll") {
+    const p = (b.protokoll && typeof b.protokoll === "object" ? b.protokoll : {}) as Record<string, unknown>;
+    const task = String(b.task || "pruefen");
+    const daten = JSON.stringify(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, clip(v, 1500)]))).slice(0, 12000);
+    if (task === "ausformulieren") {
+      jsonOut = true; maxT = 3500;
+      prompt = `Hier ist ein Befund-/Behandlungsprotokoll einer/eines Auszubildenden in Stichpunkten (JSON, Feldname → Inhalt):\n${daten}\n
+Formuliere jedes ausgefüllte Feld in sauberer, fachlicher Protokollsprache aus (vollständige Sätze oder klare Stichpunkte, wie in der Ausbildung üblich). Erfinde KEINE neuen Befunde, Werte oder Tests; nur sprachlich verbessern und ordnen. Leere Felder bleiben leer.
+Antworte NUR mit JSON mit denselben Feldnamen: {"feld":"Text", ...}`;
+    } else if (task === "ziele") {
+      prompt = `Protokoll (JSON):\n${daten}\n\nSchlage passend zu den Befunden 2–3 kurzfristige und 2 langfristige Therapieziele nach SMART vor und ordne sie der ICF zu (Körperfunktion/-struktur, Aktivität, Partizipation). Danach 4–6 passende Maßnahmen. Nur aus den Angaben ableiten. Markdown mit "## " und "- ".`;
+    } else {
+      prompt = `Protokoll (JSON):\n${daten}\n\nPrüfe das Protokoll wie eine Lehrkraft: Was fehlt (z. B. Schmerzangaben, Red Flags, Messwerte nach Neutral-Null-Methode, Muskelfunktionstest, Hypothese, SMART-Ziele, Reevaluation)? Was ist unklar oder fachlich ungenau? Gib konkrete Verbesserungsvorschläge. Markdown mit "## " und "- ", höchstens etwa 400 Wörter.`;
+    }
+  } else return { ok: false, error: "Unbekannte Aktion" };
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: Deno.env.get("AI_MODEL") || "claude-sonnet-5-5", max_tokens: maxT, system: STUDENT_SYS, messages: [{ role: "user", content: prompt }] }),
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j) return { ok: false, error: "KI: " + String(j && j.error && j.error.message || r.status).slice(0, 200) };
+  const out = (j.content || []).map((c: { text?: string }) => c.text || "").join("");
+  if (!jsonOut) return { ok: true, text: out.trim() };
+  const clean = out.replace(/```(?:json)?/gi, "");
+  let res: unknown = null;
+  try { res = JSON.parse(clean.slice(clean.indexOf("{"), clean.lastIndexOf("}") + 1)); } catch { res = null; }
+  if (!res) return { ok: false, error: "Die Antwort der KI konnte nicht gelesen werden. Bitte erneut versuchen." };
+  return { ok: true, result: res };
 }
 
 // ── Ratgeber-Artikel: Entwurf mit Claude + Websuche (nur echte, gefundene Quellen) ──
@@ -428,6 +516,9 @@ Deno.serve(async (req) => {
     if (body.action === "karte") return json(await rezept(u.id, body, KARTE_PROMPT).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
     if (body.action === "billing_setup") return json(await billingSetup(u.id).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
     if (body.action === "plan_checkout") return json(await planCheckout(u, body).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
+    if (body.action === "student_checkout") return json(await studentCheckout(u).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
+    if (body.action === "student_portal") return json(await studentPortal(u.id).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
+    if (body.action === "student_ki") return json(await studentKi(u.id, body).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
     if (body.action === "plan_portal") return json(await planPortal(u.id).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
     let t = (await rest(`therapists?select=*&id=eq.${u.id}`) || [])[0];
     // Admin darf die KI-Prüfung für andere Physios starten
