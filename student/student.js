@@ -37,6 +37,7 @@
 
   // ── Symbole (Linien, keine Emojis) ──
   var P = {
+    chart: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
     home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     dumbbell: '<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',
@@ -119,10 +120,11 @@
   function act() { if (!S.data.act) S.data.act = {}; return S.data.act; }
   // Lernaktivität: Tagesziel, Serie und Punkte
   function gain(p) {
-    var l0 = level(), t = today(), a = act(), st = S.data.streak || { last: '', n: 0 }; S.data.xp = xp() + p; a[t] = (a[t] || 0) + 1;
+    var l0 = level(), t = today(), a = act(), xd = S.data.xpd || (S.data.xpd = {}), st = S.data.streak || { last: '', n: 0 }; S.data.xp = xp() + p; a[t] = (a[t] || 0) + 1; xd[t] = (xd[t] || 0) + p; cnt().karten++;
+    Object.keys(xd).sort().slice(0, -120).forEach(function (k) { delete xd[k]; });
     Object.keys(a).sort().slice(0, -60).forEach(function (k) { delete a[k]; });
     if (st.last !== t) { var y = new Date(); y.setDate(y.getDate() - 1); st.n = st.last === dkey(y) ? st.n + 1 : 1; st.last = t; S.data.streak = st; }
-    save();
+    save(); if (checkAch()) return;
     if (level() > l0) { confetti(); toast('Level ' + level() + ' erreicht!'); } else if (a[t] === GOAL) { confetti(); toast('Tagesziel geschafft!'); }
   }
   function streakN() { var st = S.data.streak; if (!st || !st.last) return 0; var y = new Date(); y.setDate(y.getDate() - 1); return st.last === today() || st.last === dkey(y) ? st.n : 0; }
@@ -132,6 +134,64 @@
     for (var i = 0; i < 36; i++) c.innerHTML += '<i style="left:' + Math.round(Math.random() * 100) + '%;background:' + C[i % 5] + ';animation-delay:' + (Math.random() * .7).toFixed(2) + 's"></i>';
     document.body.appendChild(c); setTimeout(function () { c.remove(); }, 3400);
   }
+
+  // ── Erfolge ──
+  function tile3(n, w, big) { return '<img class="i3" src="/student/img/' + (big ? 'm_' : 't_') + n + '.webp" alt="" width="' + w + '" height="' + w + '">'; }
+  function cnt() {
+    if (!S.data.cnt) { var n = 0; Object.keys(S.data.srs).forEach(function (k) { n += Math.max(1, S.data.srs[k].box || 0); }); S.data.cnt = { karten: n, quiz: 0, perfekt: 0, serie: 0 }; }
+    var c = S.data.cnt; c.serie = Math.max(c.serie || 0, streakN()); return c;
+  }
+  function sure() { return Object.keys(S.data.srs).filter(function (k) { return S.data.srs[k].box >= 3; }).length; }
+  function mastered() { return (window.ST_LERNEN || []).filter(function (t) { return topicStats(t).pct === 100; }).length; }
+  function protN() { return S.data.prot.filter(function (p) { return p.v !== 2 || (p.n || 0) > 0; }).length; }
+  // Gruppe, Bild, Einheit, Stufen [Anzahl, Name]
+  var ACH = [
+    ['karten', 'Karten gelernt', '/student/img/t_lernen.webp', 'Karten', function () { return cnt().karten; }, [[10, 'Erste Schritte'], [50, 'Fleißig'], [100, 'Hunderter-Club'], [250, 'Kartenprofi'], [500, 'Lernmaschine'], [1000, 'Legende']]],
+    ['sicher', 'Sicher im Kopf', '/app/img/xp.webp', 'sichere Karten', sure, [[5, 'Sitzt!'], [25, 'Gedächtnis-Ass'], [60, 'Wissensspeicher'], [115, 'Alles im Kopf']]],
+    ['serie', 'Lernserie', '/app/img/fire.webp', 'Tage in Folge', function () { return cnt().serie; }, [[3, 'Warmgelaufen'], [7, 'Eine Woche'], [14, 'Zwei Wochen'], [30, 'Ein Monat'], [100, 'Unaufhaltsam']]],
+    ['quiz', 'Quizrunden', '/app/img/n_tipp.webp', 'Runden', function () { return cnt().quiz; }, [[1, 'Quiz-Start'], [10, 'Quiz-Fan'], [25, 'Quiz-Meister'], [50, 'Quiz-Champion']]],
+    ['perfekt', 'Perfekte Runden', '/app/img/n_jubel.webp', 'perfekte Runden', function () { return cnt().perfekt; }, [[1, 'Fehlerfrei'], [5, 'Volltreffer'], [15, 'Perfektion']]],
+    ['themen', 'Themen gemeistert', '/app/img/lv20.webp?v=2', 'Themen', mastered, [[1, 'Themen-Held'], [5, 'Halbzeit'], [13, 'Examensreif']]],
+    ['prot', 'Protokolle', '/student/img/t_protokolle.webp', 'Protokolle', protN, [[1, 'Erster Befund'], [5, 'Schreibtalent'], [20, 'Doku-Profi']]]
+  ];
+  function achAll() { var o = []; ACH.forEach(function (g) { var v = g[4](); g[5].forEach(function (x, i) { o.push({ id: g[0] + x[0], g: g, n: x[0], name: x[1], v: v, ok: v >= x[0] || !!(S.data.ach && S.data.ach[g[0] + x[0]]), tier: i }); }); }); return o; }
+  var EINS = { 'Karten': 'Karte', 'sichere Karten': 'sichere Karte', 'Tage in Folge': 'Tag in Folge', 'Runden': 'Runde', 'perfekte Runden': 'perfekte Runde', 'Themen': 'Thema', 'Protokolle': 'Protokoll' };
+  function unit(n, u) { return n + ' ' + (n === 1 ? EINS[u] : u); }
+  function achNext() { return achAll().filter(function (x) { return !x.ok; }).sort(function (a, b) { return b.v / b.n - a.v / a.n; })[0]; }
+  function badge(x, sz) { return '<span class="bdg t' + Math.min(4, x.tier) + (x.ok ? '' : ' off') + '" style="width:' + sz + 'px;height:' + sz + 'px"><img src="' + x.g[2] + '" alt=""><i>' + x.n + '</i></span>'; }
+  // Neue Erfolge merken und feiern. quiet: beim ersten Start vorhandene Erfolge still übernehmen
+  var achQ = [];
+  function checkAch(quiet) {
+    var first = !S.data.ach; if (first) S.data.ach = {}; var neu = achAll().filter(function (x) { return x.ok && !S.data.ach[x.id]; });
+    if (!neu.length) return false; neu.forEach(function (x) { S.data.ach[x.id] = today(); }); save(); if (quiet || first && neu.length > 2) return false;
+    achQ = achQ.concat(neu); showAch(); return true;
+  }
+  function showAch() {
+    if (document.getElementById('achov') || !achQ.length) return; var x = achQ.shift(), o = document.createElement('div'); o.id = 'achov'; o.className = 'ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Neuer Erfolg');
+    o.innerHTML = '<div class="achc">' + cloud('jubel', 150) + '<em>Neuer Erfolg</em>' + badge(Object.assign({}, x, { ok: true }), 116) + '<h2>' + esc(x.name) + '</h2><p>' + esc(unit(x.n, x.g[3])) + ' geschafft. Ich bin stolz auf dich!</p><button class="btn w">Weiter</button></div>';
+    document.body.appendChild(o); confetti(); var b = o.querySelector('button'); b.focus({ preventScroll: true });
+    b.addEventListener('click', function () { o.remove(); showAch(); });
+  }
+  // ── Fortschritt ──
+  var stSpan = 7;
+  function fortschrittView() {
+    var xd = S.data.xpd || {}, a = act(), V = [], L = [], i, d, k, sum = 0, cards = 0, days = 0, T = window.ST_LERNEN || [], lv = level(), tier = lvTier(lv), sn = streakN();
+    for (i = stSpan - 1; i >= 0; i--) { d = new Date(); d.setDate(d.getDate() - i); k = dkey(d); V.push(xd[k] || 0); L.push(stSpan === 7 ? ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()] : d.getDate() + '.'); sum += xd[k] || 0; cards += a[k] || 0; if (a[k]) days++; }
+    var mx = Math.max.apply(null, V.concat(20)), A = achAll(), got = A.filter(function (x) { return x.ok; }), nx = achNext();
+    var h = '<div class="f-tabs"><button data-span="7" class="' + (stSpan === 7 ? 'on' : '') + '">7 Tage</button><button data-span="30" class="' + (stSpan === 30 ? 'on' : '') + '">30 Tage</button></div>' +
+      '<div class="f-two"><div class="card"><small class="mute b">Punkte gesammelt</small><div class="f-big">' + sum + ' <span>XP</span></div><div class="f-ch s' + stSpan + '" role="img" aria-label="' + sum + ' XP in ' + stSpan + ' Tagen">' + V.map(function (v, j) { return '<div class="' + (j === V.length - 1 ? 'td' : '') + '"><b>' + (v && stSpan === 7 ? v : '') + '</b><i style="height:' + (v ? Math.max(6, Math.round(v / mx * 100)) : 3) + '%"' + (v ? '' : ' class="z"') + '></i><small>' + (stSpan === 7 || j % 5 === 4 ? L[j] : '') + '</small></div>'; }).join('') + '</div></div>' +
+      '<div><div class="s-kpi" style="margin-top:0"><div><img src="/student/img/t_lernen.webp" alt=""><b>' + cards + '</b><small>Karten</small></div><div><img src="' + IMG + 'fire.webp" alt=""><b>' + sn + ' Tag' + (sn === 1 ? '' : 'e') + '</b><small>Serie · Rekord ' + cnt().serie + '</small></div><div><img src="' + IMG + 'lv' + tier + '.webp?v=2" alt=""><b>Level ' + lv + '</b><small>noch ' + (100 - xp() % 100) + ' XP</small></div></div>' +
+      '<div style="margin-top:16px">' + say(days ? 'jubel' : 'hallo', days ? 'An ' + days + ' von ' + stSpan + ' Tagen gelernt' : 'Los geht es!', nx ? 'Noch ' + unit(nx.n - nx.v, nx.g[3]) + ' bis „' + nx.name + '“.' : 'Du hast alle Erfolge geschafft. Wahnsinn!') + '</div></div></div>';
+    h += '<div class="sec">Erfolge<span class="sp"></span><small>' + got.length + ' von ' + A.length + '</small></div>' + ACH.map(function (g) {
+      var B = A.filter(function (x) { return x.g === g; }), n = B.filter(function (x) { return !x.ok; })[0];
+      return '<div class="card f-ach"><div class="hd"><b>' + g[1] + '</b><small>' + (n ? n.v + ' / ' + n.n : 'Komplett') + '</small></div><div class="bs">' + B.map(function (x) { return '<div class="' + (x.ok ? 'got' : '') + '">' + badge(x, 66) + '<small>' + esc(x.name) + '</small></div>'; }).join('') + '</div><div class="bar"><i style="width:' + (n ? Math.min(100, Math.round(n.v / n.n * 100)) : 100) + '%"></i></div></div>';
+    }).join('');
+    h = h.replace('<div class="card f-ach">', '<div class="f-grid"><div class="card f-ach">') + '</div>';
+    h += '<div class="sec">So sicher bist du</div><div class="card f-top">' + T.map(function (t) { var s = topicStats(t); return '<button data-go="thema/' + t.id + '"><span>' + esc(t.titel) + '</span><div class="bar"><i style="width:' + s.pct + '%"></i></div><b>' + s.pct + ' %</b></button>'; }).join('') + '</div>';
+    h += '<div class="sec">Dein Level-Weg</div>' + lvPath(lv, tier);
+    return shell('Fortschritt', h);
+  }
+  function lvPath(lv, tier) { return '<div class="lvl">' + LV_T.map(function (x) { return '<div class="' + (x === tier ? 'cur' : lv >= x ? '' : 'off') + '"><span><img src="' + IMG + 'lv' + x + '.webp?v=2" alt="" loading="lazy"></span>Level ' + x + '</div>'; }).join('') + '</div>'; }
 
   // ── Quiz mit der Wolke ──
   var quiz = null;
@@ -196,9 +256,9 @@
 
   var NAV = [
     ['start', 'Start', 'home'], ['lernen', 'Lernen', 'book'], ['uebungen', 'Übungen', 'dumbbell'],
-    ['protokolle', 'Protokolle', 'clip'], ['patienten', 'Patienten', 'users'], ['notizen', 'Notizen', 'pen']
+    ['protokolle', 'Protokolle', 'clip'], ['patienten', 'Patienten', 'users'], ['notizen', 'Notizen', 'pen'], ['fortschritt', 'Fortschritt', 'chart']
   ];
-  var MOBNAV = ['start', 'lernen', 'uebungen', 'protokolle', 'patienten', 'notizen'];
+  var MOBNAV = ['start', 'lernen', 'uebungen', 'protokolle', 'notizen', 'fortschritt'];
   function navKey(v) { return { thema: 'lernen', karten: 'lernen', stapel: 'lernen', ki: 'lernen', quiz: 'lernen', uebung: 'uebungen', patient: 'patienten', protokoll: 'protokolle', notiz: 'notizen', avatar: 'konto' }[v] || v; }
 
   function shell(title, body, opts) {
@@ -206,13 +266,13 @@
     var r = route(), cur = navKey(r.v);
     var side = '<aside class="side"><div class="brand"><img src="/icon-192.png" alt=""><div>PhysioPro<small>Student</small></div></div>' +
       NAV.map(function (n) { return '<button class="it' + (cur === n[0] ? ' on' : '') + '" data-go="' + n[0] + '">' + ic(n[2]) + n[1] + '</button>'; }).join('') +
-      '<button class="it" data-a="doccheck">' + ic('ext') + 'DocCheck</button>' +
+      '<button class="it" data-a="doccheck"><img src="/student/img/doccheck.webp" alt="" width="24" height="24" style="border-radius:7px">DocCheck</button>' +
       '<div class="sp"></div>' + cloud('hallo', 96) +
       (S.plus ? '<div class="pill plus" style="align-self:flex-start;margin:0 0 10px 10px">' + ic('crown', 14, 2.2) + 'Student Plus</div>' : '<button class="btn amber sm" data-a="plus" style="margin:0 6px 10px">' + ic('crown', 16, 2.2) + 'Plus holen</button>') +
       '<button class="it' + (cur === 'konto' ? ' on' : '') + '" data-go="konto">' + ic('user') + 'Konto</button></aside>';
     var top = opts.noTop ? '' : '<div class="top">' + (opts.back ? '<button class="back" data-back="' + esc(opts.back) + '" aria-label="Zurück">' + ic('back') + '</button>' : '') +
       '<h1>' + esc(title) + '</h1>' + (opts.right || '') + '<button class="avb" data-go="konto" aria-label="Konto">' + avaHtml(40) + '</button></div>';
-    var nav = '<nav class="nav">' + MOBNAV.map(function (k) { var n = NAV.filter(function (x) { return x[0] === k; })[0]; return '<button class="' + (cur === k ? 'on' : '') + '" data-go="' + k + '" aria-label="' + n[1] + '">' + ic(n[2], 23) + '<span>' + n[1] + '</span></button>'; }).join('') + '</nav>';
+    var nav = '<nav class="nav">' + MOBNAV.map(function (k) { var n = NAV.filter(function (x) { return x[0] === k; })[0]; return '<button class="' + (cur === k || (k === 'protokolle' && cur === 'patienten') ? 'on' : '') + '" data-go="' + k + '" aria-label="' + n[1] + '">' + ic(n[2], 23) + '<span>' + n[1] + '</span></button>'; }).join('') + '</nav>';
     return '<div class="shell">' + side + '<main class="mainc">' + top + '<div class="wrap">' + body + '</div></main></div>' + nav;
   }
   function initials() { var n = (S.user && S.user.user_metadata && S.user.user_metadata.name) || (S.user && S.user.email) || '?'; return n.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(function (x) { return x[0].toUpperCase(); }).join(''); }
@@ -241,6 +301,7 @@
       case 'stapel': h = stapelView(r.a); break;
       case 'ki': h = kiView(); break;
       case 'quiz': h = quizView(r.a); break;
+      case 'fortschritt': checkAch(); h = fortschrittView(); break;
       case 'uebungen': h = uebungenView(); break;
       case 'patienten': h = patientenView(); break;
       case 'patient': h = patientView(r.a); break;
@@ -288,16 +349,18 @@
     var doy = Math.floor(Date.now() / 864e5), mon = new Date(), wk = ''; mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
     for (var i = 0; i < 7; i++) { var x = new Date(mon); x.setDate(mon.getDate() + i); var k = dkey(x), on = act()[k] || (d.streak && d.streak.last === k); wk += '<span class="' + (on ? 'on' : '') + (k === today() ? ' td' : '') + '"><i>' + (on ? '<img src="' + IMG + 'fire.webp" alt="">' : '') + '</i>' + ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][i] + '</span>'; }
     var h = '<div class="s-top"><span class="s-fire"><img src="' + IMG + 'fire.webp" alt="" width="28" height="33" style="object-fit:contain">' + sn + ' Tag' + (sn === 1 ? '' : 'e') + '</span><button class="top-c back" data-go="konto" aria-label="Konto" style="width:46px;height:46px;border-radius:16px;background:#fff;box-shadow:var(--sh);display:flex;align-items:center;justify-content:center">' + ic('user', 21) + '</button></div>' +
-      '<div class="s-hi"><button class="avb big" data-go="avatar" aria-label="Avatar ändern">' + avaHtml(64) + '<i>' + ic('edit', 13, 2.4) + '</i></button><div><h1>' + (hr < 11 ? 'Guten Morgen' : hr < 18 ? 'Hallo' : 'Guten Abend') + (firstName() ? ', ' + esc(firstName()) : '') + '</h1><p>' + (pct >= 100 ? 'Tagesziel geschafft. Klasse!' : due ? due + ' Karte' + (due === 1 ? ' wartet' : 'n warten') + ' auf dich' : 'Bereit für eine Runde Lernen?') + '</p></div></div>' +
+      '<div class="s-hi"><button class="avb big" data-go="avatar" aria-label="Avatar ändern">' + avaHtml(64) + '</button><div><h1>' + (hr < 11 ? 'Guten Morgen' : hr < 18 ? 'Hallo' : 'Guten Abend') + (firstName() ? ', ' + esc(firstName()) : '') + '</h1><p>' + (pct >= 100 ? 'Tagesziel geschafft. Klasse!' : due ? due + ' Karte' + (due === 1 ? ' wartet' : 'n warten') + ' auf dich' : 'Bereit für eine Runde Lernen?') + '</p></div></div>' +
       '<div class="s-hero"><div><small>Dein Tagesziel</small><h2>' + (pct >= 100 ? 'Geschafft!' : esc(nx ? nx.titel : 'Los geht es')) + '</h2><div class="bar"><i style="width:' + pct + '%"></i></div><p>' + Math.min(n, GOAL) + ' von ' + GOAL + ' Karten</p><button class="go" data-go="karten/t/' + (nx ? nx.id : '') + (nx && !topicStats(nx).due ? '-alle' : '') + '">' + (pct >= 100 ? 'Weiterlernen' : 'Los geht\'s') + '<i>' + ic('chev', 16, 3) + '</i></button></div>' + cloud(pct >= 100 ? 'jubel' : 'tipp', 138) + '</div>' +
-      '<div class="s-kpi"><div><img src="' + IMG + 'xp.webp" alt=""><b>' + xp() + '</b><small>XP</small></div><div><img src="' + IMG + 'fire.webp" alt=""><b>' + sn + ' Tag' + (sn === 1 ? '' : 'e') + '</b><small>Serie</small></div><div><img src="' + IMG + 'lv' + tier + '.webp?v=2" alt=""><b>Level ' + lv + '</b><small>noch ' + (100 - xp() % 100) + ' XP</small></div></div>';
+      '<div class="s-kpi" data-go="fortschritt" role="button" tabindex="0" style="cursor:pointer"><div><img src="' + IMG + 'xp.webp" alt=""><b>' + xp() + '</b><small>XP</small></div><div><img src="' + IMG + 'fire.webp" alt=""><b>' + sn + ' Tag' + (sn === 1 ? '' : 'e') + '</b><small>Serie</small></div><div><img src="' + IMG + 'lv' + tier + '.webp?v=2" alt=""><b>Level ' + lv + '</b><small>noch ' + (100 - xp() % 100) + ' XP</small></div></div>';
     h += '<div class="sec">Was machen wir heute?</div><button class="qz" data-go="quiz">' + cloud('front', 84) + '<span><b>Quiz mit der Wolke</b><small>8 Fragen, 3 Antworten, viele XP</small></span>' + ic('chev', 22, 2.6) + '</button><div class="s-go">' +
-      [['lernen', 'book', 'Lernen', T.length + ' Themen'], ['uebungen', 'dumbbell', 'Übungen', exList().length + ' mit Anleitung'], ['protokoll/neu', 'clip', 'Neues Protokoll', 'Befund & Behandlung'], ['notizen', 'pen', 'Notizen', 'Schreiben wie auf Papier'], ['patienten', 'users', 'Patienten', d.patients.length + ' zum Üben'], ['ki', 'spark', 'KI-Lernhilfe', S.plus ? 'Frag mich alles' : 'Mit Student Plus']].map(function (x, i) { return '<button class="k' + (i + 1) + '" data-go="' + x[0] + '"><span class="ic">' + ic(x[1], 24) + '</span><span><b>' + x[2] + '</b><small>' + esc(x[3]) + '</small></span></button>'; }).join('') + '</div>';
+      [['lernen', 'Lernen', T.length + ' Themen'], ['uebungen', 'Übungen', exList().length + ' mit Anleitung'], ['protokoll', 'Neues Protokoll', 'Befund & Behandlung'], ['notizen', 'Notizen', 'Wie auf Papier'], ['patienten', 'Patienten', d.patients.length + ' zum Üben']].map(function (x) { return '<button class="g-' + x[0] + '" data-go="' + (x[0] === 'protokoll' ? 'protokoll/neu' : x[0]) + '">' + tile3(x[0], 96, true) + '<b>' + x[1] + '</b><small>' + esc(x[2]) + '</small></button>'; }).join('') +
+      '<button class="g-dc" data-a="doccheck"><img class="i3 dc" src="/student/img/doccheck.webp" alt="" width="72" height="72"><b>DocCheck</b><small>Fachwissen & Login</small></button></div>' +
+      '<button class="row" data-go="ki" style="margin-top:14px">' + '<img src="' + IMG + 'n_front.webp" alt="" width="52" height="40" style="object-fit:contain;flex:none"><span class="tx"><b>KI-Lernhilfe</b><small>Frag mich alles zu Anatomie und Befund</small></span>' + (S.plus ? '' : '<span class="pill lock">' + ic('lock', 12, 2.4) + 'Plus</span>') + '<span class="chev">' + ic('chev') + '</span></button>';
+    var A = achAll(), got = A.filter(function (x) { return x.ok; }).sort(function (x, y) { return ((d.ach || {})[y.id] || '').localeCompare((d.ach || {})[x.id] || ''); }), an = achNext(), show = got.slice(0, 3).concat(A.filter(function (x) { return !x.ok; }).sort(function (x, y) { return y.v / y.n - x.v / x.n; })).slice(0, 4);
+    h += '<div class="sec">Deine Erfolge<span class="sp"></span><button class="lnk" data-go="fortschritt" style="font-size:.88rem">Alle ' + A.length + '</button></div><button class="card s-ach" data-go="fortschritt"><span class="bs">' + show.map(function (x) { return '<span class="' + (x.ok ? 'got' : '') + '">' + badge(x, 62) + '<small>' + esc(x.name) + '</small></span>'; }).join('') + '</span>' + (an ? '<span class="nx"><span>Nächster Erfolg: <b>' + esc(an.name) + '</b></span><span>' + an.v + ' / ' + an.n + '</span></span><span class="bar" style="display:block"><i style="width:' + Math.round(an.v / an.n * 100) + '%"></i></span>' : '') + '</button>';
     h += '<div class="sec">Deine Woche</div><div class="card"><div class="s-week" style="margin:0">' + wk + '</div></div>';
     h += '<div style="margin-top:20px">' + say('hallo', '', FACTS[doy % FACTS.length], 'Tipp des Tages') + '</div>';
     if (lastProt) h += '<div class="sec">Zuletzt bearbeitet</div><div class="list">' + protRow(lastProt) + '</div>';
-    h += '<div class="sec">Dein Level-Weg</div><div class="lvl">' + LV_T.map(function (x) { return '<div class="' + (x === tier ? 'cur' : lv >= x ? '' : 'off') + '"><span><img src="' + IMG + 'lv' + x + '.webp?v=2" alt="" loading="lazy"></span>Level ' + x + '</div>'; }).join('') + '</div>';
-    h += '<div class="list" style="margin-top:20px"><button class="row" data-a="doccheck"><span class="ic">' + ic('ext', 20) + '</span><span class="tx"><b>DocCheck</b><small>Fachwissen und Login</small></span><span class="chev">' + ic('chev') + '</span></button></div>';
     if (!S.plus) h += '<div style="height:20px"></div>' + plusTeaser();
     return shell('Start', h, { noTop: true });
   }
@@ -418,7 +481,7 @@
   function exRows(F) {
     if (!F.length) return empty('muede', 'Keine Übung gefunden. Versuch ein anderes Wort.');
     return F.slice(0, 150).map(function (u) {
-      return '<button class="row" data-a="ex" data-k="' + esc(u.key) + '">' + (u.foto ? '<img src="' + esc(u.foto) + '" alt="" loading="lazy" style="width:64px;height:64px;border-radius:14px;object-fit:cover;flex:none">' : '<span class="ic" style="background:#E5F5F6;color:var(--petrol)">' + ic('dumbbell', 20) + '</span>') +
+      return '<button class="row" data-a="ex" data-k="' + esc(u.key) + '">' + (u.foto ? '<img src="' + esc(u.foto) + '" alt="" loading="lazy" style="width:64px;height:64px;border-radius:14px;object-fit:cover;flex:none">' : tile3('uebungen', 60)) +
         '<span class="tx"><b>' + esc(u.name) + '</b><small>' + esc(u.cat || '') + (u.sets ? ' · ' + esc(u.sets) : '') + '</small></span>' + (u.own ? '<span class="pill">Eigene</span>' : u.std && S.data.exEdit[u.key] ? '<span class="pill">Angepasst</span>' : '') + '<span class="chev">' + ic('chev') + '</span></button>';
     }).join('') + (F.length > 150 ? '<p class="mute small" style="text-align:center">… und ' + (F.length - 150) + ' weitere. Suche genauer.</p>' : '');
   }
@@ -464,6 +527,7 @@
   }
 
   // ── Patienten ──
+  function segPP(k) { return '<div class="f-tabs"><button data-go="protokolle" class="' + (k === 'protokolle' ? 'on' : '') + '">Protokolle</button><button data-go="patienten" class="' + (k === 'patienten' ? 'on' : '') + '">Patienten</button></div>'; }
   function patientenView() {
     var P = S.data.patients;
     var h = '<div class="msg" style="background:#EEF3FF;color:#2A3E78;display:flex;gap:10px;align-items:flex-start">' + ic('shield', 20) + '<span>Datenschutz: Nutze Initialen oder ein Kürzel statt echter Namen. Speichere keine Daten, die eine Person eindeutig erkennbar machen.</span></div>';
@@ -471,7 +535,7 @@
       var n = S.data.prot.filter(function (x) { return x.pid === p.id; }).length;
       return '<button class="row" data-go="patient/' + p.id + '"><span class="ic">' + esc((p.name || '?').slice(0, 2).toUpperCase()) + '</span><span class="tx"><b>' + esc(p.name) + (p.alter ? ', ' + esc(p.alter) + ' J.' : '') + '</b><small>' + esc(p.diagnose || 'Keine Diagnose') + ' · ' + n + ' Protokoll' + (n === 1 ? '' : 'e') + '</small></span><span class="chev">' + ic('chev') + '</span></button>';
     }).join('') + '</div>' : '<div class="card empty">' + cloud('hallo', 132) + 'Lege Übungspatienten aus deinem Praktikum oder Unterricht an und schreibe Protokolle dazu.<div class="btns" style="justify-content:center"><button class="btn" data-a="newpat">' + ic('plus', 18) + 'Patient/in anlegen</button></div></div>';
-    return shell('Patienten', h, { right: P.length ? '<button class="btn sm" data-a="newpat">' + ic('plus', 16, 2.4) + '<span class="hideS">Neu</span></button>' : '' });
+    return shell('Patienten', segPP('patienten') + h, { right: P.length ? '<button class="btn sm" data-a="newpat">' + ic('plus', 16, 2.4) + '<span class="hideS">Neu</span></button>' : '' });
   }
   function patForm(id) {
     var p = id ? S.data.patients.filter(function (x) { return x.id === id; })[0] : {}; p = p || {};
@@ -506,12 +570,12 @@
   var PTYPES = ['Befund', 'Behandlungsprotokoll', 'Verlaufsprotokoll', 'Fallbericht'];
   function protRow(p) {
     var pat = S.data.patients.filter(function (x) { return x.id === p.pid; })[0];
-    return '<button class="row" data-go="protokoll/' + p.id + '"><span class="ic" style="background:#FFF3E0;color:#B86E0A">' + ic('clip', 20) + '</span><span class="tx"><b>' + esc(p.art || 'Protokoll') + (pat ? ' – ' + esc(pat.name) : p.f && p.f.wer ? ' – ' + esc(p.f.wer) : '') + '</b><small>' + fmtD(p.datum) + (p.f && p.f.hauptproblem ? ' · ' + esc(p.f.hauptproblem) : '') + '</small></span><span class="chev">' + ic('chev') + '</span></button>';
+    return '<button class="row" data-go="protokoll/' + p.id + '">' + tile3('protokolle', 52) + '<span class="tx"><b>' + esc(p.art || 'Protokoll') + (pat ? ' – ' + esc(pat.name) : p.f && p.f.wer ? ' – ' + esc(p.f.wer) : '') + '</b><small>' + fmtD(p.datum) + (p.f && p.f.hauptproblem ? ' · ' + esc(p.f.hauptproblem) : '') + '</small></span><span class="chev">' + ic('chev') + '</span></button>';
   }
   function protokolleView() {
     var L = S.data.prot.slice().sort(function (a, b) { return (b.datum || '').localeCompare(a.datum || '') || (b.upd || 0) - (a.upd || 0); });
     var h = L.length ? '<div class="list">' + L.map(protRow).join('') + '</div>' : '<div class="card empty">' + cloud('tipp', 132) + 'Schreibe Befund- und Behandlungsprotokolle Schritt für Schritt. Mit Student Plus hilft dir die KI beim Ausformulieren und Prüfen.<div class="btns" style="justify-content:center"><button class="btn" data-go="protokoll/neu">' + ic('plus', 18) + 'Neues Protokoll</button></div></div>';
-    return shell('Protokolle', h, { right: L.length ? '<button class="btn sm" data-go="protokoll/neu">' + ic('plus', 16, 2.4) + '<span class="hideS">Neu</span></button>' : '' });
+    return shell('Protokolle', segPP('protokolle') + h, { right: L.length ? '<button class="btn sm" data-go="protokoll/neu">' + ic('plus', 16, 2.4) + '<span class="hideS">Neu</span></button>' : '' });
   }
   var kiRes = null;
   // Das Protokoll ist dieselbe Seite wie in der Physio-App (eingebettet) – Änderungen dort gelten automatisch auch hier
@@ -911,18 +975,18 @@
   // ── Konto ──
   function kontoView() {
     var u = S.user, pi = S.plusInfo || {};
-    var h = '<div class="card" style="display:flex;gap:16px;align-items:center"><button class="avb big" data-go="avatar" aria-label="Avatar ändern">' + avaHtml(66) + '<i>' + ic('edit', 14, 2.4) + '</i></button><div style="flex:1;min-width:0"><b style="font-size:1.1rem">' + esc((u.user_metadata && u.user_metadata.name) || 'Student/in') + '</b><p class="mute b small" style="overflow:hidden;text-overflow:ellipsis">' + esc(u.email) + '</p>' + (u.user_metadata && u.user_metadata.schule ? '<p class="mute small">' + esc(u.user_metadata.schule) + '</p>' : '') + '</div></div>';
-    h += '<div class="sec">Mitgliedschaft</div>';
+    var h = '<div class="card" style="display:flex;gap:16px;align-items:center"><button class="avb big" data-go="avatar" aria-label="Avatar ändern">' + avaHtml(66) + '</button><div style="flex:1;min-width:0"><b style="font-size:1.1rem">' + esc((u.user_metadata && u.user_metadata.name) || 'Student/in') + '</b><p class="mute b small" style="overflow:hidden;text-overflow:ellipsis">' + esc(u.email) + '</p>' + (u.user_metadata && u.user_metadata.schule ? '<p class="mute small">' + esc(u.user_metadata.schule) + '</p>' : '') + '</div></div>';
+    h += '<div class="list" style="margin-top:14px"><button class="row" data-go="fortschritt"><img class="i3" src="' + IMG + 'lv' + lvTier(level()) + '.webp?v=2" alt="" width="52" height="52"><span class="tx"><b>Fortschritt und Erfolge</b><small>Level ' + level() + ' · ' + achAll().filter(function (x) { return x.ok; }).length + ' Erfolge</small></span><span class="chev">' + ic('chev') + '</span></button></div><div class="sec">Mitgliedschaft</div>';
     if (S.plus) h += '<div class="plusbox"><div class="pill plus">' + ic('crown', 14, 2.2) + 'Student Plus aktiv</div><p class="b" style="margin-top:10px">' + (pi.source === 'paid' ? (pi.cancel_at_end ? 'Gekündigt – aktiv bis ' : 'Verlängert sich am ') + fmtD(pi.until) : 'Freigeschaltet') + '</p>' + (pi.source === 'paid' ? '<div class="btns"><button class="btn ghost" data-a="portal">Abo verwalten</button></div>' : '') + '</div>';
     else h += plusTeaser() + (pi.had_sub ? '<div class="btns"><button class="btn ghost sm" data-a="portal">Rechnungen und früheres Abo</button></div>' : '');
     h += '<div class="sec">Mehr</div><div class="list">' +
-      '<button class="row" data-go="avatar"><span class="ic" style="background:#F0ECFB;color:#5B45B0">' + ic('user', 20) + '</span><span class="tx"><b>Avatar</b><small>Bild und Rahmenfarbe wählen</small></span><span class="chev">' + ic('chev') + '</span></button>' +
-      '<a class="row" href="/datenschutz/#student" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="ic" style="background:#E6F6EE;color:var(--green)">' + ic('shield', 20) + '</span><span class="tx"><b>Datenschutz</b><small>Gespeichert in der EU, nur für dich sichtbar, kein Verkauf</small></span><span class="chev">' + ic('chev') + '</span></a>' +
-      '<button class="row" data-a="doccheck"><span class="ic">' + ic('ext', 20) + '</span><span class="tx"><b>DocCheck</b><small>Login und Fachwissen für Gesundheitsberufe</small></span><span class="chev">' + ic('chev') + '</span></button>' +
-      '<button class="row" data-go="protokolle"><span class="ic" style="background:#FFF3E0;color:#B86E0A">' + ic('clip', 20) + '</span><span class="tx"><b>Alle Protokolle</b><small>' + S.data.prot.length + ' gespeichert</small></span><span class="chev">' + ic('chev') + '</span></button>' +
-      '<button class="row" data-a="rolle"><span class="ic">' + ic('swap', 20) + '</span><span class="tx"><b>Rolle wechseln</b><small>Zur Auswahl Patient/in, Physio, Student/in</small></span><span class="chev">' + ic('chev') + '</span></button>' +
-      '<button class="row" data-a="logout"><span class="ic" style="background:#FDECEC;color:var(--red)">' + ic('out', 20) + '</span><span class="tx"><b>Abmelden</b></span></button>' +
-      '<button class="row" data-a="delacc"><span class="ic" style="background:#FDECEC;color:var(--red)">' + ic('trash', 20) + '</span><span class="tx"><b>Konto löschen</b><small>Alle Lerndaten endgültig entfernen</small></span></button></div>' +
+      '<button class="row" data-go="avatar">' + tile3('avatar', 52) + '<span class="tx"><b>Avatar</b><small>Bild und Rahmenfarbe wählen</small></span><span class="chev">' + ic('chev') + '</span></button>' +
+      '<a class="row" href="/datenschutz/#student" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">' + tile3('datenschutz', 52) + '<span class="tx"><b>Datenschutz</b><small>Gespeichert in der EU, nur für dich sichtbar, kein Verkauf</small></span><span class="chev">' + ic('chev') + '</span></a>' +
+      '<button class="row" data-a="doccheck"><img class="i3" src="/student/img/doccheck.webp" alt="" width="52" height="52"><span class="tx"><b>DocCheck</b><small>Login und Fachwissen für Gesundheitsberufe</small></span><span class="chev">' + ic('chev') + '</span></button>' +
+      '<button class="row" data-go="protokolle">' + tile3('protokolle', 52) + '<span class="tx"><b>Alle Protokolle</b><small>' + S.data.prot.length + ' gespeichert</small></span><span class="chev">' + ic('chev') + '</span></button>' +
+      '<button class="row" data-a="rolle">' + tile3('rolle', 52) + '<span class="tx"><b>Rolle wechseln</b><small>Zur Auswahl Patient/in, Physio, Student/in</small></span><span class="chev">' + ic('chev') + '</span></button>' +
+      '<button class="row" data-a="logout">' + tile3('abmelden', 52) + '<span class="tx"><b>Abmelden</b></span></button>' +
+      '<button class="row" data-a="delacc">' + tile3('loeschen', 52) + '<span class="tx"><b>Konto löschen</b><small>Alle Lerndaten endgültig entfernen</small></span></button></div>' +
       '<p class="mute small" style="margin-top:18px;line-height:1.5">Deine Lerndaten liegen verschlüsselt in einem Rechenzentrum in der EU (Irland). Nur du siehst sie, sie werden nicht verkauft und nicht für Werbung genutzt. Lerninhalte ersetzen nicht den Unterricht; Normwerte sind Richtwerte. <a href="/impressum/" target="_blank" rel="noopener">Impressum</a></p>';
     return shell('Konto', h);
   }
@@ -987,6 +1051,7 @@
     var rt = e.target.closest('[data-rate]'); if (rt) { rateCard(+rt.getAttribute('data-rate')); return; }
     var nr = e.target.closest('[data-nrs]'); if (nr) { var f = nr.closest('form'), p = S.data.prot.filter(function (x) { return x.id === f.getAttribute('data-id'); })[0]; var n = +nr.getAttribute('data-nrs'); p.nrs = p.nrs === n ? null : n; save(); f.querySelectorAll('[data-nrs]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-nrs') === p.nrs); }); return; }
     var cl = e.target.closest('[data-cloud]'); if (cl && !cl.closest('[data-go]')) { cl.classList.remove('hop'); void cl.offsetWidth; cl.classList.add('hop'); toast(TAPS[Math.floor(Math.random() * TAPS.length)]); return; }
+    var sp = e.target.closest('[data-span]'); if (sp) { stSpan = +sp.getAttribute('data-span'); render(); return; }
     var qa = e.target.closest('[data-qa]'); if (qa) { quizPick(+qa.getAttribute('data-qa')); return; }
     var av = e.target.closest('[data-av]'); if (av) { avPick.a = av.getAttribute('data-av'); var y1 = window.scrollY; render(); window.scrollTo(0, y1); return; }
     var af = e.target.closest('[data-avf]'); if (af) { avPick.f = +af.getAttribute('data-avf'); var y2 = window.scrollY; render(); window.scrollTo(0, y2); return; }
@@ -1004,7 +1069,7 @@
       case 'checkout': checkout('checkout'); break;
       case 'portal': checkout('portal'); break;
       case 'flip': sess.flip = !sess.flip; var fc = document.querySelector('.fc'); if (fc) { fc.classList.toggle('flip', sess.flip); document.querySelector('.fbtns').innerHTML = sess.flip ? '<button class="btn f1" data-rate="1">Nochmal</button><button class="btn f2" data-rate="2">Schwer</button><button class="btn f3" data-rate="3">Gewusst</button>' : '<button class="btn" data-a="flip">Antwort zeigen</button>'; } break;
-      case 'quiznext': quiz.n++; quiz.pick = -1; if (quiz.n >= quiz.q.length && quiz.ok / quiz.q.length >= .6) confetti(); render(); window.scrollTo(0, 0); break;
+      case 'quiznext': quiz.n++; quiz.pick = -1; var qe = quiz.n >= quiz.q.length; if (qe) { cnt().quiz++; if (quiz.ok === quiz.q.length) cnt().perfekt++; save(); } render(); window.scrollTo(0, 0); if (qe && !checkAch() && quiz.ok / quiz.q.length >= .6) confetti(); break;
       case 'quiznew': var qi = quiz.id; quiz = null; newQuiz(qi); render(); break;
       case 'quizend': quiz = null; go(b.getAttribute('data-back')); break;
       case 'sessreset': sess = null; go(b.getAttribute('data-back')); break;
@@ -1114,7 +1179,7 @@
     markStudent(user.user_metadata && user.user_metadata.role === 'student');
     S.user = user; S.data = loadLocal() || blank();
     loadLib();
-    Promise.all([pullCloud(), loadPlus(), loadNotes()]).then(function () { S.booted = true; render(); });
+    Promise.all([pullCloud(), loadPlus(), loadNotes()]).then(function () { S.booted = true; if (S.user && S.data) checkAch(true); render(); });
     if (/[?&]abo=ok/.test(location.search)) { toast('Danke! Student Plus wird freigeschaltet …'); var n = 0; var poll = setInterval(function () { loadPlus().then(function () { if (S.plus || ++n > 10) { clearInterval(poll); render(); if (S.plus) toast('Student Plus ist aktiv'); } }); }, 2500); history.replaceState(null, '', location.pathname + location.hash); }
     if (/[?&]abo=abbruch/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
   }
