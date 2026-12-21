@@ -40,6 +40,8 @@
     if (ov) { ov.classList.remove('show'); ov.querySelector('.ppv-st').innerHTML = ''; }
     document.documentElement.classList.remove('ppv-on');
   }
+  // Videoanruf gibt es nur für Termine der Leistung „Videoanruf“ – nie für Krankengymnastik, Massage usw.
+  window.ppIsVideo = function (t) { return !!t && /video|online/i.test(String(t.art || '')) && t.status !== 'abgesagt'; };
   window.ppVideoClose = close;
   // Der Videodienst erlaubt keine Einbettung mehr (Fenster in der App blieb leer).
   // Darum öffnet der Anruf direkt in einem neuen Tab – ohne Vorschaltseite („Join meeting“).

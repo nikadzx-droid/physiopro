@@ -163,6 +163,7 @@
     var n = S.np, E = n.err || {};
     function inp(id, label, key, type, extra) { return '<div class="tn-f' + (E[key] ? ' bad' : '') + '"><label for="' + id + '">' + label + '</label><input id="' + id + '" data-np="' + key + '" type="' + (type || 'text') + '" value="' + esc(n[key]) + '"' + (extra || '') + '></div>' + (E[key] ? '<div class="tn-err">' + esc(E[key]) + '</div>' : ''); }
     var h = '<header class="tn-head tn-ph"><button type="button" class="tn-x" data-a="pback" aria-label="Zurück zum Termin">' + IC.back + '</button><h2>Neue:n Patient:in erstellen</h2><button type="button" class="tn-x" data-a="close" aria-label="Schließen">' + IC.x + '</button></header><div class="tn-body">';
+    h += '<button type="button" class="gk-kbtn" data-a="kscan"' + (n.scan ? ' disabled' : '') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg><span><b>Krankenkassenkarte scannen</b><small>' + esc(n.scan ? 'Karte wird gelesen …' : n.kmsg || 'Antippen, Karte fotografieren – Daten füllen sich von selbst') + '</small></span></button><input type="file" accept="image/*" capture="environment" id="tn-kf" style="display:none">';
     h += '<div class="tn-radio" role="radiogroup" aria-label="Anrede">' + [['Herr', 'Herr'], ['Frau', 'Frau'], ['', 'Keine Angabe']].map(function (o) {
       return '<label><input type="radio" name="tn-anr" value="' + o[0] + '"' + (n.anrede === o[0] ? ' checked' : '') + '> ' + o[1] + '</label>';
     }).join('') + '</div>';
@@ -211,6 +212,15 @@
   });
   ov.addEventListener('change', function (e) {
     if (!S) return; var t = e.target, id = t.id;
+    if (id === 'tn-kf') {
+      var fs = [].slice.call(t.files || []); if (!fs.length || !window.ppCardRead) return; var np = S.np; np.scan = true; np.kmsg = ''; draw(true);
+      ppCardRead(fs).then(function (x) {
+        if (x.vorname) np.vorname = x.vorname; if (x.nachname) np.nachname = x.nachname; if (/^\d{4}-\d{2}-\d{2}$/.test(x.geb || '')) np.geb = x.geb; if (x.kasse) np.kasse = x.kasse; np.vers = 'gkv'; np.err = {};
+        np.kassen_ik = String(x.kassen_nr || '').replace(/\D/g, '').slice(0, 9); np.versichertennr = String(x.versichertennr || '').toUpperCase().replace(/\s/g, '');
+        np.kmsg = 'Daten übernommen – bitte kurz prüfen.';
+      }).catch(function (er) { np.kmsg = String(er && er.message || er); }).then(function () { np.scan = false; if (S && S.view === 'pat') draw(true); });
+      return;
+    }
     if (id === 'tn-d') { S.datum = t.value; drawWarn(); }
     else if (id === 'tn-t') { S.zeit = t.value; drawWarn(); }
     else if (id === 'tn-du') { S.dauer = t.value; drawWarn(); }
@@ -253,6 +263,7 @@
       if (parts.length && !/\d/.test(q)) { if (parts.length > 1) { S.np.vorname = parts.slice(0, -1).join(' '); S.np.nachname = parts[parts.length - 1]; } else S.np.nachname = parts[0]; }
       S.view = 'pat'; S.np.err = {}; draw(); setTimeout(function () { var f = el(S.np.nachname ? 'tn-gb' : 'tn-nn'); if (f) f.focus(); }, 40);
     }
+    else if (w === 'kscan') { var kf = el('tn-kf'); if (kf) kf.click(); }
     else if (w === 'pback') { S.view = 'termin'; draw(); }
     else if (w === 'psave') savePat();
     else if (w === 'more') { S.more = !S.more; draw(true); }
@@ -276,7 +287,7 @@
     var p = {
       vorname: n.vorname, nachname: n.nachname, geb: n.geb || '', geschlecht: n.anrede === 'Herr' ? 'männlich' : n.anrede === 'Frau' ? 'weiblich' : '–', anrede: n.anrede,
       telefon: n.mobil || n.fest, festnetz: n.fest, email: n.email, strasse: n.strasse, plz: n.plz, ort: n.ort,
-      versicherung: n.vers, kasse: n.vers === 'selbst' ? 'Selbstzahler' : n.kasse, benachrichtigen: !!n.benach,
+      versicherung: n.vers, kasse: n.vers === 'selbst' ? 'Selbstzahler' : n.kasse, benachrichtigen: !!n.benach, kassen_ik: n.kassen_ik || '', versichertennr: n.versichertennr || '',
       therapeut: '', betreuer: '', betreuerTel: '', arzt: '', diagnose: '', art: S.art || '', hausbesuch: !!S.haus, notizen: '', rezepte: [], uebungen: [], dokumente: [], id: Date.now()
     };
     try { patienten.push(p); DB.set('patienten', patienten); } catch (e) { alert('Speichern hat nicht geklappt.'); return; }

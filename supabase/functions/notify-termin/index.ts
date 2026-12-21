@@ -1,5 +1,5 @@
 // Supabase Edge Function: Termin-E-Mails an Patienten (Resend) · Google Kalender (nur Praxis-Inhaberin)
-// Secrets: RESEND_API_KEY, MAIL_FROM (z. B. "PhysioPro <termine@physiopro.website>"), GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN, OWNER_UID
+// Secrets: RESEND_API_KEY, MAIL_FROM (z. B. "PhysioPro <termine@physiopros.de>"), GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN, OWNER_UID
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -27,8 +27,58 @@ async function googleToken(): Promise<string> {
 const SB = Deno.env.get("SUPABASE_URL")!, SKEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const OWNER = Deno.env.get("OWNER_UID") || "738d5b43-3fff-48e7-85ce-c3bc4d6bf710";
 const esc = (x: unknown) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
-const WD = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
-function dLabel(d: string) { const x = new Date(d + "T12:00:00Z"); const p = d.split("-"); return WD[x.getUTCDay()] + ", " + p[2] + "." + p[1] + "." + p[0]; }
+// ── E-Mails in der Sprache, die der Patient in der App eingestellt hat ──
+type MT = Record<string, string>;
+const ML: Record<string, MT> = {
+  de: { loc: "de-DE", hi: "Guten Tag {n},", hi0: "Guten Tag,", new1: "hiermit bestätigen wir Ihren Termin:", newN: "hiermit bestätigen wir Ihre Termine:", chg: "Ihr Termin wurde geändert. Der neue Termin:", can1: "Ihr folgender Termin wurde abgesagt:", canN: "Ihre folgenden Termine wurden abgesagt:",
+    sNew: "Ihr Termin am {d} um {t}", sNewN: "Ihre {c} Termine", sChg: "Geändert: Ihr Termin ist jetzt am {d} um {t}", sCan: "Abgesagt: Ihr Termin am {d} um {t}", sCanN: "Abgesagt: {c} Termine", hNew: "Terminbestätigung", hNewN: "Ihre Termine", hChg: "Termin geändert", hCan: "Termin abgesagt",
+    clock: "{t} Uhr", min: "Min.", home: "Hausbesuch", video: "Online per Video", att: "Im Anhang finden Sie den Termin für Ihren Kalender. Wenn Sie nicht kommen können, sagen Sie bitte mindestens 24 Stunden vorher ab.", again: "Für einen neuen Termin melden Sie sich gern.", bye: "Viele Grüße", tel: "Tel.", sent: "Gesendet mit PhysioPro", reply: "Antworten gehen an",
+    date: "Datum", time: "Uhrzeit", what: "Behandlung", where: "Ort", join: "Zum Videoanruf", joinS: "Der Link funktioniert im Browser, ohne Anmeldung. Bitte Kamera und Mikrofon erlauben.", app: "Sie finden den Termin auch in Ihrer PhysioPro-App.", open: "App öffnen" },
+  en: { loc: "en-GB", hi: "Hello {n},", hi0: "Hello,", new1: "we confirm your appointment:", newN: "we confirm your appointments:", chg: "Your appointment has been changed. The new appointment:", can1: "Your following appointment has been cancelled:", canN: "Your following appointments have been cancelled:",
+    sNew: "Your appointment on {d} at {t}", sNewN: "Your {c} appointments", sChg: "Changed: your appointment is now on {d} at {t}", sCan: "Cancelled: your appointment on {d} at {t}", sCanN: "Cancelled: {c} appointments", hNew: "Appointment confirmation", hNewN: "Your appointments", hChg: "Appointment changed", hCan: "Appointment cancelled",
+    clock: "{t}", min: "min", home: "Home visit", video: "Online by video", att: "The appointment for your calendar is attached. If you cannot come, please cancel at least 24 hours in advance.", again: "Please contact us for a new appointment.", bye: "Kind regards", tel: "Phone", sent: "Sent with PhysioPro", reply: "Replies go to",
+    date: "Date", time: "Time", what: "Treatment", where: "Place", join: "Join the video call", joinS: "The link works in your browser without signing in. Please allow camera and microphone.", app: "You will also find the appointment in your PhysioPro app.", open: "Open the app" },
+  es: { loc: "es-ES", hi: "Hola, {n}:", hi0: "Hola:", new1: "le confirmamos su cita:", newN: "le confirmamos sus citas:", chg: "Su cita ha cambiado. La nueva cita:", can1: "La siguiente cita se ha cancelado:", canN: "Las siguientes citas se han cancelado:",
+    sNew: "Su cita: {d}, {t}", sNewN: "Sus {c} citas", sChg: "Cambio: su cita es ahora el {d}, {t}", sCan: "Cancelada: su cita del {d}, {t}", sCanN: "Canceladas: {c} citas", hNew: "Confirmación de cita", hNewN: "Sus citas", hChg: "Cita modificada", hCan: "Cita cancelada",
+    clock: "{t} h", min: "min", home: "Visita a domicilio", video: "Online por vídeo", att: "Adjuntamos la cita para su calendario. Si no puede venir, cancele por favor con al menos 24 horas de antelación.", again: "Para una nueva cita, póngase en contacto con nosotros.", bye: "Un saludo", tel: "Tel.", sent: "Enviado con PhysioPro", reply: "Las respuestas llegan a",
+    date: "Fecha", time: "Hora", what: "Tratamiento", where: "Lugar", join: "Entrar en la videollamada", joinS: "El enlace funciona en el navegador sin iniciar sesión. Permita el uso de la cámara y el micrófono.", app: "También verá la cita en su app PhysioPro.", open: "Abrir la app" },
+  tr: { loc: "tr-TR", hi: "Merhaba {n},", hi0: "Merhaba,", new1: "randevunuzu onaylıyoruz:", newN: "randevularınızı onaylıyoruz:", chg: "Randevunuz değişti. Yeni randevu:", can1: "Aşağıdaki randevunuz iptal edildi:", canN: "Aşağıdaki randevularınız iptal edildi:",
+    sNew: "Randevunuz: {d}, {t}", sNewN: "{c} randevunuz", sChg: "Değişti: yeni randevunuz {d}, {t}", sCan: "İptal edildi: {d}, {t} randevunuz", sCanN: "İptal edildi: {c} randevu", hNew: "Randevu onayı", hNewN: "Randevularınız", hChg: "Randevu değişti", hCan: "Randevu iptal edildi",
+    clock: "{t}", min: "dk", home: "Ev ziyareti", video: "Görüntülü (online)", att: "Takviminiz için randevu ektedir. Gelemeyecekseniz lütfen en az 24 saat önce iptal edin.", again: "Yeni bir randevu için bize ulaşabilirsiniz.", bye: "Saygılarımızla", tel: "Tel.", sent: "PhysioPro ile gönderildi", reply: "Yanıtlar şu adrese gider:",
+    date: "Tarih", time: "Saat", what: "Tedavi", where: "Yer", join: "Görüntülü görüşmeye katıl", joinS: "Bağlantı tarayıcıda, oturum açmadan çalışır. Lütfen kamera ve mikrofona izin verin.", app: "Randevuyu PhysioPro uygulamanızda da bulabilirsiniz.", open: "Uygulamayı aç" },
+  uk: { loc: "uk-UA", hi: "Вітаємо, {n}!", hi0: "Вітаємо!", new1: "Підтверджуємо ваш запис:", newN: "Підтверджуємо ваші записи:", chg: "Ваш запис змінено. Новий час:", can1: "Цей запис скасовано:", canN: "Ці записи скасовано:",
+    sNew: "Ваш запис: {d}, {t}", sNewN: "Ваші записи: {c}", sChg: "Зміна: ваш запис тепер {d}, {t}", sCan: "Скасовано: ваш запис {d}, {t}", sCanN: "Скасовано записів: {c}", hNew: "Підтвердження запису", hNewN: "Ваші записи", hChg: "Запис змінено", hCan: "Запис скасовано",
+    clock: "{t}", min: "хв", home: "Виїзд додому", video: "Онлайн-відео", att: "У вкладенні – запис для вашого календаря. Якщо не зможете прийти, скасуйте, будь ласка, щонайменше за 24 години.", again: "Щоб записатися знову, зв’яжіться з нами.", bye: "З повагою", tel: "Тел.", sent: "Надіслано через PhysioPro", reply: "Відповіді надходять на",
+    date: "Дата", time: "Час", what: "Лікування", where: "Місце", join: "Приєднатися до відеодзвінка", joinS: "Посилання працює в браузері без входу. Дозвольте доступ до камери й мікрофона.", app: "Запис також є у вашому застосунку PhysioPro.", open: "Відкрити застосунок" },
+  ru: { loc: "ru-RU", hi: "Здравствуйте, {n}!", hi0: "Здравствуйте!", new1: "Подтверждаем вашу запись:", newN: "Подтверждаем ваши записи:", chg: "Ваша запись изменена. Новое время:", can1: "Следующая запись отменена:", canN: "Следующие записи отменены:",
+    sNew: "Ваша запись: {d}, {t}", sNewN: "Ваши записи: {c}", sChg: "Изменение: ваша запись теперь {d}, {t}", sCan: "Отменено: ваша запись {d}, {t}", sCanN: "Отменено записей: {c}", hNew: "Подтверждение записи", hNewN: "Ваши записи", hChg: "Запись изменена", hCan: "Запись отменена",
+    clock: "{t}", min: "мин", home: "Выезд на дом", video: "Онлайн по видео", att: "Во вложении – запись для вашего календаря. Если не сможете прийти, отмените, пожалуйста, не позднее чем за 24 часа.", again: "Чтобы записаться снова, свяжитесь с нами.", bye: "С уважением", tel: "Тел.", sent: "Отправлено через PhysioPro", reply: "Ответы приходят на",
+    date: "Дата", time: "Время", what: "Лечение", where: "Место", join: "Перейти к видеозвонку", joinS: "Ссылка работает в браузере без входа. Разрешите доступ к камере и микрофону.", app: "Запись также есть в вашем приложении PhysioPro.", open: "Открыть приложение" },
+  pl: { loc: "pl-PL", hi: "Dzień dobry, {n},", hi0: "Dzień dobry,", new1: "potwierdzamy Państwa wizytę:", newN: "potwierdzamy Państwa wizyty:", chg: "Wizyta została zmieniona. Nowy termin:", can1: "Następująca wizyta została odwołana:", canN: "Następujące wizyty zostały odwołane:",
+    sNew: "Wizyta: {d}, {t}", sNewN: "Wizyty: {c}", sChg: "Zmiana: wizyta jest teraz {d}, {t}", sCan: "Odwołano wizytę: {d}, {t}", sCanN: "Odwołano wizyty: {c}", hNew: "Potwierdzenie wizyty", hNewN: "Państwa wizyty", hChg: "Wizyta zmieniona", hCan: "Wizyta odwołana",
+    clock: "{t}", min: "min", home: "Wizyta domowa", video: "Online (wideo)", att: "W załączniku jest wizyta do kalendarza. Jeśli nie mogą Państwo przyjść, prosimy o odwołanie co najmniej 24 godziny wcześniej.", again: "W sprawie nowej wizyty prosimy o kontakt.", bye: "Z pozdrowieniami", tel: "Tel.", sent: "Wysłano przez PhysioPro", reply: "Odpowiedzi trafiają na",
+    date: "Data", time: "Godzina", what: "Zabieg", where: "Miejsce", join: "Dołącz do rozmowy wideo", joinS: "Link działa w przeglądarce bez logowania. Proszę zezwolić na kamerę i mikrofon.", app: "Wizytę znajdą Państwo także w aplikacji PhysioPro.", open: "Otwórz aplikację" },
+  ka: { loc: "ka-GE", hi: "გამარჯობა, {n},", hi0: "გამარჯობა,", new1: "გიდასტურებთ ვიზიტს:", newN: "გიდასტურებთ ვიზიტებს:", chg: "თქვენი ვიზიტი შეიცვალა. ახალი დრო:", can1: "შემდეგი ვიზიტი გაუქმდა:", canN: "შემდეგი ვიზიტები გაუქმდა:",
+    sNew: "თქვენი ვიზიტი: {d}, {t}", sNewN: "თქვენი ვიზიტები: {c}", sChg: "ცვლილება: თქვენი ვიზიტი ახლა არის {d}, {t}", sCan: "გაუქმდა ვიზიტი: {d}, {t}", sCanN: "გაუქმდა ვიზიტები: {c}", hNew: "ვიზიტის დადასტურება", hNewN: "თქვენი ვიზიტები", hChg: "ვიზიტი შეიცვალა", hCan: "ვიზიტი გაუქმდა",
+    clock: "{t}", min: "წთ", home: "ვიზიტი სახლში", video: "ონლაინ ვიდეოთი", att: "დანართში არის ვიზიტი თქვენი კალენდრისთვის. თუ მოსვლას ვერ შეძლებთ, გთხოვთ გააუქმოთ მინიმუმ 24 საათით ადრე.", again: "ახალი ვიზიტისთვის დაგვიკავშირდით.", bye: "პატივისცემით", tel: "ტელ.", sent: "გაგზავნილია PhysioPro-დან", reply: "პასუხები მიდის მისამართზე",
+    date: "თარიღი", time: "დრო", what: "მკურნალობა", where: "ადგილი", join: "ვიდეოზარზე გადასვლა", joinS: "ბმული მუშაობს ბრაუზერში, შესვლის გარეშე. გთხოვთ დაუშვათ კამერა და მიკროფონი.", app: "ვიზიტს ნახავთ PhysioPro აპშიც.", open: "აპის გახსნა" },
+};
+// Häufige Behandlungen übersetzen; der deutsche Name bleibt in Klammern stehen (für Praxis und Verordnung)
+const ART_TR: [RegExp, Record<string, string>][] = [
+  [/ger(ä|ae)t|\bkgg\b/i, { en: "Equipment-based physiotherapy", es: "Fisioterapia con aparatos", tr: "Aletli fizyoterapi", uk: "Фізіотерапія на тренажерах", ru: "Физиотерапия на тренажёрах", pl: "Fizjoterapia na przyrządach", ka: "ფიზიოთერაპია ტრენაჟორებზე" }],
+  [/krankengymn|\bkg\b/i, { en: "Physiotherapy", es: "Fisioterapia", tr: "Fizyoterapi", uk: "Лікувальна гімнастика", ru: "Лечебная гимнастика", pl: "Gimnastyka lecznicza", ka: "სამკურნალო ვარჯიში" }],
+  [/lymph|\bmld\b/i, { en: "Lymphatic drainage", es: "Drenaje linfático", tr: "Lenf drenajı", uk: "Лімфодренаж", ru: "Лимфодренаж", pl: "Drenaż limfatyczny", ka: "ლიმფოდრენაჟი" }],
+  [/massage/i, { en: "Massage", es: "Masaje", tr: "Masaj", uk: "Масаж", ru: "Массаж", pl: "Masaż", ka: "მასაჟი" }],
+  [/manuelle/i, { en: "Manual therapy", es: "Terapia manual", tr: "Manuel terapi", uk: "Мануальна терапія", ru: "Мануальная терапия", pl: "Terapia manualna", ka: "მანუალური თერაპია" }],
+  [/w(ä|ae)rme/i, { en: "Heat therapy", es: "Termoterapia", tr: "Isı tedavisi", uk: "Теплолікування", ru: "Теплолечение", pl: "Termoterapia", ka: "სითბოთერაპია" }],
+  [/elektro/i, { en: "Electrotherapy", es: "Electroterapia", tr: "Elektroterapi", uk: "Електротерапія", ru: "Электротерапия", pl: "Elektroterapia", ka: "ელექტროთერაპია" }],
+  [/video|online/i, { en: "Online therapy (video)", es: "Terapia online (vídeo)", tr: "Online terapi (video)", uk: "Онлайн-терапія (відео)", ru: "Онлайн-терапия (видео)", pl: "Terapia online (wideo)", ka: "ონლაინ თერაპია (ვიდეო)" }],
+];
+const artIn = (a: string, l: string) => { if (l === "de" || !a) return a; const r = ART_TR.find((x) => x[0].test(a)); const x = r && r[1][l]; return !x || x.toLowerCase() === a.toLowerCase() ? a : x + " · " + a; };
+const mlang = (l: unknown) => ML[String(l || "").toLowerCase().slice(0, 2)] ? String(l).toLowerCase().slice(0, 2) : "de";
+const dayIn = (d: string, l: string) => { const x = new Date(d + "T12:00:00Z"); const s = x.toLocaleDateString(ML[l].loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); return l === "ka" ? s : s.charAt(0).toUpperCase() + s.slice(1); };
+const fillT = (s: string, v: Record<string, string>) => s.replace(/\{(\w)\}/g, (_, k) => v[k] ?? "");
+
 function icsTime(d: string, t: string, addMin = 0) {
   const [h, m] = t.split(":").map(Number); const x = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), h, m + addMin));
   const z = (n: number) => String(n).padStart(2, "0");
@@ -43,7 +93,7 @@ function buildIcs(ts: T[], praxis: Record<string, string>, cancel: boolean) {
     "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "END:DAYLIGHT",
     "BEGIN:STANDARD", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:STANDARD", "END:VTIMEZONE"];
   ts.forEach((t) => {
-    L.push("BEGIN:VEVENT", "UID:physiopro-" + icsEsc(t.id || (t.datum + t.uhrzeit)) + "@physiopro.website", "DTSTAMP:" + now + "Z",
+    L.push("BEGIN:VEVENT", "UID:physiopro-" + icsEsc(t.id || (t.datum + t.uhrzeit)) + "@physiopros.de", "DTSTAMP:" + now + "Z",
       "DTSTART;TZID=Europe/Berlin:" + icsTime(t.datum, t.uhrzeit), "DTEND;TZID=Europe/Berlin:" + icsTime(t.datum, t.uhrzeit, t.dauer || 40),
       "SUMMARY:" + icsEsc("Physiotherapie" + (praxis.name ? " – " + praxis.name : "")),
       "DESCRIPTION:" + icsEsc((t.art ? t.art + "\n" : "") + (praxis.telefon ? "Tel. " + praxis.telefon : "")),
@@ -62,24 +112,24 @@ async function sendMail(m: Record<string, unknown>) {
   if (!ts.length) return { ok: false, error: "no_dates" };
   const pr = (m.praxis || {}) as Record<string, string>;
   const pname = String(pr.name || "").slice(0, 80);
-  const one = ts.length === 1, t0 = ts[0];
-  const subj = kind === "abgesagt" ? (one ? "Abgesagt: Ihr Termin am " + dLabel(t0.datum) + " um " + t0.uhrzeit + " Uhr" : "Abgesagt: " + ts.length + " Termine")
-    : kind === "geaendert" ? "Geändert: Ihr Termin ist jetzt am " + dLabel(t0.datum) + " um " + t0.uhrzeit + " Uhr"
-    : one ? "Ihr Termin am " + dLabel(t0.datum) + " um " + t0.uhrzeit + " Uhr" : "Ihre " + ts.length + " Termine" + (pname ? " bei " + pname : "");
-  const intro = kind === "abgesagt" ? (one ? "Ihr folgender Termin wurde abgesagt:" : "Ihre folgenden Termine wurden abgesagt:")
-    : kind === "geaendert" ? "Ihr Termin wurde geändert. Der neue Termin:" : one ? "hiermit bestätigen wir Ihren Termin:" : "hiermit bestätigen wir Ihre Termine:";
-  const rows = ts.map((t) => "<tr><td style=\"padding:10px 12px;border-bottom:1px solid #E1E6EE\"><b>" + esc(dLabel(t.datum)) + "</b></td><td style=\"padding:10px 12px;border-bottom:1px solid #E1E6EE;font-size:18px;font-weight:700;white-space:nowrap\">" + esc(t.uhrzeit) + " Uhr</td><td style=\"padding:10px 12px;border-bottom:1px solid #E1E6EE;color:#4A5A72\">" + esc((t.dauer || 40) + " Min." + (t.art ? " · " + t.art : "") + (t.hausbesuch ? " · Hausbesuch" : t.online ? " · Online (Video)" : "")) + "</td></tr>").join("");
-  const name = String(m.anrede || "").slice(0, 60);
-  const html = "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#0B2545;max-width:560px;margin:0 auto;padding:8px\">" +
-    "<div style=\"background:#13315C;color:#fff;border-radius:14px 14px 0 0;padding:18px 20px\"><div style=\"font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.8\">" + esc(pname || "Physiotherapie") + "</div><div style=\"font-size:20px;font-weight:700;margin-top:4px\">" + esc(kind === "abgesagt" ? "Termin abgesagt" : kind === "geaendert" ? "Termin geändert" : one ? "Terminbestätigung" : "Ihre Termine") + "</div></div>" +
-    "<div style=\"border:1px solid #E1E6EE;border-top:0;border-radius:0 0 14px 14px;padding:18px 20px\"><p style=\"margin:0 0 12px\">" + (name ? "Guten Tag " + esc(name) + "," : "Guten Tag,") + "<br>" + esc(intro) + "</p>" +
+  const one = ts.length === 1, t0 = ts[0], l = mlang(m.lang), T = ML[l];
+  const clk = (x: string) => fillT(T.clock, { t: x }), v = { d: dayIn(t0.datum, l), t: clk(t0.uhrzeit), c: String(ts.length) };
+  const subj = fillT(kind === "abgesagt" ? (one ? T.sCan : T.sCanN) : kind === "geaendert" ? T.sChg : one ? T.sNew : T.sNewN, v);
+  const intro = kind === "abgesagt" ? (one ? T.can1 : T.canN) : kind === "geaendert" ? T.chg : one ? T.new1 : T.newN;
+  const headT = kind === "abgesagt" ? T.hCan : kind === "geaendert" ? T.hChg : one ? T.hNew : T.hNewN;
+  const info = (t: T) => [(t.dauer || 40) + " " + T.min, t.art ? artIn(t.art, l) : "", t.hausbesuch ? T.home : t.online ? T.video : ""].filter(Boolean).join(" · ");
+  const rows = ts.map((t) => "<tr><td style=\"padding:12px;border-bottom:1px solid #E1E7F2\"><b>" + esc(dayIn(t.datum, l)) + "</b><div style=\"color:#4A5A72;font-size:13px;margin-top:3px\">" + esc(info(t)) + "</div></td><td style=\"padding:12px;border-bottom:1px solid #E1E7F2;font-size:18px;font-weight:700;white-space:nowrap;text-align:right\">" + esc(clk(t.uhrzeit)) + "</td></tr>").join("");
+  const name = String(m.anrede || "").slice(0, 60), hello = name ? fillT(T.hi, { n: name }) : T.hi0;
+  const html = "<div lang=\"" + l + "\" style=\"font-family:Arial,Helvetica,sans-serif;color:#0F1B3D;max-width:560px;margin:0 auto;padding:8px\">" +
+    "<div style=\"background:" + (kind === "abgesagt" ? "#B42318" : "#2459E6") + ";color:#fff;border-radius:16px 16px 0 0;padding:20px 22px\"><div style=\"font-size:13px;opacity:.9\">" + esc(pname || "Physiotherapie") + "</div><div style=\"font-size:21px;font-weight:700;margin-top:4px\">" + esc(headT) + "</div></div>" +
+    "<div style=\"border:1px solid #E1E7F2;border-top:0;border-radius:0 0 16px 16px;padding:20px 22px\"><p style=\"margin:0 0 12px\">" + esc(hello) + "<br>" + esc(intro) + "</p>" +
     "<table style=\"border-collapse:collapse;width:100%;font-size:14px\">" + rows + "</table>" +
-    (kind !== "abgesagt" ? "<p style=\"margin:14px 0 0;font-size:13px;color:#4A5A72\">Im Anhang finden Sie die Termine für Ihren Kalender. Wenn Sie einen Termin nicht wahrnehmen können, sagen Sie ihn bitte rechtzeitig ab.</p>" : "<p style=\"margin:14px 0 0;font-size:13px;color:#4A5A72\">Für einen neuen Termin melden Sie sich gern.</p>") +
-    "<p style=\"margin:14px 0 0;font-size:13px\">Viele Grüße<br>" + esc(pname) + (pr.telefon ? "<br>Tel. " + esc(pr.telefon) : "") + (pr.adresse ? "<br>" + esc(pr.adresse) : "") + "</p></div>" +
-    "<p style=\"font-size:11px;color:#8A97AB;text-align:center;margin:10px 0 0\">Gesendet mit PhysioPro" + (pr.email ? " · Antworten gehen an " + esc(pr.email) : "") + "</p></div>";
-  const text = (name ? "Guten Tag " + name + ",\n" : "Guten Tag,\n") + intro + "\n\n" + ts.map((t) => "- " + dLabel(t.datum) + ", " + t.uhrzeit + " Uhr (" + (t.dauer || 40) + " Min.)").join("\n") + "\n\nViele Grüße\n" + pname + (pr.telefon ? "\nTel. " + pr.telefon : "");
+    "<p style=\"margin:14px 0 0;font-size:14px;color:#3A4663\">" + esc(kind !== "abgesagt" ? T.att : T.again) + "</p>" +
+    "<p style=\"margin:16px 0 0\">" + esc(T.bye) + "<br>" + esc(pname) + (pr.telefon ? "<br>" + esc(T.tel) + " " + esc(pr.telefon) : "") + (pr.adresse ? "<br>" + esc(pr.adresse) : "") + "</p></div>" +
+    "<p style=\"font-size:11px;color:#7A86A6;text-align:center;margin:10px 0 0\">" + esc(T.sent) + (pr.email ? " · " + esc(T.reply) + " " + esc(pr.email) : "") + "</p></div>";
+  const text = hello + "\n" + intro + "\n\n" + ts.map((t) => "- " + dayIn(t.datum, l) + ", " + clk(t.uhrzeit) + " (" + info(t) + ")").join("\n") + "\n\n" + T.bye + "\n" + pname + (pr.telefon ? "\n" + T.tel + " " + pr.telefon : "");
   const replyTo = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(String(pr.email || "")) ? String(pr.email) : undefined;
-  const fromBase = Deno.env.get("MAIL_FROM") || "PhysioPro <termine@physiopro.website>";
+  const fromBase = Deno.env.get("MAIL_FROM") || "PhysioPro <termine@physiopros.de>";
   const addr = (fromBase.match(/<([^>]+)>/) || [, fromBase])[1];
   const from = (pname ? pname.replace(/["<>]/g, "") + " via PhysioPro" : "PhysioPro") + " <" + addr + ">";
   const ics = buildIcs(ts, pr, kind === "abgesagt");
@@ -106,7 +156,23 @@ Deno.serve(async (req) => {
     if (!isPhysio && u.id !== OWNER) return json({ error: "Nur für Physiotherapeut:innen" }, 403);
     const { event, mail } = await req.json();
     const out: Record<string, unknown> = {};
-    if (mail) out.mail = await sendMail(mail);
+    if (mail) {
+      // Sprache aus der Patienten-App: Verbindung dieser Physio (oder ihrer Praxis) mit genau dieser E-Mail-Adresse
+      const to = String(mail.to || "").trim().toLowerCase(); mail.lang = "de";
+      if (/^[^\s@<>]+@[^\s@<>]+$/.test(to)) {
+        const hd = { headers: { apikey: SKEY, Authorization: "Bearer " + SKEY } };
+        const own = [u.id];
+        try { // Team-Mitglied: auch die Patienten der Praxis-Inhaberin
+          const mr = await fetch(SB + "/rest/v1/praxis_mitglieder?select=praxen(owner)&status=eq.aktiv&user_id=eq." + u.id, hd);
+          if (mr.ok) for (const x of await mr.json()) { const o = Array.isArray(x.praxen) ? x.praxen[0] : x.praxen; if (o && o.owner) own.push(o.owner); }
+        } catch { /* ohne Praxis */ }
+        const lr = await fetch(SB + "/rest/v1/pt_links?select=lang,patient_uid,active&physio_id=in.(" + own.join(",") + ")&email=ilike." + encodeURIComponent(to.replace(/([\\%_*])/g, "\\$1")), hd);
+        const ls = lr.ok ? await lr.json() as { lang: string; patient_uid: string | null; active: boolean }[] : [];
+        ls.sort((a, b) => (Number(!!b.patient_uid) - Number(!!a.patient_uid)) || (Number(b.active) - Number(a.active)));
+        if (ls[0]) mail.lang = ls[0].lang;
+      }
+      out.mail = await sendMail(mail);
+    }
     const owner = u.id === OWNER;
 
     if (owner && event && event.start && event.end && Deno.env.get("GOOGLE_REFRESH_TOKEN")) {

@@ -49,7 +49,7 @@
   function left() {
     var box = el('tk-left'), name = (el('qm-patient').value || '').trim(), i = pIdx(name), p = i >= 0 ? PAT()[i] : null;
     ov.classList.toggle('tk-nopat', !p);
-    if (!p) { box.innerHTML = name ? '<div class="tk-empty"><b>' + esc(name) + '</b><span>Noch nicht in deinen Patient:innen. Beim Speichern wird nur der Termin angelegt.</span></div>' : '<div class="tk-empty"><span>Wähle eine Patient:in – hier erscheinen dann Kontaktdaten und alle Termine.</span></div>'; return; }
+    if (!p) { box.innerHTML = name ? '<div class="tk-empty"><b>' + esc(name) + '</b><span>Noch nicht in deinen Patient:innen. Beim Speichern wird nur der Termin angelegt.</span>' + (mode === 'edit' ? '<button type="button" class="tk-akte" data-a="pedit">Als Patient:in anlegen</button>' : '') + '</div>' : '<div class="tk-empty"><span>Wähle eine Patient:in – hier erscheinen dann Kontaktdaten und alle Termine.</span></div>'; return; }
     var adr = [p.strasse, [p.plz, p.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');
     var info = [['Telefon', p.telefon ? '<a href="tel:' + esc(String(p.telefon).replace(/\s/g, '')) + '">' + esc(p.telefon) + '</a>' : ''], ['E-Mail', p.email ? '<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>' : ''],
       ['Adresse', esc(adr)], ['Diagnose', esc(p.diagnose || '')], ['Arzt', esc(p.arzt || '')], ['Versicherung', esc(p.kasse || p.versicherung || '')]];
@@ -60,7 +60,7 @@
     var today = new Date().toISOString().slice(0, 10), fut = list.filter(function (x) { return x.t.datum >= today; }).length;
     box.innerHTML = '<div class="tk-pat"><div class="tk-av">' + esc(((p.vorname || ' ')[0] + (p.nachname || ' ')[0]).toUpperCase()) + '</div><div><div class="tk-pn">' + esc(p.nachname || '') + '<span>' + esc(p.vorname || '') + '</span></div>' +
       (p.geb ? '<div class="tk-pg">' + esc(new Date(p.geb + 'T00:00:00').toLocaleDateString('de-DE')) + ' (' + age(p.geb) + ' Jahre)</div>' : '') + '</div></div>' +
-      '<button type="button" class="tk-akte" data-a="akte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>Patientenakte öffnen</button>' +
+      '<button type="button" class="tk-akte" data-a="akte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>Patientenakte öffnen</button><button type="button" class="tk-akte" style="margin-top:8px" data-a="pedit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Patientendaten bearbeiten</button>' +
       '<h4>Kontakt &amp; Daten</h4><dl class="tk-dl">' + info.map(function (f) { return '<dt>' + f[0] + '</dt><dd>' + (f[1] || '<i>–</i>') + '</dd>'; }).join('') + '</dl>' +
       (rzHtml ? '<h4>Rezepte</h4>' + rzHtml : '') +
       '<h4>Terminhistorie</h4><div class="tk-hsum">' + list.length + ' Termine' + (fut ? ' · ' + fut + ' kommend' : '') + '</div>' +
@@ -110,6 +110,7 @@
     var a = e.target.closest('[data-a]'); if (!a) return;
     var w = a.getAttribute('data-a'), name = (el('qm-patient').value || '').trim(), i = pIdx(name);
     if (w === 'akte') { if (window.qmOpenAkte) qmOpenAkte(); else if (i >= 0) { closeQuickModal(); openPatientDetail(i); } }
+    else if (w === 'pedit') { if (window.ppEditFromTermin) ppEditFromTermin(); }
     else if (w === 'print') { closeQuickModal(); if (window.ppPrintTermine) ppPrintTermine(i); }
     else if (w === 'chat') { closeQuickModal(); if (window.ppChatFor) ppChatFor(name); else if (window.ppChat) ppChat(); }
     else if (w === 'serie') { if (typeof toggleSerie === 'function') { toggleSerie(); var sec = el('qm-serie-section'); if (sec && sec.style.display !== 'none') sec.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }

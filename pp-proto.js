@@ -67,6 +67,7 @@
     box.addEventListener('click', function (e) { var b = e.target.closest('[data-ppr]'); if (!b) return; var k = b.getAttribute('data-ppr'); if (k === 'ki') ki(); else open(+k); });
     tiles();
   }
+  window.ppProtoTiles = tiles;
   setup();
   function open(i) {
     var c = cards[i]; if (!c) return;

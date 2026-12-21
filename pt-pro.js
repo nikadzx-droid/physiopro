@@ -29,8 +29,10 @@
     '.ppw-svc{display:grid;grid-template-columns:1fr 84px 88px auto auto;gap:6px;align-items:center;background:var(--white,#fff);border-radius:14px;padding:8px;margin-bottom:8px}',
     '@media(max-width:560px){.ppw-svc{grid-template-columns:1fr 1fr;}.ppw-svc input[data-k=name]{grid-column:1/-1}}',
     '.ppw-foot{position:fixed;left:0;right:0;bottom:0;background:var(--white,#fff);border-top:1px solid var(--border);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}.ppw-foot>div{max-width:640px;margin:0 auto;display:flex;gap:10px}',
-    '.ppw-foot .btn{flex:1;min-height:52px;font-size:1rem}',
+    '.ppw-foot .btn{justify-content:center;flex:1;min-height:52px;font-size:1rem}',
     '.ppw-drop{border:2px dashed var(--border-strong,#C9CFD8);border-radius:18px;padding:22px;text-align:center;background:var(--white,#fff);cursor:pointer;font-weight:700;color:var(--muted)}',
+    '.ppw-tr{display:flex;gap:12px;align-items:flex-start;background:#E9F6EF;color:#134B31;border-radius:16px;padding:12px 14px;margin-top:14px;font-size:.88rem;line-height:1.5}.ppw-tr svg{flex:none;margin-top:1px}.ppw-tr b{display:block;margin-bottom:2px}.ppw-tr a{color:inherit;font-weight:800}[data-theme="dark"] .ppw-tr{background:#123A2A;color:#C9F5DD}',
+    '.ppw-pl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--border,#DDE1E7);background:var(--white,#fff);color:inherit;border-radius:20px;padding:16px;margin-bottom:10px;font:inherit;cursor:pointer}.ppw-pl i{width:24px;height:24px;border-radius:50%;border:2px solid var(--border-strong,#C9CFD8);flex:none;box-sizing:border-box}.ppw-pl.on{border-color:#2F66F0;box-shadow:0 0 0 3px rgba(47,102,240,.15)}.ppw-pl.on i{border:7px solid #2F66F0}.ppw-pl span{flex:1;min-width:0}.ppw-pl b{display:block;font-size:1.1rem;font-weight:800}.ppw-pl em{font-style:normal;font-size:.72rem;font-weight:800;background:#FFC857;color:#1B2230;border-radius:99px;padding:3px 9px;margin-left:8px;white-space:nowrap}.ppw-pl small{display:block;font-size:.84rem;color:var(--muted);font-weight:600;line-height:1.4;margin-top:2px}.ppw-pl strong{font-size:1.25rem;font-weight:800;text-align:right;flex:none;max-width:110px}',
     '.ppw-err{color:#B42318;font-weight:700;min-height:20px;margin-top:10px}',
     '.ppw-done{text-align:center;padding-top:40px}.ppw-done .big{width:110px;height:110px;border-radius:50%;background:var(--primary);color:#fff;font-size:3rem;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}',
     '.pp-banner{grid-column:1/-1;background:linear-gradient(135deg,#2F66F0,#0F6B5C);color:#fff;border-radius:22px;padding:18px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}',
@@ -43,6 +45,7 @@
   document.head.appendChild(css);
 
   // ── Daten laden ──
+  var idOk = true;
   function loadMe() {
     var c = sb(); if (!c) return Promise.resolve(null);
     return c.auth.getSession().then(function (s) {
@@ -51,9 +54,10 @@
       return Promise.all([
         c.from('therapists').select('*').eq('id', me.id).maybeSingle(),
         c.rpc('is_admin'),
-        c.from('pt_links').select('id, patient_key, patient_name, email, phone, created_at').eq('physio_id', me.id).eq('self_signup', true).eq('active', true).eq('anfrage', false)
+        c.from('pt_links').select('id, patient_key, patient_name, email, phone, created_at').eq('physio_id', me.id).eq('self_signup', true).eq('active', true).eq('anfrage', false),
+        c.from('therapists').select('id_path').limit(1)   // gibt es die Ausweis-Spalte schon?
       ]).then(function (r) {
-        prof = (r[0] && r[0].data) || null; isAdmin = !!(r[1] && r[1].data); profLoaded = !r[0] || !r[0].error;
+        idOk = !(r[3] && r[3].error); prof = (r[0] && r[0].data) || null; isAdmin = !!(r[1] && r[1].data); profLoaded = !r[0] || !r[0].error;
         var names = {}; try { (DB.get('patienten') || []).forEach(function (p) { names[((p.vorname || '') + ' ' + (p.nachname || '')).trim()] = 1; }); } catch (e) {}
         appPatients = ((r[2] && r[2].data) || []).filter(function (l) { return !names[l.patient_key]; });
         menu(); banner();
@@ -114,11 +118,11 @@
   };
 
   // ── Registrierung / Profil-Assistent ──
-  var W = null, step = 0, files = { photo: null, diploma: null };
+  var W = null, step = 0, files = { photo: null, diploma: null, ausweis: null };
   function defaults() {
     var em = me && me.email || '';
     return {
-      name: '', title: TITLES[0], phone: '', email: em, street: '', zip: '', city: '', home_visits: false, in_praxis: true, gkv: false, online: false, languages: ['de'], bio: '',
+      name: (me && me.user_metadata && me.user_metadata.name) || '', title: TITLES[0], phone: '', email: em, street: '', zip: '', city: '', home_visits: false, in_praxis: true, gkv: false, online: false, languages: ['de'], bio: '',
       hours: { '1': [['17:00', '19:00']], '2': [['17:00', '19:00']], '3': [['17:00', '19:00']], '4': [['17:00', '19:00']], '5': [['17:00', '19:00']] },
       services: [{ name: 'Krankengymnastik (KG)', min: 30, price: 45, online: false }, { name: 'Manuelle Therapie (MT)', min: 30, price: 55, online: false }, { name: 'Klassische Massage', min: 30, price: 40, online: false }],
       photo_url: null, diploma_path: null
@@ -130,11 +134,12 @@
       if (!W.hours || !Object.keys(W.hours).length) W.hours = defaults().hours;
       if (!Array.isArray(W.services) || !W.services.length) W.services = defaults().services;
       if (!Array.isArray(W.languages)) W.languages = ['de'];
-      files = { photo: null, diploma: null }; step = (typeof startStep === 'number' && prof) ? startStep : 0; draw();
+      files = { photo: null, diploma: null, ausweis: null }; W.plan_w = 'start'; step = (typeof startStep === 'number' && prof) ? startStep : 0; draw();
     };
     if (!me) loadMe().then(function () { if (me) go(); else alert('Bitte zuerst anmelden.'); }); else go();
   };
-  var STEPS = ['Über dich', 'Wo behandelst du?', 'Berufsurkunde', 'Sprechzeiten', 'Leistungen', 'Fertig'];
+  var STEPS = ['Über dich', 'Wo behandelst du?', 'Nachweise', 'Sprechzeiten', 'Leistungen', 'Über mich', 'Dein Plan'];
+  function needId() { return idOk && (!prof || prof.status !== 'approved'); }
   function ov() {
     var o = document.getElementById('ppw'); if (!o) { o = document.createElement('div'); o.id = 'ppw'; o.className = 'ppw'; document.body.appendChild(o); }
     return o;
@@ -163,6 +168,7 @@
     if (step === 0 && (W.name.length < 3 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(W.email) || W.phone.replace(/\D/g, '').length < 6)) return 'Bitte Name, E-Mail und Telefon angeben.';
     if (step === 1 && (!W.street || !/^\d{5}$/.test(W.zip) || !W.city)) return 'Bitte Straße, PLZ (5 Ziffern) und Ort angeben.';
     if (step === 2 && !W.diploma_path && !files.diploma) return 'Bitte deine Berufsurkunde hochladen (Foto oder PDF).';
+    if (step === 2 && needId() && !W.id_path && !files.ausweis) return 'Bitte noch deinen Reisepass oder Personalausweis hochladen (Foto oder PDF).';
     if (step === 3 && !Object.keys(W.hours).length) return 'Bitte mindestens einen Tag mit Sprechzeiten wählen.';
     if (step === 4 && !W.services.length) return 'Bitte mindestens eine Leistung angeben.';
     return '';
@@ -187,9 +193,11 @@
         '<label class="ppw-tog" for="w-home"><span>Ich mache Hausbesuche</span><input type="checkbox" id="w-home"' + (W.home_visits ? ' checked' : '') + '></label>' +
         '<label class="ppw-tog" for="w-online"><span>Ich biete Online-Therapie per Video an</span><input type="checkbox" id="w-online"' + (W.online ? ' checked' : '') + '></label>';
     } else if (step === 2) {
-      h += '<h2>Berufsurkunde</h2><p class="sub">Lade deine Erlaubnisurkunde zur Führung der Berufsbezeichnung hoch. Eine KI prüft sie vor, die Freigabe erfolgt danach von Hand. Die Urkunde sehen nur du und das Prüf-Team.</p>' +
-        '<label class="ppw-drop" for="w-dip">' + (files.diploma ? '✓ ' + esc(files.diploma.file.name) : W.diploma_path ? '✓ Urkunde bereits hochgeladen – tippen zum Ersetzen' : 'Foto oder PDF der Urkunde wählen') + '</label><input type="file" id="w-dip" accept="image/*,application/pdf" style="display:none" onchange="ppWDip(this)">' +
+      h += '<h2>Nachweise</h2><p class="sub">Damit Patienten sicher sein können, dass du wirklich Physiotherapeut:in bist. Beides sehen nur du und das Prüf-Team von PhysioPro.</p>' +
+        '<label class="f" for="w-dip">1. Berufsurkunde (Erlaubnis zum Führen der Berufsbezeichnung)</label><label class="ppw-drop" for="w-dip">' + (files.diploma ? '✓ ' + esc(files.diploma.file.name) : W.diploma_path ? '✓ Urkunde bereits hochgeladen – tippen zum Ersetzen' : 'Foto oder PDF der Urkunde wählen') + '</label><input type="file" id="w-dip" accept="image/*,application/pdf" style="display:none" onchange="ppWDip(this)">' +
         (prof && prof.ai_check ? '<div class="pp-ai" style="background:var(--primary-light)"><b>KI-Vorprüfung:</b> ' + esc(prof.ai_check.zusammenfassung || '') + '</div>' : '') +
+        (needId() ? '<label class="f" for="w-aus" style="margin-top:20px">2. Reisepass oder Personalausweis</label><label class="ppw-drop" for="w-aus">' + (files.ausweis ? '✓ ' + esc(files.ausweis.file.name) : W.id_path ? '✓ Ausweis bereits hochgeladen – tippen zum Ersetzen' : 'Foto oder PDF des Ausweises wählen') + '</label><input type="file" id="w-aus" accept="image/*,application/pdf" style="display:none" onchange="ppWDip(this,1)">' +
+          '<div class="ppw-tr"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><div><b>So gehen wir mit deinem Ausweis um</b>Wir vergleichen nur Name und Foto. Ausweisnummer, Zugangsnummer (CAN) und Unterschrift darfst du abdecken. Der Ausweis wird nicht an eine KI geschickt und nach der Prüfung gelöscht. Die Urkunde prüft eine KI vor, entschieden wird immer von einem Menschen. <a href="/datenschutz/#physio" target="_blank" rel="noopener">Datenschutz</a></div></div>' : '') +
         '<p style="color:var(--muted);font-size:.85rem;margin-top:12px">Tipp: ganzes Dokument, gerade fotografiert, ohne Spiegelungen.</p>';
     } else if (step === 3) {
       h += '<h2>Sprechzeiten</h2><p class="sub">In diesen Zeiten können Patienten online buchen. Du kannst sie später jederzeit ändern. Termine und Abwesenheiten in deinem Kalender werden automatisch freigehalten.</p>';
@@ -204,13 +212,23 @@
         '<div style="display:grid;grid-template-columns:1fr 84px 88px auto auto;gap:6px;font-size:.75rem;font-weight:800;color:var(--muted);padding:0 8px 4px"><span>Leistung</span><span>Minuten</span><span>Preis €</span><span>Video</span><span></span></div>' +
         '<div id="w-svcs">' + W.services.map(svcRow).join('') + '</div>' +
         '<button class="btn btn-outline btn-sm" onclick="ppWSvcAdd()">+ Leistung</button><div class="ppw-chips" style="margin-top:12px">' + SUGGEST.map(function (s, i) { return '<button type="button" class="ppw-chip" onclick="ppWSvcAdd(' + i + ')">+ ' + esc(s[0]) + '</button>'; }).join('') + '</div>';
-    } else {
+    } else if (step === 5) {
       h += '<h2>Fast fertig!</h2><p class="sub">Ein paar Sätze über dich – Schwerpunkte, Erfahrung, was Patienten erwartet.</p>' +
         '<label class="f" for="w-bio">Über mich</label><textarea id="w-bio" rows="5" maxlength="800" placeholder="z. B. Schwerpunkt Rücken und Knie, 8 Jahre Klinikerfahrung …">' + esc(W.bio || '') + '</textarea>' +
         '<div class="pp-card" style="margin-top:16px"><div class="av">' + (files.photo ? '<img src="' + esc(files.photo.url) + '" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover">' : W.photo_url ? '<img src="' + esc(W.photo_url) + '" alt="">' : esc((W.name || '?').charAt(0))) + '</div><div><b>' + esc(W.name) + '</b><div style="color:var(--muted);font-size:.85rem">' + esc(W.title) + ' · ' + esc(W.city) + '</div><div style="color:var(--muted);font-size:.85rem">' + W.services.length + ' Leistungen · ' + Object.keys(W.hours).length + ' Tage' + (W.online ? ' · Online' : '') + (W.home_visits ? ' · Hausbesuche' : '') + (W.in_praxis !== false ? ' · Praxis' : '') + (W.gkv ? ' · GKV' : '') + '</div></div></div>';
+    } else {
+      var pl = window.ppPlan ? ppPlan() : null, beta = !pl || pl.source === 'beta', own = pl && /^(paid|grant|owner|team)$/.test(pl.source);
+      if (own) W.plan_w = pl.plan;
+      var pc = function (k, nm, pr, per, tx, tag) { return '<button type="button" class="ppw-pl' + (W.plan_w === k ? ' on' : '') + '" onclick="ppWPlan(\'' + k + '\')" aria-pressed="' + (W.plan_w === k) + '"><i></i><span><b>' + nm + (tag ? '<em>' + tag + '</em>' : '') + '</b><small>' + tx + '</small></span><strong>' + pr + '<small>' + per + '</small></strong></button>'; };
+      h += '<h2>Wähle deinen Plan</h2><p class="sub">Patienten finden dich in jedem Plan. Du kannst jederzeit wechseln.</p>' +
+        (own ? '<div class="ppw-tr"><div><b>Dein Plan ist schon aktiv</b>Du musst hier nichts auswählen.</div></div>' :
+        pc('start', 'Start', '0 €', 'für immer', 'Profil in der Suche, Kalender, Online-Buchung, Akte für bis zu ' + ((pl && pl.limit) || 15) + ' Patienten') +
+        pc('pro', 'Pro', beta ? '0 €' : '19 €', beta ? 'in der Beta, danach 19 € im Monat' : 'pro Monat', 'Unbegrenzt Patienten, Patienten-App, Chat, digitale Unterschriften, Video, KI', beta ? 'Gerade gratis' : 'Empfohlen') +
+        pc('praxis', 'Praxis', '49 €', 'pro Monat', 'Alles aus Pro für mehrere Therapeut:innen mit eigenen Zugängen') +
+        '<p style="color:var(--muted);font-size:.85rem;margin-top:12px">Monatlich kündbar, Preise zzgl. MwSt. Bezahlt wird erst im nächsten Schritt über Stripe – bei „Start“ und während der Beta bei „Pro“ zahlst du nichts.</p>');
     }
     h += '<div class="ppw-err" id="w-err"></div></div><div class="ppw-foot"><div>' + (step ? '<button class="btn btn-outline" onclick="ppWNav(-1)">Zurück</button>' : '') +
-      '<button class="btn btn-primary" id="w-next" onclick="ppWNav(1)">' + (step === STEPS.length - 1 ? 'Profil speichern' : 'Weiter') + '</button></div></div>';
+      '<button class="btn btn-primary" id="w-next" onclick="ppWNav(1)">' + (step === STEPS.length - 1 ? (prof && prof.status === 'approved' ? 'Profil speichern' : 'Fertig – zur Prüfung senden') : 'Weiter') + '</button></div></div>';
     o.innerHTML = h; o.classList.add('show'); o.scrollTop = 0;
   }
   function svcRow(s) {
@@ -245,10 +263,11 @@
     var f = inp.files && inp.files[0]; if (!f) return;
     shrink(f, 640).then(function (b) { files.photo = { blob: b, url: URL.createObjectURL(b) }; collect(); draw(); });
   };
-  window.ppWDip = function (inp) {
+  window.ppWPlan = function (k) { W.plan_w = k; var o = ov(), y = o.scrollTop; draw(); o.scrollTop = y; };
+  window.ppWDip = function (inp, id) {
     var f = inp.files && inp.files[0]; if (!f) return;
     if (f.size > 8 * 1024 * 1024) { document.getElementById('w-err').textContent = 'Datei zu groß (max. 8 MB).'; return; }
-    var done = function (blob, name) { files.diploma = { file: { name: name }, blob: blob, ext: /pdf$/i.test(name) ? 'pdf' : 'jpg' }; draw(); };
+    var done = function (blob, name) { files[id ? 'ausweis' : 'diploma'] = { file: { name: name }, blob: blob, ext: f.type === 'application/pdf' || /pdf$/i.test(name) ? 'pdf' : 'jpg' }; var o = ov(), y = o.scrollTop; draw(); o.scrollTop = y; };
     if (/^image\//.test(f.type)) shrink(f, 2200).then(function (b) { done(b, f.name); }); else done(f, f.name);
   };
   window.ppWNav = function (d) {
@@ -280,19 +299,26 @@
     if (files.diploma) up.push(c.storage.from('diplomas').upload(me.id + '/urkunde-' + ts + '.' + files.diploma.ext, files.diploma.blob, { contentType: files.diploma.ext === 'pdf' ? 'application/pdf' : 'image/jpeg', upsert: true }).then(function (r) {
       if (r.error) throw r.error; W.diploma_path = me.id + '/urkunde-' + ts + '.' + files.diploma.ext;
     }));
+    if (files.ausweis) up.push(c.storage.from('diplomas').upload(me.id + '/ausweis-' + ts + '.' + files.ausweis.ext, files.ausweis.blob, { contentType: files.ausweis.ext === 'pdf' ? 'application/pdf' : 'image/jpeg', upsert: true }).then(function (r) {
+      if (r.error) throw r.error; var oldId = W.id_path; W.id_path = me.id + '/ausweis-' + ts + '.' + files.ausweis.ext; if (oldId) c.storage.from('diplomas').remove([oldId]).then(function () {}, function () {});
+    }));
     up.push(geocode());
     Promise.all(up).then(function () {
       var row = { id: me.id, name: W.name, title: W.title, photo_url: W.photo_url || null, bio: W.bio || null, phone: W.phone, email: W.email, street: W.street, zip: W.zip, city: W.city, lat: W.lat || null, lng: W.lng || null,
         home_visits: !!W.home_visits, in_praxis: W.in_praxis !== false, gkv: !!W.gkv, online: !!W.online, languages: W.languages, services: W.services, hours: W.hours, diploma_path: W.diploma_path, updated_at: new Date().toISOString() };
+      if (idOk) row.id_path = W.id_path || null;
       if (prof) delete row.id;
       return (prof ? c.from('therapists').update(row).eq('id', me.id) : c.from('therapists').insert(row)).then(function (r) { if (r.error) throw r.error; });
     }).then(function () {
       if (newDip) c.functions.invoke('plattform', { body: { action: 'verify_diploma' } }).catch(function () {});
       return loadMe();
     }).then(function () {
+      var pl = window.ppPlan ? ppPlan() : null, pay = '';
+      if (!(pl && /^(paid|grant|owner|team)$/.test(pl.source)) && window.ppCheckout) { if (W.plan_w === 'praxis') pay = 'praxis'; else if (W.plan_w === 'pro' && pl && pl.source !== 'beta') pay = 'pro'; }
       ov().innerHTML = '<div class="ppw-in ppw-done"><div class="big">✓</div><h2>' + (prof && prof.status === 'approved' ? 'Profil gespeichert' : 'Danke! Dein Profil wird geprüft') + '</h2><p class="sub">' +
-        (prof && prof.status === 'approved' ? 'Patienten sehen deine Änderungen sofort.' : 'Die KI prüft deine Urkunde vor, danach wirst du freigeschaltet. PhysioPro kannst du schon jetzt voll nutzen.') +
-        '</p><button class="btn btn-primary" style="min-height:52px;padding:0 28px" onclick="ppWClose();showPage(\'start\')">Zu meinem Dashboard</button></div>';
+        (prof && prof.status === 'approved' ? 'Patienten sehen deine Änderungen sofort.' : 'Wir prüfen deine Nachweise und schalten dich dann für die Suche frei. PhysioPro kannst du schon jetzt nutzen.') +
+        '</p>' + (pay ? '<p class="sub"><b>Noch ein Schritt:</b> Du hast den Plan ' + (pay === 'praxis' ? 'Praxis' : 'Pro') + ' gewählt.</p><button class="btn btn-primary" style="min-height:52px;padding:0 28px;margin-bottom:10px" onclick="ppWClose();ppPlans();ppCheckout(\'' + pay + '\')">Weiter zur Bezahlung</button><br><button class="btn btn-outline" style="min-height:48px;padding:0 24px" onclick="ppWClose();showPage(\'start\')">Später</button>' :
+          '<button class="btn btn-primary" style="min-height:52px;padding:0 28px" onclick="ppWClose();showPage(\'start\')">Zu meinem Dashboard</button>') + '</div>';
       try { renderStart(); } catch (e) {}
     }).catch(function (e) {
       btn.disabled = false; btn.textContent = 'Profil speichern';
@@ -410,8 +436,9 @@
           '<div style="color:var(--muted);font-size:.85rem">' + esc(t.title) + ' · ' + esc(t.zip || '') + ' ' + esc(t.city || '') + '<br>' + esc(t.email || '') + ' · ' + esc(t.phone || '') + '</div>' +
           '<div class="pp-ai" style="background:' + col + ';color:#1B2230">' + (ai ? '<b>KI: ' + esc(ai.empfehlung || '?') + '</b> (' + esc(ai.vertrauen != null ? ai.vertrauen : '?') + ') – ' + esc(ai.zusammenfassung || '') + (ai.name_auf_dokument ? '<br>Name auf Dokument: ' + esc(ai.name_auf_dokument) : '') + (ai.auffaelligkeiten && ai.auffaelligkeiten.length ? '<br>Auffällig: ' + esc(ai.auffaelligkeiten.join('; ')) : '') : 'Noch keine KI-Prüfung') + '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + (t.diploma_path ? '<button class="btn btn-outline btn-sm" data-p="' + esc(t.diploma_path) + '" onclick="ppDip(this.getAttribute(\'data-p\'))">Urkunde ansehen</button>' : '') +
+            (t.id_path ? '<button class="btn btn-outline btn-sm" data-p="' + esc(t.id_path) + '" onclick="ppDip(this.getAttribute(\'data-p\'))">Ausweis ansehen</button>' : '<span style="align-self:center;font-size:.82rem;font-weight:700;color:var(--muted)">' + (t.id_checked_at ? 'Ausweis geprüft am ' + new Date(t.id_checked_at).toLocaleDateString('de-DE') + ' und gelöscht' : 'Kein Ausweis hochgeladen') + '</span>') +
             (t.diploma_path ? '<button class="btn btn-outline btn-sm" data-id="' + esc(t.id) + '" onclick="ppAiCheck(this)">' + (ai ? 'KI erneut prüfen' : 'KI-Prüfung starten') + '</button>' : '') +
-          '<button class="btn btn-primary btn-sm" data-id="' + t.id + '" onclick="ppReview(this.getAttribute(\'data-id\'),true)">Freigeben</button><button class="btn btn-danger btn-sm" data-id="' + t.id + '" onclick="ppReview(this.getAttribute(\'data-id\'),false)">Ablehnen</button></div></div></div>';
+          '<button class="btn btn-primary btn-sm" data-id="' + t.id + '" data-f="' + esc(t.id_path || '') + '" onclick="ppReview(this.getAttribute(\'data-id\'),true,this.getAttribute(\'data-f\'))">Freigeben</button><button class="btn btn-danger btn-sm" data-id="' + t.id + '" data-f="' + esc(t.id_path || '') + '" onclick="ppReview(this.getAttribute(\'data-id\'),false,this.getAttribute(\'data-f\'))">Ablehnen</button></div></div></div>';
       }).join('') : '<p class="sub">Noch keine Registrierungen.</p>';
       o.innerHTML = h + '</div>';
     });
@@ -426,10 +453,13 @@
     });
   };
   window.ppDip = function (p) { sb().storage.from('diplomas').createSignedUrl(p, 300).then(function (r) { if (r.data) window.open(r.data.signedUrl, '_blank', 'noopener'); }); };
-  window.ppReview = function (id, ok) {
+  // Nach der Entscheidung wird das Ausweisbild gelöscht (es bleibt nur der Vermerk „geprüft am“)
+  window.ppReview = function (id, ok, idFile) {
     var note = ok ? null : prompt('Grund für die Ablehnung (sieht die Physio):', 'Urkunde nicht lesbar oder nicht passend.');
     if (!ok && note === null) return;
-    sb().rpc('admin_review', { t: id, approve: ok, note: note }).then(function (r) { if (r.error) alert(r.error.message); ppAdmin(); });
+    var go = function () { sb().rpc('admin_review', { t: id, approve: ok, note: note }).then(function (r) { if (r.error) alert(r.error.message); ppAdmin(); }); };
+    if (!idFile) { go(); return; }
+    sb().storage.from('diplomas').remove([idFile]).then(function (r) { if (r && r.error) alert('Der Ausweis konnte nicht gelöscht werden: ' + r.error.message); go(); });
   };
 
   // ── Start: nach Anmeldung Profil prüfen; ?register=1 öffnet den Assistenten ──
@@ -440,7 +470,8 @@
     c.auth.getSession().then(function (s) {
       if (!s.data || !s.data.session) { if (tries++ < 600) setTimeout(wait, 1500); return; }
       loadMe().then(function () {
-        if (q.get('register') === '1' && !prof) ppWizard();
+        var auto = false; try { auto = !prof && profLoaded && me && me.user_metadata && me.user_metadata.role === 'physio' && !sessionStorage.getItem('ppw_auto'); } catch (e) {}
+        if (!prof && profLoaded && (q.get('register') === '1' || auto)) { try { sessionStorage.setItem('ppw_auto', '1'); } catch (e) {} ppWizard(); }
         if (q.get('stripe') === 'done') ppPayments();
         if (q.get('register') || q.get('stripe')) history.replaceState(null, '', location.pathname);
       });

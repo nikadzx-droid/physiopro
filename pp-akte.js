@@ -97,11 +97,13 @@
     document.getElementById('pda-hero').innerHTML = '<div class="pda-top"><div class="pda-av">' + esc(ini) + '</div><div class="pda-nm"><b>' + esc(name) + '</b><span>' + esc(sub) + '</span></div>' +
       '<button type="button" class="pda-x" onclick="closePatientDetail()" aria-label="Schließen">×</button></div>' +
       '<div class="pda-acts"><button type="button" class="pri" onclick="terminFromDetail()">' + ic(I.cal) + 'Termin</button>' +
+      '<button type="button" onclick="editPatientFromDetail()">' + ic(I.pen) + 'Bearbeiten</button>' +
+      (window.ppPatAdresse && ppPatAdresse(p) ? '<button type="button" onclick="ppRoute(ppPatAdresse(patienten[' + i + ']))">' + ic('<path d="M3 11l19-9-9 19-2-8z"/>') + 'Route</button>' : '') +
       '<button type="button" onclick="pdaChat()">' + ic(I.chat) + 'Chat</button>' +
       (p.telefon ? '<a href="tel:' + esc(String(p.telefon).replace(/\s/g, '')) + '">' + ic(I.tel) + 'Anrufen</a>' : '') +
       (w ? '<a href="' + esc(w) + '" target="_blank" rel="noopener">' + ic(I.msg) + 'WhatsApp</a>' : '') +
       (p.email ? '<a href="mailto:' + esc(p.email) + '">' + ic(I.mail) + 'E-Mail</a>' : '') +
-      '<button type="button" onclick="editPatientFromDetail()">' + ic(I.pen) + 'Bearbeiten</button></div>';
+      '</div>';
     // Befund-Bereich (von pp-befund.js) in seinen Reiter
     var bild = document.getElementById('pd-bild'); if (bild && bild.parentNode !== panes.prot) panes.prot.appendChild(bild);
     try { if (window.ppAkteProt) ppAkteProt(panes.prot, i); if (window.ppAkteFort) ppAkteFort(panes.fort, i); } catch (e) { console.warn(e); }

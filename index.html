@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 
 <html lang="de"><head>
+<script>/* Protokoll-Seite eingebettet in der Studierenden-App: eigener, getrennter Speicher – nie mit Daten der Physio-App vermischt */
+if(/[?&]embed=student(&|$)/.test(location.search)){document.documentElement.classList.add("pp-embed");(function(P){var g=P.getItem,s=P.setItem,r=P.removeItem,x="ste:";P.getItem=function(k){return g.call(this,x+k)};P.setItem=function(k,v){try{s.call(this,x+k,v)}catch(e){}};P.removeItem=function(k){r.call(this,x+k)};try{["patienten","termine","protokolle","rechnungen"].forEach(function(k){r.call(localStorage,x+"physio_"+k)})}catch(e){}})(Storage.prototype);}</script>
 <script id="pp-theme-early">try{var _t=localStorage.getItem("physio_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);var _px=JSON.parse(localStorage.getItem("pp_praxis")||"null");if(_px&&_px.role==="therapeut")document.documentElement.classList.add("pp-ther");}catch(e){}</script>
-<script>/*Erstes Bild ohne Aufblitzen: ohne Anmeldung sofort blauer Hintergrund*/try{if(!localStorage.getItem("sb-unqodusmfnioetpcexab-auth-token"))document.documentElement.classList.add("pp-pre");setTimeout(function(){document.documentElement.classList.remove("pp-pre")},4000)}catch(e){}</script><style>@view-transition{navigation:auto}html.pp-pre,html.pp-pre body{background:#1B4AA8!important}html.pp-pre body>*:not(#sy-ov):not(script):not(style){visibility:hidden}</style>
+<script>/*Erstes Bild ohne Aufblitzen: ohne Anmeldung sofort blauer Hintergrund*/try{if(!document.documentElement.classList.contains("pp-embed")&&!localStorage.getItem("sb-unqodusmfnioetpcexab-auth-token"))document.documentElement.classList.add("pp-pre");setTimeout(function(){document.documentElement.classList.remove("pp-pre")},4000)}catch(e){}</script><style>@view-transition{navigation:auto}html.pp-pre,html.pp-pre body{background:#1B4AA8!important}html.pp-pre body>*:not(#pplg):not(script):not(style){visibility:hidden}</style>
 <script src="/pp-i18n.js?v=11"></script>
 <script>try{var _pp=sessionStorage.getItem("pp_page");if(_pp&&_pp!=="start")document.documentElement.setAttribute("data-pp-restore",_pp);setTimeout(function(){document.documentElement.removeAttribute("data-pp-restore")},4000);}catch(e){}</script><style>html[data-pp-restore] body{visibility:hidden}</style>
-<script>/* Startseite: direkt in die App – Physios bleiben hier, Studierende nach /student/, alle anderen zur Rollenwahl (/app/). */(function(){try{var q=location.search,ss=sessionStorage,sa=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+<script>/* Startseite: direkt in die App – Physios bleiben hier, Studierende nach /student/, alle anderen zur Rollenwahl (/app/). */(function(){try{if(document.documentElement.classList.contains("pp-embed"))return;var q=location.search,ss=sessionStorage,sa=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(/[?&](register|stripe|physio|app|abo)=/.test(q)){if(/[?&](physio|app)=/.test(q))localStorage.setItem("pp_role","physio");ss.setItem("pp_inapp","1");return;}
 var r=localStorage.getItem("pp_role"),phys=r==="physio"||localStorage.getItem("physio_owner_uid");
 if(r==="student"){location.replace("/student/"+location.hash);return;}
@@ -25,9 +27,10 @@ if(phys)return;if(r!=="patient"){for(var i=0;i<localStorage.length;i++){var k=lo
 
   <meta name="theme-color" content="#EEF2FB">
 
-<title>PhysioPro – App für Physiotherapeut:innen und Patient:innen</title>
-<meta name="description" content="PhysioPro – die App für Physiotherapeut:innen: Termine, Patienten, Online-Buchung, Heimübungen und Chat mit Patient:innen. Für Patient:innen: Physio in der Nähe finden und Termin online buchen.">
+<title>PhysioPro – die Physio-App für Praxis und Patient:innen</title>
+<meta name="description" content="PhysioPro (Physio Pro) – die App für Physiotherapeut:innen: Termine, Patienten, Online-Buchung, Heimübungen und Chat mit Patient:innen. Für Patient:innen: Physio in der Nähe finden und Termin online buchen.">
 <link rel="canonical" href="https://physiopros.de/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://physiopros.de/#org", "name": "PhysioPro", "alternateName": ["Physio Pro", "PhysioPros", "Physio Pros", "PhysioPro App", "Physio Pro App", "Physio Pros App"], "url": "https://physiopros.de/", "logo": "https://physiopros.de/icon-512.png"}, {"@type": "WebSite", "@id": "https://physiopros.de/#site", "name": "PhysioPro", "alternateName": ["Physio Pro", "PhysioPros", "physiopros.de"], "url": "https://physiopros.de/", "inLanguage": "de", "publisher": {"@id": "https://physiopros.de/#org"}}, {"@type": "SoftwareApplication", "@id": "https://physiopros.de/#app", "name": "PhysioPro", "alternateName": ["Physio Pro App", "Physio Pros App"], "applicationCategory": "HealthApplication", "operatingSystem": "Web, iOS, Android", "url": "https://physiopros.de/app/", "inLanguage": ["de", "en", "es", "tr", "ka"], "description": "App für Physiotherapie: Physio finden und Termin online buchen, Übungsplan und Chat. Für Physiotherapeut:innen Kalender, Patientenakte und Online-Buchung.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@id": "https://physiopros.de/#org"}}]}</script>
 <meta property="og:type" content="website"><meta property="og:title" content="PhysioPro – App für Physiotherapie"><meta property="og:description" content="Praxis verwalten, Termine online buchen, Übungen und Chat – PhysioPro für Physios und Patient:innen."><meta property="og:url" content="https://physiopros.de/"><meta property="og:site_name" content="PhysioPro"><meta property="og:locale" content="de_DE"><meta property="og:image" content="https://physiopros.de/og-image.jpg"><meta name="twitter:card" content="summary_large_image">
 
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -2369,7 +2372,7 @@ select{padding-right:30px}
 
 
 
-    <nav class="topbtns" id="topbtns"><button type="button" class="topbtn" data-page="start" onclick="showPage('start')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Start</span></button><button type="button" class="topbtn" data-page="dashboard" style="--c:#4f46e5" onclick="showPage('dashboard')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Kalender</span></button><button type="button" class="topbtn" data-page="patienten" style="--c:#2459E6" onclick="showPage('patienten')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Patienten</span></button><button type="button" class="topbtn" data-page="uebungen" style="--c:#7c3aed" onclick="showPage('uebungen')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><path d="M8 12h8"/></svg><span>Übungen</span></button><button type="button" class="topbtn" data-page="analyse" style="--c:#0E9F9A" onclick="location.href='/bewegungsanalyse/?r=physio'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Bewegungsanalyse</span></button><button type="button" class="topbtn" data-page="protokoll" style="--c:#2F66F0" onclick="showPage('protokoll')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>Protokoll</span></button><button type="button" class="topbtn" data-page="rechnungen" style="--c:#d97706" onclick="showPage('rechnungen')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Rechnungen</span></button><button type="button" class="topbtn" data-page="rverwaltung" style="--c:#0891b2" onclick="showPage('rverwaltung')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Verwaltung</span></button><button type="button" class="topbtn" data-page="rezepte" style="--c:#db2777" onclick="showPage('rezepte')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg><span>Rezepte</span></button><button type="button" class="topbtn" data-page="honorar" style="--c:#ea580c" onclick="showPage('honorar')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Honorar</span></button><button type="button" class="topbtn" data-page="dsgvo" style="--c:#16a34a" onclick="showPage('dsgvo')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>DSGVO</span></button><button type="button" class="topbtn" data-page="adressetiketten" style="--c:#2459E6" onclick="showPage('adressetiketten')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Etiketten</span></button><i class="topsep"></i><button type="button" class="topbtn topext" id="gbtn" style="--c:#4285f4" title="Google" onclick="gMenuToggle(this)"><svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.100 0 24s.9 7.600 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 12-2.100 16-5.800l-7.500-5.800c-2.100 1.400-4.800 2.300-8.500 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg><span>Google</span><b class="caret">▾</b></button><button type="button" class="topbtn topext" style="--c:#1f9d55" title="Lexware öffnen" onclick="window.open('https://app.lexware.de/dashboard','_blank','noopener')"><svg viewBox="0 0 48 48" width="22" height="22" class="ext-svg"> <rect width="48" height="48" rx="8" fill="#fff"/> <rect x="9" y="6" width="30" height="36" rx="3" fill="#fff" stroke="#c8102e" stroke-width="2.5"/> <path d="M15 16h18M15 23h18M15 30h10" stroke="#c8102e" stroke-width="2.5" stroke-linecap="round"/> <circle cx="33" cy="33" r="6" fill="#c8102e"/> <text x="33" y="36.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Arial">€</text> </svg><span>Lexware</span></button><button type="button" class="topbtn topext" style="--c:#0a3d7a" title="ELSTER öffnen" onclick="window.open('https://www.elster.de/eportal/start','_blank','noopener')"><svg viewBox="0 0 48 48" width="22" height="22" class="ext-svg"> <rect width="48" height="48" rx="8" fill="#fff"/> <rect x="8" y="8" width="32" height="32" rx="6" fill="#003a70"/> <text x="24" y="31" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" font-family="Arial">E</text> <path d="M33 11v8M29 15h8" stroke="#f5a800" stroke-width="3" stroke-linecap="round"/> </svg><span>ELSTER</span></button><button type="button" class="topbtn topext" style="--c:#e11d48" title="DocCheck öffnen" onclick="window.open('https://www.doccheck.com/welcome','_blank','noopener')"><svg viewBox="0 0 40 40" width="22" height="22" class="ext-svg"> <rect width="40" height="40" rx="8" fill="#e11d48"/> <text x="20" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="white" font-family="Arial">Doc</text> <text x="20" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#fda4af" font-family="Arial">Check</text> </svg><span>DocCheck</span></button><button type="button" class="topbtn topext" style="--c:#16a34a" title="KenHub öffnen" onclick="window.open('https://www.kenhub.com/es/articles','_blank','noopener')"><svg viewBox="0 0 40 40" width="22" height="22" class="ext-svg"> <rect width="40" height="40" rx="8" fill="#16a34a"/> <text x="20" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="white" font-family="sans-serif">KEN</text> <text x="20" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#86efac" font-family="sans-serif">HUB</text> </svg><span>KenHub</span></button></nav>
+    <nav class="topbtns" id="topbtns"><button type="button" class="topbtn" data-page="start" onclick="showPage('start')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Start</span></button><button type="button" class="topbtn" data-page="dashboard" style="--c:#4f46e5" onclick="showPage('dashboard')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Kalender</span></button><button type="button" class="topbtn" data-page="patienten" style="--c:#2459E6" onclick="showPage('patienten')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Patienten</span></button><button type="button" class="topbtn" data-page="uebungen" style="--c:#7c3aed" onclick="showPage('uebungen')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><path d="M8 12h8"/></svg><span>Übungen</span></button><button type="button" class="topbtn" data-page="protokoll" style="--c:#2F66F0" onclick="showPage('protokoll')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>Protokoll</span></button><button type="button" class="topbtn" data-page="rechnungen" style="--c:#d97706" onclick="showPage('rechnungen')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Rechnungen</span></button><button type="button" class="topbtn" data-page="rverwaltung" style="--c:#0891b2" onclick="showPage('rverwaltung')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Verwaltung</span></button><button type="button" class="topbtn" data-page="rezepte" style="--c:#db2777" onclick="showPage('rezepte')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg><span>Rezepte</span></button><button type="button" class="topbtn" data-page="honorar" style="--c:#ea580c" onclick="showPage('honorar')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Honorar</span></button><button type="button" class="topbtn" data-page="dsgvo" style="--c:#16a34a" onclick="showPage('dsgvo')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>DSGVO</span></button><button type="button" class="topbtn" data-page="adressetiketten" style="--c:#2459E6" onclick="showPage('adressetiketten')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Etiketten</span></button><i class="topsep"></i><button type="button" class="topbtn topext" id="gbtn" style="--c:#4285f4" title="Google" onclick="gMenuToggle(this)"><svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.100 0 24s.9 7.600 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 12-2.100 16-5.800l-7.500-5.800c-2.100 1.400-4.800 2.300-8.500 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg><span>Google</span><b class="caret">▾</b></button><button type="button" class="topbtn topext" style="--c:#1f9d55" title="Lexware öffnen" onclick="window.open('https://app.lexware.de/dashboard','_blank','noopener')"><svg viewBox="0 0 48 48" width="22" height="22" class="ext-svg"> <rect width="48" height="48" rx="8" fill="#fff"/> <rect x="9" y="6" width="30" height="36" rx="3" fill="#fff" stroke="#c8102e" stroke-width="2.5"/> <path d="M15 16h18M15 23h18M15 30h10" stroke="#c8102e" stroke-width="2.5" stroke-linecap="round"/> <circle cx="33" cy="33" r="6" fill="#c8102e"/> <text x="33" y="36.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Arial">€</text> </svg><span>Lexware</span></button><button type="button" class="topbtn topext" style="--c:#0a3d7a" title="ELSTER öffnen" onclick="window.open('https://www.elster.de/eportal/start','_blank','noopener')"><svg viewBox="0 0 48 48" width="22" height="22" class="ext-svg"> <rect width="48" height="48" rx="8" fill="#fff"/> <rect x="8" y="8" width="32" height="32" rx="6" fill="#003a70"/> <text x="24" y="31" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" font-family="Arial">E</text> <path d="M33 11v8M29 15h8" stroke="#f5a800" stroke-width="3" stroke-linecap="round"/> </svg><span>ELSTER</span></button><button type="button" class="topbtn topext" style="--c:#e11d48" title="DocCheck öffnen" onclick="window.open('https://www.doccheck.com/welcome','_blank','noopener')"><svg viewBox="0 0 40 40" width="22" height="22" class="ext-svg"> <rect width="40" height="40" rx="8" fill="#e11d48"/> <text x="20" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="white" font-family="Arial">Doc</text> <text x="20" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#fda4af" font-family="Arial">Check</text> </svg><span>DocCheck</span></button><button type="button" class="topbtn topext" style="--c:#16a34a" title="KenHub öffnen" onclick="window.open('https://www.kenhub.com/es/articles','_blank','noopener')"><svg viewBox="0 0 40 40" width="22" height="22" class="ext-svg"> <rect width="40" height="40" rx="8" fill="#16a34a"/> <text x="20" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="white" font-family="sans-serif">KEN</text> <text x="20" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#86efac" font-family="sans-serif">HUB</text> </svg><span>KenHub</span></button></nav>
 
     <div class="topbar-right">
 
@@ -3477,7 +3480,7 @@ select{padding-right:30px}
 
             <option>Fasziendehnung</option>
 
-            <option>Gleichgewicht &amp; Sturzprävention</option><option>Brust</option><option>Plyometrie</option><option>Isometrie</option>
+            <option>Gleichgewicht &amp; Sturzprävention</option><option>Brust</option><option>Plyometrie</option><option>Isometrie</option><option>Prophylaxen</option>
 
           </select>
 
@@ -4202,7 +4205,7 @@ select{padding-right:30px}
 
         <option>Hand &amp; Ellenbogen</option><option>Atemtherapie</option>
 
-        <option>Fasziendehnung</option><option>Gleichgewicht &amp; Sturzprävention</option><option>Brust</option><option>Plyometrie</option><option>Isometrie</option>
+        <option>Fasziendehnung</option><option>Gleichgewicht &amp; Sturzprävention</option><option>Brust</option><option>Plyometrie</option><option>Isometrie</option><option>Prophylaxen</option>
 
       </select>
 
@@ -4463,7 +4466,7 @@ select{padding-right:30px}
 
       <div class="full"><label>Name</label><input type="text" id="um-name"></div>
 
-      <div><label>Kategorie</label><select id="um-cat"><option>LWS / Rücken</option><option>HWS / Nacken</option><option>Schulter</option><option>Knie</option><option>Hüfte</option><option>Sprunggelenk</option><option>Allgemein / Kraft</option></select></div>
+      <div><label>Kategorie</label><select id="um-cat"><option>LWS / Rücken</option><option>HWS / Nacken</option><option>Schulter</option><option>Knie</option><option>Hüfte</option><option>Sprunggelenk</option><option>Allgemein / Kraft</option><option>Brust</option><option>Plyometrie</option><option>Isometrie</option><option>Prophylaxen</option><option>BWS / Brustwirbelsäule</option><option>Hand &amp; Ellenbogen</option><option>Kraft &amp; Ausdauer</option><option>Gleichgewicht &amp; Sturzprävention</option><option>Neurologie &amp; Koordination</option><option>Beckenboden</option><option>Atemtherapie</option><option>Fasziendehnung</option><option>Yoga &amp; Entspannung</option></select></div>
 
       <div><label>Sets × Wdh.</label><input type="text" id="um-sets" placeholder="z.B. 3 × 15"></div>
 
@@ -5507,7 +5510,7 @@ function saveQuickTermin() {
     hausbesuch:haus,
     notizen:old?(old.notizen||''):'', id:old?old.id:Date.now()
   };
-  if(old&&old.behandlungen) t.behandlungen=old.behandlungen;
+  if(old){ for(var _k0 in old){ if(!(_k0 in t)) t[_k0]=old[_k0]; } }
   if(old) { termine[editTerminIdx]=t; }
   else { termine.push(t); }
   DB.set('termine',termine); closeQuickModal(); updateDashboard(); updateStats();
@@ -7077,8 +7080,19 @@ function ppMergeBib(){
   try{if(window.ppPhotoRescueCheck)ppPhotoRescueCheck();}catch(e){}
 }
 
+/* Gewählte Kategorie bleibt beim Neuladen erhalten */
+var uebCatReady=false;
+function uebCatKeep(){
+  var c=document.getElementById('uebung-cat-filter'); if(!c)return;
+  try{
+    if(!uebCatReady){uebCatReady=true;var v=sessionStorage.getItem('pp_uebcat');if(v&&!c.value){c.value=v;if(c.value!==v)c.value='';}}
+    else sessionStorage.setItem('pp_uebcat',c.value||'');
+  }catch(e){}
+}
+uebCatKeep();
 function renderUebungen(){
 
+  uebCatKeep();
   const search=document.getElementById('uebung-search')?.value.toLowerCase()||'';
 
   const cat=document.getElementById('uebung-cat-filter')?.value||'';
@@ -7087,11 +7101,11 @@ function renderUebungen(){
 
   const grid=document.getElementById('uebungen-grid'), empty=document.getElementById('uebungen-empty');
 
-  if(!filtered.length){grid.innerHTML='';empty.style.display='block';return;}
+  if(!filtered.length){grid.innerHTML='';grid._html='';empty.style.display='block';return;}
 
   empty.style.display='none';
 
-  grid.innerHTML=filtered.map(u=>`
+  const html=filtered.map(u=>`
 
     <div class="uebung-card" style="padding:0;overflow:hidden;cursor:pointer;" onclick="openUebungDetail(${uebungen.indexOf(u)})">
 
@@ -7120,6 +7134,7 @@ function renderUebungen(){
       </div>
 
     </div>`).join('');
+  if(grid._html!==html||!grid.firstChild){grid.innerHTML=html;grid._html=html;} /* nur neu zeichnen, wenn sich etwas geändert hat – kein Flackern */
 
 }
 
@@ -10585,9 +10600,9 @@ function closeQuickAddUebung(e) {
 
 function renderQuickCatBtns() {
 
-  var cats = ['', 'LWS / Rücken', 'HWS / Nacken', 'Schulter', 'Knie', 'Hüfte', 'Sprunggelenk', 'BWS / Brustwirbelsäule', 'Beckenboden', 'Yoga & Entspannung', 'Neurologie & Koordination', 'Kraft & Ausdauer', 'Allgemein / Kraft', 'Hand & Ellenbogen', 'Atemtherapie', 'Fasziendehnung', 'Gleichgewicht & Sturzprävention', 'Brust'];
+  var cats = ['', 'LWS / Rücken', 'HWS / Nacken', 'Schulter', 'Knie', 'Hüfte', 'Sprunggelenk', 'BWS / Brustwirbelsäule', 'Beckenboden', 'Yoga & Entspannung', 'Neurologie & Koordination', 'Kraft & Ausdauer', 'Allgemein / Kraft', 'Hand & Ellenbogen', 'Atemtherapie', 'Fasziendehnung', 'Gleichgewicht & Sturzprävention', 'Brust', 'Plyometrie', 'Isometrie', 'Prophylaxen'];
 
-  var labels = ['Alle', 'LWS', 'HWS', 'Schulter', 'Knie', 'Hüfte', 'OSG', 'BWS', 'Beckenboden', 'Yoga', 'Neuro', 'Ausdauer', 'Kraft', 'Hand', 'Atem', 'Faszien', 'Balance'];
+  var labels = ['Alle', 'LWS', 'HWS', 'Schulter', 'Knie', 'Hüfte', 'OSG', 'BWS', 'Beckenboden', 'Yoga', 'Neuro', 'Ausdauer', 'Kraft', 'Hand', 'Atem', 'Faszien', 'Balance', 'Brust', 'Plyo', 'Isometrie', 'Prophylaxen'];
 
   var wrap = document.getElementById('quick-cat-btns');
 
@@ -11252,6 +11267,28 @@ var STANDARD_BIBLIOTHEK = [
 
   {name:'Überzüge und Bankdrücken mit der Langhantel', cat:'Brust', sets:'3 x 8 Wdh.', desc:'Rückenlage auf Bank. Langhantel hinter den Kopf absenken (Pullover), zurück zur Brust führen und dann nach oben drücken. Kombinationsübung.', kontra:'Schulterinstabilität'},
 
+  // PROPHYLAXEN (Thrombose, Pneumonie, Kontraktur, Dekubitus, Sturz, Obstipation)
+  {name:'Thromboseprophylaxe: Fußpumpe', cat:'Prophylaxen', sets:'3 x 20 Wdh., mehrmals täglich', desc:'Rückenlage oder Sitz. Beide Füße im Wechsel kräftig zum Körper hochziehen und wieder strecken. Zügiges, gleichmäßiges Tempo, dabei ruhig weiteratmen. Aktiviert die Wadenmuskelpumpe.', kontra:'Frische Thrombose (nur nach ärztlicher Freigabe), akute Verletzung an Sprunggelenk oder Achillessehne'},
+  {name:'Thromboseprophylaxe: Fußkreisen', cat:'Prophylaxen', sets:'2 x 15 Wdh. je Richtung', desc:'Rückenlage oder Sitz, Fersen leicht erhöht. Mit beiden Füßen große Kreise beschreiben, erst nach außen, dann nach innen.', kontra:'Frische Thrombose (nur nach ärztlicher Freigabe), frische Sprunggelenksverletzung'},
+  {name:'Thromboseprophylaxe: Bein-Anspannung im Liegen', cat:'Prophylaxen', sets:'3 x 10 Wdh., 5 Sek. halten', desc:'Rückenlage. Fußspitzen hochziehen, Kniekehlen in die Unterlage drücken und das Gesäß anspannen. 5 Sekunden halten, dann ganz lösen. Nicht die Luft anhalten.', kontra:'Frische Thrombose (nur nach ärztlicher Freigabe), schwer einstellbarer Bluthochdruck'},
+  {name:'Thromboseprophylaxe: Fersengleiten', cat:'Prophylaxen', sets:'3 x 10 Wdh. je Seite', desc:'Rückenlage. Ferse auf der Unterlage langsam Richtung Gesäß ziehen und wieder ausstrecken. Abwechselnd rechts und links.', kontra:'Frische Thrombose (nur nach ärztlicher Freigabe), Beugelimit nach Operation beachten'},
+  {name:'Frühmobilisation: Bettkante, Stand, Gehen', cat:'Prophylaxen', sets:'2–4 x täglich, Dauer steigern', desc:'Über die Seite an die Bettkante setzen, Füße am Boden, kurz sitzen bleiben und Kreislauf prüfen. Dann mit Hilfe aufstehen, auf der Stelle treten und einige Schritte gehen. Unterstützt Thrombose-, Pneumonie- und Dekubitusprophylaxe.', kontra:'Kreislaufinstabilität, ärztlich angeordnete Bettruhe, Belastungslimit beachten'},
+  {name:'Pneumonieprophylaxe: Kontaktatmung Bauch und Flanken', cat:'Prophylaxen', sets:'5–8 Atemzüge, 3–4 x täglich', desc:'Hände auf Bauch oder seitlich auf die Rippen legen. Durch die Nase langsam zu den Händen hin einatmen, durch die locker geschlossenen Lippen lang ausatmen. Zwischen den Durchgängen normal atmen.', kontra:'Schmerzhafte Rippenfrakturen, bei Schwindel pausieren'},
+  {name:'Pneumonieprophylaxe: Atemtrainer (Inspiration)', cat:'Prophylaxen', sets:'5–10 Atemzüge, jede wache Stunde', desc:'Aufrecht sitzen. Vollständig ausatmen, Mundstück umschließen und langsam und tief einatmen. 2–3 Sekunden halten, Mundstück lösen und entspannt ausatmen.', kontra:'Akute Atemnot, unbehandelter Pneumothorax; bei starker Überblähung (COPD) nur nach Rücksprache'},
+  {name:'Pneumonieprophylaxe: Husten mit Wundschutz', cat:'Prophylaxen', sets:'2–3 Hustenstöße, bei Bedarf', desc:'Aufrecht sitzen, Kissen oder Hände fest auf die Wunde legen. Tief einatmen, dann 2–3 kurze kräftige Hustenstöße oder „Huffing“ (hauchend mit offenem Mund ausatmen).', kontra:'Erhöhter Hirndruck, frische Augen- oder Hirnoperation'},
+  {name:'Pneumonieprophylaxe: Halbmondlage', cat:'Prophylaxen', sets:'5–10 Min. je Seite', desc:'Rückenlage, Oberkörper und Beine zur gleichen Seite verschieben, sodass eine Flanke gedehnt wird. Arm der gedehnten Seite über den Kopf legen und ruhig in die gedehnte Flanke atmen.', kontra:'Frische Wirbelsäulenverletzung oder -operation, starke Schmerzen in der Lage'},
+  {name:'Kontrakturprophylaxe: Schulter und Ellenbogen durchbewegen', cat:'Prophylaxen', sets:'5–10 Wdh., 1–2 x täglich', desc:'Rückenlage. Arm an Ellenbogen und Handgelenk unterstützen. Arm langsam nach vorn oben führen, seitlich abspreizen und drehen, danach Ellenbogen beugen und strecken. Nur schmerzfrei, Bewegungsende nicht erzwingen.', kontra:'Frische Fraktur oder Operation ohne Freigabe; bei schlaffer Lähmung Schulter nie am Arm ziehen'},
+  {name:'Kontrakturprophylaxe: Hand und Finger strecken', cat:'Prophylaxen', sets:'5–10 Wdh., 1–2 x täglich', desc:'Unterarm auflegen. Handgelenk leicht beugen, Finger einzeln und dann gemeinsam strecken, anschließend das Handgelenk langsam anheben. Daumen abspreizen. 10–20 Sekunden halten.', kontra:'Frische Sehnennaht oder Fraktur, akute Entzündung'},
+  {name:'Kontrakturprophylaxe: Hüfte und Knie durchbewegen', cat:'Prophylaxen', sets:'5–10 Wdh., 1–2 x täglich', desc:'Rückenlage. Bein an Ferse und Kniekehle halten, Hüfte und Knie langsam beugen und wieder ganz strecken. Danach Bein leicht abspreizen und zurückführen.', kontra:'Frische Fraktur; nach Hüft-TEP Bewegungslimits beachten'},
+  {name:'Spitzfußprophylaxe: Sprunggelenk hochziehen', cat:'Prophylaxen', sets:'3 x 30 Sek. je Seite, 2 x täglich', desc:'Ferse von unten umfassen, Fußsohle liegt am Unterarm. Fuß bei gestrecktem Knie langsam zum Schienbein bewegen und halten. Wenn möglich aktiv mitziehen lassen.', kontra:'Frische Achillessehnennaht, frische Fraktur, Verdacht auf Thrombose'},
+  {name:'Dekubitusprophylaxe: Becken anheben im Liegen', cat:'Prophylaxen', sets:'2 x 8 Wdh., mehrmals täglich', desc:'Rückenlage, Beine aufgestellt. Becken anheben, 3–5 Sekunden halten und langsam ablegen. Entlastet Kreuzbein und Gesäß und erleichtert das Umlagern.', kontra:'Akute Rückenschmerzen, frische Hüft- oder Wirbelsäulenoperation ohne Freigabe'},
+  {name:'Dekubitusprophylaxe: Gewicht verlagern im Sitzen', cat:'Prophylaxen', sets:'Alle 15–30 Min., je 30 Sek.', desc:'Im Stuhl oder Rollstuhl das Gewicht nacheinander auf die rechte und linke Gesäßhälfte und nach vorn verlagern. Wenn möglich mit den Armen kurz hochstützen. Haut regelmäßig kontrollieren.', kontra:'Unsicherer Sitz ohne Begleitperson, Stützverbot am Arm'},
+  {name:'Dekubitusprophylaxe: 30°-Seitenlage', cat:'Prophylaxen', sets:'Lagewechsel nach individuellem Plan', desc:'In Rückenlage Kissen längs unter eine Körperseite schieben, sodass Kreuzbein und Hüftknochen frei liegen. Kopf, Arme und Knie unterlagern, Fersen frei lagern. Seite regelmäßig wechseln.', kontra:'Instabile Wirbelsäulen- oder Beckenverletzung'},
+  {name:'Sturzprophylaxe: Aufstehen und Hinsetzen', cat:'Prophylaxen', sets:'3 x 8 Wdh.', desc:'Auf einen festen Stuhl setzen, Füße hüftbreit unter den Knien. Oberkörper nach vorn neigen und aufstehen, langsam wieder hinsetzen. Bei Bedarf mit den Armen helfen.', kontra:'Schwindel, Belastungsverbot'},
+  {name:'Sturzprophylaxe: Tandemstand mit Halt', cat:'Prophylaxen', sets:'3 x 20–30 Sek. je Seite', desc:'Neben einer Arbeitsplatte stehen. Einen Fuß direkt vor den anderen setzen und das Gleichgewicht halten. Eine Hand bleibt in Reichweite der Platte. Steigerung: Kopf langsam drehen.', kontra:'Akuter Schwindel, ohne Haltemöglichkeit nicht allein üben'},
+  {name:'Sturzprophylaxe: Ausfallschritte in alle Richtungen', cat:'Prophylaxen', sets:'2 x 6 Wdh. je Richtung', desc:'Mit Haltemöglichkeit stehen. Zügig einen Schritt nach vorn, zur Seite und nach hinten setzen und stabil zurückkehren. Trainiert Schutzschritte bei Gleichgewichtsverlust.', kontra:'Belastungsverbot, starke Gangunsicherheit ohne Begleitperson'},
+  {name:'Obstipationsprophylaxe: Bauchmassage im Uhrzeigersinn', cat:'Prophylaxen', sets:'5–10 Min., 1 x täglich', desc:'Rückenlage, Knie unterlagert, Bauch entspannt. Mit flacher, warmer Hand langsam im Uhrzeigersinn um den Nabel kreisen, Druck sanft steigern. Ruhig in den Bauch atmen.', kontra:'Akute Bauchschmerzen, Darmverschluss, frische Bauchoperation, Schwangerschaft, Entzündungen im Bauchraum'},
+
 ];
 
 
@@ -11853,12 +11890,13 @@ window.addEventListener('load',()=>{
 var dashStart = null, dwScrolled = false, dwLastSpan = 0;
 var DW_PX = 1.4;
 
-var ART_LIST = ['Krankengymnastik','Manuelle Therapie','Massage','MLD','KGG','Elektrotherapie','Ultraschall','Erstbehandlung','Folgebehandlung','Wärmetherapie','Kinesiotaping','Sonstiges'];
+var ART_LIST = ['Krankengymnastik','Online-Video','Manuelle Therapie','Massage','MLD','KGG','Elektrotherapie','Ultraschall','Erstbehandlung','Folgebehandlung','Wärmetherapie','Kinesiotaping','Sonstiges'];
 var HAUS_COLOR = '#dc2626';
 function artColor(art){
   var a = String(art || '').toLowerCase();
   if (/hausbesuch/.test(a)) return HAUS_COLOR;
   if (/manuell/.test(a)) return '#7c3aed';
+  if (/video|online/.test(a)) return '#0E9F9A';
   if (/krankengymn|^kg$/.test(a)) return '#2459E6';
   if (/massage/.test(a)) return '#16a34a';
   if (/mld|lymph/.test(a)) return '#d97706';
@@ -12190,6 +12228,7 @@ function pmTerminToggle(){
 
 
 
+<script src="/pp-login.js?v=1"></script>
 <script>
 
 (function () {
@@ -12198,8 +12237,9 @@ function pmTerminToggle(){
 
   var SUPABASE_ANON_KEY = 'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8';
 
-  var SYNC_KEYS = ['patienten','termine','abwesenheit','rechnungen','uebungen','protokolle','rezepte_fotos','honorar_liste','praxis','preise_vorlage', 'calhours', 'uilang', 'uebungen_bib', 'uebungen_del', 'gkv_preise'];
+  var SYNC_KEYS = ['patienten','termine','abwesenheit','rechnungen','uebungen','protokolle','rezepte_fotos','honorar_liste','praxis','preise_vorlage', 'calhours', 'uilang', 'uebungen_bib', 'uebungen_del', 'gkv_preise', 'foto_ok'];
 
+  if (document.documentElement.classList.contains('pp-embed')) return; // eingebettet: keine Cloud, keine Anmeldung
   if (!SUPABASE_URL || SUPABASE_URL.indexOf('__') === 0 || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.indexOf('__') === 0) return;
 
 
@@ -12275,135 +12315,21 @@ function pmTerminToggle(){
 
 
 
-  // ── Login-Maske ──
+  // ── Anmeldung (gleiches Aussehen wie in der Patienten-App, siehe pp-login.js) ──
 
-  var overlay = document.createElement('div');
-
-  overlay.id = 'sy-ov';
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:none;font-family:Plus Jakarta Sans,system-ui,sans-serif;';
-  (function () {
-    var st = document.createElement('style');
-    st.textContent = '#sy-ov{flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:auto;background:linear-gradient(180deg,#F7FAFF,#EEF3FF)}' +
-      '#sy-ov .syh{position:relative;overflow:hidden;background:radial-gradient(120% 80% at 80% 0%,#3B6FD8 0%,#1F4FB0 40%,#163A86 100%);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 22px 76px;text-align:center}' +
-      '#sy-ov .syorb{position:absolute;border-radius:50%;pointer-events:none}#sy-ov .o1{width:240px;height:240px;right:-90px;top:-50px;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.22),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18)}#sy-ov .o2{width:160px;height:160px;left:-60px;bottom:-60px;background:radial-gradient(circle,rgba(120,170,255,.45),rgba(120,170,255,0) 70%)}' +
-      '#sy-ov .sytop{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:40px;max-width:440px;margin:0 auto}' +
-      '#sy-ov .syback{display:inline-flex;align-items:center;gap:4px;color:#fff;font-weight:700;text-decoration:none;padding:8px 4px;font-size:.95rem}' +
-      '#sy-ov .sybrand{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;margin:22px 0 0}#sy-ov .sylogo{width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#4C8DFF,#2459E6);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(10,30,90,.35),inset 0 2px 0 rgba(255,255,255,.35)}' +
-      '#sy-ov .sybrand b{font-size:1.9rem;font-weight:800;color:#fff;letter-spacing:-.01em}#sy-ov .sybrand b span{color:#8FB8FF}' +
-      '#sy-ov h2{position:relative;margin:22px 0 6px;font-size:1.55rem;line-height:1.2;color:#fff;font-weight:800}#sy-ov .syh p{position:relative;margin:0;color:#DCE7FF;font-weight:600}' +
-      '#sy-ov .sycard{position:relative;z-index:2;width:100%;max-width:520px;box-sizing:border-box;margin:-44px auto 0;background:linear-gradient(180deg,#FFFFFF,#F7FAFF);border-radius:30px 30px 0 0;padding:26px 22px calc(28px + env(safe-area-inset-bottom));flex:1}' +
-      '#sy-ov .sycard>*{max-width:420px;margin-left:auto;margin-right:auto}' +
-      '#sy-ov label{display:block;font-weight:700;color:#0F1B3D;font-size:.92rem;margin:0 auto 6px}' +
-      '#sy-ov .syin{position:relative;margin-bottom:14px}#sy-ov .syin svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#5A6788;pointer-events:none}' +
-      '#sy-ov .syin input{width:100%;box-sizing:border-box;height:54px;padding:0 46px 0 44px;border:1.5px solid #D5E0FA;border-radius:16px;font:600 1rem Plus Jakarta Sans,system-ui,sans-serif;background:#fff;color:#0F1B3D;outline:none}' +
-      '#sy-ov .syin input:focus{border-color:#2F66F0;box-shadow:0 0 0 3px rgba(47,102,240,.15)}' +
-      '#sy-ov .syeye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:none;color:#5A6788;cursor:pointer;display:flex;align-items:center;justify-content:center}' +
-      '#sy-ov #sy-forgot{display:block;margin:-6px 0 6px auto!important;padding:6px 0;border:0;background:none;color:#2459E6;font-weight:700;cursor:pointer;font-size:.9rem}' +
-      '#sy-ov #sy-msg{min-height:18px;font-size:.85rem;color:#b91c1c;margin-bottom:8px;font-weight:600}' +
-      '#sy-ov #sy-login{display:block;width:100%;height:54px;border:0;border-radius:16px;background:linear-gradient(135deg,#3B7BFF,#2459E6);color:#fff;font:800 1.05rem Plus Jakarta Sans,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 22px rgba(47,102,240,.3)}' +
-      '#sy-ov #sy-reg{display:block;width:100%;height:50px;margin-top:12px;border:1.5px solid #D5E0FA;border-radius:16px;background:#fff;color:#0F1B3D;font:700 .98rem Plus Jakarta Sans,system-ui,sans-serif;cursor:pointer}' +
-      '#sy-ov .sypat{display:block;margin-top:22px;text-align:center;color:#5A6788;font-weight:600;text-decoration:none}#sy-ov .sypat b{color:#2459E6}' +
-      '#sy-ov #pp-langbtn{margin:0;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px)}' +
-      'html[data-theme="dark"] #sy-ov #pp-langbtn{background:rgba(255,255,255,.16);color:#fff}';
-    document.head.appendChild(st);
-  })();
-  var syI = { mail: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></svg>',
-    lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
-    eye: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' };
-  overlay.innerHTML =
-    '<div class="syh"><span class="syorb o1"></span><span class="syorb o2"></span>' +
-    '<div class="sytop"><a class="syback" href="/app/" onclick="try{localStorage.removeItem(\'pp_role\')}catch(e){}">‹ Zurück</a></div>' +
-    '<div class="sybrand"><span class="sylogo"><img src="/logo-glyph.png" alt="" style="width:100%;height:100%;display:block"></span><b>Physio<span>Pro</span></b></div>' +
-    '<h2>Anmelden für Physiotherapeut:innen</h2><p>Deine Praxis, Termine und Patienten.</p></div>' +
-    '<div class="sycard">' +
-    '<label for="sy-mail">E-Mail</label><div class="syin">' + syI.mail + '<input id="sy-mail" type="email" autocomplete="username" placeholder="name@praxis.de"></div>' +
-    '<label for="sy-pass">Passwort</label><div class="syin">' + syI.lock + '<input id="sy-pass" type="password" autocomplete="current-password" placeholder="Passwort"><button type="button" class="syeye" aria-label="Passwort anzeigen" onclick="var i=document.getElementById(\'sy-pass\');i.type=i.type===\'password\'?\'text\':\'password\'">' + syI.eye + '</button></div>' +
-    '<button id="sy-forgot" type="button">Passwort vergessen?</button>' +
-    '<div id="sy-msg"></div>' +
-    '<button id="sy-login">Anmelden</button>' +
-    '<button id="sy-reg">Konto erstellen (nur beim ersten Mal)</button>' +
-    '<a class="sypat" href="/app/" onclick="try{localStorage.setItem(\'pp_role\',\'patient\')}catch(e){}">Du bist Patient:in? <b>→ Zur Patienten-App</b></a>' +
-    '</div>';
-  (function () { var top = overlay.querySelector('.sytop'); function mv() { var b = overlay.querySelector('.sycard #pp-langbtn'); if (b) top.appendChild(b); }
-    try { new MutationObserver(mv).observe(overlay.querySelector('.sycard'), { childList: true }); } catch (e) {} })();
-
-  document.body.appendChild(overlay);
-
-  function msg(t, ok) { var m = overlay.querySelector('#sy-msg'); m.style.color = ok ? '#15803d' : '#b91c1c'; m.textContent = t || ''; }
-
-  function showLogin() { overlay.style.display = 'flex'; badge.style.display = 'none'; requestAnimationFrame(function(){ document.documentElement.classList.remove('pp-pre'); }); }
-
-  function hideLogin() { overlay.style.display = 'none'; document.documentElement.classList.remove('pp-pre'); }
-
-  overlay.querySelector('#sy-login').onclick = function () {
-
-    msg('');
-
-    sb.auth.signInWithPassword({ email: overlay.querySelector('#sy-mail').value.trim(), password: overlay.querySelector('#sy-pass').value })
-
-      .then(function (r) { if (r.error) msg('Anmeldung fehlgeschlagen: ' + r.error.message); else begin(r.data.session); });
-
-  };
-
+  var AUTH_KEY = 'sb-unqodusmfnioetpcexab-auth-token';
   var recovering = /type=recovery/.test(location.hash || '') || /type=recovery/.test(location.search || '');
-  overlay.querySelector('#sy-forgot').onclick = function () {
-    var em = overlay.querySelector('#sy-mail').value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { msg('Bitte oben deine E-Mail-Adresse eintragen, dann noch einmal tippen.'); overlay.querySelector('#sy-mail').focus(); return; }
-    msg('Wird gesendet …', true);
-    sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/' }).then(function (r) {
-      if (r.error) msg('Konnte nicht gesendet werden: ' + r.error.message);
-      else msg('E-Mail ist unterwegs. Öffne den Link darin und lege ein neues Passwort fest.', true);
-    });
-  };
-  function showReset() {
-    recovering = true;
-    var d = document.getElementById('sy-reset');
-    if (!d) {
-      d = document.createElement('div'); d.id = 'sy-reset';
-      d.style.cssText = 'position:fixed;inset:0;z-index:100000;background:radial-gradient(120% 80% at 80% 0%,#3B6FD8 0%,#1F4FB0 40%,#163A86 100%);display:flex;align-items:center;justify-content:center;font-family:Plus Jakarta Sans,system-ui,sans-serif;';
-      d.innerHTML = '<form style="background:#fff;border-radius:22px;padding:30px 26px;width:min(380px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.3);">' +
-        '<div style="font-weight:900;color:#1B2230;font-size:1.5rem;">PhysioPro</div><h2 style="margin:6px 0 14px;font-size:1.1rem;color:#2459E6;">Neues Passwort festlegen</h2>' +
-        '<label style="display:block;font-size:.8rem;font-weight:700;color:#334155;margin-bottom:4px;" for="sy-np1">Neues Passwort (mind. 8 Zeichen)</label>' +
-        '<input id="sy-np1" type="password" autocomplete="new-password" minlength="8" required style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:1rem;">' +
-        '<label style="display:block;font-size:.8rem;font-weight:700;color:#334155;margin-bottom:4px;" for="sy-np2">Passwort wiederholen</label>' +
-        '<input id="sy-np2" type="password" autocomplete="new-password" minlength="8" required style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:1rem;">' +
-        '<div id="sy-rmsg" role="status" style="min-height:18px;font-size:.85rem;color:#b91c1c;margin-bottom:8px;"></div>' +
-        '<button type="submit" style="width:100%;padding:12px;border:0;border-radius:12px;background:#1B2230;color:#fff;font-weight:700;cursor:pointer;font-size:1rem;">Passwort speichern</button></form>';
-      document.body.appendChild(d);
-      d.querySelector('form').onsubmit = function (e) {
-        e.preventDefault();
-        var a = d.querySelector('#sy-np1').value, b = d.querySelector('#sy-np2').value, m = d.querySelector('#sy-rmsg');
-        if (a.length < 8) { m.textContent = 'Mindestens 8 Zeichen.'; return; }
-        if (a !== b) { m.textContent = 'Die Passwörter stimmen nicht überein.'; return; }
-        m.style.color = '#15803d'; m.textContent = 'Wird gespeichert …';
-        sb.auth.updateUser({ password: a }).then(function (r) {
-          if (r.error) { m.style.color = '#b91c1c'; m.textContent = 'Fehler: ' + r.error.message; return; }
-          m.textContent = 'Gespeichert! Du bist angemeldet.';
-          try { history.replaceState(null, '', location.pathname); } catch (x) {}
-          setTimeout(function () { d.remove(); recovering = false; sb.auth.getSession().then(function (s) { if (s.data && s.data.session) begin(s.data.session); else showLogin(); }); }, 900);
-        });
-      };
+  var login = window.ppLogin({
+    role: 'physio', sb: function () { return sb; }, redirect: location.origin + '/?register=1',
+    onSession: function (ses) { if (ses && !recovering) begin(ses); },
+    onReset: function () {
+      recovering = false; try { history.replaceState(null, '', location.pathname); } catch (x) {}
+      sb.auth.getSession().then(function (s) { if (s.data && s.data.session) begin(s.data.session); else showLogin(); });
     }
-    hideLogin();
-    setTimeout(function () { var i = d.querySelector('#sy-np1'); if (i) i.focus(); }, 50);
-  }
-  overlay.querySelector('#sy-reg').onclick = function () {
-
-    msg('');
-
-    sb.auth.signUp({ email: overlay.querySelector('#sy-mail').value.trim(), password: overlay.querySelector('#sy-pass').value })
-
-      .then(function (r) {
-
-        if (r.error) { msg('Konto konnte nicht erstellt werden: ' + r.error.message); return; }
-
-        if (r.data.session) begin(r.data.session);
-
-        else msg('Bitte die Bestätigungs-E-Mail öffnen, dann hier anmelden.', true);
-
-      });
-
-  };
+  });
+  function showLogin(note) { login.show(null, typeof note === 'string' ? note : ''); badge.style.display = 'none'; requestAnimationFrame(function () { document.documentElement.classList.remove('pp-pre'); }); }
+  function hideLogin() { login.hide(); document.documentElement.classList.remove('pp-pre'); }
+  function showReset() { recovering = true; login.show('reset'); document.documentElement.classList.remove('pp-pre'); }
 
 
 
@@ -12557,6 +12483,7 @@ function pmTerminToggle(){
 
   function begin(session) {
 
+    if (uid === session.user.id) { hideLogin(); return; }
     uid = session.user.id; hideLogin(); status('⟳ synchronisiert …');
     // Anderes Konto als zuletzt auf diesem Gerät: lokale Daten des alten Kontos entfernen (bleiben in dessen Cloud)
     var lastUid = rawGet('physio_owner_uid');
@@ -12600,7 +12527,7 @@ function pmTerminToggle(){
     if (!sb) return;
     if (!confirm('Abmelden?\n\nDeine Daten bleiben sicher in der Cloud gespeichert und sind beim nächsten Anmelden wieder da.')) return;
     status('⟳ speichert …');
-    Promise.all(dirtyList().map(push)).catch(function () {}).then(function () { return sb.auth.signOut(); }).then(function () {
+    Promise.all(dirtyList().map(push)).catch(function () {}).then(function () { return sb.auth.signOut({ scope: 'local' }); }).then(function () {
       Object.keys(LS).filter(function (k) { return k.indexOf('physio_') === 0 && k !== 'physio_theme'; }).forEach(function (k) { LS.removeItem(k); });
       location.href = '/app/';
     });
@@ -12615,7 +12542,7 @@ function pmTerminToggle(){
 
       var wipe = confirm('Abmelden.\n\nSollen auch die lokalen Patientendaten auf DIESEM Gerät gelöscht werden?\n(Die Cloud-Daten bleiben erhalten. Empfohlen auf fremden oder geteilten Geräten.)\n\nOK = lokal löschen, Abbrechen = lokal behalten');
 
-      sb.auth.signOut().then(function () {
+      sb.auth.signOut({ scope: 'local' }).then(function () {
 
         if (wipe) { Object.keys(LS).filter(function (k) { return k.indexOf('physio_') === 0 && k !== 'physio_theme'; }).forEach(function (k) { LS.removeItem(k); }); }
 
@@ -12646,9 +12573,13 @@ function pmTerminToggle(){
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
     window.PhysioSB = sb;
 
-    sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') { showReset(); return; } if (ev === 'SIGNED_OUT' && !recovering) showLogin(); });
+    sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') { showReset(); return; } if (ev === 'SIGNED_OUT' && !recovering) { uid = null; showLogin(); } });
 
-    sb.auth.getSession().then(function (r) { if (recovering) { if (r.data && r.data.session) showReset(); else { msg('Der Link ist abgelaufen. Bitte noch einmal „Passwort vergessen?“ tippen.'); showLogin(); } return; } if (r.data && r.data.session) begin(r.data.session); else showLogin(); });
+    // Gespeicherte Anmeldung verwenden – auch wenn das Netz beim Öffnen der App kurz fehlt (nicht gleich zur Anmeldung schicken)
+    window.ppSession(sb, AUTH_KEY, 'physio', function (ses) {
+      if (recovering) { if (ses) showReset(); else { recovering = false; showLogin('expired'); } return; }
+      if (ses) begin(ses); else showLogin();
+    }, function () { document.documentElement.classList.remove('pp-pre'); status('⟳ verbindet …'); });
 
   };
 
@@ -12758,7 +12689,7 @@ function onlineImport(){
       termine = DB.get('termine');
       var done = [], last = '';
       q.data.forEach(function(b){
-        termine.push({ patient: (b.link_id && lk[b.link_id]) || b.name, link_id: b.link_id || undefined, datum: b.datum, uhrzeit: b.zeit, dauer: String(b.dauer), art: b.art || 'Krankengymnastik', status: 'geplant', hausbesuch: !!b.hausbesuch, online: true, video_room: b.video_room || null,
+        termine.push({ patient: (b.link_id && lk[b.link_id]) || b.name, link_id: b.link_id || undefined, datum: b.datum, uhrzeit: b.zeit, dauer: String(b.dauer), art: b.art || 'Krankengymnastik', status: 'geplant', hausbesuch: !!b.hausbesuch, online: true, video_room: b.video_room || null, adresse: b.adresse || undefined,
           notizen: 'Online-Buchung · Tel: ' + b.telefon + (b.adresse ? ' · Adresse: ' + b.adresse : '') + (b.email ? ' · ' + b.email : '') + (b.notiz ? ' · ' + b.notiz : ''), id: Date.now() + Math.floor(Math.random() * 1000) });
         done.push(b.id); last = 'Neue Online-Buchung: ' + b.name + ', ' + abwFmt(b.datum) + ' ' + b.zeit;
       });
@@ -12860,7 +12791,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
       var pi = -1; try { pi = msgPatientByName(t.patient); } catch (e) {}
       nextHtml = '<div class="st-next"><div class="k">NÄCHSTER TERMIN · ' + esc(t.uhrzeit || '') + ' UHR<i>' + esc(when) + '</i></div>' +
         '<div><h2>' + esc(t.patient) + '</h2><p>' + esc(t.art || 'Termin') + ' · ' + esc(t.dauer || 30) + ' Min.' + (t.hausbesuch ? ' · Hausbesuch' : '') + (t.online ? ' · Online gebucht' : '') + '</p></div>' +
-        '<div class="row">' + (t.video_room ? '<a class="b1" style="margin-left:0;text-decoration:none" target="_blank" rel="noopener" href="https://meet.ffmuc.net/' + esc(t.video_room) + '">Videoanruf starten</a>' : '') + '<button type="button" class="b2" onclick="openEditTermin(' + next.i + ')">Termin bearbeiten</button>' +
+        '<div class="row">' + (t.video_room && window.ppIsVideo && ppIsVideo(t) ? '<a class="b1" style="margin-left:0;text-decoration:none" target="_blank" rel="noopener" href="https://meet.ffmuc.net/' + esc(t.video_room) + '">Videoanruf starten</a>' : '') + '<button type="button" class="b2" onclick="openEditTermin(' + next.i + ')">Termin bearbeiten</button>' +
         (pi >= 0 ? '<button type="button" class="b1" onclick="openPatientDetail(' + pi + ')">Akte öffnen</button>' : '') + '</div></div>';
     } else {
       nextHtml = '<div class="st-empty">Keine kommenden Termine. Zeit zum Durchatmen!</div>';
@@ -12922,35 +12853,37 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 })();
 </script>
 
-<script src="pt-physio.js?v=29"></script>
+<script src="pt-physio.js?v=30"></script>
 <script src="/pp-docs.js?v=2"></script>
 <script src="/pp-media.js?v=2"></script>
 <script src="/pp-emoji.js?v=5"></script>
-<script src="/pt-termin.js?v=4"></script>
-<script src="/pt-tkarte.js?v=7"></script>
-<script src="/pp-tneu.js?v=1"></script>
+<script src="/pt-termin.js?v=5"></script>
+<script src="/pt-tkarte.js?v=8"></script>
+<script src="/pp-tneu.js?v=2"></script>
 <script src="/pt-praxis.js?v=7"></script>
-<script src="pt-dash.js?v=9"></script>
-<script src="/pt-print.js?v=6"></script>
-<script src="pt-pro.js?v=18"></script>
+<script src="pt-dash.js?v=10"></script>
+<script src="/pt-print.js?v=7"></script>
+<script src="pt-pro.js?v=19"></script>
 <script src="/pp-plan.js?v=5"></script>
-<script src="/pp-befund.js?v=4"></script><script src="/pp-scan.js?v=1"></script><script src="/pp-proto.js?v=3"></script><script src="/pp-rezept.js?v=2"></script>
-<script src="/pp-akte.js?v=9"></script>
-<script src="pt-chat.js?v=20"></script>
+<script src="/pp-befund.js?v=4"></script><script src="/pp-scan.js?v=1"></script><script src="/pp-proto.js?v=4"></script><script src="/pp-rezept.js?v=2"></script>
+<script src="/pp-akte.js?v=10"></script>
+<script src="pt-chat.js?v=21"></script>
 <script src="pt-stats.js?v=5"></script>
-<script src="pt-cal.js?v=10"></script>
+<script src="pt-cal.js?v=11"></script>
 <script src="pt-hub.js?v=14"></script>
 <script src="/pp-lock.js?v=3"></script>
 <script src="/pp-update.js?v=3"></script>
 <script src="/pp-hit.js?v=2"></script>
 <script src="pt-photos.js?v=2"></script>
 <script src="/pp-chips.js?v=6"></script>
-<script src="/pp-fix.js?v=8"></script>
-<script src="/pp-install.js?v=3"></script><script src="/pp-artikel.js?v=1"></script>
-<script src="/pp-video.js?v=3"></script>
+<script src="/pp-fix.js?v=9"></script>
+<script src="/pp-install.js?v=3"></script>
+<script src="/pp-video.js?v=4"></script>
 <script src="/pp-xbtn.js?v=1"></script>
-<script src="/pp-rescue.js?v=2"></script>
-<script src="/pp-gkv.js?v=1"></script>
+<script src="/pp-rescue.js?v=3"></script>
+<script src="/pp-gkv.js?v=2"></script>
+<script src="/pp-extras.js?v=1"></script>
+<script src="/pp-protosnap.js?v=1"></script>
 <style id="ub-bar-css">@media(max-width:760px){.ub-bar .cat-trig{flex:1 1 100%;justify-content:center}.ub-bar>.btn{flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding-left:8px;padding-right:8px}.ub-bar .ub-long{display:none}}.logo-mark,.sylogo{background:#2A6EF2!important;background-image:none!important;overflow:hidden;padding:0!important}
 </style>
 </body></html>

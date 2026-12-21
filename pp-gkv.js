@@ -67,7 +67,12 @@
     '.gk-kmsg{font-size:.82rem;margin:-6px 0 10px;color:#2459E6;font-weight:600}' +
     '.gk-kasse{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}@media(max-width:520px){.gk-kasse{grid-template-columns:1fr}}' +
     '.gk-kasse label{display:block;font-size:.78rem;font-weight:700;color:var(--muted,#6B7486);margin-bottom:4px}.gk-kasse input{width:100%}' +
-    '.gk-kasse .gk-bf{display:flex;align-items:center;gap:8px;font-weight:700;color:inherit;font-size:.88rem;margin-top:22px}';
+    '.gk-kasse .gk-bf{grid-column:1/-1;position:relative;display:flex;align-items:center;gap:12px;min-height:62px;margin:2px 0 0;padding:10px 14px;box-sizing:border-box;border:1.5px solid var(--border,#D5E0FA);border-radius:18px;background:var(--white,#fff);color:var(--navy,#1B2230);cursor:pointer;transition:background .15s,border-color .15s;text-transform:none;letter-spacing:0}' +
+    '.gk-kasse .gk-bf input{position:absolute;opacity:0;width:1px;height:1px}.gk-bi{width:40px;height:40px;border-radius:13px;background:#E6EEFF;color:#2F66F0;display:flex;align-items:center;justify-content:center;flex:none}.gk-bt{flex:1;min-width:0}.gk-bt b{display:block;font-size:.95rem;font-weight:800}.gk-bt small{display:block;font-size:.8rem;font-weight:600;color:var(--muted,#6B7486);margin-top:1px}' +
+    '.gk-sw{width:50px;height:30px;border-radius:99px;background:#CBD5E6;position:relative;flex:none;transition:background .18s}.gk-sw:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(15,27,61,.25);transition:transform .18s}' +
+    '.gk-bf:has(input:checked){border-color:#2F66F0!important;background:#EEF4FF!important}.gk-bf:has(input:checked) .gk-sw{background:#2F66F0}.gk-bf:has(input:checked) .gk-sw:after{transform:translateX(20px)}.gk-bf:has(input:checked) .gk-bi{background:#2F66F0;color:#fff}.gk-bf:focus-within{outline:3px solid rgba(47,102,240,.35);outline-offset:2px}' +
+    'html[data-theme="dark"] .gk-kasse .gk-bf{background:var(--pd-card,#1E2438)!important;border-color:var(--pd-line,#2D3348)!important;color:var(--pd-text,#E8EAF0)}html[data-theme="dark"] .gk-bf:has(input:checked){background:#1B2B47!important}' +
+    '.gk-kbtn{border-style:solid!important;border-color:transparent!important;background:linear-gradient(135deg,#4A86FF,#2652D9)!important;color:#fff!important;min-height:64px;text-align:left;justify-content:flex-start!important;padding:10px 16px!important;border-radius:18px!important;box-shadow:0 10px 22px rgba(47,102,240,.28)}.gk-kbtn svg{flex:none;width:28px;height:28px}.gk-kbtn b{display:block;font-size:1rem;font-weight:800}.gk-kbtn small{display:block;font-size:.8rem;font-weight:600;opacity:.92;margin-top:2px}.gk-kbtn[disabled]{opacity:.7}';
   D.head.appendChild(css);
 
   var X = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -208,11 +213,11 @@
     var vn = D.getElementById('pm-vorname'); if (!vn || D.getElementById('gk-kasse')) return;
     var grid = vn.closest('.grid-2'); if (!grid) return;
     var wrap = D.createElement('div');
-    wrap.innerHTML = '<button type="button" class="gk-kbtn" id="gk-kbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg>Versichertenkarte fotografieren – Daten automatisch eintragen</button><input type="file" accept="image/*" capture="environment" id="gk-kfile" multiple style="display:none"><div class="gk-kmsg" id="gk-kmsg"></div>';
+    wrap.innerHTML = '<button type="button" class="gk-kbtn" id="gk-kbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg><span><b>Krankenkassenkarte scannen</b><small>Antippen, Karte fotografieren – Daten füllen sich von selbst</small></span></button><input type="file" accept="image/*" capture="environment" id="gk-kfile" multiple style="display:none"><div class="gk-kmsg" id="gk-kmsg"></div>';
     grid.parentNode.insertBefore(wrap, grid);
     var k = D.createElement('div'); k.id = 'gk-kasse'; k.className = 'gk-kasse';
     k.innerHTML = '<div><label for="gk-k">Krankenkasse</label><input id="gk-k" type="text" placeholder="z. B. AOK Rheinland/Hamburg"></div><div><label for="gk-ik">Kassen-IK (9-stellig)</label><input id="gk-ik" type="text" inputmode="numeric" maxlength="9"></div>' +
-      '<div><label for="gk-vnr">Versichertennummer</label><input id="gk-vnr" type="text" maxlength="10" placeholder="A123456789"></div><label class="gk-bf"><input type="checkbox" id="gk-bf"> von der Zuzahlung befreit</label>';
+      '<div><label for="gk-vnr">Versichertennummer</label><input id="gk-vnr" type="text" maxlength="10" placeholder="A123456789"></div><label class="gk-bf"><input type="checkbox" id="gk-bf"><span class="gk-bi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="gk-bt"><b>Von der Zuzahlung befreit</b><small>Befreiungsausweis liegt vor</small></span><i class="gk-sw" aria-hidden="true"></i></label>';
     grid.parentNode.insertBefore(k, grid.nextSibling);
     D.getElementById('gk-kbtn').onclick = function () { D.getElementById('gk-kfile').click(); };
     D.getElementById('gk-kfile').onchange = function (e) { scanCard([].slice.call(e.target.files || [], 0, 2)); e.target.value = ''; };
@@ -226,10 +231,16 @@
     var m = D.getElementById('gk-kmsg'); if (m) m.textContent = '';
   }
   function toData(f) { return new Promise(function (res, rej) { var img = new Image(), u = URL.createObjectURL(f); img.onload = function () { var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = D.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.88)); }; img.onerror = rej; img.src = u; }); }
+  // Karte lesen – auch vom Fenster „Neue:n Patient:in erstellen“ (Termin) genutzt
+  window.ppCardRead = function (files) {
+    if (!window.PhysioSB) return Promise.reject(new Error('Bitte zuerst anmelden.'));
+    return Promise.all([].slice.call(files, 0, 2).map(toData)).then(function (imgs) { return window.PhysioSB.functions.invoke('plattform', { body: { action: 'karte', images: imgs } }); })
+      .then(function (r) { var d = r && r.data; if (!d || !d.ok) throw new Error((d && d.error) || 'Die Karte konnte nicht gelesen werden.'); return d.result || {}; });
+  };
   function scanCard(files) {
     if (!files.length) return; var msg = D.getElementById('gk-kmsg');
     if (!window.PhysioSB) { msg.textContent = 'Bitte zuerst anmelden.'; return; }
-    msg.textContent = 'Karte wird gelesen …';
+    msg.textContent = 'Karte wird gelesen …'; var kb = D.getElementById('gk-kbtn'); if (kb) kb.disabled = true;
     Promise.all(files.map(toData)).then(function (imgs) { return window.PhysioSB.functions.invoke('plattform', { body: { action: 'karte', images: imgs } }); })
       .then(function (r) {
         var d = r && r.data; if (!d || !d.ok) { msg.textContent = (d && d.error) || 'Die Karte konnte nicht gelesen werden.'; return; }
@@ -237,7 +248,7 @@
         set('pm-vorname', x.vorname); set('pm-nachname', x.nachname); if (x.geb && /^\d{4}-\d{2}-\d{2}$/.test(x.geb)) set('pm-geb', x.geb);
         set('gk-k', x.kasse); set('gk-ik', String(x.kassen_nr || '').replace(/\D/g, '').slice(0, 9)); set('gk-vnr', String(x.versichertennr || '').toUpperCase().replace(/\s/g, ''));
         msg.textContent = 'Daten von der Karte übernommen – bitte kurz prüfen.' + (x.geb ? '' : ' Geburtsdatum steht auf der Rückseite – ggf. auch die Rückseite fotografieren.');
-      }).catch(function (e) { msg.textContent = 'Fehler: ' + (e && e.message || e); });
+      }).catch(function (e) { msg.textContent = 'Fehler: ' + (e && e.message || e); }).then(function () { var kb = D.getElementById('gk-kbtn'); if (kb) kb.disabled = false; });
   }
   function wrapSave() {
     if (typeof window.savePatient !== 'function' || window.savePatient.__gk) return;

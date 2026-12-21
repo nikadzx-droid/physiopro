@@ -62,6 +62,11 @@
       poll = setInterval(function () { if (document.getElementById('patient-detail-overlay').classList.contains('show')) loadChat(); else clearInterval(poll); }, 15000);
     });
   };
+  // Kamera-Knopf nur, wenn ein Video-Termin (heute oder später) gebucht ist
+  function hasVid(l) {
+    var d0 = dkey(new Date()), all = []; try { all = DB.get('termine') || []; } catch (e) {}
+    return all.some(function (t) { return t && window.ppIsVideo && ppIsVideo(t) && t.datum >= d0 && (t.link_id ? t.link_id === l.id : t.patient === l.patient_key); });
+  }
   function draw() {
     var l = cur.link, p = patienten[cur.idx]; if (!l || !p) return;
     var st = l.active === false ? '<span class="badge badge-red">Therapie beendet' + (l.ended_at ? ' am ' + new Date(l.ended_at).toLocaleDateString('de-DE') : '') + '</span>' : l.patient_uid ? '<span class="badge badge-green">Verbunden</span>' : '<span class="badge badge-yellow">Wartet auf Anmeldung</span>';
@@ -76,7 +81,7 @@
     var CAM = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>';
     h += '<div id="pta-docs"></div>' +
       '<div class="pta-chatbox"><div class="pta-chathd"><span class="pta-cav">' + esc(((p.vorname || '?').charAt(0) + (p.nachname || '').charAt(0)).toUpperCase()) + '</span><b>' + esc(pname(p)) + '</b>' +
-      '<button type="button" class="pta-ib" onclick="ptVideo()" aria-label="Videoanruf starten" title="Videoanruf">' + CAM + '</button></div>' +
+      (hasVid(l) ? '<button type="button" class="pta-ib" onclick="ptVideo()" aria-label="Videoanruf starten" title="Videoanruf">' + CAM + '</button>' : '') + '</div>' +
       '<div class="pta-chat" id="pta-chat"></div>' +
       '<div class="pta-compose"><textarea id="pta-in" rows="1" placeholder="Nachricht an ' + esc(p.vorname || 'Patient') + ' …"></textarea><button type="button" class="pta-send" onclick="ptMsg()" aria-label="Senden">' + SEND + '</button></div></div>' +
       '<details class="pta-plan"><summary>Übungsplan in der App</summary><textarea id="pta-note" rows="2" placeholder="Hinweis für den Patienten (optional)"></textarea>' +
@@ -231,7 +236,7 @@
     cnt();
   };
   // Körperregion wählen statt suchen (LWS, Knie, Schulter …)
-  var CATS = [['LWS / Rücken', 'LWS'], ['HWS / Nacken', 'HWS'], ['BWS / Brustwirbelsäule', 'BWS'], ['Schulter', 'Schulter'], ['Hand & Ellenbogen', 'Hand / Ellenbogen'], ['Hüfte', 'Hüfte'], ['Knie', 'Knie'], ['Sprunggelenk', 'Fuß / OSG'], ['Beckenboden', 'Beckenboden'], ['Allgemein / Kraft', 'Kraft'], ['Kraft & Ausdauer', 'Ausdauer'], ['Gleichgewicht & Sturzprävention', 'Balance'], ['Neurologie & Koordination', 'Neuro'], ['Atemtherapie', 'Atmung'], ['Fasziendehnung', 'Faszien'], ['Yoga & Entspannung', 'Entspannung'], ['Brust', 'Brust'], ['Plyometrie', 'Plyometrie'], ['Isometrie', 'Isometrie']];
+  var CATS = [['LWS / Rücken', 'LWS'], ['HWS / Nacken', 'HWS'], ['BWS / Brustwirbelsäule', 'BWS'], ['Schulter', 'Schulter'], ['Hand & Ellenbogen', 'Hand / Ellenbogen'], ['Hüfte', 'Hüfte'], ['Knie', 'Knie'], ['Sprunggelenk', 'Fuß / OSG'], ['Beckenboden', 'Beckenboden'], ['Allgemein / Kraft', 'Kraft'], ['Kraft & Ausdauer', 'Ausdauer'], ['Gleichgewicht & Sturzprävention', 'Balance'], ['Neurologie & Koordination', 'Neuro'], ['Atemtherapie', 'Atmung'], ['Fasziendehnung', 'Faszien'], ['Yoga & Entspannung', 'Entspannung'], ['Brust', 'Brust'], ['Plyometrie', 'Plyometrie'], ['Isometrie', 'Isometrie'], ['Prophylaxen', 'Prophylaxen']];
   var pickCat = '', catList = [], catHave = {}, catTotal = 0;
   function catLabel(v) { var c = catList.filter(function (x) { return x[0] === v; })[0]; return c ? c[1] : 'Alle Körperregionen'; }
   function catChips(lib) {
@@ -337,7 +342,7 @@
   function linkify(h) { return h.replace(/https:\/\/meet\.ffmuc\.net\/[A-Za-z0-9\-]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener" style="color:inherit;font-weight:800;text-decoration:underline">Videoanruf beitreten</a>'; }); }
   function roomFor(l) { return 'PhysioPro-' + String(l.id).replace(/-/g, '').slice(0, 20); }
   window.ptVideo = function () {
-    var l = cur.link, c = sb(); if (!l) return;
+    var l = cur.link, c = sb(); if (!l || !hasVid(l)) return;
     var url = VIDEO_BASE + roomFor(l);
     if (window.ppVideo) ppVideo(url, l.patient_name || ''); else window.open(url, '_blank', 'noopener');
     c.from('pt_messages').insert({ link_id: l.id, from_physio: true, body: '📹 Videoanruf: ' + url }).select('id').single().then(function (r) {
@@ -382,7 +387,7 @@
   setTimeout(ptAutoCancel, 6000); setInterval(ptAutoCancel, 60000);
 
   // ── Termine automatisch an die Patienten-App senden ──
-  var syncT = null;
+  var syncT = null, dbset = null;
   function pad(t) { var p = String(t || '').split(':'); return ('0' + (p[0] || '0')).slice(-2) + ':' + ('0' + (p[1] || '0')).slice(-2); }
   window.ptSyncAppts = function () {
     var c = sb(); if (!c) return;
@@ -392,12 +397,15 @@
         if (lr.error || !lr.data || !lr.data.length) return;
         var today = new Date(); var d0 = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
         var all = []; try { all = DB.get('termine') || []; } catch (e) {}
+        // Im Kalender angelegter Video-Termin: Raum vergeben, damit beide beitreten können
+        var nr = false; all.forEach(function (t) { if (t && !t.video_room && t.datum >= d0 && window.ppIsVideo && ppIsVideo(t)) { var a = new Uint8Array(12); crypto.getRandomValues(a); t.video_room = 'PhysioPro-' + [].map.call(a, function (x) { return ('0' + x.toString(36)).slice(-2); }).join('').slice(0, 20); nr = true; } });
+        if (nr) { try { termine = all; } catch (e) {} dbset.call(DB, 'termine', all); }
         var ids = lr.data.map(function (l) { return l.id; });
         var rows = [];
         lr.data.forEach(function (l) {
           all.forEach(function (t) {
             if (!t || (t.link_id ? t.link_id !== l.id : t.patient !== l.patient_key) || !t.datum || t.datum < d0 || t.status === 'abgesagt') return;
-            rows.push({ link_id: l.id, datum: t.datum, zeit: pad(t.uhrzeit), dauer: parseInt(t.dauer, 10) || 30, art: t.art || 'Termin', hausbesuch: !!t.hausbesuch, video: !!t.video_room, room: t.video_room || null, source: 'praxis' });
+            rows.push({ link_id: l.id, datum: t.datum, zeit: pad(t.uhrzeit), dauer: parseInt(t.dauer, 10) || 30, art: t.art || 'Termin', hausbesuch: !!t.hausbesuch, video: !!(t.video_room && window.ppIsVideo && ppIsVideo(t)), room: (window.ppIsVideo && ppIsVideo(t) && t.video_room) || null, source: 'praxis' });
           });
         });
         c.from('pt_appts').delete().in('link_id', ids).eq('source', 'praxis').then(function () {
@@ -424,7 +432,7 @@
     });
   };
   if (typeof DB !== 'undefined' && DB.set) {
-    var dbset = DB.set;
+    dbset = DB.set;
     DB.set = function (k) { var r = dbset.apply(this, arguments); if (k === 'termine') { clearTimeout(syncT); syncT = setTimeout(ptSyncAppts, 2500); } return r; };
   }
   setTimeout(ptSyncAppts, 5000);
@@ -576,7 +584,7 @@
   (function () {
     var tries = 0;
     function logged() { try { return !!localStorage.getItem('sb-unqodusmfnioetpcexab-auth-token'); } catch (e) { return false; } }
-    function blocked() { var o = document.getElementById('sy-ov'); return o && o.offsetParent !== null || !!document.querySelector('.modal-overlay.show'); }
+    function blocked() { return !!document.getElementById('pplg') || !!document.querySelector('.modal-overlay.show'); }
     function check() {
       if (++tries > 40) return;
       if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'default') return;

@@ -6,12 +6,22 @@
   var L = window.LP_I18N;
   var LANGS = ['de', 'en', 'es', 'uk', 'ru', 'tr', 'pl', 'ka'];
 
-  if (role() === 'student' && !/[?&]rolle=/.test(location.search)) { location.replace('/student/'); return; }
+  // Das App-Symbol öffnet immer /app/. Physios und Studierende direkt in ihren Bereich schicken, wo ihre Anmeldung gespeichert ist.
+  (function () {
+    try {
+      var has = function (k) { return /"refresh_token"\s*:\s*"[^"]/.test(localStorage.getItem(k) || ''); };
+      if (/[?&]rolle=/.test(location.search)) { setRole(null); history.replaceState(null, '', location.pathname); return; }
+      if (/[?&]physio=/.test(location.search)) { if (role() !== 'patient') setRole('patient'); return; }
+      if (!role()) { if (has('lp-patient-auth')) setRole('patient'); else if (has('sb-unqodusmfnioetpcexab-auth-token')) setRole('physio'); else if (has('pp-student-auth')) setRole('student'); }
+    } catch (e) {}
+  })();
+  if (!/type=recovery|access_token=/.test(location.hash) && (role() === 'student' || role() === 'physio')) { location.replace(role() === 'student' ? '/student/' : '/?physio=1'); return; }
   var app = document.getElementById('app');
   var insPick = false, langPick = false;
   var ratings = {}, reviews = {}, lastView = null, signed = [], sgs = null, signKasse = '', sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
   var VIDEO_BASE = 'https://meet.ffmuc.net/';
   var bk = null, incoming = null, seenCall = {};
+  var chatOpen = null, chatList = null, oldMsgs = [], calFor = null, prOpen = false, delOpen = false, qrInfo = null;
   var links = [], tinfo = {}, disc = { q: '', all: null, list: null, geo: null, busy: false, msg: '' }, tprof = null, consent = null;
   function role() { try { return localStorage.getItem('pp_role'); } catch (e) { return null; } }
   function setRole(r) { try { if (r) localStorage.setItem('pp_role', r); else localStorage.removeItem('pp_role'); } catch (e) {} }
@@ -154,7 +164,7 @@
     if (!trOn() || trMsgBusy) return; trLoad();
     var need = msgs.filter(function (m) { return m.from_physio && m.body && !m.file_type && !/^(📹|📅|✅|💝|📷|🎬|📎|🛑|✍️)/.test(m.body) && trMap[m.body] == null; }).slice(-40).map(function (m) { return m.body; });
     if (!need.length) return; trMsgBusy = true;
-    trFetch(need).then(function (ch) { trMsgBusy = false; if (ch && view === 'chat' && !sgs) { var cw = document.querySelector('.chatv .chatwrap'), b = !cw || cw.scrollHeight - cw.scrollTop - cw.clientHeight < 80; render(); if (b) scrollChat(); } });
+    trFetch(need).then(function (ch) { trMsgBusy = false; if (ch && inChat() && !sgs) { var cw = document.querySelector('.chatv .chatwrap'), b = !cw || cw.scrollHeight - cw.scrollTop - cw.clientHeight < 80; render(); if (b) scrollChat(); } });
   }
   function deDay(d) { try { var r = new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }); return r; } catch (e) { return d; } }
   // Systemnachrichten: gespeichert auf Deutsch (für die Physio), angezeigt in der App-Sprache
@@ -201,13 +211,14 @@
         if (ps !== planSig) { newEx = planSig !== ''; planSig = ps; itemsOrig = it; noteOrig = nt; trItems(); changed = true; }
       }
       if (r[2].data) { var as = JSON.stringify(r[2].data) + JSON.stringify(apPend()); if (as !== apptSig) { newAp = apptSig !== ''; apptSig = as; appts = apApply(r[2].data); changed = true; } }
-      var ou = (r[3] && r[3].data) ? r[3].data.length : 0; if (ou !== otherUnread) { otherUnread = ou; changed = true; }
+      var ou = (r[3] && r[3].data) ? r[3].data.length : 0; if (ou !== otherUnread) { otherUnread = ou; changed = true; if (view === 'chat' && !chatOpen) loadChats(); }
       if (changed) {
-        if (view === 'chat') markRead();
+        if (inChat()) markRead();
         var typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.id !== 'cmsg';
-        if (!typing && !sgs) { render(); if (view === 'chat' && (wasBottom || newMsg)) scrollChat(); }
+        if (!typing && !sgs) { render(); if (inChat() && (wasBottom || newMsg)) scrollChat(); }
       }
-      if (newMsg && view !== 'chat') { toast(t('newMsg')); try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} }
+      if (newMsg && view === 'chat' && !chatOpen) loadChats();
+      if (newMsg && !inChat()) { toast(t('newMsg')); try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} }
       else if (newEx && view !== 'chat') toast(t('newEx'));
       else if (newAp && view !== 'chat') toast(t('newAppt'));
       updateBadge();
@@ -234,6 +245,22 @@
   function checkCall() {
     var c = msgs.filter(function (m) { return m.from_physio && /^📹/.test(m.body || '') && Date.now() - new Date(m.created_at).getTime() < 90000 && !seenCall[m.id]; }).pop();
     if (c) { seenCall[c.id] = 1; var u = (String(c.body).match(/https:\/\/meet\.ffmuc\.net\/[A-Za-z0-9-]+/) || [''])[0]; if (u) { incoming = { url: u }; render(); try { navigator.vibrate && navigator.vibrate([600, 200, 600, 200, 600]); } catch (e) {} } }
+  }
+  // Ist gerade ein (laufender) Chat offen – und nicht nur die Chat-Übersicht?
+  function inChat() { return view === 'chat' && !!link && chatOpen === link.id; }
+  function openChat(id) {
+    var l = links.filter(function (x) { return x.id === id; })[0]; chatOpen = id; view = 'chat';
+    if (l) { var go = function () { markRead(); render(); scrollChat(); loadChats(); }; if (link && link.id === id) go(); else { render(); useLink(l).then(go); } return; }
+    oldMsgs = null; render();
+    sb.from('pt_messages').select('id, from_physio, body, created_at, read_at, file_path, file_type, file_name').eq('link_id', id).order('created_at', { ascending: false }).limit(300).then(function (r) { if (chatOpen !== id) return; oldMsgs = (r.data || []).slice().reverse(); render(); scrollChat(); });
+  }
+  function loadChats() {
+    if (!sb || !user) return Promise.resolve();
+    return sb.rpc('pt_chats').then(function (r) {
+      if (r.error || !Array.isArray(r.data)) { if (!chatList) chatList = links.map(function (l) { var x = tinfo[l.physio_id] || {}; return { link_id: l.id, physio_id: l.physio_id, active: true, name: x.name || 'Physio', photo_url: x.photo_url, last_at: l.created_at, unread: 0 }; }); }
+      else chatList = r.data;
+      if (view === 'chat' && !chatOpen) render();
+    });
   }
   function unread() { return msgs.filter(function (m) { return m.from_physio && !m.read_at; }).length; }
   function markRead() {
@@ -626,17 +653,22 @@
     var x = new Date(d + 'T12:00:00');
     var r; try { r = x.toLocaleDateString(lang, long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { r = d; } return r.charAt(0).toUpperCase() + r.slice(1);
   }
-  function ics(a) {
-    var s = a.datum.replace(/-/g, '') + 'T' + a.zeit.replace(':', '') + '00';
-    var e = new Date(a.datum + 'T' + a.zeit + ':00'); e.setMinutes(e.getMinutes() + (a.dauer || 30));
-    var p2 = function (n) { return ('0' + n).slice(-2); };
-    var en = e.getFullYear() + p2(e.getMonth() + 1) + p2(e.getDate()) + 'T' + p2(e.getHours()) + p2(e.getMinutes()) + '00';
-    var tiL = (link && tinfo[link.physio_id]) || {}; var loc = a.room ? VIDEO_BASE + a.room : a.hausbesuch ? t('homeVisit') : ((tiL.name ? tiL.name + ', ' : '') + (tiL.city || t('practiceAddr')));
-    var txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PhysioPro//DE', 'BEGIN:VEVENT', 'UID:pp-' + a.id + '@physiopro.website',
-      'DTSTART;TZID=Europe/Berlin:' + s, 'DTEND;TZID=Europe/Berlin:' + en, 'SUMMARY:Physiotherapie – ' + (a.art || ''), 'LOCATION:' + loc,
-      'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:Physiotherapie', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    var url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }));
-    var el = document.createElement('a'); el.href = url; el.download = 'Termin-' + a.datum + '.ics'; document.body.appendChild(el); el.click(); el.remove();
+  // Termin in den Kalender: Google direkt, Apple/Outlook über eine .ics-Datei vom Server (Datei-Downloads aus der App heraus blockieren viele Handys)
+  function ics(a) { calFor = a; render(); }
+  function calParts(a) {
+    var z = String(a.zeit || '09:00').slice(0, 5), p2 = function (n) { return ('0' + n).slice(-2); }, e = new Date(a.datum + 'T' + z + ':00'); e.setMinutes(e.getMinutes() + (parseInt(a.dauer, 10) || 30));
+    var vid = a.room && /video|online/i.test(a.art || ''), ti = (link && tinfo[link.physio_id]) || {};
+    return { s: a.datum.replace(/-/g, '') + 'T' + z.replace(':', '') + '00', e: e.getFullYear() + p2(e.getMonth() + 1) + p2(e.getDate()) + 'T' + p2(e.getHours()) + p2(e.getMinutes()) + '00',
+      title: 'Physiotherapie' + (a.art ? ' – ' + a.art : ''), loc: vid ? VIDEO_BASE + a.room : a.hausbesuch ? t('homeVisit') : [ti.name, ti.city].filter(Boolean).join(', ') };
+  }
+  function calView() {
+    if (!calFor) return ''; var c = calParts(calFor), I2 = function (b) { return '<span class="kp-ic">' + icon(b, 22) + '</span>'; };
+    var g = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(c.title) + '&dates=' + c.s + '/' + c.e + '&ctz=Europe/Berlin&location=' + encodeURIComponent(c.loc) + '&details=' + encodeURIComponent('PhysioPro · https://physiopros.de/app/');
+    var f = SUPABASE_URL + '/functions/v1/buchung?l=' + encodeURIComponent(link.id) + '&d=' + ((calFor.pend && calFor.pend.datum) || calFor.datum) + '&t=' + String((calFor.pend && calFor.pend.zeit) || calFor.zeit).slice(0, 5);
+    var row = function (href, ic, lab) { return '<a class="kp-opt" data-a="calgo" target="_blank" rel="noopener" href="' + esc(href) + '" style="text-decoration:none">' + I2(ic) + '<span class="kp-tx"><b>' + esc(lab) + '</b></span><span class="kp-ck">›</span></a>'; };
+    var go = row(g, 'cal', t('calG')), ap = row(f, 'phone', t('calA')), ou = row(f + '&dl=1', 'mail', t('calO'));
+    return '<div class="ov" data-a="calclose" style="z-index:80"><div class="sheet kp-sheet" data-stop="1"><div class="st-head"><h2>' + esc(t('calT')) + '</h2><button type="button" class="st-x" data-a="calclose" aria-label="' + esc(t('close')) + '">' + icon('x', 20) + '</button></div>' +
+      '<p class="mu" style="font-weight:700;margin:-4px 0 12px">' + esc(dayLabel(calFor.datum, true) + ', ' + String(calFor.zeit).slice(0, 5)) + '</p><div class="kp-list">' + (iosDev() ? ap + go + ou : go + ap + ou) + '</div><p class="mu" style="font-size:.85rem;margin-top:12px;line-height:1.45">' + esc(t('calHint')) + '</p></div></div>';
   }
   function apNote() { return '<div class="ap-note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5.5M12 16.5h.01"/></svg><span><b>' + esc(t('cancelNoteT')) + '</b>' + esc(t('cancelNote')) + '</span></div>'; }
   function apptsView() {
@@ -644,12 +676,12 @@
       '<button class="btn" data-a="book">' + icon('plus', 22) + esc(t('book')) + '</button><h2>' + esc(t('upcoming')) + '</h2>';
     if (!appts.length) return h + '<div class="card empty">' + icon('cal', 36) + '<p style="margin-top:10px">' + esc(t('noAppts')) + '</p></div></div>';
     h += '<div style="display:flex;flex-direction:column;gap:12px">' + appts.map(function (a) {
-      var tiP = (link && tinfo[link.physio_id]) || {}; var place = a.video ? t('online') : a.hausbesuch ? t('homeVisit') : (tiP.city ? t('practiceAddr') + ' · ' + tiP.city : t('practiceAddr'));
+      var tiP = (link && tinfo[link.physio_id]) || {}; var place = a.video && /video|online/i.test(a.art || '') ? t('online') : a.hausbesuch ? t('homeVisit') : (tiP.city ? t('practiceAddr') + ' · ' + tiP.city : t('practiceAddr'));
       return '<div class="card" style="display:flex;flex-direction:column;gap:10px;padding:16px">' +
         '<div style="display:flex;gap:14px;align-items:center"><div style="background:var(--gl);color:var(--g);border-radius:14px;padding:8px 10px;text-align:center;min-width:64px"><b style="font-size:1.3rem;display:block">' + esc(a.zeit) + '</b><span style="font-size:.75rem;font-weight:800">' + esc(a.dauer) + ' min</span></div>' +
         '<div style="min-width:0"><b style="font-size:1.05rem">' + esc(dayLabel(a.datum, true)) + '</b><div class="mu" style="font-weight:700">' + esc(a.art || '') + '</div>' +
         (a.pend ? '<div style="font-size:.8rem;font-weight:800;color:#B7791F">' + esc(t('apPendMove').replace('{d}', dayLabel(a.pend.datum) + ', ' + String(a.pend.zeit).slice(0, 5))) + '</div>' : '') +
-        '<div class="mu" style="font-size:.85rem;display:flex;gap:4px;align-items:center">' + icon(a.video ? 'video' : 'pin', 14) + esc(place) + '</div></div></div>' +
+        '<div class="mu" style="font-size:.85rem;display:flex;gap:4px;align-items:center">' + icon(a.video && /video|online/i.test(a.art || '') ? 'video' : 'pin', 14) + esc(place) + '</div></div></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (vidLive(a) ? '<a class="btn btn-video" target="_blank" rel="noopener" href="' + esc(VIDEO_BASE + a.room) + '">' + icon('video', 20) + '<span>' + esc(t('joinVideo')) + '</span></a>' : '') +
         '<button class="btn ghost" style="height:46px;flex:1" data-a="apmove" data-id="' + esc(a.id) + '">' + icon('cal', 20) + esc(t('apMove')) + '</button>' +
         '<button class="btn ghost apx" style="height:46px;flex:1" data-a="apcancel" data-id="' + esc(a.id) + '">' + icon('x', 20) + esc(t('apCancel')) + '</button>' +
@@ -725,7 +757,7 @@
       return;
     }
     bk.busy = true; bk.err = ''; render();
-    sb.functions.invoke('buchung', { body: { action: 'book', link_id: link.id, art: bk.art, datum: bk.day, zeit: bk.time, hausbesuch: !!bk.haus, adresse: bk.adr, notiz: bk.note } }).then(function (r) {
+    sb.functions.invoke('buchung', { body: { action: 'book', lang: lang, link_id: link.id, art: bk.art, datum: bk.day, zeit: bk.time, hausbesuch: !!bk.haus, adresse: bk.adr, notiz: bk.note } }).then(function (r) {
       var ctx = r.error && r.error.context;
       var getJ = ctx && ctx.json ? ctx.json().catch(function () { return null; }) : Promise.resolve(r.data);
       return getJ.then(function (j) {
@@ -757,7 +789,7 @@
     return '<div class="rhero"><span class="rorb o1"></span><span class="rorb o2"></span><div class="rhero-in"><div class="logo"><img src="/logo-glyph.png" alt="" style="width:100%;height:100%;display:block"></div>' +
       '<h1>' + esc(t('roleT')) + '</h1><p>' + esc(t('roleSub')) + '</p></div></div>' +
       '<div class="rsheet">' + card('patient', 0, 'iamPatient', 'iamPatientSub') + card('physio', 0, 'iamPhysio', 'iamPhysioSub') + card('student', 0, 'iamStudent', 'iamStudentSub') +
-      '<button type="button" class="rlang" data-a="langpick">' + globe + '<span>' + esc(t('language')) + ':</span><b style="margin-left:4px">' + esc(L[lang].name) + '</b></button>' + instBtnHtml() + '</div>';
+      '<button type="button" class="rlang" data-a="langpick">' + globe + '<span>' + esc(t('language')) + ':</span><b style="margin-left:4px">' + esc(L[lang].name) + '</b></button>' + instBtnHtml() + '<nav class="rfoot"><a href="/ueber/">Über PhysioPro</a><button type="button" data-a="priv">' + esc(t('prT')) + '</button></nav></div>';
   }
 
   // ── Physio-Suche ──
@@ -1248,20 +1280,43 @@
         return '<div class="' + (best >= d ? 'on' : '') + '"><span>' + fireImg(40) + '</span>' + d + ' ' + esc(d === 1 ? t('dayS') : t('daysS')) + '</div>';
       }).join('') + '</div></div>';
   }
-  function vidLive(a) { if (!a || !a.room || a.status === 'abgesagt' || a.pend) return false; var st = new Date(a.datum + 'T' + String(a.zeit || '00:00').slice(0, 5) + ':00'); if (isNaN(st)) return false; var en = st.getTime() + ((parseInt(a.dauer, 10) || 30) + 15) * 60000; return Date.now() < en; }
+  function vidLive(a) { if (!a || !a.room || !/video|online/i.test(a.art || '') || a.status === 'abgesagt' || a.pend) return false; var st = new Date(a.datum + 'T' + String(a.zeit || '00:00').slice(0, 5) + ':00'); if (isNaN(st)) return false; var en = st.getTime() + ((parseInt(a.dauer, 10) || 30) + 15) * 60000; return Date.now() < en; }
   function hasVideoAppt() { return (appts || []).some(vidLive); }
-  function chatView() {
-    setTimeout(trMsgsAuto, 0);
-    var h = '<div class="wrap chatv"><div class="top"><img class="av-logo" src="/icon-192.png" alt="PhysioPro" width="46" height="46"><h1 style="font-size:1.3rem;flex:1">' + esc(t('chat')) + '</h1>' + ((tinfo[link.physio_id] || {}).pays_online ? '<button class="icon-btn tipbtn" data-a="tip" aria-label="' + esc(t('tipBtn')) + '">💝<span class="tl"> ' + esc(t('tipBtn')) + '</span></button>' : '') + (hasVideoAppt() ? '<button class="icon-btn" data-a="video" aria-label="' + esc(t('videoCall')) + '" style="width:auto;padding:0 14px;border-radius:22px;gap:6px;font-weight:800;color:var(--g)">' + icon('video', 20) + esc(t('videoCall')) + '</button>' : '') + '</div>' + pushCard() + '<div class="chatwrap">';
-    if (!msgs.length) h += '<p class="empty">' + esc(t('chatEmpty')) + '</p>';
-    h += msgs.map(function (m) {
+  function bubble(m) {
       var tm = new Date(m.created_at); var lbl = tm.toLocaleDateString(lang, { day: '2-digit', month: '2-digit' }) + ' ' + ('0' + tm.getHours()).slice(-2) + ':' + ('0' + tm.getMinutes()).slice(-2);
       if (m.file_type === 'tip') return '<div class="bub tipb ' + (m.from_physio ? 'them' : 'me') + '"><span class="tipi">💝</span><span><b>' + esc(t('tipCard')) + ' ' + esc(m.file_name) + ' €</b><br>' + esc(t('tipThanks')) + '</span><small>' + esc(lbl) + '</small></div>';
       if (m.file_type === 'sticker' && window.PP_EMO && PP_EMO.has(m.file_name)) return '<div class="bub stk ' + (m.from_physio ? 'them' : 'me') + '">' + PP_EMO.sticker(m.file_name, lang) + '<small>' + esc(lbl) + '</small></div>';
       var med = m.file_path && window.PP_MEDIA ? PP_MEDIA.html(m, '⬇ ' + t('download')) : m.uploading ? '<div class="mu" style="font-weight:800">' + esc(t('sending')) + '</div>' : '';
       var sy = sysBody(m), tb = sy != null ? sy : trBody(m), canTr = sy == null && trOn() && m.from_physio && !med && m.body && !/^(📹|📅|✅|💝|🛑|✍️)/.test(m.body) && trMap[m.body] != null;
       return '<div class="bub ' + (m.from_physio ? 'them' : 'me') + '">' + med + (med && /^(📷|🎬|📎)/.test(m.body) ? '' : linkify(esc(tb != null ? tb : m.body))) + (canTr ? '<button type="button" class="trl" data-a="trmsg" data-id="' + esc(m.id) + '">🌐 ' + esc(tb != null ? t('trOrig') : t('trBtn')) + '</button>' : '') + '<small>' + esc(lbl) + '</small></div>';
-    }).join('');
+  }
+  // Alle Chats auf einen Blick: laufende und frühere Physios
+  function chatWhen(ts) { if (!ts) return ''; var d = new Date(ts), n = new Date(); if (dkey(d) === dkey(n)) return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); return d.toLocaleDateString(lang, (n - d) < 6 * 864e5 ? { weekday: 'short' } : { day: '2-digit', month: '2-digit', year: '2-digit' }); }
+  function chatLast(c) {
+    if (!c.last_body && !c.last_type) return t('chatStart');
+    var m = { file_type: c.last_type, file_name: c.last_file, body: c.last_body || '', from_physio: c.last_from_physio }, s = null; try { s = sysBody(m); } catch (e) {}
+    if (c.last_type === 'sticker') s = 'Sticker'; s = s != null ? s : /^📹/.test(m.body) ? t('videoCall') : trOn() && trMap[m.body] != null ? trMap[m.body] : m.body;
+    return (c.last_from_physio ? '' : t('you') + ': ') + String(s).replace(/\s+/g, ' ').slice(0, 90);
+  }
+  function chatListView() {
+    var h = '<div class="h-wrap ch-wrap"><div class="f-top"><h1>' + esc(t('chatsT')) + '</h1><button type="button" class="ch-new" data-a="gofind">' + icon('plus', 20) + '<span>' + esc(t('newChat')) + '</span></button></div>';
+    if (!chatList) return h + '<p class="mu" style="font-weight:700;padding:20px 4px">' + esc(t('loadingT')) + '</p></div>';
+    if (!chatList.length) return h + '<div class="h-tip nl">' + cloud('tipp', 104) + '<div class="h-bub"><div>' + esc(t('chatsNone')) + '</div></div></div><button class="g-btn" data-a="gofind">' + esc(t('findPhysio')) + '<span>' + I('arrow', 20, 2.4) + '</span></button></div>';
+    return h + '<div class="ch-list">' + chatList.map(function (c) {
+      return '<button type="button" class="ch-row' + (c.unread ? ' un' : '') + (c.active ? '' : ' old') + '" data-a="chatopen" data-id="' + esc(c.link_id) + '">' + avatar({ name: c.name, photo_url: c.photo_url }, 56) + '<span class="ch-tx"><span class="ch-l1"><b>' + esc(c.name) + '</b><small>' + esc(chatWhen(c.last_at)) + '</small></span><span class="ch-l2"><span>' + esc(chatLast(c)) + '</span>' + (c.unread ? '<i>' + c.unread + '</i>' : '') + '</span>' + (c.active ? '' : '<em>' + esc(t('chatOld')) + '</em>') + '</span></button>';
+    }).join('') + '</div></div>';
+  }
+  function oldChatView() {
+    var c = (chatList || []).filter(function (x) { return x.link_id === chatOpen; })[0] || {};
+    return '<div class="wrap chatv oldc"><div class="top"><button type="button" class="icon-btn" data-a="chatback" aria-label="' + esc(t('chatsT')) + '">' + icon('back', 22) + '</button>' + avatar({ name: c.name, photo_url: c.photo_url }, 44) + '<h1 class="ch-nm">' + esc(c.name || '') + '</h1></div><div class="chatwrap">' +
+      (oldMsgs ? oldMsgs.map(bubble).join('') || '<p class="empty">' + esc(t('chatStart')) + '</p>' : '<p class="empty">' + esc(t('loadingT')) + '</p>') + '</div></div>' +
+      '<div class="compose oldbar"><div><span>' + esc(t('chatOldT')) + '</span><button type="button" data-a="tmsg" data-id="' + esc(c.physio_id || '') + '" class="ch-again">' + esc(t('chatAgain')) + '</button></div></div>';
+  }
+  function chatView() {
+    setTimeout(trMsgsAuto, 0);
+    var h = '<div class="wrap chatv"><div class="top"><button type="button" class="icon-btn" data-a="chatback" aria-label="' + esc(t('chatsT')) + '">' + icon('back', 22) + '</button>' + avatar(tinfo[link.physio_id] || {}, 44) + '<h1 class="ch-nm">' + esc((tinfo[link.physio_id] || {}).name || t('chat')) + '</h1>' + ((tinfo[link.physio_id] || {}).pays_online ? '<button class="icon-btn tipbtn" data-a="tip" aria-label="' + esc(t('tipBtn')) + '">💝<span class="tl"> ' + esc(t('tipBtn')) + '</span></button>' : '') + (hasVideoAppt() ? '<button class="icon-btn" data-a="video" aria-label="' + esc(t('videoCall')) + '" style="width:auto;padding:0 14px;border-radius:22px;gap:6px;font-weight:800;color:var(--g)">' + icon('video', 20) + esc(t('videoCall')) + '</button>' : '') + '</div>' + pushCard() + '<div class="chatwrap">';
+    if (!msgs.length) h += '<p class="empty">' + esc(t('chatEmpty')) + '</p>';
+    h += msgs.map(bubble).join('');
     h += '</div></div><div class="compose"><div><label for="cmsg" class="sr">' + esc(t('chatPh')) + '</label><textarea id="cmsg" rows="1" maxlength="2000" placeholder="' + esc(t('chatPh')) + '"></textarea>' +
       '<button class="attach" type="button" data-a="emo" data-emo-btn aria-label="Emoji" style="font-size:1.35rem">😊</button>' +
       '<label class="attach" aria-label="' + esc(t('attach')) + '" title="' + esc(t('attach')) + '">' + icon('clip', 22) + '<input type="file" accept="image/*,video/*" data-a="file" style="display:none"></label>' +
@@ -1285,6 +1340,9 @@
         '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" data-a="acceptcall" href="' + esc(incoming.url) + '">' + esc(t('accept')) + '</a><button class="btn ghost" data-a="declinecall">' + esc(t('decline')) + '</button></div></div>';
     }
     if (apMove) h += apMoveView();
+    if (calFor) h += calView();
+    if (prOpen) h += privView();
+    if (delOpen) h += delView();
     if (consent) h += consentView();
     if (langPick) h += langSheet();
     if (insPick) {
@@ -1311,6 +1369,7 @@
           row('inspick', 'shield', t('insShort'), kv === 'privat' ? t('insPriv') : kv === 'gkv' ? t('insGkv') : t('insNone')) +
           row('push', 'bell', t('notif'), '') + '<div id="pmsg" class="msg"></div>' +
           (standalone() ? '' : row('install', 'phone', t('instBtn'), '')) +
+          row('priv', 'shield', t('prT'), t('prSub')) +
         '</div>' +
         '<div class="st-grp"><div class="st-gt">' + esc(t('stAccount')) + '</div>' +
           row('logout', 'out', t('logout'), '') +
@@ -1319,6 +1378,17 @@
         '</div></div>';
     }
     return h;
+  }
+  // Datenschutz kurz und klar
+  function privView() {
+    var it = [['shield', 'pr1'], ['home', 'pr2'], ['x', 'pr3'], ['send', 'pr4'], ['pen', 'pr5']];
+    return '<div class="ov" data-a="prclose" style="z-index:80"><div class="sheet kp-sheet" data-stop="1"><div class="st-head"><h2>' + esc(t('prT')) + '</h2><button type="button" class="st-x" data-a="prclose" aria-label="' + esc(t('close')) + '">' + icon('x', 20) + '</button></div>' +
+      '<div class="pr-l">' + it.map(function (x) { return '<div><span class="kp-ic">' + icon(x[0], 22) + '</span><p><b>' + esc(t(x[1] + 'T')) + '</b>' + esc(t(x[1])) + '</p></div>'; }).join('') + '</div>' +
+      '<a class="btn" style="text-decoration:none;margin-top:14px" target="_blank" rel="noopener" href="/datenschutz/#patient">' + esc(t('prMore')) + '</a>' + (user ? '<button type="button" class="btn link" style="color:#B42318" data-a="delacc">' + esc(t('delAcc')) + '</button>' : '') + '</div></div>';
+  }
+  function delView() {
+    return '<div class="ov" style="z-index:85"><div class="sheet"><h2>' + esc(t('delQ')) + '</h2><p class="mu" style="line-height:1.5">' + esc(t('delS')) + '</p><label class="field">' + esc(t('delW')) + '<input id="delw" autocomplete="off" autocapitalize="characters"></label><div class="msg" id="delm"></div>' +
+      '<button type="button" class="btn" style="background:#B42318" data-a="delgo">' + esc(t('delAcc')) + '</button><button type="button" class="btn link" data-a="delx">' + esc(t('cancelT')) + '</button></div></div>';
   }
   function mountMap() {
     if (!window.ppMountMap) return;
@@ -1338,15 +1408,15 @@
     if (booting) return;
     if (document.documentElement.classList.contains('pp-pre')) requestAnimationFrame(function () { document.documentElement.classList.remove('pp-pre'); });
     var cw0 = document.querySelector('.chatv .chatwrap'); chatPos = cw0 ? { top: cw0.scrollTop, bottom: cw0.scrollHeight - cw0.scrollTop - cw0.clientHeight < 60 } : null;
-    if (view === 'chat' && user && link && [].some.call(document.querySelectorAll('.ppm video'), function (v) { return !v.paused; })) return;
-    if (!user) { app.innerHTML = ((role() === 'patient' || authMode === 'reset') ? authView() : roleView()) + (langPick ? langSheet() : ''); return; }
+    if (view === 'chat' && user && chatOpen && [].some.call(document.querySelectorAll('.ppm video'), function (v) { return !v.paused; })) return;
+    if (!user) { app.innerHTML = ((role() === 'patient' || authMode === 'reset') ? authView() : roleView()) + (langPick ? langSheet() : '') + (prOpen ? privView() : ''); return; }
     try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
     if (!link || view === 'find' || view === 'tprof' || (view === 'book' && bk && bk.pre)) {
       if (!link && !/^(tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find';
       if (!disc.list && !disc.busy) { disc.busy = true; loadTherapists().then(function () { sortByGeo(); disc.busy = false; render(); }); }
-      app.innerHTML = (view === 'tprof' ? tprofView() : view === 'book' ? bookView() : view === 'avatar' ? avatarView() : (!link && /^(appts|chat|progress)$/.test(view)) ? needLinkView() : findView()) + navHtml() + overlays();
+      app.innerHTML = (view === 'tprof' ? tprofView() : view === 'book' ? bookView() : view === 'avatar' ? avatarView() : (!link && view === 'chat') ? (chatOpen ? oldChatView() : chatListView()) : (!link && /^(appts|progress)$/.test(view)) ? needLinkView() : findView()) + navHtml() + overlays();
       var dq = document.getElementById('dq'); if (dq) dq.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
-      fitChat();
+      fitChat(); if (view === 'chat' && chatOpen && window.PP_MEDIA) PP_MEDIA.hydrate(sb, app);
       mountMap();
       if (!pushAsked) setTimeout(maybeAskPush, 1200);
       return;
@@ -1354,7 +1424,7 @@
     try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
     var keepDraft = document.getElementById('cmsg'); var draft = keepDraft ? keepDraft.value : '';
     var enter = view !== lastView; lastView = view;
-    var body = view === 'avatar' ? avatarView() : view === 'progress' ? progressView() : view === 'chat' ? chatView() : view === 'ex' ? exView() : view === 'appts' ? apptsView() : view === 'book' && bk ? bookView() : homeView();
+    var body = view === 'avatar' ? avatarView() : view === 'progress' ? progressView() : view === 'chat' ? (!chatOpen ? chatListView() : chatOpen === link.id ? chatView() : links.some(function (l) { return l.id === chatOpen; }) ? '<div class="wrap"><p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p></div>' : oldChatView()) : view === 'ex' ? exView() : view === 'appts' ? apptsView() : view === 'book' && bk ? bookView() : homeView();
     app.innerHTML = body + navHtml() + overlays();
     if (!pushAsked) setTimeout(maybeAskPush, 1200);
     if (enter) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); setTimeout(function () { app.classList.remove('enter'); }, 900); }
@@ -1446,10 +1516,10 @@
     var h = '<div class="g-wrap"><i class="g-o o1"></i><i class="g-o o2"></i><i class="g-o o3"></i><i class="g-o o4"></i><i class="g-o o5"></i>' +
       '<div class="g-top">' + langPill('lsel') + '<button class="g-sq" data-a="' + (ch || reset ? 'rolereset' : 'tochoose') + '" aria-label="' + esc(t('roleBack')) + '">' + I('back', 20, 2.4) + '</button></div>' +
       '<div class="g-head"><div class="g-tile"><div class="g-logo">' + LOGO + '</div></div><div class="g-word"><span>Physio</span><span>Pro</span></div>' +
-      '<h1>' + esc(reset ? t('newPw') : ch ? t('chooseT') : su ? t('signup') : t('welcomeBack')) + '</h1><p>' + esc(reset ? '' : ch ? t('chooseSub') : su ? t('createSub') : t('loginSub')) + '</p></div><div class="g-form">';
+      (qrInfo && !reset ? '<div class="g-qr">' + avatar(qrInfo, 44) + '<span><b>' + esc(t('qrT').replace('{name}', qrInfo.name || 'Physio')) + '</b><small>' + esc(t('qrS')) + '</small></span></div>' : '') + '<h1>' + esc(reset ? t('newPw') : ch ? t('chooseT') : su ? t('signup') : t('welcomeBack')) + '</h1><p>' + esc(reset ? '' : ch ? t('chooseSub') : su ? t('createSub') : t('loginSub')) + '</p></div><div class="g-form">';
     if (ch) return h + '<button class="g-btn" data-a="tologin">' + esc(t('login')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>' +
       '<button class="g-ghost" data-a="tosignup">' + esc(t('signup')) + '</button>' +
-      '<p class="g-hint">' + esc(t('chooseHint')) + '</p>' + instBtnHtml() + '</div><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
+      '<p class="g-hint">' + esc(t('chooseHint')) + '</p>' + instBtnHtml() + trustLine() + '</div><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
     var eye = '<button type="button" class="g-eye" data-a="peye" aria-label="' + esc(t('password')) + '">' + I('eyeoff', 20) + '</button>';
     if (reset) {
       h += gField('lock', '<input id="pw" type="password" autocomplete="new-password" minlength="8" placeholder="' + esc(t('newPw')) + '">', eye) +
@@ -1458,15 +1528,17 @@
       if (su) h += gField('user', '<input id="nm" autocomplete="name" placeholder="' + esc(t('yourName')) + '">');
       h += gField(su ? 'mail' : 'user', '<input id="em" type="email" autocomplete="username" inputmode="email" placeholder="' + esc(t('emailPh')) + '">') +
         gField('lock', '<input id="pw" type="password" autocomplete="' + (su ? 'new-password' : 'current-password') + '" placeholder="' + esc(t('password')) + '">', eye);
-      if (su) h += '<div class="g-in g-ph"><button type="button" class="cc-btn" data-a="ccopen" aria-label="' + esc(t('ccT')) + '">' + ccBtnInner() + '</button><input id="ph" type="tel" autocomplete="tel-national" inputmode="tel" required placeholder="' + esc(t('phoneReq')) + '"></div>' + '<div class="g-kasse">' + kasseChips() + '</div>';
+      if (su) h += '<div class="g-in g-ph"><button type="button" class="cc-btn" data-a="ccopen" aria-label="' + esc(t('ccT')) + '">' + ccBtnInner() + '</button><input id="ph" type="tel" autocomplete="tel-national" inputmode="tel" required placeholder="' + esc(t('phoneReq')) + '"></div>' + '<div class="g-kasse">' + kasseChips() + '</div><label class="g-ok"><input type="checkbox" id="sok"' + (signOk ? ' checked' : '') + '><span>' + esc(t('consOk')).replace('{a}', '<a href="/datenschutz/#patient" target="_blank" rel="noopener">').replace('{/a}', '</a>') + '</span></label>';
       else h += '<div class="g-row"><label class="g-keep"><input type="checkbox" id="keep"' + (keep ? ' checked' : '') + '>' + esc(t('keepIn')) + '</label><button type="button" class="g-link" data-a="forgot">' + esc(t('forgot')) + '</button></div>';
       h += '<div class="msg' + (authOk ? ' ok' : '') + '">' + esc(authMsg) + '</div>' + (resendEmail ? resendBtn() : '') +
         '<button class="g-btn" data-a="' + (su ? 'signup' : 'login') + '">' + esc(su ? t('signup') : t('login')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>' + (su ? spamBox() : '') +
         '<div class="g-div"><i></i>' + esc(su ? t('haveAcc') : t('newHere')) + '<i></i></div>' +
         '<button class="g-ghost" data-a="' + (su ? 'tologin' : 'tosignup') + '">' + esc(su ? t('login') : t('signup')) + '</button>';
     }
-    return h + '</div><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
+    return h + trustLine() + '</div><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
   }
+  var signOk = false;
+  function trustLine() { return '<button type="button" class="g-trust" data-a="priv">' + icon('shield', 18) + '<span>' + esc(t('pr1T') + ' · ' + t('pr3T')) + ' <b>' + esc(t('prT')) + '</b></span></button>'; }
 
   // ── Physio finden ──
   function openInfo(x) {
@@ -1732,6 +1804,7 @@
     if (e.target && e.target.id === 'cmsg') { var ta = e.target; ta.style.height = '48px'; var h = Math.min(ta.scrollHeight, 120); ta.style.height = h + 'px'; ta.style.overflowY = ta.scrollHeight > 120 ? 'auto' : 'hidden'; }
   });
   app.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'sok') { signOk = e.target.checked; return; }
     if (e.target && e.target.getAttribute('data-a') === 'kasse') { setKasse(e.target.value); if (sheet) render(); return; }
     if (e.target && e.target.getAttribute('data-a') === 'file') { var f = e.target.files && e.target.files[0]; e.target.value = ''; sendFile(f); return; }
     if (e.target && e.target.getAttribute('data-a') === 'lang') {
@@ -1746,7 +1819,15 @@
     var a = el.getAttribute('data-a'), id = el.getAttribute('data-id');
     if (a === 'closesheet' && e.target.closest('[data-stop]') && el.classList.contains('ov')) return;
     if (a === 'lang') return;
-    if (a === 'nav') { view = el.getAttribute('data-v'); pain = null; if (view === 'chat') { markRead(); render(); scrollChat(); return; } render(); window.scrollTo(0, 0); }
+    if (a === 'nav') { view = el.getAttribute('data-v'); pain = null; if (view === 'chat') { chatOpen = null; loadChats(); } render(); window.scrollTo(0, 0); }
+    else if (a === 'chatopen') openChat(id);
+    else if (a === 'chatback') { chatOpen = null; render(); loadChats(); window.scrollTo(0, 0); }
+    else if (a === 'calclose' || a === 'prclose') { if (el.classList.contains('ov') && e.target.closest('[data-stop]')) return; calFor = null; prOpen = false; render(); }
+    else if (a === 'calgo') { setTimeout(function () { calFor = null; render(); }, 400); return; }
+    else if (a === 'priv') { sheet = false; prOpen = true; render(); }
+    else if (a === 'delacc') { prOpen = false; delOpen = true; render(); }
+    else if (a === 'delx') { delOpen = false; render(); }
+    else if (a === 'delgo') delGo(el);
     else if (a === 'open') { exId = id; pain = null; view = 'ex'; render(); window.scrollTo(0, 0); }
     else if (a === 'avatar') { avPick = null; view = 'avatar'; render(); window.scrollTo(0, 0); }
     else if (a === 'avclose') { if (el.classList.contains('ov') && e.target.closest('[data-stop]') && !e.target.closest('.icon-btn')) return; avPick = null; render(); }
@@ -1764,7 +1845,7 @@
     else if (a === 'finish') setDone(id, pain, true);
     else if (a === 'pain') { pain = parseInt(el.getAttribute('data-n'), 10); render(); }
     else if (a === 'closecel') { celebrate = null; if (view === 'ex') view = 'home'; render(); window.scrollTo(0, 0); }
-    else if (a === 'tochat') { celebrate = null; view = 'chat'; markRead(); render(); scrollChat(); }
+    else if (a === 'tochat') { celebrate = null; if (link) openChat(link.id); else { view = 'chat'; chatOpen = null; loadChats(); render(); } }
     else if (a === 'send') sendMsg();
     else if (a === 'celbook') { celebrate = null; openBooking(); }
     else if (a === 'tip') tipOpen();
@@ -1805,11 +1886,11 @@
     }
     else if (a === 'install') { sheet = false; render(); instOpen(); }
     else if (a === 'refresh') hardRefresh();
-    else if (a === 'logout') { sheet = false; sb.auth.signOut(); }
+    else if (a === 'logout') { sheet = false; sb.auth.signOut({ scope: 'local' }); }
     else if (a === 'retry') claim();
     else if (a === 'login' || a === 'signup' || a === 'forgot' || a === 'savepw' || a === 'resend') { if (a === 'login') { var kp = document.getElementById('keep'); try { localStorage.setItem('lp_nokeep', kp && !kp.checked ? '1' : '0'); sessionStorage.setItem('lp_alive', '1'); } catch (x) {} } authAction(a); }
-    else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?register=1'; } else if (r === 'student') { setRole('student'); location.href = '/student/'; } else { setRole('patient'); authMode = 'choose'; authMsg = ''; if (document.startViewTransition) document.startViewTransition(function () { render(); }); else render(); } }
-    else if (a === 'rolereset') { setRole(null); authMode = 'login'; authMsg = ''; render(); }
+    else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?physio=1'; } else if (r === 'student') { setRole('student'); location.href = '/student/'; } else { setRole('patient'); authMode = 'choose'; authMsg = ''; if (document.startViewTransition) document.startViewTransition(function () { render(); }); else render(); } }
+    else if (a === 'rolereset') { setRole(null); qrInfo = null; authMode = 'login'; authMsg = ''; render(); }
     else if (a === 'skasse') { var nmv = (document.getElementById('nm') || {}).value, phv = (document.getElementById('ph') || {}).value, emv = (document.getElementById('em') || {}).value, pwv = (document.getElementById('pw') || {}).value; signKasse = el.getAttribute('data-k'); render(); [['nm', nmv], ['ph', phv], ['em', emv], ['pw', pwv]].forEach(function (p) { var f = document.getElementById(p[0]); if (f && p[1]) f.value = p[1]; }); }
     else if (a === 'tosignup') { authMode = 'signup'; authMsg = ''; render(); }
     else if (a === 'tologin') { authMode = 'login'; authMsg = ''; render(); }
@@ -1821,7 +1902,7 @@
     else if (a === 'back2find') { view = 'find'; render(); }
     else if (a === 'tbook') openBookingPre(id);
     else if (a === 'bback') { if (bk && bk.tid) { tprof = bk.tid; view = 'tprof'; } else view = 'appts'; bk = null; render(); window.scrollTo(0, 0); }
-    else if (a === 'tmsg') { connectTo(id, true).then(function () { if (a === 'tmsg') { view = 'chat'; render(); scrollChat(); } }).catch(function () {}); }
+    else if (a === 'tmsg') { connectTo(id, true).then(function () { if (a === 'tmsg') { openChat(link.id); } }).catch(function () {}); }
     else if (a === 'csign') signConsent();
     else if (a === 'cclose') { consent = null; render(); }
     else if (a === 'swlink') { var l2 = links.filter(function (x) { return x.id === id; })[0]; if (l2) { sheet = false; useLink(l2).then(function () { view = 'home'; render(); }); } }
@@ -1874,6 +1955,7 @@
     var nm = ((document.getElementById('nm') || {}).value || '').trim(), ph = fullPhone((document.getElementById('ph') || {}).value);
     if (a === 'signup' && nm.length < 3) { setAuthMsg(t('yourName')); return; }
     if (a === 'signup' && ph.replace(/\D/g, '').length < 6) { setAuthMsg(t('phoneBad')); var pe = document.getElementById('ph'); if (pe) pe.focus(); return; }
+    if (a === 'signup' && !(document.getElementById('sok') || {}).checked) { setAuthMsg(t('consNeed')); return; }
     if (a === 'signup' && signKasse && signKasse !== 'skip') { try { localStorage.setItem('lp_kasse', signKasse); } catch (e) {} }
     if (a === 'login') {
       sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) {
@@ -1882,10 +1964,20 @@
         else setAuthMsg(t('loginFail'));
       });
     } else {
-      sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + '/app/', data: { name: nm, phone: ph, role: 'patient', lang: lang, kasse: signKasse === 'skip' ? '' : signKasse } } }).then(function (r) {
+      sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + '/app/', data: { name: nm, phone: ph, role: 'patient', lang: lang, datenschutz_ok: new Date().toISOString(), kasse: signKasse === 'skip' ? '' : signKasse } } }).then(function (r) {
         if (r.error) setAuthMsg(authErr(r.error)); else if (!r.data.session) { setAuthMsg(t('checkMail') + ' ' + t('spamHint'), true); showResend(em); }
       });
     }
+  }
+  function delGo(b) {
+    var w = (document.getElementById('delw') || {}).value || '', m = document.getElementById('delm');
+    if (w.trim().toLocaleUpperCase(lang) !== t('delWord').toLocaleUpperCase(lang)) { m.textContent = t('delW'); return; }
+    b.disabled = true;
+    sb.rpc('delete_my_account').then(function (r) {
+      if (r.error) { b.disabled = false; m.textContent = /physio_account/.test(r.error.message) ? t('delPhysio') : t('errGeneric'); return; }
+      delOpen = false; try { Object.keys(localStorage).filter(function (k) { return k.indexOf('lp_') === 0 && k !== 'lp_lang'; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+      sb.auth.signOut({ scope: 'local' }).then(function () { setRole(null); toast(t('delDone')); render(); });
+    });
   }
   // Direktlink zu einem Physio-Profil: /app/?physio=<id> (bleibt über Login/Registrierung erhalten)
   var deepT = (function () { try { var q = new URLSearchParams(location.search).get('physio'); if (q) { localStorage.setItem('lp_deepT', q); history.replaceState(null, '', location.pathname + location.hash); } return localStorage.getItem('lp_deepT'); } catch (e) { return null; } })();
@@ -1900,19 +1992,19 @@
       var saved = null; try { saved = localStorage.getItem('lp_link'); } catch (e) {}
       link = links.filter(function (l) { return l.id === saved; })[0] || links[0] || null;
       setRole('patient');
-      if (!link) { booting = false; if (!/^(find|tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find'; render(); deepOpen(); return; }
+      if (!link) { booting = false; if (view === 'chat') loadChats(); if (!/^(find|tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find'; render(); deepOpen(); return; }
       sb.from('therapists_public').select('*').in('id', links.map(function (l) { return l.physio_id; })).then(function (q) { (q.data || []).forEach(function (x) { tinfo[x.id] = x; }); render(); });
       if (link.lang !== lang) sb.rpc('pt_set_lang', { l: lang }).then(function () {});
       return loadAll().then(function () {
         booting = false;
-        if (location.hash === '#chat') { view = 'chat'; markRead(); }
+        if (location.hash === '#chat') { view = 'chat'; chatOpen = unread() || links.length === 1 ? link.id : null; if (chatOpen) markRead(); loadChats(); } else if (view === 'chat') loadChats();
         var qs = new URLSearchParams(location.search);
         if (qs.get('paid') === '1') { view = 'appts'; celebrate = { booked: true }; setTimeout(function () { sb.from('pt_appts').select('*').eq('link_id', link.id).gte('datum', today()).order('datum').order('zeit').then(function (q) { appts = q.data || appts; render(); }); }, 3000); }
         if (qs.get('paid') === '0') { view = 'appts'; setTimeout(function () { toast(t('paidNo')); }, 300); }
-        if (qs.get('tip') && qs.get('tip') !== '0') { view = 'chat'; celebrate = { tip: qs.get('tip') }; setTimeout(function () { loadAll().then(render); }, 4000); }
-        if (qs.get('tip') === '0') { view = 'chat'; }
+        if (qs.get('tip') && qs.get('tip') !== '0') { view = 'chat'; chatOpen = link.id; celebrate = { tip: qs.get('tip') }; setTimeout(function () { loadAll().then(render); }, 4000); }
+        if (qs.get('tip') === '0') { view = 'chat'; chatOpen = link.id; }
         if (qs.get('paid') || qs.get('tip')) history.replaceState(null, '', location.pathname + location.hash);
-        checkCall(); render(); if (view === 'chat') scrollChat(); deepOpen();
+        checkCall(); render(); if (inChat()) scrollChat(); deepOpen();
         clearInterval(pollTimer);
         pollTimer = setInterval(function () { if (document.visibilityState === 'visible') refreshAll(); }, 10000);
         live(); autoPush(); refreshAll();
@@ -1949,21 +2041,29 @@
   window.addEventListener('pageshow', function () { if (link) refreshAll(); });
   window.addEventListener('online', function () { if (link) { live(); refreshAll(); } });
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'pp-push' && link) kick(); });
-  window.addEventListener('hashchange', function () { if (location.hash === '#chat' && link) { view = 'chat'; markRead(); render(); scrollChat(); } });
+  window.addEventListener('hashchange', function () { if (location.hash === '#chat' && link) openChat(link.id); });
 
   // ── Start ──
   if (!window.supabase) { app.innerHTML = '<div class="spin">Offline</div>'; return; }
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lp-patient-auth', detectSessionInUrl: true } });
-  try { if (localStorage.getItem('lp_nokeep') === '1' && !sessionStorage.getItem('lp_alive')) sb.auth.signOut(); sessionStorage.setItem('lp_alive', '1'); } catch (e) {}
+  try { if (localStorage.getItem('lp_nokeep') === '1' && !sessionStorage.getItem('lp_alive')) sb.auth.signOut({ scope: 'local' }); sessionStorage.setItem('lp_alive', '1'); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(function () {});
   sb.auth.onAuthStateChange(function (ev, session) {
     if (ev === 'PASSWORD_RECOVERY') { user = null; authMode = 'reset'; booting = false; render(); return; }
     var u = session ? session.user : null;
+    if (!u && ev !== 'SIGNED_OUT' && stored()) return; // Netz fehlt gerade: Anmeldung ist noch gespeichert → weiter versuchen (unten)
     if (ev === 'SIGNED_OUT' || !u) { user = null; link = null; links = []; view = 'home'; booting = false; clearInterval(pollTimer); try { if (liveCh) sb.removeChannel(liveCh); } catch (x) {} liveCh = null; otherUnread = 0; updateBadge(); render(); return; }
     if (!user || user.id !== u.id) {
       try { var la = localStorage.getItem('lp_av_u'); if (la && la !== u.id) { localStorage.removeItem('lp_av'); localStorage.removeItem('lp_avf'); } localStorage.setItem('lp_av_u', u.id); var um = u.user_metadata || {}; if (!localStorage.getItem('lp_av') && um.avatar) { localStorage.setItem('lp_av', um.avatar); localStorage.setItem('lp_avf', String(um.aframe || 0)); } } catch (x) {}
       user = u; if (authMode !== 'reset') { claim(); instAuto(); setTimeout(avSync, 1500); }
     }
   });
-  sb.auth.getSession().then(function (r) { if (!r.data || !r.data.session) { booting = false; render(); } });
+  function stored() { try { return /"refresh_token"\s*:\s*"[^"]/.test(localStorage.getItem('lp-patient-auth') || ''); } catch (e) { return false; } }
+  var sTry = 0;
+  (function sess() {
+    var next = function () { if (user) return; if (!stored()) { booting = false; render(); return; } setTimeout(sess, Math.min(1000 * Math.pow(1.6, sTry++), 15000)); };
+    sb.auth.getSession().then(function (r) { if (r.data && r.data.session) { if (!user) { user = r.data.session.user; if (authMode !== 'reset') { claim(); instAuto(); setTimeout(avSync, 1500); } } } else next(); }, next);
+  })();
+  // QR-Code einer Physio gescannt: zeigen, bei wem man sich registriert
+  if (deepT) sb.from('therapists_public').select('id, name, title, photo_url, city').eq('id', deepT).maybeSingle().then(function (q) { if (q && q.data) { qrInfo = q.data; if (!user) render(); } });
 })();

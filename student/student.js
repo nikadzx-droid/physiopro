@@ -143,7 +143,7 @@
     ['patienten', 'Patienten', 'users'], ['protokolle', 'Protokolle', 'clip'], ['notizen', 'Notizen', 'pen']
   ];
   var MOBNAV = ['start', 'lernen', 'uebungen', 'notizen', 'patienten'];
-  function navKey(v) { return { thema: 'lernen', karten: 'lernen', stapel: 'lernen', ki: 'lernen', uebung: 'uebungen', patient: 'patienten', protokoll: 'protokolle', notiz: 'notizen' }[v] || v; }
+  function navKey(v) { return { thema: 'lernen', karten: 'lernen', stapel: 'lernen', ki: 'lernen', uebung: 'uebungen', patient: 'patienten', protokoll: 'protokolle', notiz: 'notizen', avatar: 'konto' }[v] || v; }
 
   function shell(title, body, opts) {
     opts = opts || {};
@@ -155,7 +155,7 @@
       (S.plus ? '<div class="pill plus" style="align-self:flex-start;margin:0 0 10px 10px">' + ic('crown', 14, 2.2) + 'Student Plus</div>' : '<button class="btn amber sm" data-a="plus" style="margin:0 6px 10px">' + ic('crown', 16, 2.2) + 'Plus holen</button>') +
       '<button class="it' + (cur === 'konto' ? ' on' : '') + '" data-go="konto">' + ic('user') + 'Konto</button></aside>';
     var top = '<div class="top">' + (opts.back ? '<button class="back" data-back="' + esc(opts.back) + '" aria-label="Zurück">' + ic('back') + '</button>' : '') +
-      '<h1>' + esc(title) + '</h1>' + (opts.right || '') + '<button class="ava" data-go="konto" aria-label="Konto">' + esc(initials()) + '</button></div>';
+      '<h1>' + esc(title) + '</h1>' + (opts.right || '') + '<button class="avb" data-go="konto" aria-label="Konto">' + avaHtml(40) + '</button></div>';
     var nav = '<nav class="nav">' + MOBNAV.map(function (k) { var n = NAV.filter(function (x) { return x[0] === k; })[0]; return '<button class="' + (cur === k ? 'on' : '') + '" data-go="' + k + '">' + ic(n[2], 23) + n[1] + '</button>'; }).join('') + '</nav>';
     return '<div class="shell">' + side + '<main class="mainc">' + top + '<div class="wrap">' + body + '</div></main></div>' + nav;
   }
@@ -165,14 +165,19 @@
   function purgeEmpty() {
     if (!S.data) return; var r = route(), keep = r.v === 'protokoll' ? r.a : '';
     var before = S.data.prot.length;
-    S.data.prot = S.data.prot.filter(function (p) { if (p.id === keep) return true; var f = p.f || {}; return p.nrs != null || Object.keys(f).some(function (k) { return String(f[k] || '').trim(); }); });
+    S.data.prot = S.data.prot.filter(function (p) { if (p.id === keep) return true; if (p.v === 2) return (p.n || 0) > 0; var f = p.f || {}; return p.nrs != null || Object.keys(f).some(function (k) { return String(f[k] || '').trim(); }); });
     if (S.data.prot.length !== before) save();
   }
   function render() {
     if (S.user && S.data) purgeEmpty();
     if (!S.booted) { app.innerHTML = '<div class="au"><div class="au-hero"><div class="lg"><img src="/logo-glyph.png" alt="" style="width:100%;height:100%"></div></div></div>'; return; }
-    if (!S.user) { app.innerHTML = authView(); return; }
+    if (!S.user) { app.innerHTML = ''; login.show(S.auth === 'newpw' ? 'reset' : null); return; }
+    login.hide();
     var r = route(), h;
+    // Das eingebettete Protokoll nicht neu laden, wenn sich nur drumherum etwas ändert
+    if (r.v === 'protokoll' && PF && PF.id === r.a && $('pframe')) { var ks = $('kislot'); if (ks) ks.innerHTML = kiBox(PF.id); renderSheetOnly(); return; }
+    if (r.v !== 'avatar') avPick = null;
+    PF = null;
     switch (r.v) {
       case 'lernen': h = lernenView(); break;
       case 'thema': h = themaView(r.a); break;
@@ -186,55 +191,34 @@
       case 'protokoll': h = protokollView(r.a, r.b); break;
       case 'notizen': h = notizenView(); break;
       case 'konto': h = kontoView(); break;
+      case 'avatar': h = avatarView(); break;
       default: h = startView();
     }
     app.innerHTML = h + sheetHtml();
     afterRender(r);
   }
 
-  // ── Anmeldung ──
-  function authView() {
-    var m = S.auth, msg = S.authMsg ? '<div class="msg ' + (S.authMsg.ok ? 'ok' : 'err') + '">' + esc(S.authMsg.t) + '</div>' : '';
-    var f;
-    if (m === 'signup') f = '<h2>Konto erstellen</h2><p class="sub">Kostenlos – für Auszubildende und Studierende.</p>' + msg +
-      '<form data-f="signup"><label class="fld"><span>Name</span><input name="n" autocomplete="name" required></label>' +
-      '<label class="fld"><span>E-Mail</span><input name="e" type="email" autocomplete="email" required></label>' +
-      '<label class="fld"><span>Passwort (mind. 8 Zeichen)</span><input name="p" type="password" minlength="8" autocomplete="new-password" required></label>' +
-      '<label class="fld"><span>Schule / Hochschule (optional)</span><input name="s" autocomplete="organization"></label>' +
-      '<button class="btn w" ' + (S.busy ? 'disabled' : '') + '>Konto erstellen</button></form><p class="au-alt">Schon ein Konto? <button class="lnk" data-auth="login">Anmelden</button></p>';
-    else if (m === 'reset') f = '<h2>Passwort vergessen</h2><p class="sub">Wir schicken dir einen Link per E-Mail.</p>' + msg +
-      '<form data-f="reset"><label class="fld"><span>E-Mail</span><input name="e" type="email" required></label><button class="btn w" ' + (S.busy ? 'disabled' : '') + '>Link senden</button></form><p class="au-alt"><button class="lnk" data-auth="login">Zurück zur Anmeldung</button></p>';
-    else if (m === 'newpw') f = '<h2>Neues Passwort</h2><p class="sub">Wähle ein neues Passwort.</p>' + msg +
-      '<form data-f="newpw"><label class="fld"><span>Neues Passwort</span><input name="p" type="password" minlength="8" required></label><button class="btn w">Speichern</button></form>';
-    else f = '<h2>Willkommen zurück</h2><p class="sub">Melde dich in deinem Student-Bereich an.</p>' + msg +
-      '<form data-f="login"><label class="fld"><span>E-Mail</span><input name="e" type="email" autocomplete="email" required></label>' +
-      '<label class="fld"><span>Passwort</span><input name="p" type="password" autocomplete="current-password" required></label>' +
-      '<button class="btn w" ' + (S.busy ? 'disabled' : '') + '>Anmelden</button></form>' +
-      '<p class="au-alt"><button class="lnk" data-auth="reset">Passwort vergessen?</button></p><p class="au-alt">Neu hier? <button class="lnk" data-auth="signup">Konto erstellen</button></p>';
-    return '<div class="au"><div class="au-hero"><div class="lg"><img src="/logo-glyph.png" alt="" style="width:100%;height:100%;display:block"></div>' +
-      '<h1>PhysioPro<br>für Studierende</h1><p>Anatomie und Physiologie lernen, Protokolle schreiben, Notizen machen – alles für deine Ausbildung.</p>' +
-      '<img class="ill" src="/app/img/role_student.webp?v=4" alt="">' +
-      '<p style="margin-top:20px;font-size:.9rem"><a href="/app/?rolle=1" style="color:#fff" data-a="otherrole">Du bist Patient/in oder Physio? Hier entlang</a></p></div>' +
-      '<div class="au-box"><div class="au-card">' + f + '</div></div></div>';
+  // ── Anmeldung (gleiches Aussehen wie bei Patienten und Physios, siehe /pp-login.js) ──
+  var login = window.ppLogin({ role: 'student', sb: function () { return sb; }, redirect: location.origin + '/student/', onReset: function () { S.auth = ''; login.hide(); sb.auth.getSession().then(function (r) { if (r.data && r.data.session) enter(r.data.session.user); else render(); }); } });
+
+  // ── Avatar (dieselben Bilder und Rahmen wie in der Patienten-App) ──
+  var AV_KEYS = (function () { var r = []; ['w1', 'm1', 'w2', 'm2', 'w3', 'm3', 'w4', 'm4'].forEach(function (k) { ['', 'c', 'd', 'e', 'b'].forEach(function (x) { r.push(x + k); }); }); return r; })(), AV_FR = ['#2F66F0', '#22A06B', '#F08A24', '#8B5CF6', '#E5B52E'], avPick = null;
+  function um() { return (S.user && S.user.user_metadata) || {}; }
+  function myAv() { return AV_KEYS.indexOf(um().avatar) >= 0 ? um().avatar : ''; }
+  function myFr() { var f = parseInt(um().aframe, 10); return f >= 0 && f < AV_FR.length ? f : 0; }
+  function avaHtml(size, extra) { var a = myAv(), s = 'width:' + size + 'px;height:' + size + 'px;' + (size > 44 ? 'font-size:' + Math.round(size / 2.8) + 'px;' : ''); return a ? '<span class="ava avi" style="' + s + 'box-shadow:0 0 0 ' + (size > 60 ? 4 : 2) + 'px ' + AV_FR[myFr()] + '"><img src="/app/img/' + a + '.webp?v=3" alt=""></span>' : '<span class="ava" style="' + s + '">' + esc(initials()) + '</span>'; }
+  function avatarView() {
+    if (!avPick) avPick = { a: myAv() || AV_KEYS[0], f: myFr() };
+    var dirty = avPick.a !== myAv() || avPick.f !== myFr();
+    var h = '<div class="card" style="text-align:center;max-width:720px;margin:0 auto"><span class="ava avi" style="width:132px;height:132px;margin:6px auto 12px;box-shadow:0 0 0 6px ' + AV_FR[avPick.f] + '"><img src="/app/img/' + avPick.a + '.webp?v=3" alt=""></span><b style="font-size:1.15rem;display:block">' + esc(firstName() || 'Dein Avatar') + '</b>' +
+      '<div class="sec" style="text-align:left">Avatar wählen</div><div class="avg">' + AV_KEYS.map(function (k) { return '<button type="button" data-av="' + k + '" class="' + (k === avPick.a ? 'on' : '') + '" aria-pressed="' + (k === avPick.a) + '" aria-label="Avatar"><img src="/app/img/' + k + '.webp?v=3" alt="" loading="lazy"></button>'; }).join('') + '</div>' +
+      '<div class="sec" style="text-align:left">Rahmenfarbe</div><div class="avf">' + AV_FR.map(function (c, i) { return '<button type="button" data-avf="' + i + '" class="' + (i === avPick.f ? 'on' : '') + '" style="background:' + c + '" aria-label="Rahmen ' + (i + 1) + '"></button>'; }).join('') + '</div>' +
+      '<button type="button" class="btn w" style="margin-top:20px" data-a="avsave"' + (dirty ? '' : ' disabled') + '>' + (dirty ? 'Avatar speichern' : 'Gespeichert') + '</button></div>';
+    return shell('Avatar', h, { back: 'konto' });
   }
-  function doAuth(kind, f) {
-    var e = (f.e && f.e.value || '').trim(), p = f.p && f.p.value;
-    S.busy = true; S.authMsg = null; render();
-    var pr;
-    if (kind === 'login') pr = sb.auth.signInWithPassword({ email: e, password: p }).then(function (r) { if (r.error) throw r.error; });
-    else if (kind === 'signup') pr = sb.auth.signUp({ email: e, password: p, options: { emailRedirectTo: location.origin + '/student/', data: { name: f.n.value.trim(), role: 'student', schule: (f.s.value || '').trim() } } }).then(function (r) {
-      if (r.error) throw r.error;
-      if (!r.data.session) { S.auth = 'login'; S.authMsg = { ok: true, t: 'Fast geschafft: Bitte bestätige deine E-Mail-Adresse über den Link, den wir dir geschickt haben.' }; }
-    });
-    else if (kind === 'reset') pr = sb.auth.resetPasswordForEmail(e, { redirectTo: location.origin + '/student/' }).then(function (r) { if (r.error) throw r.error; S.authMsg = { ok: true, t: 'Wenn ein Konto existiert, ist der Link unterwegs.' }; });
-    else if (kind === 'newpw') pr = sb.auth.updateUser({ password: p }).then(function (r) { if (r.error) throw r.error; S.auth = 'login'; toast('Passwort gespeichert'); });
-    pr.catch(function (err) {
-      var m = String(err && err.message || err);
-      if (/Invalid login/i.test(m)) m = 'E-Mail oder Passwort stimmt nicht.';
-      else if (/not confirmed/i.test(m)) m = 'Bitte bestätige zuerst deine E-Mail-Adresse.';
-      else if (/already registered/i.test(m)) m = 'Diese E-Mail ist schon registriert. Melde dich an.';
-      S.authMsg = { ok: false, t: m };
-    }).then(function () { S.busy = false; render(); });
+  function avSave(b) {
+    b.disabled = true; var d = { avatar: avPick.a, aframe: avPick.f };
+    sb.auth.updateUser({ data: d }).then(function (r) { if (r.error) throw r.error; S.user.user_metadata = Object.assign({}, um(), d); avPick = null; toast('Avatar gespeichert'); go('konto'); }).catch(function () { b.disabled = false; toast('Das hat nicht geklappt. Bitte später erneut versuchen.'); });
   }
 
   // ── Start ──
@@ -247,7 +231,7 @@
       '<img src="/app/img/role_student.webp?v=4" alt="" class="hideS"></div>';
     h += '<div class="sec">Schnellzugriff</div><div class="g2" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">' +
       tile('lernen', 'book', '', 'Lernen', 'Anatomie & Physiologie') +
-      tile('uebungen', 'dumbbell', 'c2', 'Übungen', (window.ST_UEBUNGEN || []).length + d.myEx.length + ' Übungen') +
+      tile('uebungen', 'dumbbell', 'c2', 'Übungen', exList().length + ' Übungen') +
       tile('protokoll/neu', 'clip', 'c3', 'Neues Protokoll', 'Befund & Behandlung') +
       tile('notizen', 'pen', 'c6', 'Notizen', 'Handschrift wie auf Papier') +
       tile('patienten', 'users', 'c5', 'Patienten', d.patients.length + ' Übungspatienten') +
@@ -350,8 +334,17 @@
 
   // ── Übungen ──
   var exF = { q: '', cat: '' };
+  var lib = null, libMap = {}, libExtra = [];
+  function nrm(n) { return String(n || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+  function libSet(a) { lib = Array.isArray(a) ? a : []; libMap = {}; var std = {}; (window.ST_UEBUNGEN || []).forEach(function (u) { std[nrm(u.name)] = 1; }); libExtra = []; lib.forEach(function (u) { if (!u || !u.name) return; var k = nrm(u.name); if (libMap[k]) return; libMap[k] = u; if (!std[k]) libExtra.push(u); }); }
+  // Neue Fotos und Übungen aus der PhysioPro-Bibliothek kommen automatisch dazu
+  function loadLib() {
+    try { if (!lib) { var c = JSON.parse(localStorage.getItem('st_lib') || 'null'); if (c) libSet(c); } } catch (e) {}
+    return sb.rpc('lib_uebungen').then(function (r) { if (r.error || !Array.isArray(r.data)) return; var same = JSON.stringify(lib) === JSON.stringify(r.data); libSet(r.data); try { localStorage.setItem('st_lib', JSON.stringify(r.data)); } catch (e) {} if (!same && route().v === 'uebungen' && !S.sheet) render(); }).catch(function () {});
+  }
   function exList() {
-    var base = (window.ST_UEBUNGEN || []).map(function (u, i) { var k = 'b' + i, e = S.data.exEdit[k]; return Object.assign({ key: k, std: true }, u, e || {}); }).filter(function (u) { return !u.hidden; });
+    var base = (window.ST_UEBUNGEN || []).map(function (u, i) { var k = 'b' + i, e = S.data.exEdit[k]; var l = libMap[nrm(u.name)]; return Object.assign({ key: k, std: true }, u, l && l.foto ? { foto: l.foto } : {}, e || {}); })
+      .concat(libExtra.map(function (u) { var k = 'l:' + nrm(u.name); return Object.assign({ key: k, std: true }, u, S.data.exEdit[k] || {}); })).filter(function (u) { return !u.hidden; });
     return S.data.myEx.map(function (u) { return Object.assign({ key: u.id, own: true }, u); }).concat(base);
   }
   function uebungenView() {
@@ -366,7 +359,7 @@
   function exRows(F) {
     if (!F.length) return '<div class="card empty">Keine Übung gefunden.</div>';
     return F.slice(0, 150).map(function (u) {
-      return '<button class="row" data-a="ex" data-k="' + esc(u.key) + '">' + (u.foto ? '<img src="' + esc(u.foto) + '" alt="" style="width:42px;height:42px;border-radius:12px;object-fit:cover">' : '<span class="ic" style="background:#E5F5F6;color:var(--petrol)">' + ic('dumbbell', 20) + '</span>') +
+      return '<button class="row" data-a="ex" data-k="' + esc(u.key) + '">' + (u.foto ? '<img src="' + esc(u.foto) + '" alt="" loading="lazy" style="width:64px;height:64px;border-radius:14px;object-fit:cover;flex:none">' : '<span class="ic" style="background:#E5F5F6;color:var(--petrol)">' + ic('dumbbell', 20) + '</span>') +
         '<span class="tx"><b>' + esc(u.name) + '</b><small>' + esc(u.cat || '') + (u.sets ? ' · ' + esc(u.sets) : '') + '</small></span>' + (u.own ? '<span class="pill">Eigene</span>' : u.std && S.data.exEdit[u.key] ? '<span class="pill">Angepasst</span>' : '') + '<span class="chev">' + ic('chev') + '</span></button>';
     }).join('') + (F.length > 150 ? '<p class="mute small" style="text-align:center">… und ' + (F.length - 150) + ' weitere. Suche genauer.</p>' : '');
   }
@@ -405,7 +398,7 @@
     (file ? imgToData(file, 520) : Promise.resolve(null)).then(function (foto) {
       if (foto) o.foto = foto;
       if (!k) { o.id = 'e' + uid(); S.data.myEx.unshift(o); }
-      else if (/^b\d+$/.test(k)) S.data.exEdit[k] = Object.assign({}, S.data.exEdit[k] || {}, o);
+      else if (/^(b\d+$|l:)/.test(k)) S.data.exEdit[k] = Object.assign({}, S.data.exEdit[k] || {}, o);
       else S.data.myEx = S.data.myEx.map(function (x) { return x.id === k ? Object.assign(x, o) : x; });
       save(); S.sheet = null; toast('Übung gespeichert'); render();
     });
@@ -454,7 +447,7 @@
   var PTYPES = ['Befund', 'Behandlungsprotokoll', 'Verlaufsprotokoll', 'Fallbericht'];
   function protRow(p) {
     var pat = S.data.patients.filter(function (x) { return x.id === p.pid; })[0];
-    return '<button class="row" data-go="protokoll/' + p.id + '"><span class="ic" style="background:#FFF3E0;color:#B86E0A">' + ic('clip', 20) + '</span><span class="tx"><b>' + esc(p.art || 'Protokoll') + (pat ? ' – ' + esc(pat.name) : '') + '</b><small>' + fmtD(p.datum) + (p.f && p.f.hauptproblem ? ' · ' + esc(p.f.hauptproblem) : '') + '</small></span><span class="chev">' + ic('chev') + '</span></button>';
+    return '<button class="row" data-go="protokoll/' + p.id + '"><span class="ic" style="background:#FFF3E0;color:#B86E0A">' + ic('clip', 20) + '</span><span class="tx"><b>' + esc(p.art || 'Protokoll') + (pat ? ' – ' + esc(pat.name) : p.f && p.f.wer ? ' – ' + esc(p.f.wer) : '') + '</b><small>' + fmtD(p.datum) + (p.f && p.f.hauptproblem ? ' · ' + esc(p.f.hauptproblem) : '') + '</small></span><span class="chev">' + ic('chev') + '</span></button>';
   }
   function protokolleView() {
     var L = S.data.prot.slice().sort(function (a, b) { return (b.datum || '').localeCompare(a.datum || '') || (b.upd || 0) - (a.upd || 0); });
@@ -462,11 +455,33 @@
     return shell('Protokolle', h, { right: L.length ? '<button class="btn sm" data-go="protokoll/neu">' + ic('plus', 16, 2.4) + '<span class="hideS">Neu</span></button>' : '' });
   }
   var kiRes = null;
+  // Das Protokoll ist dieselbe Seite wie in der Physio-App (eingebettet) – Änderungen dort gelten automatisch auch hier
+  var PF = null, KMAP = { hauptproblem: 'p-patbericht', schmerz: 'p-lokal', verlauf: 'p-anamnese', vorerkr: 'p-nebendiag', medi: 'p-medikamente', sozial: 'p-beruf', inspektion: 'p-inspektion', palpation: 'p-palpation', rom: 'rom-notes', kraft: 'mft-notes', tests: 'p-tests', gang: 'p-ganganalyse', ziel_k: 'p-zkurz', ziel_l: 'p-zlang', massnahmen: 'p-massnahmen', durchf: 'p-heim', diagnose: 'p-diagnose' };
+  function kiBox(id) {
+    if (!kiRes || kiRes.id !== id) return '';
+    return '<div class="kiout" style="margin:0 0 12px">' + (kiRes.busy ? '<p class="b">Die KI arbeitet …</p>' : kiRes.err ? '<p style="color:var(--red)" class="b">' + esc(kiRes.err) + '</p>' : kiRes.fields ? '<p class="b">Ausformulierter Vorschlag ist fertig.</p><p class="mute small">' + Object.keys(kiRes.fields).length + ' Felder überarbeitet. Prüfe die Texte, bevor du sie übernimmst.</p><div class="btns"><button class="btn sm" data-a="kiapply">Alle übernehmen</button><button class="btn sm ghost" data-a="kiclose">Verwerfen</button></div>' : '<div class="prose">' + md(kiRes.text) + '</div><div class="btns">' + (kiRes.task === 'ziele' ? '<button class="btn sm soft" data-a="kiziele">In Ziele übernehmen</button>' : '') + '<button class="btn sm ghost" data-a="kiclose">Schließen</button></div>') + '</div>';
+  }
+  function frameView(p) {
+    var pats = S.data.patients;
+    PF = { id: p.id, api: null };
+    window.stEmbed = {
+      ready: function (api) { if (!PF || PF.id !== p.id) return; PF.api = api; var pat = pats.filter(function (x) { return x.id === p.pid; })[0], u = um(); var pre = { 'p-therapeut': u.name || '' }; if (pat && !p.snap) { pre['p-vorname'] = pat.name || ''; pre['p-diagnose'] = pat.diagnose || ''; } api.load(p.snap || null, pre); if (pat && pat.g && !p.snap) api.put('p-geschlecht', pat.g); var w = $('pwait'); if (w) w.remove(); $('pframe').style.opacity = 1; },
+      save: function (s, n) { p.snap = s; p.n = n; p.upd = Date.now(); if (s.f['p-datum']) p.datum = s.f['p-datum']; p.f = p.f || {}; p.f.hauptproblem = (s.diag || []).join(', ') || s.f['p-patbericht'] || ''; p.f.wer = [s.f['p-vorname'], s.f['p-nachname']].filter(Boolean).join(' '); var e = $('psaved'); if (e) e.textContent = 'Speichert …'; clearTimeout(PF && PF.t); if (PF) PF.t = setTimeout(function () { save(); if ($('psaved')) $('psaved').textContent = 'Gespeichert'; }, 500); else save(); },
+      height: function (h) { var f = $('pframe'); if (f) f.style.height = h + 'px'; }, top: function () { var f = $('pframe'); if (f) window.scrollTo({ top: f.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' }); },
+      saved: function () { save(); toast('Protokoll gespeichert'); }, toast: function (m) { toast(m); }
+    };
+    var h = '<div class="kibar"><b>' + ic('spark', 20) + 'KI-Unterstützung' + (S.plus ? '' : ' <span class="pill lock">' + ic('lock', 12, 2.4) + 'Plus</span>') + '</b><button class="btn sm soft" data-ki="ausformulieren">Ausformulieren</button><button class="btn sm soft" data-ki="pruefen">Prüfen</button><button class="btn sm soft" data-ki="ziele">Ziele vorschlagen</button></div><div id="kislot">' + kiBox(p.id) + '</div>' +
+      '<div class="card" style="margin-bottom:14px"><div class="two pform"><label class="fld" style="margin:0"><span>Art</span><select data-pm="art">' + PTYPES.map(function (t) { return '<option' + (p.art === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label><label class="fld" style="margin:0"><span>Übungspatient/in</span><select data-pm="pid"><option value="">– ohne –</option>' + pats.map(function (x) { return '<option value="' + x.id + '"' + (p.pid === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label></div><p class="mute small" style="margin-top:10px">Bitte nur Kürzel statt echter Namen eintragen.</p></div>' +
+      '<div style="position:relative;min-height:420px"><div id="pwait" class="card empty" style="position:absolute;inset:0 0 auto 0">Protokoll wird geöffnet …</div><iframe id="pframe" title="Protokoll" src="/?embed=student" style="width:100%;height:1500px;border:0;display:block;opacity:0;background:transparent"></iframe></div>' +
+      '<div class="btns" style="margin:14px 0 20px"><button class="btn ghost" data-a="printframe">' + ic('print', 18) + 'Drucken / PDF</button><button class="btn red" data-a="delprot" data-id="' + p.id + '">' + ic('trash', 18) + 'Löschen</button></div>';
+    return shell(p.art || 'Protokoll', h, { back: p.pid ? 'patient/' + p.pid : 'protokolle', right: '<span class="mute small b" id="psaved">Gespeichert</span>' });
+  }
   function protokollView(id, pid) {
     var p;
-    if (id === 'neu') { p = { id: 'p' + uid(), art: 'Befund', datum: today(), pid: pid || '', f: {}, nrs: null, created: Date.now() }; S.data.prot.push(p); save(); history.replaceState(null, '', '#protokoll/' + p.id); kiRes = null; }
+    if (id === 'neu') { p = { id: 'p' + uid(), v: 2, art: 'Befund', datum: today(), pid: pid || '', f: {}, nrs: null, created: Date.now() }; S.data.prot.push(p); save(); history.replaceState(null, '', '#protokoll/' + p.id); kiRes = null; }
     else p = S.data.prot.filter(function (x) { return x.id === id; })[0];
     if (!p) return shell('Protokolle', '<div class="empty">Nicht gefunden.</div>', { back: 'protokolle' });
+    if (p.v === 2) return frameView(p);
     var pats = S.data.patients;
     var h = '<div class="kibar"><b>' + ic('spark', 20) + 'KI-Unterstützung' + (S.plus ? '' : ' <span class="pill lock">' + ic('lock', 12, 2.4) + 'Plus</span>') + '</b>' +
       '<button class="btn sm soft" data-ki="ausformulieren">Ausformulieren</button><button class="btn sm soft" data-ki="pruefen">Prüfen</button><button class="btn sm soft" data-ki="ziele">Ziele vorschlagen</button></div>';
@@ -837,16 +852,19 @@
   // ── Konto ──
   function kontoView() {
     var u = S.user, pi = S.plusInfo || {};
-    var h = '<div class="card" style="display:flex;gap:14px;align-items:center"><span class="ava" style="width:60px;height:60px;font-size:1.2rem">' + esc(initials()) + '</span><div style="flex:1;min-width:0"><b style="font-size:1.1rem">' + esc((u.user_metadata && u.user_metadata.name) || 'Student/in') + '</b><p class="mute b small" style="overflow:hidden;text-overflow:ellipsis">' + esc(u.email) + '</p>' + (u.user_metadata && u.user_metadata.schule ? '<p class="mute small">' + esc(u.user_metadata.schule) + '</p>' : '') + '</div></div>';
+    var h = '<div class="card" style="display:flex;gap:16px;align-items:center"><button class="avb big" data-go="avatar" aria-label="Avatar ändern">' + avaHtml(66) + '<i>' + ic('edit', 14, 2.4) + '</i></button><div style="flex:1;min-width:0"><b style="font-size:1.1rem">' + esc((u.user_metadata && u.user_metadata.name) || 'Student/in') + '</b><p class="mute b small" style="overflow:hidden;text-overflow:ellipsis">' + esc(u.email) + '</p>' + (u.user_metadata && u.user_metadata.schule ? '<p class="mute small">' + esc(u.user_metadata.schule) + '</p>' : '') + '</div></div>';
     h += '<div class="sec">Mitgliedschaft</div>';
     if (S.plus) h += '<div class="plusbox"><div class="pill plus">' + ic('crown', 14, 2.2) + 'Student Plus aktiv</div><p class="b" style="margin-top:10px">' + (pi.source === 'paid' ? (pi.cancel_at_end ? 'Gekündigt – aktiv bis ' : 'Verlängert sich am ') + fmtD(pi.until) : 'Freigeschaltet') + '</p>' + (pi.source === 'paid' ? '<div class="btns"><button class="btn ghost" data-a="portal">Abo verwalten</button></div>' : '') + '</div>';
     else h += plusTeaser() + (pi.had_sub ? '<div class="btns"><button class="btn ghost sm" data-a="portal">Rechnungen und früheres Abo</button></div>' : '');
     h += '<div class="sec">Mehr</div><div class="list">' +
+      '<button class="row" data-go="avatar"><span class="ic" style="background:#F0ECFB;color:#5B45B0">' + ic('user', 20) + '</span><span class="tx"><b>Avatar</b><small>Bild und Rahmenfarbe wählen</small></span><span class="chev">' + ic('chev') + '</span></button>' +
+      '<a class="row" href="/datenschutz/#student" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="ic" style="background:#E6F6EE;color:var(--green)">' + ic('shield', 20) + '</span><span class="tx"><b>Datenschutz</b><small>Gespeichert in der EU, nur für dich sichtbar, kein Verkauf</small></span><span class="chev">' + ic('chev') + '</span></a>' +
       '<button class="row" data-a="doccheck"><span class="ic">' + ic('ext', 20) + '</span><span class="tx"><b>DocCheck</b><small>Login und Fachwissen für Gesundheitsberufe</small></span><span class="chev">' + ic('chev') + '</span></button>' +
       '<button class="row" data-go="protokolle"><span class="ic" style="background:#FFF3E0;color:#B86E0A">' + ic('clip', 20) + '</span><span class="tx"><b>Alle Protokolle</b><small>' + S.data.prot.length + ' gespeichert</small></span><span class="chev">' + ic('chev') + '</span></button>' +
       '<button class="row" data-a="rolle"><span class="ic">' + ic('swap', 20) + '</span><span class="tx"><b>Rolle wechseln</b><small>Zur Auswahl Patient/in, Physio, Student/in</small></span><span class="chev">' + ic('chev') + '</span></button>' +
-      '<button class="row" data-a="logout"><span class="ic" style="background:#FDECEC;color:var(--red)">' + ic('out', 20) + '</span><span class="tx"><b>Abmelden</b></span></button></div>' +
-      '<p class="mute small" style="margin-top:18px;line-height:1.5">Deine Lerndaten werden verschlüsselt in deinem Konto gespeichert und auf allen Geräten abgeglichen. Lerninhalte ersetzen nicht den Unterricht; Normwerte sind Richtwerte.</p>';
+      '<button class="row" data-a="logout"><span class="ic" style="background:#FDECEC;color:var(--red)">' + ic('out', 20) + '</span><span class="tx"><b>Abmelden</b></span></button>' +
+      '<button class="row" data-a="delacc"><span class="ic" style="background:#FDECEC;color:var(--red)">' + ic('trash', 20) + '</span><span class="tx"><b>Konto löschen</b><small>Alle Lerndaten endgültig entfernen</small></span></button></div>' +
+      '<p class="mute small" style="margin-top:18px;line-height:1.5">Deine Lerndaten liegen verschlüsselt in einem Rechenzentrum in der EU (Irland). Nur du siehst sie, sie werden nicht verkauft und nicht für Werbung genutzt. Lerninhalte ersetzen nicht den Unterricht; Normwerte sind Richtwerte.</p>';
     return shell('Konto', h);
   }
 
@@ -909,6 +927,8 @@
     var cat = e.target.closest('[data-cat]'); if (cat) { exF.cat = cat.getAttribute('data-cat'); render(); return; }
     var rt = e.target.closest('[data-rate]'); if (rt) { rateCard(+rt.getAttribute('data-rate')); return; }
     var nr = e.target.closest('[data-nrs]'); if (nr) { var f = nr.closest('form'), p = S.data.prot.filter(function (x) { return x.id === f.getAttribute('data-id'); })[0]; var n = +nr.getAttribute('data-nrs'); p.nrs = p.nrs === n ? null : n; save(); f.querySelectorAll('[data-nrs]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-nrs') === p.nrs); }); return; }
+    var av = e.target.closest('[data-av]'); if (av) { avPick.a = av.getAttribute('data-av'); var y1 = window.scrollY; render(); window.scrollTo(0, y1); return; }
+    var af = e.target.closest('[data-avf]'); if (af) { avPick.f = +af.getAttribute('data-avf'); var y2 = window.scrollY; render(); window.scrollTo(0, y2); return; }
     var kb = e.target.closest('[data-ki]'); if (kb) { protKi(kb.getAttribute('data-ki')); return; }
     var kc = e.target.closest('[data-kc]'); if (kc) return;
     var b = e.target.closest('[data-a]'); if (!b) return;
@@ -943,8 +963,13 @@
       case 'delpat': if (confirm('Patient/in löschen? Die Protokolle bleiben erhalten (ohne Zuordnung).')) { var pid = b.getAttribute('data-id'); S.data.patients = S.data.patients.filter(function (x) { return x.id !== pid; }); S.data.prot.forEach(function (x) { if (x.pid === pid) x.pid = ''; }); save(); S.sheet = null; go('patienten'); } break;
       case 'delprot': if (confirm('Dieses Protokoll löschen?')) { var prid = b.getAttribute('data-id'), pp = S.data.prot.filter(function (x) { return x.id === prid; })[0]; S.data.prot = S.data.prot.filter(function (x) { return x.id !== prid; }); save(); go(pp && pp.pid ? 'patient/' + pp.pid : 'protokolle'); } break;
       case 'printprot': printProt(b.getAttribute('data-id')); break;
-      case 'kiapply': var pa = S.data.prot.filter(function (x) { return x.id === kiRes.id; })[0]; if (pa) { Object.keys(kiRes.fields).forEach(function (k) { var v = kiRes.fields[k]; if (typeof v !== 'string' || !v.trim()) return; if (k === 'diagnose' || k === 'diag') pa.f.diag = v; else if (PFIELDS.some(function (g) { return g[1].some(function (x) { return x[0] === k; }); })) pa.f[k] = v; }); pa.upd = Date.now(); save(); toast('Übernommen'); } kiRes = null; render(); break;
-      case 'kiziele': var pz = S.data.prot.filter(function (x) { return x.id === kiRes.id; })[0]; if (pz) { pz.f.ziel_k = (pz.f.ziel_k ? pz.f.ziel_k + '\n\n' : '') + kiRes.text.replace(/^#+\s*/gm, '').replace(/\*\*/g, ''); save(); toast('In Ziele übernommen'); } kiRes = null; render(); break;
+      case 'printframe': if (PF && PF.api) PF.api.print(); break;
+      case 'avsave': avSave(b); break;
+      case 'delacc': delAcc(b); break;
+      case 'kiapply': if (PF && PF.api) { Object.keys(kiRes.fields).forEach(function (k) { var v = kiRes.fields[k]; if (KMAP[k] && k !== 'rom' && k !== 'kraft' && typeof v === 'string' && v.trim()) PF.api.put(KMAP[k], v); }); toast('Übernommen'); kiRes = null; render(); break; }
+        var pa = S.data.prot.filter(function (x) { return x.id === kiRes.id; })[0]; if (pa) { Object.keys(kiRes.fields).forEach(function (k) { var v = kiRes.fields[k]; if (typeof v !== 'string' || !v.trim()) return; if (k === 'diagnose' || k === 'diag') pa.f.diag = v; else if (PFIELDS.some(function (g) { return g[1].some(function (x) { return x[0] === k; }); })) pa.f[k] = v; }); pa.upd = Date.now(); save(); toast('Übernommen'); } kiRes = null; render(); break;
+      case 'kiziele': if (PF && PF.api) { var zt = kiRes.text.replace(/^#+\s*/gm, '').replace(/\*\*/g, ''), z0 = PF.api.get().f['p-zkurz']; PF.api.put('p-zkurz', (z0 ? z0 + '\n\n' : '') + zt); toast('In Ziele übernommen'); kiRes = null; render(); break; }
+        var pz = S.data.prot.filter(function (x) { return x.id === kiRes.id; })[0]; if (pz) { pz.f.ziel_k = (pz.f.ziel_k ? pz.f.ziel_k + '\n\n' : '') + kiRes.text.replace(/^#+\s*/gm, '').replace(/\*\*/g, ''); save(); toast('In Ziele übernommen'); } kiRes = null; render(); break;
       case 'kiclose': kiRes = null; render(); break;
       case 'newnb': S.sheet = { k: 'newnb' }; render(); break;
       case 'opennb': openNoteEditor(b.getAttribute('data-id')); break;
@@ -952,12 +977,28 @@
       case 'delpage': if (ED.nb.pages.length <= 1) { ED.nb.pages = [{ s: [] }]; } else if (confirm('Seite ' + (visiblePage() + 1) + ' löschen?')) { ED.nb.pages.splice(visiblePage(), 1); } else break; ED.undo = []; ED.redo = []; saveNote(ED.nb); S.sheet = null; render(); drawEditor(); break;
       case 'delnb': if (confirm('Notizbuch „' + ED.nb.title + '“ endgültig löschen?')) { var nid = ED.nb.id; S.notes = S.notes.filter(function (n) { return n.id !== nid; }); idbDel(nid); if (notesCloud) sb.from('student_notes').delete().eq('id', nid).then(function () {}); S.sheet = null; var el = $('ned'); if (el) el.remove(); document.body.style.overflow = ''; ED = null; render(); } break;
       case 'rolle': try { localStorage.removeItem('pp_role'); } catch (x) {} location.href = '/app/?rolle=1'; break;
-      case 'logout': sb.auth.signOut().then(function () { S.user = null; S.data = null; S.notes = []; location.hash = ''; render(); }); break;
+      case 'logout': sb.auth.signOut({ scope: 'local' }).then(function () { S.user = null; S.data = null; S.notes = []; location.hash = ''; render(); }); break;
     }
   });
+  document.addEventListener('change', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-pm'); if (!k || !PF) return; var p = S.data.prot.filter(function (x) { return x.id === PF.id; })[0]; if (!p) return;
+    p[k] = e.target.value; p.upd = Date.now(); save();
+    if (k === 'art') { var h1 = document.querySelector('.top h1'); if (h1) h1.textContent = p.art; }
+    if (k === 'pid' && PF.api) { var pat = S.data.patients.filter(function (x) { return x.id === p.pid; })[0], s = PF.api.get(); if (pat) { if (!s.f['p-vorname']) PF.api.put('p-vorname', pat.name || ''); if (!s.diag.length && pat.diagnose) PF.api.put('p-diagnose', pat.diagnose); } }
+  });
+  function delAcc(b) {
+    var w = prompt('Dein Konto mit allen Lernkarten, Protokollen und Notizen wird endgültig gelöscht. Ein laufendes Abo bitte vorher unter „Abo verwalten“ kündigen.\n\nZum Bestätigen LÖSCHEN eingeben:'); if (w == null) return; if (w.trim().toUpperCase() !== 'LÖSCHEN') { toast('Nicht gelöscht.'); return; }
+    if (S.plus && S.plusInfo && S.plusInfo.source === 'paid' && !S.plusInfo.cancel_at_end) { toast('Bitte kündige zuerst dein Abo unter „Abo verwalten“.'); return; }
+    b.disabled = true; var root = S.user.id, st = sb.storage.from('student-files');
+    Promise.all(S.notes.map(function (n) { return st.list(root + '/' + n.id, { limit: 1000 }).then(function (r) { var fs = ((r && r.data) || []).map(function (x) { return root + '/' + n.id + '/' + x.name; }); return fs.length ? st.remove(fs) : null; }, function () {}); }))
+      .then(function () { return sb.rpc('delete_my_account'); }).then(function (r) {
+        if (r.error) { b.disabled = false; toast(/physio_account/.test(r.error.message) ? 'Mit dieser E-Mail gibt es auch ein Physio-Konto. Bitte melde dich bei uns.' : 'Das hat nicht geklappt. Bitte später erneut versuchen.'); return; }
+        try { localStorage.removeItem(lkey()); localStorage.removeItem('pp_role'); indexedDB.deleteDatabase('pp-student'); } catch (e) {}
+        cloudOk = false; clearTimeout(saveT); sb.auth.signOut({ scope: 'local' }).then(function () { location.href = '/app/?rolle=1'; });
+      });
+  }
   document.addEventListener('submit', function (e) {
     var f = e.target, k = f.getAttribute('data-f'); if (!k) return; e.preventDefault();
-    if (k === 'login' || k === 'signup' || k === 'reset' || k === 'newpw') { doAuth(k, f); return; }
     if (k === 'ex') { saveEx(f); return; }
     if (k === 'pat') {
       var id = f.getAttribute('data-id'), o = { name: f.name.value.trim(), alter: f.alter.value.trim(), g: f.g.value, diagnose: f.diagnose.value.trim(), ort: f.ort.value.trim(), notiz: f.notiz.value.trim() };
@@ -986,8 +1027,14 @@
   });
   function protKi(task) {
     if (needPlus('ki')) return;
-    var f = document.querySelector('form[data-f="prot"]'); var p = protFromForm(f); save();
-    var data = protKiData(p);
+    var p, data;
+    if (PF) {
+      p = S.data.prot.filter(function (x) { return x.id === PF.id; })[0]; if (!p || !PF.api) return; var sn = PF.api.get(); data = { art: p.art, schmerz_nrs: sn.f['p-vas'] ? sn.f['p-vas'] + '/10' : '' };
+      Object.keys(KMAP).forEach(function (k) { if (sn.f[KMAP[k]]) data[k] = sn.f[KMAP[k]]; }); if (sn.diag.length) data.diagnose = sn.diag.join(', '); if (sn.flags.length) data.redflags = sn.flags.join(', ');
+      var rt = Object.keys(sn.f).filter(function (k) { return /^rom-(al|ar)-/.test(k); }).map(function (k) { return k.replace('rom-al-', 'links ').replace('rom-ar-', 'rechts ') + ': ' + sn.f[k]; }).join('; '); if (rt) data.rom = (data.rom ? data.rom + '\n' : '') + (sn.f['rom-region'] || '') + ' ' + rt;
+      if (sn.mft.length) data.kraft = (data.kraft ? data.kraft + '\n' : '') + sn.mft.map(function (m) { return m[0] + ' ' + m[2] + ' ' + m[1] + '/5'; }).join('; ');
+    } else { var f = document.querySelector('form[data-f="prot"]'); p = protFromForm(f); data = protKiData(p); }
+    save();
     if (Object.keys(data).filter(function (k) { return data[k]; }).length < 3) { toast('Fülle zuerst ein paar Felder aus.'); return; }
     kiRes = { id: p.id, task: task, busy: true }; render();
     callKi({ mode: 'protokoll', task: task, protokoll: data }).then(function (j) {
@@ -1001,18 +1048,19 @@
   function enter(user) {
     markStudent(user.user_metadata && user.user_metadata.role === 'student');
     S.user = user; S.data = loadLocal() || blank();
+    loadLib();
     Promise.all([pullCloud(), loadPlus(), loadNotes()]).then(function () { S.booted = true; render(); });
     if (/[?&]abo=ok/.test(location.search)) { toast('Danke! Student Plus wird freigeschaltet …'); var n = 0; var poll = setInterval(function () { loadPlus().then(function () { if (S.plus || ++n > 10) { clearInterval(poll); render(); if (S.plus) toast('Student Plus ist aktiv'); } }); }, 2500); history.replaceState(null, '', location.pathname + location.hash); }
     if (/[?&]abo=abbruch/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
   }
   sb.auth.onAuthStateChange(function (ev, session) {
     if (ev === 'PASSWORD_RECOVERY') { S.booted = true; S.user = null; S.auth = 'newpw'; render(); return; }
-    if (ev === 'SIGNED_IN' && session && (!S.user || S.user.id !== session.user.id)) { S.booted = false; render(); enter(session.user); }
+    if ((ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED') && session && (!S.user || S.user.id !== session.user.id)) { S.booted = false; render(); enter(session.user); }
     if (ev === 'SIGNED_OUT') { S.user = null; S.booted = true; render(); }
   });
-  sb.auth.getSession().then(function (r) {
-    var s = r.data && r.data.session;
-    if (s) enter(s.user); else { S.booted = true; render(); }
+  // Angemeldet bleiben – auch wenn beim Öffnen kurz das Netz fehlt
+  window.ppSession(sb, 'pp-student-auth', 'student', function (s) {
+    if (s) { if (!S.user) enter(s.user); } else if (!S.user) { S.booted = true; render(); }
   });
   render();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/student/sw.js').catch(function () {});

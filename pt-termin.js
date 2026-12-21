@@ -87,7 +87,7 @@
       mail: {
         kind: kind, to: to, patient: name,
         anrede: p && p.vorname ? p.vorname : '',
-        termine: list.map(function (t) { return { id: String(t.id || ''), datum: t.datum, uhrzeit: t.uhrzeit, dauer: parseInt(t.dauer, 10) || 40, art: t.art || '', hausbesuch: !!t.hausbesuch, online: !!(t.online || t.video_room) }; }),
+        termine: list.map(function (t) { return { id: String(t.id || ''), datum: t.datum, uhrzeit: t.uhrzeit, dauer: parseInt(t.dauer, 10) || 40, art: t.art || '', hausbesuch: !!t.hausbesuch, online: !!(window.ppIsVideo && ppIsVideo(t)) }; }),
         praxis: { name: pr.name || '', telefon: pr.telefon || '', email: pr.email || '', adresse: pr.adresse || '' }
       }
     };

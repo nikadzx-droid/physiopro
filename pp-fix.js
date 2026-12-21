@@ -416,30 +416,8 @@
     setTimeout(go, 300);
   };
 
-  /* ───────────── Menü: Bewegungsanalyse ───────────── */
-  function addAnalyseLink() {
-    var dd = D.getElementById('main-dropdown'); if (!dd || D.getElementById('ppf-ba')) return;
-    var firstGroup = dd.querySelector('.dd-group'); if (!firstGroup) return;
-    var b = D.createElement('button'); b.className = 'dropdown-item'; b.id = 'ppf-ba'; b.type = 'button';
-    b.setAttribute('onclick', "location.href='/bewegungsanalyse/?r=physio'");
-    b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Bewegungs&shy;analyse';
-    dd.insertBefore(b, firstGroup);
-  }
-
-  function loginFeatures() {
-    var h = D.querySelector('#sy-ov .syh'); if (!h || h.querySelector('.syfeat')) return;
-    var ul = D.createElement('ul'); ul.className = 'syfeat';
-    var sv = function (p) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
-    ul.innerHTML = [[sv('<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>'), 'Termine & Kalender'],
-      [sv('<path d="M4 5h6l2 2h8v12H4z"/><path d="M9 13h6M9 16h4"/>'), 'Patientenakte, Befund & Dokumente'],
-      [sv('<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'), 'Übungspläne & Bewegungsanalyse'],
-      [sv('<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>'), 'Patienten-App mit Chat & Videoanruf']].map(function (f) { return '<li><i>' + f[0] + '</i>' + f[1] + '</li>'; }).join('');
-    h.appendChild(ul);
-  }
-
   function init() {
-    loginFeatures();
-    wrapNav(); lexCard(); addAnalyseLink(); refresh();
+    wrapNav(); lexCard(); refresh();
     // andere Module setzen showPage evtl. später neu → nochmal einhängen
     setTimeout(wrapNav, 800); setTimeout(wrapNav, 2500); setTimeout(lexCard, 1500);
   }

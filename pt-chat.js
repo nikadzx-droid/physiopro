@@ -104,7 +104,7 @@
   function hasVid(l) {
     var d = new Date(), d0 = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), all = [];
     try { all = DB.get('termine') || []; } catch (e) {}
-    return all.some(function (t) { return t && t.video_room && t.datum >= d0 && t.status !== 'abgesagt' && (t.link_id ? t.link_id === l.id : t.patient === l.patient_key); });
+    return all.some(function (t) { return t && t.video_room && window.ppIsVideo && ppIsVideo(t) && t.datum >= d0 && t.status !== 'abgesagt' && (t.link_id ? t.link_id === l.id : t.patient === l.patient_key); });
   }
   function thread(id) {
     var l = links.filter(function (x) { return x.id === id; })[0]; if (!l) return;

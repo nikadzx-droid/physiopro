@@ -40,7 +40,7 @@
     var tel = pr.telefon || '', mail = pr.email || '';
     var rows = list.map(function (t) {
       var d = new Date(t.datum + 'T12:00:00'), past = t.datum < d0 || t.status === 'erledigt';
-      var extra = t.hausbesuch ? ' · ' + T.home : (t.online || t.video_room) ? ' · ' + T.video : '';
+      var extra = t.hausbesuch ? ' · ' + T.home : ((window.ppIsVideo && ppIsVideo(t))) ? ' · ' + T.video : '';
       return '<tr' + (past ? ' class="past"' : '') + '><td><b>' + esc(d.toLocaleDateString(loc, { weekday: 'long' })) + '</b><br>' + esc(d.toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric' })) + '</td>' +
         '<td class="tm">' + esc(t.uhrzeit || '') + '</td><td>' + esc(artMap[t.art] || t.art || '') + esc(extra) + (past ? ' <i>(' + T.past + ')</i>' : '') + '</td><td>' + esc((parseInt(t.dauer, 10) || 30) + ' ' + T.min) + '</td>' + '</tr>';
     }).join('');

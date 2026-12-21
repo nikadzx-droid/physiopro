@@ -123,7 +123,7 @@
     try { if (first) localStorage.setItem('pp_first', first); else first = localStorage.getItem('pp_first') || ''; } catch (e) {}
     var un = window.ptUnread || [];
     var doneToday = app.feed.filter(function (f) { return f.k === 'done' && String(f.at).slice(0, 10) === d0; }).length;
-    var onlineToday = today.filter(function (x) { return x.t.online || x.t.video_room; }).length;
+    var onlineToday = today.filter(function (x) { return window.ppIsVideo && ppIsVideo(x.t); }).length;
 
     // Zusammenfassung
     var parts = [today.length === 1 ? '1 Termin' : today.length + ' Termine'];
@@ -155,7 +155,7 @@
         '<div class="db-who"><div class="av">' + esc(ini) + '</div><div><div class="nm">' + esc(t.patient) + '</div><div class="sub">' + esc(t.uhrzeit || '') + ' · ' + esc(t.art || 'Termin') + ' · ' + dur(t) + ' Min.' + (t.hausbesuch ? ' · Hausbesuch' : '') + '</div></div></div>' +
         (note ? '<div class="db-note">' + esc(note.length > 140 ? note.slice(0, 140) + '…' : note) + '</div>' : '') +
         '<div class="db-btns">' + (pi >= 0 ? '<button type="button" class="b1" onclick="openPatientDetail(' + pi + ')">Akte öffnen</button>' : '') +
-        (t.video_room ? '<a class="b2" target="_blank" rel="noopener" href="https://meet.ffmuc.net/' + encodeURIComponent(t.video_room) + '">Video starten</a>' : '<button type="button" class="b2" onclick="openEditTermin(' + next.i + ')">Termin bearbeiten</button>') + '</div></section>';
+        (t.video_room && window.ppIsVideo && ppIsVideo(t) ? '<a class="b2" target="_blank" rel="noopener" href="https://meet.ffmuc.net/' + encodeURIComponent(t.video_room) + '">Video starten</a>' : t.hausbesuch && window.ppTerminAdresse && ppTerminAdresse(t) ? '<button type="button" class="b2" onclick="ppRoute(ppTerminAdresse(termine[' + next.i + ']))">Route starten</button>' : '<button type="button" class="b2" onclick="openEditTermin(' + next.i + ')">Termin bearbeiten</button>') + '</div></section>';
     } else {
       nextHtml = '<section class="db-card db-next"><span class="db-k">NÄCHSTER TERMIN</span><div class="db-empty">Keine kommenden Termine. Zeit zum Durchatmen!</div><div class="db-btns"><button type="button" class="b1" onclick="dwNew(event)">+ Termin anlegen</button></div></section>';
     }
@@ -181,7 +181,7 @@
     function row(x) {
       var t = x.t, isT = t.datum === d0, done = t.status === 'erledigt' || t.status === 'abgeschlossen' || (isT && mins(t) + dur(t) < nowM);
       var e = mins(t) + dur(t), end = ('0' + Math.floor(e / 60) % 24).slice(-2) + ':' + ('0' + e % 60).slice(-2);
-      var tag = next && x.i === next.i ? '<span class="db-pill orange">als Nächstes</span>' : t.status === 'erledigt' || t.status === 'abgeschlossen' ? '<span class="db-pill grey">erledigt</span>' : t.status === 'abgesagt' ? '<span class="db-pill grey">abgesagt</span>' : t.video_room || t.online ? '<span class="db-pill">Online</span>' : t.hausbesuch ? '<span class="db-pill">Hausbesuch</span>' : '';
+      var tag = next && x.i === next.i ? '<span class="db-pill orange">als Nächstes</span>' : t.status === 'erledigt' || t.status === 'abgeschlossen' ? '<span class="db-pill grey">erledigt</span>' : t.status === 'abgesagt' ? '<span class="db-pill grey">abgesagt</span>' : window.ppIsVideo && ppIsVideo(t) ? '<span class="db-pill">Video</span>' : t.hausbesuch ? '<span class="db-pill">Hausbesuch</span>' : '';
       return '<button type="button" class="db-ap' + (done ? ' done' : '') + '" onclick="openEditTermin(' + x.i + ')"><div class="tm"><b>' + esc(t.uhrzeit || '') + '</b><small>' + end + '</small></div><span class="bar" style="background:' + esc(color(t.art)) + '"></span><div class="tx">' + split(t.patient) + '<small>' + esc(t.art || 'Termin') + (t.hausbesuch ? ' · Hausbesuch' : '') + '</small></div>' + tag + '</button>';
     }
     var todayHtml = '<section class="db-card"><div class="db-h"><h2>' + listTitle + '</h2><button type="button" onclick="showPage(\'dashboard\')">Kalender öffnen</button></div>' +

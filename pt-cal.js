@@ -233,12 +233,12 @@
       el.classList.toggle('st-done', st === 'abgeschlossen' || st === 'erledigt'); el.classList.toggle('st-off', st === 'abgesagt');
       if (window.innerWidth <= 760) {
         var pp = String(t.patient || '').trim().split(/\s+/), ln = pp.length > 1 ? pp.pop() : pp[0] || '', fn = pp.length ? pp.join(' ') : '';
-        el.innerHTML = '<div class="dc-m1">' + (st === 'abgeschlossen' ? '<i class="dc-ok">✓</i>' : '') + '<b>' + esc(ln.toUpperCase()) + '</b>' + (fn ? ' ' + esc(fn) : '') + (t.online || t.video_room ? ' <span class="dc-vi">' + VIDEO + '</span>' : '') + (t.hausbesuch ? ' 🏠' : '') + '</div>' +
+        el.innerHTML = '<div class="dc-m1">' + (st === 'abgeschlossen' ? '<i class="dc-ok">✓</i>' : '') + '<b>' + esc(ln.toUpperCase()) + '</b>' + (fn ? ' ' + esc(fn) : '') + ((window.ppIsVideo && ppIsVideo(t)) ? ' <span class="dc-vi">' + VIDEO + '</span>' : '') + (t.hausbesuch ? ' 🏠' : '') + '</div>' +
           (el.offsetHeight >= 40 ? '<div class="dc-m2">' + esc(t.art || t.uhrzeit) + '</div>' : '');
         return;
       }
       el.innerHTML = '<div class="dc-l1">' + (st === 'abgeschlossen' ? '✓ ' : '') + nameFmt(t.patient) + ' <span class="dc-tm">' + esc(t.uhrzeit) + '</span>' +
-        (t.online || t.video_room ? '<span class="dc-vi" title="Videotermin">' + VIDEO + '</span>' : '') + (t.hausbesuch ? '<span class="dc-vi" title="Hausbesuch">🏠</span>' : '') + '</div>' +
+        ((window.ppIsVideo && ppIsVideo(t)) ? '<span class="dc-vi" title="Videotermin">' + VIDEO + '</span>' : '') + (t.hausbesuch ? '<span class="dc-vi" title="Hausbesuch">🏠</span>' : '') + '</div>' +
         (tall && t.art ? '<div class="dw-art">' + esc(t.art) + (st === 'abgesagt' ? ' · abgesagt' : '') + '</div>' : '');
     });
     grid.querySelectorAll('.dw-abw').forEach(function (a) {
@@ -291,7 +291,7 @@
     list.forEach(function (x) {
       var t = x.t, c = colorOf(t), st = t.status || 'geplant', e = mins(t.uhrzeit) + (parseInt(t.dauer, 10) || 30);
       h += '<button class="dc-li' + (st === 'abgesagt' ? ' x' : '') + '" data-i="' + x.i + '"><span class="dc-lt"><b>' + esc(t.uhrzeit) + '</b><small>' + dwFmt(e) + '</small></span><i style="background:' + c + '"></i>' +
-        '<span class="dc-ln">' + nameFmt(t.patient) + '<small>' + esc(t.art || 'Behandlung') + ' · ' + (parseInt(t.dauer, 10) || 30) + ' Min.' + (t.hausbesuch ? ' · 🏠 Hausbesuch' : '') + (t.online || t.video_room ? ' · Video' : '') + '</small></span>' +
+        '<span class="dc-ln">' + nameFmt(t.patient) + '<small>' + esc(t.art || 'Behandlung') + ' · ' + (parseInt(t.dauer, 10) || 30) + ' Min.' + (t.hausbesuch ? ' · 🏠 Hausbesuch' : '') + ((window.ppIsVideo && ppIsVideo(t)) ? ' · Video' : '') + '</small></span>' +
         '<span class="dc-ls-st ' + st + '">' + (st === 'abgeschlossen' ? 'erledigt' : st) + '</span></button>';
     });
     host.innerHTML = h + '</div>';
