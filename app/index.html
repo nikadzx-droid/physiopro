@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>try{if(!localStorage.getItem("lp-patient-auth"))document.documentElement.classList.add("pp-pre");setTimeout(function(){document.documentElement.classList.remove("pp-pre")},4000)}catch(e){}</script><style>@view-transition{navigation:auto}html.pp-pre,html.pp-pre body{background:#1B4AA8!important}</style>
+<script>try{if(!localStorage.getItem("lp-patient-auth")){document.documentElement.classList.add("pp-pre");if(localStorage.getItem("pp_role"))document.documentElement.classList.add("pp-lt")}setTimeout(function(){document.documentElement.classList.remove("pp-pre")},4000)}catch(e){}</script><style>html.pp-pre,html.pp-pre body{background:#1B4AA8!important}@media(max-width:759px){html.pp-pre.pp-lt,html.pp-pre.pp-lt body{background:#EEF3FF!important}}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#EEF2FB">
@@ -486,6 +486,7 @@ button.rlang,button.g-pill{font:inherit;cursor:pointer;display:inline-flex;align
 .g-trust{display:flex;gap:10px;align-items:center;justify-content:center;border:0;background:none;font:inherit;font-size:.82rem;font-weight:600;color:#3A4A6B;line-height:1.4;cursor:pointer;padding:6px 0;text-align:left}.g-trust svg{flex:none;color:#11643A}.g-trust b{color:#2459E6;text-decoration:underline}
 .g-qr{display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.8);border:1px solid #fff;border-radius:20px;padding:12px 14px;margin:16px 26px 4px;box-shadow:0 10px 24px rgba(47,80,160,.12)}.g-qr b{display:block;font-size:.98rem;line-height:1.25}.g-qr small{display:block;font-size:.82rem;color:#5A6788;font-weight:600;margin-top:2px;letter-spacing:0;line-height:1.35}
 .rfoot{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin-top:14px}.rfoot a,.rfoot button{border:0;background:none;font:inherit;font-size:.84rem;font-weight:700;color:#4A5A85;text-decoration:none;padding:8px 2px;cursor:pointer}</style>
+<link rel="stylesheet" href="/pp-stable.css?v=1">
 </head>
 <body>
 <noscript><h1>PhysioPro – die App für Physiotherapie</h1><p>Physio finden, Termin online buchen, Übungen und Chat. Bitte JavaScript einschalten.</p><p><a href="/ueber/">Über PhysioPro</a> · <a href="/datenschutz/">Datenschutz</a></p></noscript>
@@ -497,9 +498,9 @@ button.rlang,button.g-pill{font:inherit;cursor:pointer;display:inline-flex;align
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/pp-auth.js?v=1"></script>
 <script src="/app/lmap.js?v=2"></script>
-<script src="/app/app.js?v=9961"></script>
+<script src="/app/app.js?v=9962"></script>
 <script src="/pp-video.js?v=4"></script>
-<script src="/pp-lock.js?v=3"></script>
+<script src="/pp-lock.js?v=4"></script>
 <script src="/pp-update.js?v=3"></script>
 <script src="/pp-hit.js?v=2"></script>
 </body>

@@ -37,9 +37,8 @@
     btn.classList.toggle('act', sel.value !== '');
   }
 
-  var sy = 0;
-  function lock() { sy = window.scrollY; var b = document.body.style; document.documentElement.classList.add('cat-lock'); b.position = 'fixed'; b.top = (-sy) + 'px'; b.left = '0'; b.right = '0'; }
-  function unlock() { var b = document.body.style; document.documentElement.classList.remove('cat-lock'); b.position = ''; b.top = ''; b.left = ''; b.right = ''; window.scrollTo(0, sy); }
+  function lock() { document.documentElement.classList.add('cat-lock'); }
+  function unlock() { document.documentElement.classList.remove('cat-lock'); }
 
   function open(sel, btn) {
     var ov = document.createElement('div'); ov.className = 'cat-ov';

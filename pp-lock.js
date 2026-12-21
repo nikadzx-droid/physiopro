@@ -6,20 +6,19 @@
     '#pta-pick.show', '#sigov', '#app .ov', '.ov'
   ].join(',');
   var MOB = '#ppc.show, #main-dropdown.show';
-  var locked = false, y = 0, b = document.body, pend = false;
+  var locked = false, b = document.body, pend = false, H = document.documentElement;
 
   function open() {
     try { if (document.querySelector(SEL)) return true; if (window.innerWidth <= 760 && document.querySelector(MOB)) return true; } catch (e) {}
     return false;
   }
   function lock() {
-    if (locked) return; locked = true; y = window.scrollY || 0;
-    b.style.position = 'fixed'; b.style.top = -y + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.width = '100%';
+    if (locked) return; locked = true;
+    var w = window.innerWidth - H.clientWidth; H.classList.add('pp-lk'); if (w > 0) b.style.paddingRight = w + 'px'; // Breite der Bildlaufleiste halten
   }
   function unlock() {
     if (!locked) return; locked = false;
-    b.style.position = ''; b.style.top = ''; b.style.left = ''; b.style.right = ''; b.style.width = '';
-    window.scrollTo(0, y);
+    H.classList.remove('pp-lk'); b.style.paddingRight = '';
   }
   function check() { pend = false; if (open()) lock(); else unlock(); }
   new MutationObserver(function () { if (!pend) { pend = true; requestAnimationFrame(check); } })

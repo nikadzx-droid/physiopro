@@ -1,0 +1,24 @@
+/* PhysioPro – ruhige Darstellung auf iPhone, iPad, Android, PC und Fernseher. Wird in allen Apps als letztes Stylesheet geladen. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+/* Höhe ohne die ein- und ausfahrende Browserleiste rechnen, sonst wächst und schrumpft die Seite beim Scrollen */
+@supports (height:100svh){
+  #app,.g-wrap,.pplg .g-wrap,.shell,.au,#main,body:has(.g-wrap) #app{min-height:100svh!important}
+  html.lp-chatmode #app{min-height:0!important}
+  @media(min-width:760px){.g-wrap,.pplg .g-wrap{min-height:0!important}}
+}
+/* Hintergrund ruht, solange ein Fenster offen ist (ohne Sprung nach oben) */
+html.pp-lk,html.pp-lk body{overflow:hidden!important;overscroll-behavior:none}
+/* Glas-Effekte flackern auf Touch-Geräten beim Scrollen */
+@media(hover:none),(pointer:coarse){
+  *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  /* Unter 16px vergrößert iOS die ganze Seite beim Antippen eines Feldes */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}
+}
+/* Bewegte Bilder auf eigene Ebene, damit nur sie neu gezeichnet werden */
+.cloud,.nav2,.nav,.toast{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.nav2{left:16px!important;right:16px!important;width:auto!important;margin:0 auto!important;transform:none!important}
+@media(max-width:359px){.nav2 button span:not(.dot){display:none}.nav2 button{min-width:38px!important}.nav2 button.on{padding:0 10px!important}}
+/* Fernbedienung und Tastatur: sichtbarer Rahmen */
+:focus-visible{outline:3px solid #2F66F0;outline-offset:2px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

@@ -18,7 +18,6 @@
     '.uebung-card::after{display:none!important;content:none!important}',
     // Fenster: Scrollen bleibt im Fenster, der Hintergrund bewegt sich nicht
     'html.ppf-lock,html.ppf-lock body{overflow:hidden!important;overscroll-behavior:none!important}',
-    'html.ppf-lock body{position:fixed!important;left:0;right:0;width:100%}',
     'html.ppf-lock #ppc-bub{display:none!important}',
     '.ppf-ov,.ppf-ov .modal,#pph,.pph-in{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}',
     // Zurück-Pfeil (Fenster + Kopfzeile)
@@ -215,13 +214,11 @@
   var lockedY = null;
   function lock(on) {
     if (on && lockedY === null) {
-      lockedY = window.scrollY || 0;
-      D.body.style.top = -lockedY + 'px';
+      lockedY = 0;
       H.classList.add('ppf-lock');
     } else if (!on && lockedY !== null) {
-      var y = lockedY; lockedY = null;
-      H.classList.remove('ppf-lock'); D.body.style.top = '';
-      window.scrollTo(0, y);
+      lockedY = null;
+      H.classList.remove('ppf-lock');
     }
   }
 

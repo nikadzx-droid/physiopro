@@ -51,7 +51,7 @@
           '<button class="g-btn"' + (busy ? ' disabled' : '') + '>' + esc(su ? t('signup') : t('login')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>' +
           '<div class="g-div"><i></i>' + esc(su ? t('haveAcc') : t('newHere')) + '<i></i></div><button type="button" class="g-ghost" data-l="' + (su ? 'login' : 'signup') + '">' + esc(su ? t('login') : t('signup')) + '</button>' + (P ? '' : ppAuth.slot(lang));
       }
-      h += '<p class="g-trust">' + I('shield', 18) + '<span>' + esc(t('trust')) + ' <a href="' + dsUrl() + '" target="_blank" rel="noopener">' + esc(t('more')) + '</a></span></p></form><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
+      h += '<p class="g-trust">' + I('shield', 18) + '<span>' + esc(t('trust')) + ' <a href="' + dsUrl() + '" target="_blank" rel="noopener">' + esc(t('more')) + '</a> · <a href="/impressum/" target="_blank" rel="noopener">Impressum</a></span></p></form><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
       if (pick) h += '<div class="g-lang" data-l="langx"><div role="dialog" aria-label="' + esc(t('language')) + '">' + Object.keys(T).map(function (k) { return '<button type="button" data-l="setlang" data-k="' + k + '" class="' + (k === lang ? 'on' : '') + '">' + esc(T[k].name) + '</button>'; }).join('') + '</div></div>';
       el.innerHTML = h;
     }

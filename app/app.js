@@ -215,7 +215,7 @@
       if (changed) {
         if (inChat()) markRead();
         var typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.id !== 'cmsg';
-        if (!typing && !sgs) { render(); if (inChat() && (wasBottom || newMsg)) scrollChat(); }
+        if (!typing && !sgs) { renderBg(); if (inChat() && (wasBottom || newMsg)) scrollChat(); }
       }
       if (newMsg && view === 'chat' && !chatOpen) loadChats();
       if (newMsg && !inChat()) { toast(t('newMsg')); try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} }
@@ -434,7 +434,7 @@
       sb.functions.invoke('push', { body: { message_id: r.data.id } }).catch(function () {});
     });
   }
-  function scrollChat() { setTimeout(function () { var cw = document.querySelector('.chatv .chatwrap'); if (cw) cw.scrollTop = cw.scrollHeight; else window.scrollTo(0, document.body.scrollHeight); }, 30); }
+  function scrollChat() { setTimeout(function () { var cw = document.querySelector('.chatv .chatwrap'); if (cw) cw.scrollTop = cw.scrollHeight; }, 30); }
   // Chat wie WhatsApp: Kopf und Eingabe bleiben stehen, nur die Nachrichten scrollen
   var chatPos = null;
   function fitChat() {
@@ -446,7 +446,7 @@
     w.style.bottom = Math.max(0, (window.innerHeight - (cp ? cp.getBoundingClientRect().top : window.innerHeight))) + 'px';
     var cw = w.querySelector('.chatwrap'); if (cw) { if (!chatPos || chatPos.bottom) cw.scrollTop = cw.scrollHeight; else cw.scrollTop = chatPos.top; } chatPos = null;
   }
-  window.addEventListener('resize', fitChat); if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { fitChat(); scrollChat(); });
+  window.addEventListener('resize', fitChat); if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { if (!document.querySelector('.wrap.chatv')) return; var nb = nearBottom(); fitChat(); if (nb) scrollChat(); }); // sonst springt die Seite, wenn iPhone/Android die Browserleiste ein- oder ausfährt
 
   function urlB64(b) { var p = '='.repeat((4 - b.length % 4) % 4); var s = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
   function isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
@@ -789,7 +789,7 @@
     return '<div class="rhero"><span class="rorb o1"></span><span class="rorb o2"></span><div class="rhero-in"><div class="logo"><img src="/logo-glyph.png" alt="" style="width:100%;height:100%;display:block"></div>' +
       '<h1>' + esc(t('roleT')) + '</h1><p>' + esc(t('roleSub')) + '</p></div></div>' +
       '<div class="rsheet">' + card('patient', 0, 'iamPatient', 'iamPatientSub') + card('physio', 0, 'iamPhysio', 'iamPhysioSub') + card('student', 0, 'iamStudent', 'iamStudentSub') +
-      '<button type="button" class="rlang" data-a="langpick">' + globe + '<span>' + esc(t('language')) + ':</span><b style="margin-left:4px">' + esc(L[lang].name) + '</b></button>' + instBtnHtml() + '<nav class="rfoot"><a href="/ueber/">Über PhysioPro</a><button type="button" data-a="priv">' + esc(t('prT')) + '</button></nav></div>';
+      '<button type="button" class="rlang" data-a="langpick">' + globe + '<span>' + esc(t('language')) + ':</span><b style="margin-left:4px">' + esc(L[lang].name) + '</b></button>' + instBtnHtml() + '<nav class="rfoot"><a href="/ueber/">Über PhysioPro</a><button type="button" data-a="priv">' + esc(t('prT')) + '</button><a href="/impressum/">Impressum</a></nav></div>';
   }
 
   // ── Physio-Suche ──
@@ -1384,7 +1384,7 @@
     var it = [['shield', 'pr1'], ['home', 'pr2'], ['x', 'pr3'], ['send', 'pr4'], ['pen', 'pr5']];
     return '<div class="ov" data-a="prclose" style="z-index:80"><div class="sheet kp-sheet" data-stop="1"><div class="st-head"><h2>' + esc(t('prT')) + '</h2><button type="button" class="st-x" data-a="prclose" aria-label="' + esc(t('close')) + '">' + icon('x', 20) + '</button></div>' +
       '<div class="pr-l">' + it.map(function (x) { return '<div><span class="kp-ic">' + icon(x[0], 22) + '</span><p><b>' + esc(t(x[1] + 'T')) + '</b>' + esc(t(x[1])) + '</p></div>'; }).join('') + '</div>' +
-      '<a class="btn" style="text-decoration:none;margin-top:14px" target="_blank" rel="noopener" href="/datenschutz/#patient">' + esc(t('prMore')) + '</a>' + (user ? '<button type="button" class="btn link" style="color:#B42318" data-a="delacc">' + esc(t('delAcc')) + '</button>' : '') + '</div></div>';
+      '<a class="btn" style="text-decoration:none;margin-top:14px" target="_blank" rel="noopener" href="/datenschutz/#patient">' + esc(t('prMore')) + '</a><a class="btn link" style="text-decoration:none" target="_blank" rel="noopener" href="/impressum/">Impressum</a>' + (user ? '<button type="button" class="btn link" style="color:#B42318" data-a="delacc">' + esc(t('delAcc')) + '</button>' : '') + '</div></div>';
   }
   function delView() {
     return '<div class="ov" style="z-index:85"><div class="sheet"><h2>' + esc(t('delQ')) + '</h2><p class="mu" style="line-height:1.5">' + esc(t('delS')) + '</p><label class="field">' + esc(t('delW')) + '<input id="delw" autocomplete="off" autocapitalize="characters"></label><div class="msg" id="delm"></div>' +
@@ -1403,18 +1403,25 @@
         '<div class="st-head"><h2>' + esc(t('language')) + '</h2><button type="button" class="st-x" data-a="lpclose" aria-label="' + esc(t('close')) + '">' + icon('x', 20) + '</button></div>' +
         '<div class="kp-list">' + LANGS.map(function (k) { return '<button type="button" class="kp-opt' + (k === lang ? ' on' : '') + '" data-a="lpick" data-k="' + k + '"><span class="kp-ic kp-lc">' + esc(k.toUpperCase()) + '</span><span class="kp-tx"><b>' + esc(L[k].name) + '</b></span><span class="kp-ck">' + (k === lang ? icon('check', 18) : '') + '</span></button>'; }).join('') + '</div></div></div>';
   }
+  var lastHtml = '', bgRender = false;
+  // Bei Aktualisierungen im Hintergrund nur neu zeichnen, wenn sich wirklich etwas geändert hat (kein Flackern)
+  function renderBg() { bgRender = true; try { render(); } finally { bgRender = false; } }
+  function paint(h) {
+    if (bgRender && h === lastHtml && app.firstElementChild) return false;
+    lastHtml = h; app.innerHTML = h.replace(/<img /g, '<img decoding="sync" '); return true;
+  }
   function render() {
     document.documentElement.lang = lang;
     if (booting) return;
     if (document.documentElement.classList.contains('pp-pre')) requestAnimationFrame(function () { document.documentElement.classList.remove('pp-pre'); });
     var cw0 = document.querySelector('.chatv .chatwrap'); chatPos = cw0 ? { top: cw0.scrollTop, bottom: cw0.scrollHeight - cw0.scrollTop - cw0.clientHeight < 60 } : null;
     if (view === 'chat' && user && chatOpen && [].some.call(document.querySelectorAll('.ppm video'), function (v) { return !v.paused; })) return;
-    if (!user || authMode === 'reset') { app.innerHTML = ((role() === 'patient' || authMode === 'reset') ? authView() : roleView()) + (langPick ? langSheet() : '') + (prOpen ? privView() : ''); return; }
+    if (!user || authMode === 'reset') { lastHtml = ''; app.innerHTML = ((role() === 'patient' || authMode === 'reset') ? authView() : roleView()) + (langPick ? langSheet() : '') + (prOpen ? privView() : ''); return; }
     try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
     if (!link || view === 'find' || view === 'tprof' || (view === 'book' && bk && bk.pre)) {
       if (!link && !/^(tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find';
       if (!disc.list && !disc.busy) { disc.busy = true; loadTherapists().then(function () { sortByGeo(); disc.busy = false; render(); }); }
-      app.innerHTML = (view === 'tprof' ? tprofView() : view === 'book' ? bookView() : view === 'avatar' ? avatarView() : (!link && view === 'chat') ? (chatOpen ? oldChatView() : chatListView()) : (!link && /^(appts|progress)$/.test(view)) ? needLinkView() : findView()) + navHtml() + overlays();
+      var p1 = paint((view === 'tprof' ? tprofView() : view === 'book' ? bookView() : view === 'avatar' ? avatarView() : (!link && view === 'chat') ? (chatOpen ? oldChatView() : chatListView()) : (!link && /^(appts|progress)$/.test(view)) ? needLinkView() : findView()) + navHtml() + overlays()); if (!p1) return;
       var dq = document.getElementById('dq'); if (dq) dq.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
       fitChat(); if (view === 'chat' && chatOpen && window.PP_MEDIA) PP_MEDIA.hydrate(sb, app);
       mountMap();
@@ -1425,8 +1432,9 @@
     var keepDraft = document.getElementById('cmsg'); var draft = keepDraft ? keepDraft.value : '';
     var enter = view !== lastView; lastView = view;
     var body = view === 'avatar' ? avatarView() : view === 'progress' ? progressView() : view === 'chat' ? (!chatOpen ? chatListView() : chatOpen === link.id ? chatView() : links.some(function (l) { return l.id === chatOpen; }) ? '<div class="wrap"><p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p></div>' : oldChatView()) : view === 'ex' ? exView() : view === 'appts' ? apptsView() : view === 'book' && bk ? bookView() : homeView();
-    app.innerHTML = body + navHtml() + overlays();
+    if (!paint(body + navHtml() + overlays())) return;
     if (!pushAsked) setTimeout(maybeAskPush, 1200);
+    if (!enter) app.classList.remove('enter'); // Einblendung nicht noch einmal abspielen
     if (enter) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); setTimeout(function () { app.classList.remove('enter'); }, 900); }
     var ta = document.getElementById('cmsg'); if (ta && draft) { ta.value = draft; ta.style.height = '48px'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; ta.style.overflowY = ta.scrollHeight > 120 ? 'auto' : 'hidden'; }
     if (view === 'chat' && window.PP_MEDIA) PP_MEDIA.hydrate(sb, app);
@@ -2024,7 +2032,7 @@
         if (qs.get('tip') && qs.get('tip') !== '0') { view = 'chat'; chatOpen = link.id; celebrate = { tip: qs.get('tip') }; setTimeout(function () { loadAll().then(render); }, 4000); }
         if (qs.get('tip') === '0') { view = 'chat'; chatOpen = link.id; }
         if (qs.get('paid') || qs.get('tip')) history.replaceState(null, '', location.pathname + location.hash);
-        checkCall(); render(); if (inChat()) scrollChat(); deepOpen();
+        checkCall(); renderBg(); if (inChat()) scrollChat(); deepOpen();
         clearInterval(pollTimer);
         pollTimer = setInterval(function () { if (document.visibilityState === 'visible') refreshAll(); }, 10000);
         live(); autoPush(); refreshAll();
@@ -2051,7 +2059,7 @@
     var y0 = null, pulled = false;
     var x0 = 0, t0 = 0;
     function atTop(el) { if ((document.scrollingElement || document.documentElement).scrollTop > 0 || window.scrollY > 0) return false; for (; el && el !== document.body; el = el.parentElement) { if (el.scrollTop > 0) return false; } return true; }
-    window.addEventListener('touchstart', function (e) { pulled = false; y0 = null; if (e.touches.length !== 1 || !atTop(e.target) || (e.target.closest && e.target.closest('.ov,.sheet,input,textarea,select,.avgrid'))) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); }, { passive: true });
+    window.addEventListener('touchstart', function (e) { pulled = false; y0 = null; if (!standalone()) return; /* im Browser gibt es das eigene Herunterziehen */ if (e.touches.length !== 1 || !atTop(e.target) || (e.target.closest && e.target.closest('.ov,.sheet,input,textarea,select,.avgrid'))) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); }, { passive: true });
     window.addEventListener('touchmove', function (e) { if (y0 == null) return; var dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0); if (dy < -8 || dx > 40 || !atTop(e.target)) { y0 = null; pulled = false; return; } if (dy > 150) pulled = true; }, { passive: true });
     window.addEventListener('touchend', function () { if (pulled && user && !document.getElementById('instov')) hardRefresh(); y0 = null; pulled = false; }, { passive: true });
   })();
