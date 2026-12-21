@@ -39,7 +39,7 @@
         '<div class="g-top"><button type="button" class="g-pill" data-l="lang">' + I('globe', 16) + '<span>' + esc(t('name')) + '</span>' + I('down', 14, 2.6) + '</button><button type="button" class="g-sq" data-l="back" aria-label="' + esc(t('roleBack')) + '">' + I('back', 20, 2.4) + '</button></div>' +
         '<div class="g-head"><div class="g-tile"><div class="g-logo"><img src="/logo-glyph.png" alt=""></div></div><div class="g-word"><span>Physio</span><span>Pro</span></div>' +
         '<h1>' + esc(rs ? t('newPw') : ch ? t('chooseT') : su ? t('signup') : t('welcomeBack')) + '</h1><p>' + esc(t(o.role)) + '</p></div><form class="g-form" novalidate>';
-      if (ch) h += '<button type="button" class="g-btn" data-l="login">' + esc(t('login')) + '<span>' + I('arrow', 20, 2.4) + '</span></button><button type="button" class="g-ghost" data-l="signup">' + esc(t('signup')) + '</button><p class="g-hint">' + esc(t(P ? 'hintP' : 'hintS')) + '</p>';
+      if (ch) h += '<button type="button" class="g-btn" data-l="login">' + esc(t('login')) + '<span>' + I('arrow', 20, 2.4) + '</span></button><button type="button" class="g-ghost" data-l="signup">' + esc(t('signup')) + '</button>' + (P ? '' : ppAuth.slot(lang)) + '<p class="g-hint">' + esc(t(P ? 'hintP' : 'hintS')) + '</p>';
       else if (rs) h += field('lock', 'lg-pw', 'password', 'new-password', t('newPw'), eye) + field('lock', 'lg-pw2', 'password', 'new-password', t('pwAgain')) + '<div class="g-msg' + (ok ? ' ok' : '') + '" role="status">' + esc(msg) + '</div><button class="g-btn"' + (busy ? ' disabled' : '') + '>' + esc(t('savePw')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>';
       else {
         if (su) h += field('user', 'lg-nm', 'text', 'name', t('yourName'));
@@ -49,7 +49,7 @@
           : '<div class="g-row"><label class="g-keep"><input type="checkbox" id="lg-keep"' + (keep ? ' checked' : '') + '>' + esc(t('keepIn')) + '</label><button type="button" class="g-link" data-l="forgot">' + esc(t('forgot')) + '</button></div>';
         h += '<div class="g-msg' + (ok ? ' ok' : '') + '" role="status">' + esc(msg) + '</div>' + (last ? '<button type="button" class="g-ghost" data-l="resend">' + esc(t('resendMail')) + '</button>' : '') +
           '<button class="g-btn"' + (busy ? ' disabled' : '') + '>' + esc(su ? t('signup') : t('login')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>' +
-          '<div class="g-div"><i></i>' + esc(su ? t('haveAcc') : t('newHere')) + '<i></i></div><button type="button" class="g-ghost" data-l="' + (su ? 'login' : 'signup') + '">' + esc(su ? t('login') : t('signup')) + '</button>';
+          '<div class="g-div"><i></i>' + esc(su ? t('haveAcc') : t('newHere')) + '<i></i></div><button type="button" class="g-ghost" data-l="' + (su ? 'login' : 'signup') + '">' + esc(su ? t('login') : t('signup')) + '</button>' + (P ? '' : ppAuth.slot(lang));
       }
       h += '<p class="g-trust">' + I('shield', 18) + '<span>' + esc(t('trust')) + ' <a href="' + dsUrl() + '" target="_blank" rel="noopener">' + esc(t('more')) + '</a></span></p></form><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
       if (pick) h += '<div class="g-lang" data-l="langx"><div role="dialog" aria-label="' + esc(t('language')) + '">' + Object.keys(T).map(function (k) { return '<button type="button" data-l="setlang" data-k="' + k + '" class="' + (k === lang ? 'on' : '') + '">' + esc(T[k].name) + '</button>'; }).join('') + '</div></div>';
@@ -65,20 +65,20 @@
       if (mode === 'reset') {
         if (p.length < 8) { say(t('errPwShort')); return; }
         if (p !== (document.getElementById('lg-pw2') || {}).value) { say(t('pwDiff')); return; }
-        setBusy(true); c.auth.updateUser({ password: p }).then(function (r) { setBusy(false); if (r.error) { say(err(r.error)); return; } say(t('pwSaved'), true); if (o.onReset) setTimeout(o.onReset, 700); }, function (e) { setBusy(false); say(err(e)); }); return;
+        setBusy(true); say(ppAuth.t(lang, 'wait'), true); ppAuth.setPw(c, p).then(function (r) { setBusy(false); if (r.old) { ppAuth.link = null; mode = 'login'; msg = ppAuth.t(lang, 'old'); ok = false; if (o.onOld) o.onOld(); draw(); return; } if (r.error) { say(r.same ? ppAuth.t(lang, 'same') : err(r.error)); return; } say(t('pwSaved'), true); if (o.onReset) setTimeout(o.onReset, 700); }, function (e) { setBusy(false); say(err(e)); }); return;
       }
       var nm = (val['lg-nm'] || '').trim();
       if (mode === 'signup' && nm.length < 3) { say(t('nameBad')); return; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { say(t('errEmail')); return; }
       if (p.length < (mode === 'signup' ? 8 : 1)) { say(mode === 'signup' ? t('errPwShort') : t('required')); return; }
       if (mode === 'signup' && !val['lg-ok']) { say(t('okNeed')); return; }
-      setBusy(true); say('');
+      setBusy(true); say(ppAuth.t(lang, 'wait'), true);
       if (mode === 'login') {
         try { var k = document.getElementById('lg-keep'); localStorage.setItem('pp_nokeep_' + o.role, k && !k.checked ? '1' : '0'); sessionStorage.setItem('pp_alive', '1'); } catch (e) {}
-        c.auth.signInWithPassword({ email: em, password: p }).then(function (r) { setBusy(false); if (r.error) { var m = err(r.error); if (m === t('notConfirmed')) { last = em; msg = m; ok = false; draw(); } else say(m); return; } if (o.onSession) o.onSession(r.data.session); }, function (e) { setBusy(false); say(err(e)); });
+        ppAuth.limit(c.auth.signInWithPassword({ email: em, password: p })).then(function (r) { setBusy(false); if (r.error) { var m = err(r.error); if (m === t('loginFail')) m = ppAuth.t(lang, 'wrong'); if (m === t('notConfirmed')) { last = em; msg = m; ok = false; draw(); } else { say(m); var pe = document.getElementById('lg-pw'); if (pe) { pe.focus(); pe.select(); } } return; } say(''); if (o.onSession) o.onSession(r.data.session); }, function (e) { setBusy(false); say(err(e)); });
       } else {
         var data = { name: nm, role: o.role, lang: lang, datenschutz_ok: new Date().toISOString() }; if (!P) data.schule = (val['lg-sc'] || '').trim();
-        c.auth.signUp({ email: em, password: p, options: { emailRedirectTo: o.redirect, data: data } }).then(function (r) {
+        ppAuth.limit(c.auth.signUp({ email: em, password: p, options: { emailRedirectTo: o.redirect, data: data } })).then(function (r) {
           setBusy(false); if (r.error) { say(err(r.error)); return; }
           if (r.data && r.data.session) { if (o.onSession) o.onSession(r.data.session); return; }
           if (r.data && r.data.user && r.data.user.identities && !r.data.user.identities.length) { say(t('errExists')); return; }
@@ -95,13 +95,13 @@
       else if (a === 'setlang') { lang = b.getAttribute('data-k'); pick = false; try { localStorage.setItem('lp_lang', lang); } catch (x) {} msg = ''; if (window.ppLang && ppLang.set && ppLang.lang !== lang) { ppLang.set(lang); return; } draw(); }
       else if (a === 'login' || a === 'signup') { mode = a; msg = ''; last = ''; draw(); el.scrollTop = 0; }
       else if (a === 'back') { if (mode === 'choose' || mode === 'reset') { try { localStorage.removeItem('pp_role'); } catch (x) {} location.href = '/app/?rolle=1'; } else { mode = 'choose'; msg = ''; last = ''; draw(); el.scrollTop = 0; } }
-      else if (a === 'forgot') { var em = (val['lg-em'] || '').trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { say(t('errEmail')); return; } o.sb().auth.resetPasswordForEmail(em, { redirectTo: o.redirect }).then(function (r) { if (r.error) say(err(r.error)); else say(t('resetSent') + ' ' + t('spamHint'), true); }, function (x) { say(err(x)); }); }
+      else if (a === 'forgot') { var em = (val['lg-em'] || '').trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { say(t('errEmail')); var ee = document.getElementById('lg-em'); if (ee) ee.focus(); return; } say(ppAuth.t(lang, 'wait'), true); b.disabled = true; setTimeout(function () { b.disabled = false; }, 4000); ppAuth.limit(o.sb().auth.resetPasswordForEmail(em, { redirectTo: o.redirect })).then(function (r) { if (r.error) say(err(r.error)); else say(t('resetSent') + ' ' + t('spamHint'), true); }, function (x) { say(err(x)); }); }
       else if (a === 'resend') { b.disabled = true; o.sb().auth.resend({ type: 'signup', email: last, options: { emailRedirectTo: o.redirect } }).then(function (r) { if (r.error) { say(err(r.error)); b.disabled = false; } else say(t('resent') + ' ' + t('spamHint'), true); }, function (x) { b.disabled = false; say(err(x)); }); }
     }
     return {
-      show: function (m, note) { if (m) mode = m; if (note) { msg = t(note); ok = false; } if (!el) { el = document.createElement('div'); el.className = 'pplg'; el.id = 'pplg'; el.setAttribute('data-notr', '1'); el.addEventListener('click', click); el.addEventListener('submit', function (e) { e.preventDefault(); submit(); }); document.body.appendChild(el); draw(); } else if (m || note) draw(); },
+      show: function (m, note) { if (busy && mode === 'reset') return; if (m) mode = m; if (m === 'reset' && el && el.querySelector('#lg-pw2')) return; if (ppAuth.link && ppAuth.link.kind !== 'reset') { mode = 'login'; msg = ppAuth.t(lang, ppAuth.link.kind === 'old' ? 'old' : 'oErr'); ok = false; ppAuth.link = null; } if (note) { msg = t(note); ok = false; } if (!el) { el = document.createElement('div'); el.className = 'pplg'; el.id = 'pplg'; el.setAttribute('data-notr', '1'); el.addEventListener('click', click); el.addEventListener('submit', function (e) { e.preventDefault(); submit(); }); document.body.appendChild(el); draw(); } else if (m || note) draw(); },
       hide: function () { if (el) { el.remove(); el = null; } mode = 'choose'; msg = ''; last = ''; },
-      visible: function () { return !!el; }, t: t
+      visible: function () { return !!el; }, t: t, say: say, lang: function () { return lang; }
     };
   };
 

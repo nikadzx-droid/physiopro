@@ -15,7 +15,7 @@
       if (!role()) { if (has('lp-patient-auth')) setRole('patient'); else if (has('sb-unqodusmfnioetpcexab-auth-token')) setRole('physio'); else if (has('pp-student-auth')) setRole('student'); }
     } catch (e) {}
   })();
-  if (!/type=recovery|access_token=/.test(location.hash) && (role() === 'student' || role() === 'physio')) { location.replace(role() === 'student' ? '/student/' : '/?physio=1'); return; }
+  if (!(window.ppAuth && ppAuth.link) && !/type=recovery|access_token=/.test(location.hash) && (role() === 'student' || role() === 'physio')) { location.replace(role() === 'student' ? '/student/' : '/?physio=1'); return; }
   var app = document.getElementById('app');
   var insPick = false, langPick = false;
   var ratings = {}, reviews = {}, lastView = null, signed = [], sgs = null, signKasse = '', sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
@@ -1409,7 +1409,7 @@
     if (document.documentElement.classList.contains('pp-pre')) requestAnimationFrame(function () { document.documentElement.classList.remove('pp-pre'); });
     var cw0 = document.querySelector('.chatv .chatwrap'); chatPos = cw0 ? { top: cw0.scrollTop, bottom: cw0.scrollHeight - cw0.scrollTop - cw0.clientHeight < 60 } : null;
     if (view === 'chat' && user && chatOpen && [].some.call(document.querySelectorAll('.ppm video'), function (v) { return !v.paused; })) return;
-    if (!user) { app.innerHTML = ((role() === 'patient' || authMode === 'reset') ? authView() : roleView()) + (langPick ? langSheet() : '') + (prOpen ? privView() : ''); return; }
+    if (!user || authMode === 'reset') { app.innerHTML = ((role() === 'patient' || authMode === 'reset') ? authView() : roleView()) + (langPick ? langSheet() : '') + (prOpen ? privView() : ''); return; }
     try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
     if (!link || view === 'find' || view === 'tprof' || (view === 'book' && bk && bk.pre)) {
       if (!link && !/^(tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find';
@@ -1519,7 +1519,7 @@
       (qrInfo && !reset ? '<div class="g-qr">' + avatar(qrInfo, 44) + '<span><b>' + esc(t('qrT').replace('{name}', qrInfo.name || 'Physio')) + '</b><small>' + esc(t('qrS')) + '</small></span></div>' : '') + '<h1>' + esc(reset ? t('newPw') : ch ? t('chooseT') : su ? t('signup') : t('welcomeBack')) + '</h1><p>' + esc(reset ? '' : ch ? t('chooseSub') : su ? t('createSub') : t('loginSub')) + '</p></div><div class="g-form">';
     if (ch) return h + '<button class="g-btn" data-a="tologin">' + esc(t('login')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>' +
       '<button class="g-ghost" data-a="tosignup">' + esc(t('signup')) + '</button>' +
-      '<p class="g-hint">' + esc(t('chooseHint')) + '</p>' + instBtnHtml() + trustLine() + '</div><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
+      ppAuth.slot(lang) + '<p class="g-hint">' + esc(t('chooseHint')) + '</p>' + instBtnHtml() + trustLine() + '</div><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
     var eye = '<button type="button" class="g-eye" data-a="peye" aria-label="' + esc(t('password')) + '">' + I('eyeoff', 20) + '</button>';
     if (reset) {
       h += gField('lock', '<input id="pw" type="password" autocomplete="new-password" minlength="8" placeholder="' + esc(t('newPw')) + '">', eye) +
@@ -1531,7 +1531,7 @@
       if (su) h += '<div class="g-in g-ph"><button type="button" class="cc-btn" data-a="ccopen" aria-label="' + esc(t('ccT')) + '">' + ccBtnInner() + '</button><input id="ph" type="tel" autocomplete="tel-national" inputmode="tel" required placeholder="' + esc(t('phoneReq')) + '"></div>' + '<div class="g-kasse">' + kasseChips() + '</div><label class="g-ok"><input type="checkbox" id="sok"' + (signOk ? ' checked' : '') + '><span>' + esc(t('consOk')).replace('{a}', '<a href="/datenschutz/#patient" target="_blank" rel="noopener">').replace('{/a}', '</a>') + '</span></label>';
       else h += '<div class="g-row"><label class="g-keep"><input type="checkbox" id="keep"' + (keep ? ' checked' : '') + '>' + esc(t('keepIn')) + '</label><button type="button" class="g-link" data-a="forgot">' + esc(t('forgot')) + '</button></div>';
       h += '<div class="msg' + (authOk ? ' ok' : '') + '">' + esc(authMsg) + '</div>' + (resendEmail ? resendBtn() : '') +
-        '<button class="g-btn" data-a="' + (su ? 'signup' : 'login') + '">' + esc(su ? t('signup') : t('login')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>' + (su ? spamBox() : '') +
+        '<button class="g-btn" data-a="' + (su ? 'signup' : 'login') + '">' + esc(su ? t('signup') : t('login')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>' + (su ? spamBox() : '') + ppAuth.slot(lang) +
         '<div class="g-div"><i></i>' + esc(su ? t('haveAcc') : t('newHere')) + '<i></i></div>' +
         '<button class="g-ghost" data-a="' + (su ? 'tologin' : 'tosignup') + '">' + esc(su ? t('login') : t('signup')) + '</button>';
     }
@@ -1890,7 +1890,7 @@
     else if (a === 'retry') claim();
     else if (a === 'login' || a === 'signup' || a === 'forgot' || a === 'savepw' || a === 'resend') { if (a === 'login') { var kp = document.getElementById('keep'); try { localStorage.setItem('lp_nokeep', kp && !kp.checked ? '1' : '0'); sessionStorage.setItem('lp_alive', '1'); } catch (x) {} } authAction(a); }
     else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?physio=1'; } else if (r === 'student') { setRole('student'); location.href = '/student/'; } else { setRole('patient'); authMode = 'choose'; authMsg = ''; if (document.startViewTransition) document.startViewTransition(function () { render(); }); else render(); } }
-    else if (a === 'rolereset') { setRole(null); qrInfo = null; authMode = 'login'; authMsg = ''; render(); }
+    else if (a === 'rolereset') { if (authMode === 'reset' && user) { ppAuth.link = null; authMode = 'login'; authMsg = ''; claim(); return; } setRole(null); qrInfo = null; authMode = 'login'; authMsg = ''; render(); }
     else if (a === 'skasse') { var nmv = (document.getElementById('nm') || {}).value, phv = (document.getElementById('ph') || {}).value, emv = (document.getElementById('em') || {}).value, pwv = (document.getElementById('pw') || {}).value; signKasse = el.getAttribute('data-k'); render(); [['nm', nmv], ['ph', phv], ['em', emv], ['pw', pwv]].forEach(function (p) { var f = document.getElementById(p[0]); if (f && p[1]) f.value = p[1]; }); }
     else if (a === 'tosignup') { authMode = 'signup'; authMsg = ''; render(); }
     else if (a === 'tologin') { authMode = 'login'; authMsg = ''; render(); }
@@ -1929,18 +1929,33 @@
     if (/failed to fetch|network|load failed/i.test(m)) return t('errNet');
     return t('errGeneric');
   }
+  var aBusy = false;
+  function setBusy(on) { aBusy = on; var b = document.querySelector('.g-form .g-btn[data-a]'); if (b) { b.disabled = on; b.style.opacity = on ? '.65' : ''; } }
+  function pwAgain() { var p = document.getElementById('pw'); if (p) { p.focus(); try { p.select(); } catch (e) {} } }
+  // Enter-Taste in den Anmeldefeldern drückt den großen Knopf
+  app.addEventListener('keydown', function (e) { if (e.key !== 'Enter' || !/^(em|pw|nm|ph)$/.test(e.target.id || '')) return; var b = document.querySelector('.g-form .g-btn[data-a]'); if (b) { e.preventDefault(); b.click(); } });
   function setAuthMsg(m, ok) { authMsg = m; authOk = !!ok; var el = document.querySelector('.msg'); if (el) { el.textContent = m; el.className = 'msg' + (ok ? ' ok' : ''); } }
   function authAction(a) {
     var em = (document.getElementById('em') || {}).value, pw = (document.getElementById('pw') || {}).value;
     em = (em || '').trim();
     if (a === 'savepw') {
-      if (!pw || pw.length < 8) { setAuthMsg(t('required')); return; }
-      sb.auth.updateUser({ password: pw }).then(function (r) { if (r.error) setAuthMsg(authErr(r.error)); else { authMode = 'login'; setAuthMsg(t('pwSaved'), true); sb.auth.getUser().then(function (g) { user = g.data && g.data.user; if (user) claim(); }); } });
+      if (aBusy) return;
+      if (!pw || pw.length < 8) { setAuthMsg(t('errPwShort')); pwAgain(); return; }
+      setBusy(true); setAuthMsg(ppAuth.t(lang, 'wait'), true);
+      ppAuth.setPw(sb, pw).then(function (r) {
+        setBusy(false);
+        if (r.old) { ppAuth.link = null; authMode = 'login'; authOk = false; authMsg = ppAuth.t(lang, 'old'); setRole('patient'); if (user) { user = null; sb.auth.signOut({ scope: 'local' }).catch(function () {}); } render(); return; }
+        if (r.error) { setAuthMsg(r.same ? ppAuth.t(lang, 'same') : authErr(r.error)); pwAgain(); return; }
+        authMode = 'login'; authMsg = ''; toast(t('pwSaved')); try { history.replaceState(null, '', location.pathname); } catch (e) {}
+        sb.auth.getSession().then(function (g) { var s = g.data && g.data.session; if (s) { user = s.user; claim(); } else render(); });
+      });
       return;
     }
     if (a === 'forgot') {
-      if (!em) { setAuthMsg(t('required')); return; }
-      sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/app/' }).then(function (r) { if (r && r.error) setAuthMsg(authErr(r.error)); else setAuthMsg(t('resetSent'), true); });
+      if (aBusy) return;
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { setAuthMsg(t('errEmail')); var ef = document.getElementById('em'); if (ef) ef.focus(); return; }
+      setBusy(true); setAuthMsg(ppAuth.t(lang, 'wait'), true);
+      ppAuth.limit(sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/app/' })).then(function (r) { setBusy(false); if (r && r.error) setAuthMsg(authErr(r.error)); else setAuthMsg(t('resetSent') + ' ' + t('spamHint'), true); }, function (e) { setBusy(false); setAuthMsg(authErr(e)); });
       return;
     }
     if (a === 'resend') {
@@ -1951,22 +1966,26 @@
       });
       return;
     }
-    if (!em || !pw || pw.length < 8) { setAuthMsg(t('required')); return; }
+    if (aBusy) return;
+    if (!em || !pw || (a === 'signup' && pw.length < 8)) { setAuthMsg(t('required')); return; }
     var nm = ((document.getElementById('nm') || {}).value || '').trim(), ph = fullPhone((document.getElementById('ph') || {}).value);
     if (a === 'signup' && nm.length < 3) { setAuthMsg(t('yourName')); return; }
     if (a === 'signup' && ph.replace(/\D/g, '').length < 6) { setAuthMsg(t('phoneBad')); var pe = document.getElementById('ph'); if (pe) pe.focus(); return; }
     if (a === 'signup' && !(document.getElementById('sok') || {}).checked) { setAuthMsg(t('consNeed')); return; }
     if (a === 'signup' && signKasse && signKasse !== 'skip') { try { localStorage.setItem('lp_kasse', signKasse); } catch (e) {} }
     if (a === 'login') {
-      sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) {
-        if (!r.error) return;
+      setBusy(true); setAuthMsg(ppAuth.t(lang, 'wait'), true);
+      ppAuth.limit(sb.auth.signInWithPassword({ email: em, password: pw })).then(function (r) {
+        setBusy(false);
+        if (!r.error) { setAuthMsg('', true); if (!user && r.data && r.data.user) { user = r.data.user; claim(); } return; }
         if (/confirm/i.test(r.error.message || '') || r.error.code === 'email_not_confirmed') { setAuthMsg(t('notConfirmed')); showResend(em); }
-        else setAuthMsg(t('loginFail'));
-      });
+        else { var am = authErr(r.error); setAuthMsg(am === t('loginFail') ? ppAuth.t(lang, 'wrong') : am); pwAgain(); }
+      }, function (e) { setBusy(false); setAuthMsg(authErr(e)); });
     } else {
-      sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + '/app/', data: { name: nm, phone: ph, role: 'patient', lang: lang, datenschutz_ok: new Date().toISOString(), kasse: signKasse === 'skip' ? '' : signKasse } } }).then(function (r) {
-        if (r.error) setAuthMsg(authErr(r.error)); else if (!r.data.session) { setAuthMsg(t('checkMail') + ' ' + t('spamHint'), true); showResend(em); }
-      });
+      setBusy(true); setAuthMsg(ppAuth.t(lang, 'wait'), true);
+      ppAuth.limit(sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + '/app/', data: { name: nm, phone: ph, role: 'patient', lang: lang, datenschutz_ok: new Date().toISOString(), kasse: signKasse === 'skip' ? '' : signKasse } } })).then(function (r) {
+        setBusy(false); if (r.error) setAuthMsg(authErr(r.error)); else if (!r.data.session) { setAuthMsg(t('checkMail') + ' ' + t('spamHint'), true); showResend(em); }
+      }, function (e) { setBusy(false); setAuthMsg(authErr(e)); });
     }
   }
   function delGo(b) {
@@ -1987,6 +2006,7 @@
     sb.from('therapists_public').select('*').eq('id', id).maybeSingle().then(function (q) { if (!q || !q.data) return; tinfo[id] = q.data; tprof = id; view = 'tprof'; render(); window.scrollTo(0, 0); });
   }
   function claim() {
+    if (ppAuth.needs(user)) { booting = false; document.documentElement.classList.remove('pp-pre'); ppAuth.profile({ user: user, sb: sb, lang: lang, role: 'patient', phone: fullPhone, t: { name: t('yourName'), nameBad: t('yourName'), phone: t('phoneReq'), phoneBad: t('phoneBad'), ok: t('consOk'), okNeed: t('consNeed'), out: t('logout') }, done: function (u) { user = u; claim(); }, leave: function () { sb.auth.signOut({ scope: 'local' }); } }); return Promise.resolve(); }
     return sb.rpc('pt_claim').then(function (r) {
       links = r.data || [];
       var saved = null; try { saved = localStorage.getItem('lp_link'); } catch (e) {}
@@ -2049,7 +2069,7 @@
   try { if (localStorage.getItem('lp_nokeep') === '1' && !sessionStorage.getItem('lp_alive')) sb.auth.signOut({ scope: 'local' }); sessionStorage.setItem('lp_alive', '1'); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(function () {});
   sb.auth.onAuthStateChange(function (ev, session) {
-    if (ev === 'PASSWORD_RECOVERY') { user = null; authMode = 'reset'; booting = false; render(); return; }
+    if (ev === 'PASSWORD_RECOVERY') { if (aBusy) return; authMode = 'reset'; booting = false; render(); return; }
     var u = session ? session.user : null;
     if (!u && ev !== 'SIGNED_OUT' && stored()) return; // Netz fehlt gerade: Anmeldung ist noch gespeichert → weiter versuchen (unten)
     if (ev === 'SIGNED_OUT' || !u) { user = null; link = null; links = []; view = 'home'; booting = false; clearInterval(pollTimer); try { if (liveCh) sb.removeChannel(liveCh); } catch (x) {} liveCh = null; otherUnread = 0; updateBadge(); render(); return; }
@@ -2060,6 +2080,12 @@
   });
   function stored() { try { return /"refresh_token"\s*:\s*"[^"]/.test(localStorage.getItem('lp-patient-auth') || ''); } catch (e) { return false; } }
   var sTry = 0;
+  ppAuth.init({ sb: function () { return sb; }, redirect: location.origin + '/app/', lang: function () { return lang; }, before: function () { setRole('patient'); try { localStorage.setItem('lp_nokeep', '0'); sessionStorage.setItem('lp_alive', '1'); } catch (e) {} }, fail: function (m) { setAuthMsg(m); } });
+  if (ppAuth.link) {
+    if (ppAuth.link.kind === 'reset') { authMode = 'reset'; booting = false; render(); }
+    else if (!stored()) { setRole('patient'); authMode = 'login'; authMsg = ppAuth.t(lang, ppAuth.link.kind === 'old' ? 'old' : 'oErr'); ppAuth.link = null; }
+    else ppAuth.link = null;
+  }
   (function sess() {
     var next = function () { if (user) return; if (!stored()) { booting = false; render(); return; } setTimeout(sess, Math.min(1000 * Math.pow(1.6, sTry++), 15000)); };
     sb.auth.getSession().then(function (r) { if (r.data && r.data.session) { if (!user) { user = r.data.session.user; if (authMode !== 'reset') { claim(); instAuto(); setTimeout(avSync, 1500); } } } else next(); }, next);

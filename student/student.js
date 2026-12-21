@@ -171,7 +171,7 @@
   function render() {
     if (S.user && S.data) purgeEmpty();
     if (!S.booted) { app.innerHTML = '<div class="au"><div class="au-hero"><div class="lg"><img src="/logo-glyph.png" alt="" style="width:100%;height:100%"></div></div></div>'; return; }
-    if (!S.user) { app.innerHTML = ''; login.show(S.auth === 'newpw' ? 'reset' : null); return; }
+    if (!S.user || S.auth === 'newpw') { app.innerHTML = ''; login.show(S.auth === 'newpw' ? 'reset' : null); return; }
     login.hide();
     var r = route(), h;
     // Das eingebettete Protokoll nicht neu laden, wenn sich nur drumherum etwas ändert
@@ -199,7 +199,7 @@
   }
 
   // ── Anmeldung (gleiches Aussehen wie bei Patienten und Physios, siehe /pp-login.js) ──
-  var login = window.ppLogin({ role: 'student', sb: function () { return sb; }, redirect: location.origin + '/student/', onReset: function () { S.auth = ''; login.hide(); sb.auth.getSession().then(function (r) { if (r.data && r.data.session) enter(r.data.session.user); else render(); }); } });
+  var login = window.ppLogin({ role: 'student', sb: function () { return sb; }, redirect: location.origin + '/student/', onOld: function () { S.auth = ''; S.user = null; sb.auth.signOut({ scope: 'local' }).catch(function () {}); }, onReset: function () { S.auth = ''; login.hide(); sb.auth.getSession().then(function (r) { if (r.data && r.data.session) enter(r.data.session.user); else render(); }); } });
 
   // ── Avatar (dieselben Bilder und Rahmen wie in der Patienten-App) ──
   var AV_KEYS = (function () { var r = []; ['w1', 'm1', 'w2', 'm2', 'w3', 'm3', 'w4', 'm4'].forEach(function (k) { ['', 'c', 'd', 'e', 'b'].forEach(function (x) { r.push(x + k); }); }); return r; })(), AV_FR = ['#2F66F0', '#22A06B', '#F08A24', '#8B5CF6', '#E5B52E'], avPick = null;
@@ -1046,6 +1046,7 @@
 
   // ── Start ──
   function enter(user) {
+    if (ppAuth.needs(user)) { S.user = null; S.booted = true; login.show(); ppAuth.profile({ user: user, sb: sb, lang: login.lang(), role: 'student', t: { name: login.t('yourName'), nameBad: login.t('nameBad'), school: login.t('school'), ok: login.t('ok'), okNeed: login.t('okNeed'), out: login.t('close') }, done: function (u) { login.hide(); enter(u); }, leave: function () { sb.auth.signOut({ scope: 'local' }); } }); return; }
     markStudent(user.user_metadata && user.user_metadata.role === 'student');
     S.user = user; S.data = loadLocal() || blank();
     loadLib();
@@ -1054,12 +1055,15 @@
     if (/[?&]abo=abbruch/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
   }
   sb.auth.onAuthStateChange(function (ev, session) {
-    if (ev === 'PASSWORD_RECOVERY') { S.booted = true; S.user = null; S.auth = 'newpw'; render(); return; }
-    if ((ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED') && session && (!S.user || S.user.id !== session.user.id)) { S.booted = false; render(); enter(session.user); }
+    if (ev === 'PASSWORD_RECOVERY') { S.booted = true; if (S.auth !== 'newpw') { S.auth = 'newpw'; render(); } return; }
+    if ((ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED') && session && S.auth !== 'newpw' && (!S.user || S.user.id !== session.user.id)) { S.booted = false; render(); enter(session.user); }
     if (ev === 'SIGNED_OUT') { S.user = null; S.booted = true; render(); }
   });
   // Angemeldet bleiben – auch wenn beim Öffnen kurz das Netz fehlt
+  ppAuth.init({ sb: function () { return sb; }, redirect: location.origin + '/student/', lang: login.lang, before: function () { try { localStorage.setItem('pp_role', 'student'); localStorage.setItem('pp_nokeep_student', '0'); sessionStorage.setItem('pp_alive', '1'); } catch (e) {} }, fail: function (m) { login.say(m); } });
+  if (ppAuth.link && ppAuth.link.kind === 'reset') { S.auth = 'newpw'; S.booted = true; }
   window.ppSession(sb, 'pp-student-auth', 'student', function (s) {
+    if (S.auth === 'newpw') return;
     if (s) { if (!S.user) enter(s.user); } else if (!S.user) { S.booted = true; render(); }
   });
   render();

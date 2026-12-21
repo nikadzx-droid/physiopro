@@ -12228,7 +12228,8 @@ function pmTerminToggle(){
 
 
 
-<script src="/pp-login.js?v=1"></script>
+<script src="/pp-auth.js?v=1"></script>
+<script src="/pp-login.js?v=2"></script>
 <script>
 
 (function () {
@@ -12318,10 +12319,11 @@ function pmTerminToggle(){
   // ── Anmeldung (gleiches Aussehen wie in der Patienten-App, siehe pp-login.js) ──
 
   var AUTH_KEY = 'sb-unqodusmfnioetpcexab-auth-token';
-  var recovering = /type=recovery/.test(location.hash || '') || /type=recovery/.test(location.search || '');
+  var recovering = !!(ppAuth.link && ppAuth.link.kind === 'reset');
   var login = window.ppLogin({
     role: 'physio', sb: function () { return sb; }, redirect: location.origin + '/?register=1',
     onSession: function (ses) { if (ses && !recovering) begin(ses); },
+    onOld: function () { recovering = false; sb.auth.signOut({ scope: 'local' }).catch(function () {}); },
     onReset: function () {
       recovering = false; try { history.replaceState(null, '', location.pathname); } catch (x) {}
       sb.auth.getSession().then(function (s) { if (s.data && s.data.session) begin(s.data.session); else showLogin(); });
@@ -12577,7 +12579,7 @@ function pmTerminToggle(){
 
     // Gespeicherte Anmeldung verwenden – auch wenn das Netz beim Öffnen der App kurz fehlt (nicht gleich zur Anmeldung schicken)
     window.ppSession(sb, AUTH_KEY, 'physio', function (ses) {
-      if (recovering) { if (ses) showReset(); else { recovering = false; showLogin('expired'); } return; }
+      if (recovering) { if (ses || (ppAuth.link && ppAuth.link.token)) showReset(); else { recovering = false; showLogin('expired'); } return; }
       if (ses) begin(ses); else showLogin();
     }, function () { document.documentElement.classList.remove('pp-pre'); status('⟳ verbindet …'); });
 

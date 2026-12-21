@@ -1,0 +1,54 @@
+{{ $l := "de" }}{{ with .Data.lang }}{{ $l = . }}{{ end }}<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#EEF3FF;font-family:Arial,Helvetica,sans-serif;color:#0F1B3D">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3FF;padding:32px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0 10px 30px rgba(31,64,140,.10)">
+<tr><td align="center" style="background:linear-gradient(135deg,#4A86FF,#2652D9);background-color:#2F66F0;padding:32px 24px 28px">
+<img src="https://physiopros.de/icon-192.png" width="72" height="72" alt="PhysioPro" style="display:block;border-radius:18px;border:3px solid rgba(255,255,255,.35)">
+<div style="margin-top:12px;font-size:22px;font-weight:800;color:#ffffff;letter-spacing:.2px">PhysioPro</div>
+</td></tr>
+<tr><td style="padding:32px 30px 8px">
+{{ if eq $l "en" }}
+<h1 style="margin:0 0 12px;font-size:22px">Set a new password</h1>
+<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#3C4A6B">You asked for a new PhysioPro password. Tap the button and choose a new one.</p>
+<p style="margin:0 0 26px" align="center"><a href="{{ .RedirectTo }}#recovery={{ .TokenHash }}" style="display:inline-block;background:#2F66F0;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 30px;border-radius:14px">Choose new password</a></p>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#5A6788">If this wasn’t you, you can ignore this email. Your password stays the same.</p>
+{{ else if eq $l "es" }}
+<h1 style="margin:0 0 12px;font-size:22px">Elige una nueva contraseña</h1>
+<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#3C4A6B">Has pedido una nueva contraseña para PhysioPro. Pulsa el botón y elige una nueva.</p>
+<p style="margin:0 0 26px" align="center"><a href="{{ .RedirectTo }}#recovery={{ .TokenHash }}" style="display:inline-block;background:#2F66F0;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 30px;border-radius:14px">Elegir contraseña nueva</a></p>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#5A6788">Si no has sido tú, puedes ignorar este correo. Tu contraseña no cambiará.</p>
+{{ else if eq $l "tr" }}
+<h1 style="margin:0 0 12px;font-size:22px">Yeni şifre belirle</h1>
+<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#3C4A6B">PhysioPro için yeni bir şifre istedin. Düğmeye dokun ve yeni şifreni seç.</p>
+<p style="margin:0 0 26px" align="center"><a href="{{ .RedirectTo }}#recovery={{ .TokenHash }}" style="display:inline-block;background:#2F66F0;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 30px;border-radius:14px">Yeni şifre seç</a></p>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#5A6788">Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin. Şifren değişmez.</p>
+{{ else if eq $l "uk" }}
+<h1 style="margin:0 0 12px;font-size:22px">Встанови новий пароль</h1>
+<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#3C4A6B">Ти запросив(-ла) новий пароль для PhysioPro. Натисни кнопку та обери новий.</p>
+<p style="margin:0 0 26px" align="center"><a href="{{ .RedirectTo }}#recovery={{ .TokenHash }}" style="display:inline-block;background:#2F66F0;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 30px;border-radius:14px">Обрати новий пароль</a></p>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#5A6788">Якщо це був(-ла) не ти, просто проігноруй цей лист. Пароль не зміниться.</p>
+{{ else if eq $l "ru" }}
+<h1 style="margin:0 0 12px;font-size:22px">Установи новый пароль</h1>
+<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#3C4A6B">Запрошен новый пароль для PhysioPro. Нажми кнопку и выбери новый.</p>
+<p style="margin:0 0 26px" align="center"><a href="{{ .RedirectTo }}#recovery={{ .TokenHash }}" style="display:inline-block;background:#2F66F0;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 30px;border-radius:14px">Выбрать новый пароль</a></p>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#5A6788">Если это был(-а) не ты, просто проигнорируй это письмо. Пароль не изменится.</p>
+{{ else if eq $l "pl" }}
+<h1 style="margin:0 0 12px;font-size:22px">Ustaw nowe hasło</h1>
+<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#3C4A6B">Otrzymaliśmy prośbę o nowe hasło do PhysioPro. Kliknij przycisk i wybierz nowe.</p>
+<p style="margin:0 0 26px" align="center"><a href="{{ .RedirectTo }}#recovery={{ .TokenHash }}" style="display:inline-block;background:#2F66F0;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 30px;border-radius:14px">Wybierz nowe hasło</a></p>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#5A6788">Jeśli to nie ty, zignoruj tę wiadomość. Twoje hasło się nie zmieni.</p>
+{{ else if eq $l "ka" }}
+<h1 style="margin:0 0 12px;font-size:22px">დააყენე ახალი პაროლი</h1>
+<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#3C4A6B">შენ მოითხოვე PhysioPro-ს ახალი პაროლი. დააჭირე ღილაკს და აირჩიე ახალი.</p>
+<p style="margin:0 0 26px" align="center"><a href="{{ .RedirectTo }}#recovery={{ .TokenHash }}" style="display:inline-block;background:#2F66F0;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 30px;border-radius:14px">ახალი პაროლის არჩევა</a></p>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#5A6788">თუ ეს შენ არ იყავი, უგულებელყავი ეს წერილი. პაროლი არ შეიცვლება.</p>
+{{ else }}
+<h1 style="margin:0 0 12px;font-size:22px">Neues Passwort festlegen</h1>
+<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#3C4A6B">Du hast ein neues Passwort für PhysioPro angefordert. Tippe auf den Knopf und wähle ein neues.</p>
+<p style="margin:0 0 26px" align="center"><a href="{{ .RedirectTo }}#recovery={{ .TokenHash }}" style="display:inline-block;background:#2F66F0;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 30px;border-radius:14px">Neues Passwort wählen</a></p>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#5A6788">Falls du das nicht warst, kannst du diese E-Mail ignorieren. Dein Passwort bleibt dann unverändert.</p>
+{{ end }}
+</td></tr>
+<tr><td style="padding:22px 30px 28px"><div style="border-top:1px solid #E3E8F0;padding-top:16px;font-size:12px;line-height:1.6;color:#7A86A6" align="center">PhysioPro · Friedrich-Ebert-Str. 229 · Krefeld<br><a href="https://physiopros.de" style="color:#2F66F0;text-decoration:none;font-weight:700">physiopros.de</a></div></td></tr>
+</table></td></tr></table></body></html>
