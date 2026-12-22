@@ -44,7 +44,7 @@
   // ── Akte aus dem Termin öffnen ──
   window.qmOpenAkte = function () {
     var name = ((el('qm-patient') || {}).value || '').trim(), i = patIdx(name);
-    if (i < 0) { alert('„' + name + '“ ist noch nicht in deiner Patientenliste.'); return; }
+    if (i < 0) { alert('„{0}“ ist noch nicht in deiner Patientenliste.', [name]); return; }
     try { closeQuickModal(); } catch (e) {}
     openPatientDetail(i);
   };

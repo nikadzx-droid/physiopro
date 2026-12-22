@@ -210,8 +210,8 @@
     if (P.role === 'offen') { modal('<p class="prx-p">Du hast bei <b>' + esc(P.name) + '</b> angefragt. Sobald die Praxisleitung dich freigibt, siehst du hier deine Patient:innen.</p><button type="button" class="prx-btn ghost" id="prx-chk">Erneut prüfen</button>').querySelector('#prx-chk').onclick = function () { loadRole().then(window.ppPraxisOpen); }; return; }
     if (P.role === 'therapeut') {
       var t = modal('<p class="prx-p">Du arbeitest in <b>' + esc(P.name) + '</b>. Du siehst die Patient:innen, die dir zugewiesen sind, und ihre Termine. Du kannst dokumentieren, Übungen geben und mit ihnen schreiben.</p><button type="button" class="prx-btn danger" id="prx-leave">Praxis verlassen</button>');
-      t.querySelector('#prx-leave').onclick = function () {
-        if (!confirm('Praxis wirklich verlassen? Du siehst danach keine Patient:innen der Praxis mehr.')) return;
+      t.querySelector('#prx-leave').onclick = async function () {
+        if (!await ppAsk('Praxis wirklich verlassen?\n\nDu siehst danach keine Patient:innen der Praxis mehr.', { ok: 'Verlassen', del: 1 })) return;
         c.from('praxis_mitglieder').delete().eq('user_id', P.uid).then(function () { loadRole(); });
       };
       return;
@@ -228,10 +228,10 @@
           (m.status === 'offen' ? '<button type="button" class="prx-btn sm" data-ok="' + m.user_id + '">Freigeben</button><button type="button" class="prx-btn sm ghost" data-del="' + m.user_id + '">Ablehnen</button>'
             : '<span class="prx-tag">aktiv</span><button type="button" class="prx-btn sm ghost" data-del="' + m.user_id + '">Entfernen</button>') + '</div>';
       }).join('') : '<p class="prx-p">Noch niemand. Gib deinem Team den Code oben.</p>';
-      box.onclick = function (e) {
+      box.onclick = async function (e) {
         var ok = e.target.getAttribute('data-ok'), del = e.target.getAttribute('data-del');
         if (ok) c.from('praxis_mitglieder').update({ status: 'aktiv' }).eq('praxis_id', P.praxis_id).eq('user_id', ok).then(function () { chefPush(); window.ppPraxisOpen(); });
-        if (del && confirm('Wirklich entfernen? Die Person sieht danach keine Patient:innen mehr.')) {
+        if (del && await ppAsk('Wirklich entfernen?\n\nDie Person sieht danach keine Patient:innen mehr.', { ok: 'Entfernen', del: 1 })) {
           // Zugewiesene Patient:innen wieder freigeben
           var pat = arr('patienten'), ch = false;
           pat.forEach(function (p) { if (p.therapeut_id === del) { p.therapeut_id = null; p.therapeut = ''; ch = true; } });

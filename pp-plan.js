@@ -215,8 +215,8 @@
     sb().from('plan_grants').upsert({ email: em, plan: document.getElementById('ppl-g-plan').value, note: document.getElementById('ppl-g-note').value.trim() || null, until: u ? new Date(u + 'T23:59:59').toISOString() : null })
       .then(function (r) { if (r.error) err.textContent = r.error.message; else ppGrants(); });
   };
-  window.ppGrantDel = function (em) {
-    if (!confirm('Gratis-Zugang für ' + em + ' entfernen?')) return;
+  window.ppGrantDel = async function (em) {
+    if (!await ppAsk('Gratis-Zugang für {0} entfernen?', { args: [em] })) return;
     sb().from('plan_grants').delete().eq('email', em).then(function (r) { if (r.error) alert(r.error.message); ppGrants(); });
   };
 

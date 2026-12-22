@@ -204,10 +204,10 @@
   };
   window.ptCopy = function () {
     var l = cur.link; var txt = APP_URL + ' (E-Mail: ' + l.email + ')';
-    try { navigator.clipboard.writeText(txt).then(function () { alert('Kopiert: ' + txt); }); } catch (e) { prompt('Link:', txt); }
+    try { navigator.clipboard.writeText(txt).then(function () { alert('Kopiert: ' + txt); }); } catch (e) { alert(txt); }
   };
-  window.ptStop = function () {
-    var l = cur.link; if (!l || !confirm('Zugang zur Patienten-App für diesen Patienten beenden? Übungen und Chat sind dann für ihn nicht mehr sichtbar.')) return;
+  window.ptStop = async function () {
+    var l = cur.link; if (!l || !await ppAsk('Zugang zur Patienten-App beenden?\n\nÜbungen und Chat sind dann für diese Person nicht mehr sichtbar.', { ok: 'Beenden', del: 1 })) return;
     sb().from('pt_links').delete().eq('id', l.id).then(function (r) { if (r.error) alert(r.error.message); else ptRender(cur.idx); });
   };
 
@@ -546,7 +546,7 @@
   };
   window.ptOpenByKey = function (key) {
     var i = patienten.findIndex(function (p) { return pname(p) === key; });
-    if (i < 0) { alert('Patient „' + key + '“ nicht gefunden.'); return; }
+    if (i < 0) { alert('Patient „{0}“ nicht gefunden.', [key]); return; }
     openPatientDetail(i);
     setTimeout(function () { var el = document.getElementById('pd-app'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, 600);
   };

@@ -97,10 +97,10 @@
     try { patienten.forEach(function (p, i) { if (r < 0 && ((p.vorname || '') + ' ' + (p.nachname || '')).trim().toLowerCase() === k) r = i; }); } catch (e) {}
     return k ? r : -2;
   }
-  function ki() {
+  async function ki() {
     var i = curIdx();
     if (i === -2) { alert('Trag oben zuerst Vor- und Nachname der Patientin / des Patienten ein.'); return; }
-    if (i < 0) { if (confirm('Diese Person ist noch nicht als Patient gespeichert. Jetzt speichern und dann die Bildgebung auswerten?')) { try { savePatientFromForm(); } catch (e) {} setTimeout(function () { var j = curIdx(); if (j >= 0 && window.pbfOpen) pbfOpen(j); }, 400); } return; }
+    if (i < 0) { if (await ppAsk('Diese Person ist noch nicht als Patient gespeichert\n\nJetzt speichern und dann die Bildgebung auswerten?')) { try { savePatientFromForm(); } catch (e) {} setTimeout(function () { var j = curIdx(); if (j >= 0 && window.pbfOpen) pbfOpen(j); }, 400); } return; }
     if (window.pbfOpen) pbfOpen(i);
   }
   // KI-Vorschlag ins offene Protokoll übernehmen

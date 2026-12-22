@@ -70,7 +70,7 @@
   window.pdaChat = function () {
     var p; try { p = patienten[currentPatientDetailIdx]; } catch (e) { return; }
     var name = ((p && p.vorname || '') + ' ' + (p && p.nachname || '')).trim(), c = window.PhysioSB;
-    var notYet = function () { show('app'); alert(name + ' nutzt die Patienten-App noch nicht. Lade sie oder ihn hier unter „Patienten-App“ ein – danach könnt ihr chatten.'); };
+    var notYet = function () { show('app'); alert('{0} nutzt die Patienten-App noch nicht. Lade sie oder ihn hier unter „Patienten-App“ ein – danach könnt ihr chatten.', [name]); };
     if (!c || typeof window.ppChatFor !== 'function') return notYet();
     c.auth.getSession().then(function (ss) {
     var uid = (window.ppPraxisOwner && ppPraxisOwner()) || (ss.data && ss.data.session && ss.data.session.user.id);

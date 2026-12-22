@@ -120,8 +120,8 @@
     }
     else if (p === 'unpub') save({ status: 'entwurf' }).then(function () { showEdit('Offline genommen.'); }, function (er) { showEdit('Fehler: ' + er.message); });
     else if (p === 'del') {
-      if (!confirm('Artikel „' + cur.titel + '“ endgültig löschen?')) return;
-      sb().from('artikel').delete().eq('id', cur.id).then(function () { cur = null; load().then(function () { showList('Gelöscht.'); }); });
+      var did = cur.id;
+      ppAsk('Artikel „{0}“ endgültig löschen?', { args: [cur.titel], del: 1 }).then(function (y) { if (y) sb().from('artikel').delete().eq('id', did).then(function () { cur = null; load().then(function () { showList('Gelöscht.'); }); }); });
     }
   }
   window.ppArtikel = function () { if (!sb()) return; load().then(function () { showList(); }); };

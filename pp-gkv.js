@@ -186,10 +186,10 @@
     var csv = '\ufeff' + lines.map(function (l) { return l.map(function (v) { v = String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';'); }).join('\r\n');
     var a = D.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.download = 'GKV-Abrechnung-' + new Date().toISOString().slice(0, 10) + '.csv'; D.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    if (confirm('Export erstellt. Diese Verordnungen als „abgerechnet“ markieren?')) {
+    ppAsk('Export erstellt\n\nDiese Verordnungen als „abgerechnet“ markieren?').then(function (y) { if (!y) return;
       patienten.forEach(function (p) { (p.rezepte || []).forEach(function (r) { if (r.gkv && r.gkv.status !== 'abgerechnet' && !/ja|true/i.test(String(r.privat || ''))) { r.gkv.status = 'abgerechnet'; r.gkv.abgerechnet = new Date().toISOString().slice(0, 10); } }); });
       DB.set('patienten', patienten);
-    }
+    });
   }
   window.ppGkvExport = exportCsv;
 

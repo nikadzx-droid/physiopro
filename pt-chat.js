@@ -171,7 +171,7 @@
       var key = String(open.patient_key || open.patient_name || '').trim(), i = -1;
       try { i = patienten.findIndex(function (p) { return ((p.vorname || '') + ' ' + (p.nachname || '')).trim() === key; }); } catch (e2) {}
       if (i < 0) { try { i = patienten.findIndex(function (p) { return ((p.vorname || '') + ' ' + (p.nachname || '')).trim().toLowerCase() === key.toLowerCase(); }); } catch (e3) {} }
-      if (i < 0) { if (window.ppAddPatient && confirm('„' + key + '“ hat noch keine Akte. Jetzt als Patient anlegen?')) { pan.classList.remove('show'); ppAddPatient(open.id); } return; }
+      if (i < 0) { var oid = open.id; if (window.ppAddPatient) ppAsk('„{0}“ hat noch keine Akte\n\nJetzt als Patient anlegen?', { args: [key], ok: 'Anlegen' }).then(function (y) { if (y) { pan.classList.remove('show'); ppAddPatient(oid); } }); return; }
       pan.classList.remove('show');
       try { if (typeof showPage === 'function') showPage('patienten'); } catch (e4) {}
       openPatientDetail(i);

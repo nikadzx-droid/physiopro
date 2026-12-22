@@ -140,12 +140,12 @@
   try { cache = JSON.parse(localStorage.getItem('pp_i18n_' + lang) || 'null'); } catch (e) {}
   var MAP = {}, PAT = {}, HAS = false;
   function setMap(m) {
-    MAP = m || {}; PAT = {}; HAS = Object.keys(MAP).length > 0;
+    MAP = Object.assign({}, (window.PP_I18N_X || {})[lang], m || {}); PAT = {}; HAS = Object.keys(m || {}).length > 0;
     Object.keys(MAP).forEach(function (k) {
-      if (/\d/.test(k)) PAT[k.replace(/\d+(?:[.,:]\d+)*/g, '{#}')] = MAP[k].replace(/\d+(?:[.,:]\d+)*/g, '{#}');
+      if (/\d/.test(k) && !/\{\d\}/.test(k)) PAT[k.replace(/\d+(?:[.,:]\d+)*/g, '{#}')] = MAP[k].replace(/\d+(?:[.,:]\d+)*/g, '{#}');
     });
   }
-  if (cache && cache.map) setMap(cache.map);
+  setMap(cache && cache.map);
   var hidden = false;
   if (!cache || !cache.map || !Object.keys(cache.map).length) {
     // Erstes Mal: kurz verbergen, bis die Übersetzung da ist
@@ -160,6 +160,7 @@
   var SEP = /(\s*[·•|–—]\s+|\s*[:,]\s+|^\+\s*|\s*\d+(?:[.,:]\d+)*\s*|\s*[()[\]„“"«»]\s*|\s*[✓✕×→←›‹…!?/]\s*)/;
   function look(core) {
     var r = MAP[core]; if (r != null) return r;
+    if (/\{\d\}/.test(core)) return null;
     var c = core.replace(/\s+/g, ' ');
     if (c !== core) { r = MAP[c]; if (r != null) return r; }
     if (/\d/.test(c)) {

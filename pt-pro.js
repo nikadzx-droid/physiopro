@@ -33,6 +33,7 @@
     '.ppw-drop{border:2px dashed var(--border-strong,#C9CFD8);border-radius:18px;padding:22px;text-align:center;background:var(--white,#fff);cursor:pointer;font-weight:700;color:var(--muted)}',
     '.ppw-tr{display:flex;gap:12px;align-items:flex-start;background:#E9F6EF;color:#134B31;border-radius:16px;padding:12px 14px;margin-top:14px;font-size:.88rem;line-height:1.5}.ppw-tr svg{flex:none;margin-top:1px}.ppw-tr b{display:block;margin-bottom:2px}.ppw-tr a{color:inherit;font-weight:800}[data-theme="dark"] .ppw-tr{background:#123A2A;color:#C9F5DD}',
     '.ppw-pl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--border,#DDE1E7);background:var(--white,#fff);color:inherit;border-radius:20px;padding:16px;margin-bottom:10px;font:inherit;cursor:pointer}.ppw-pl i{width:24px;height:24px;border-radius:50%;border:2px solid var(--border-strong,#C9CFD8);flex:none;box-sizing:border-box}.ppw-pl.on{border-color:#2F66F0;box-shadow:0 0 0 3px rgba(47,102,240,.15)}.ppw-pl.on i{border:7px solid #2F66F0}.ppw-pl span{flex:1;min-width:0}.ppw-pl b{display:block;font-size:1.1rem;font-weight:800}.ppw-pl em{font-style:normal;font-size:.72rem;font-weight:800;background:#FFC857;color:#1B2230;border-radius:99px;padding:3px 9px;margin-left:8px;white-space:nowrap}.ppw-pl small{display:block;font-size:.84rem;color:var(--muted);font-weight:600;line-height:1.4;margin-top:2px}.ppw-pl strong{font-size:1.25rem;font-weight:800;text-align:right;flex:none;max-width:110px}',
+    '.ppw-tt{flex:1;font-size:1.02rem;font-weight:800;color:var(--navy,#1B2230)}.ppw-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 22px}.ppw-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:52px;padding:8px 10px;border:1.5px solid var(--border,#DDE1E7);border-radius:16px;background:var(--white,#fff);color:var(--navy,#1B2230);font:inherit;font-size:.92rem;font-weight:800;cursor:pointer}.ppw-tabs svg{width:19px;height:19px;flex:none;color:var(--primary,#2F66F0)}.ppw-tabs button:hover{border-color:var(--primary,#2F66F0)}.ppw-tabs button.on{background:var(--primary,#2F66F0);border-color:var(--primary,#2F66F0);color:#fff}.ppw-tabs button.on svg{color:#fff}.ppw-tabs button:focus-visible{outline:3px solid rgba(47,102,240,.45);outline-offset:2px}@media(max-width:560px){.ppw-tabs button{flex-direction:column;gap:4px;min-height:66px;font-size:.8rem;padding:8px 4px}}',
     '.ppw-err{color:#B42318;font-weight:700;min-height:20px;margin-top:10px}',
     '.ppw-done{text-align:center;padding-top:40px}.ppw-done .big{width:110px;height:110px;border-radius:50%;background:var(--primary);color:#fff;font-size:3rem;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}',
     '.pp-banner{grid-column:1/-1;background:linear-gradient(135deg,#2F66F0,#0F6B5C);color:#fff;border-radius:22px;padding:18px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}',
@@ -118,7 +119,7 @@
   };
 
   // ── Registrierung / Profil-Assistent ──
-  var W = null, step = 0, files = { photo: null, diploma: null, ausweis: null };
+  var W = null, step = 0, edit = false, base = '', files = { photo: null, diploma: null, ausweis: null };
   function defaults() {
     var em = me && me.email || '';
     return {
@@ -134,11 +135,21 @@
       if (!W.hours || !Object.keys(W.hours).length) W.hours = defaults().hours;
       if (!Array.isArray(W.services) || !W.services.length) W.services = defaults().services;
       if (!Array.isArray(W.languages)) W.languages = ['de'];
-      files = { photo: null, diploma: null, ausweis: null }; W.plan_w = 'start'; step = (typeof startStep === 'number' && prof) ? startStep : 0; draw();
+      files = { photo: null, diploma: null, ausweis: null }; W.plan_w = 'start'; edit = !!prof; step = (typeof startStep === 'number' && prof) ? startStep : 0; draw(); if (edit) { collect(); base = JSON.stringify(W); }
     };
     if (!me) loadMe().then(function () { if (me) go(); else alert('Bitte zuerst anmelden.'); }); else go();
   };
   var STEPS = ['Über dich', 'Wo behandelst du?', 'Nachweise', 'Sprechzeiten', 'Leistungen', 'Über mich', 'Dein Plan'];
+  // Fertiges Profil: Bereiche direkt über Knöpfe öffnen (Reihenfolge wie angezeigt; Nummer = Schritt)
+  var TABS = [[0, 'Profil', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'], [5, 'Über mich', '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'], [1, 'Standort', '<path d="M12 21c5-5.5 7-8.7 7-12a7 7 0 0 0-14 0c0 3.3 2 6.5 7 12z"/><circle cx="12" cy="9" r="2.5"/>'],
+    [3, 'Sprechzeiten', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'], [4, 'Leistungen', '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'], [2, 'Nachweise', '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>']];
+  function tabs() {
+    return '<nav class="ppw-tabs" aria-label="Bereiche deines Profils">' + TABS.map(function (t) {
+      return '<button type="button" class="' + (step === t[0] ? 'on' : '') + '"' + (step === t[0] ? ' aria-current="true"' : '') + ' onclick="ppWTab(' + t[0] + ')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t[2] + '</svg><span>' + t[1] + '</span></button>';
+    }).join('') + '</nav>';
+  }
+  window.ppWTab = function (n) { if (n === step) return; collect(); step = n; draw(); };
+  function changed() { return !!(files.photo || files.diploma || files.ausweis) || JSON.stringify(W) !== base; }
   function needId() { return idOk && (!prof || prof.status !== 'approved'); }
   function ov() {
     var o = document.getElementById('ppw'); if (!o) { o = document.createElement('div'); o.id = 'ppw'; o.className = 'ppw'; document.body.appendChild(o); }
@@ -174,7 +185,7 @@
     return '';
   }
   function draw() {
-    var o = ov(), h = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWClose()">Schließen</button><div class="ppw-bar"><i style="width:' + Math.round((step + 1) / STEPS.length * 100) + '%"></i></div><b style="color:var(--muted)">' + (step + 1) + '/' + STEPS.length + '</b></div>';
+    var o = ov(), h = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppWExit()">Schließen</button>' + (edit ? '<b class="ppw-tt">Mein Profil für Patienten</b></div>' + tabs() : '<div class="ppw-bar"><i style="width:' + Math.round((step + 1) / STEPS.length * 100) + '%"></i></div><b style="color:var(--muted)">' + (step + 1) + '/' + STEPS.length + '</b></div>');
     if (step === 0) {
       h += '<h2>Über dich</h2><p class="sub">So sehen dich Patienten in der PhysioPro-App.</p>' +
         '<div class="ppw-photo"><div class="ph" id="w-ph">' + (files.photo ? '<img src="' + esc(files.photo.url) + '" alt="">' : W.photo_url ? '<img src="' + esc(W.photo_url) + '" alt="">' : esc((W.name || '?').charAt(0))) + '</div>' +
@@ -213,7 +224,7 @@
         '<div id="w-svcs">' + W.services.map(svcRow).join('') + '</div>' +
         '<button class="btn btn-outline btn-sm" onclick="ppWSvcAdd()">+ Leistung</button><div class="ppw-chips" style="margin-top:12px">' + SUGGEST.map(function (s, i) { return '<button type="button" class="ppw-chip" onclick="ppWSvcAdd(' + i + ')">+ ' + esc(s[0]) + '</button>'; }).join('') + '</div>';
     } else if (step === 5) {
-      h += '<h2>Fast fertig!</h2><p class="sub">Ein paar Sätze über dich – Schwerpunkte, Erfahrung, was Patienten erwartet.</p>' +
+      h += '<h2>' + (edit ? 'Über mich' : 'Fast fertig!') + '</h2><p class="sub">Ein paar Sätze über dich – Schwerpunkte, Erfahrung, was Patienten erwartet.</p>' +
         '<label class="f" for="w-bio">Über mich</label><textarea id="w-bio" rows="5" maxlength="800" placeholder="z. B. Schwerpunkt Rücken und Knie, 8 Jahre Klinikerfahrung …">' + esc(W.bio || '') + '</textarea>' +
         '<div class="pp-card" style="margin-top:16px"><div class="av">' + (files.photo ? '<img src="' + esc(files.photo.url) + '" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover">' : W.photo_url ? '<img src="' + esc(W.photo_url) + '" alt="">' : esc((W.name || '?').charAt(0))) + '</div><div><b>' + esc(W.name) + '</b><div style="color:var(--muted);font-size:.85rem">' + esc(W.title) + ' · ' + esc(W.city) + '</div><div style="color:var(--muted);font-size:.85rem">' + W.services.length + ' Leistungen · ' + Object.keys(W.hours).length + ' Tage' + (W.online ? ' · Online' : '') + (W.home_visits ? ' · Hausbesuche' : '') + (W.in_praxis !== false ? ' · Praxis' : '') + (W.gkv ? ' · GKV' : '') + '</div></div></div>';
     } else {
@@ -227,8 +238,8 @@
         pc('praxis', 'Praxis', '49 €', 'pro Monat', 'Alles aus Pro für mehrere Therapeut:innen mit eigenen Zugängen') +
         '<p style="color:var(--muted);font-size:.85rem;margin-top:12px">Monatlich kündbar, Preise zzgl. MwSt. Bezahlt wird erst im nächsten Schritt über Stripe – bei „Start“ und während der Beta bei „Pro“ zahlst du nichts.</p>');
     }
-    h += '<div class="ppw-err" id="w-err"></div></div><div class="ppw-foot"><div>' + (step ? '<button class="btn btn-outline" onclick="ppWNav(-1)">Zurück</button>' : '') +
-      '<button class="btn btn-primary" id="w-next" onclick="ppWNav(1)">' + (step === STEPS.length - 1 ? (prof && prof.status === 'approved' ? 'Profil speichern' : 'Fertig – zur Prüfung senden') : 'Weiter') + '</button></div></div>';
+    h += '<div class="ppw-err" id="w-err"></div></div><div class="ppw-foot"><div>' + (step && !edit ? '<button class="btn btn-outline" onclick="ppWNav(-1)">Zurück</button>' : '') +
+      '<button class="btn btn-primary" id="w-next" onclick="ppWNav(1)">' + (edit ? 'Speichern' : step === STEPS.length - 1 ? (prof && prof.status === 'approved' ? 'Profil speichern' : 'Fertig – zur Prüfung senden') : 'Weiter') + '</button></div></div>';
     o.innerHTML = h; o.classList.add('show'); o.scrollTop = 0;
   }
   function svcRow(s) {
@@ -245,6 +256,11 @@
     var d = document.createElement('div'); d.innerHTML = svcRow(s); document.getElementById('w-svcs').appendChild(d.firstChild);
   };
   window.ppWLang = function (k, el) { var i = W.languages.indexOf(k); if (i >= 0) W.languages.splice(i, 1); else W.languages.push(k); el.classList.toggle('on'); };
+  window.ppWExit = function () {
+    if (!edit) { ppWClose(); return; }
+    collect(); if (!changed()) { ppWClose(); return; }
+    ppDialog({ title: 'Änderungen verwerfen?', text: 'Du hast dein Profil geändert, aber noch nicht gespeichert.', ok: 'Verwerfen' }).then(function (r) { if (r === 'ok') ppWClose(); });
+  };
   window.ppWClose = function () { ov().classList.remove('show'); };
   function shrink(file, max) {
     return new Promise(function (res) {
@@ -272,12 +288,19 @@
   };
   window.ppWNav = function (d) {
     collect();
+    if (edit) {
+      var cur = step, bad = ''; [0, 1, 3, 4].concat(cur === 2 ? [2] : []).some(function (n) { step = n; bad = check(); return !!bad; });
+      if (bad) { if (step !== cur) draw(); document.getElementById('w-err').textContent = bad; return; }
+      step = cur; save(); return;
+    }
     if (d < 0) { step = Math.max(0, step - 1); draw(); return; }
     var err = check(); if (err) { document.getElementById('w-err').textContent = err; return; }
     if (step < STEPS.length - 1) { step++; draw(); return; }
     save();
   };
   function geocode() {
+    if (prof && prof.lat && prof.street === W.street && prof.zip === W.zip && prof.city === W.city) return Promise.resolve();
+    W.lat = W.lng = null;
     var q = encodeURIComponent((W.street + ', ' + W.zip + ' ' + W.city + ', Deutschland'));
     return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&q=' + q, { headers: { 'Accept-Language': 'de' } })
       .then(function (r) { return r.json(); }).then(function (j) { if (j && j[0]) { W.lat = parseFloat(j[0].lat); W.lng = parseFloat(j[0].lon); } })
@@ -313,6 +336,13 @@
       if (newDip) c.functions.invoke('plattform', { body: { action: 'verify_diploma' } }).catch(function () {});
       return loadMe();
     }).then(function () {
+      if (edit) {
+        if (prof) W = Object.assign(W, JSON.parse(JSON.stringify(prof)));
+        files = { photo: null, diploma: null, ausweis: null }; var y = ov().scrollTop; draw(); ov().scrollTop = y; collect(); base = JSON.stringify(W);
+        var b = document.getElementById('w-next'); b.textContent = '✓ Gespeichert'; setTimeout(function () { if (b.isConnected) b.textContent = 'Speichern'; }, 2200);
+        try { renderStart(); } catch (e) {}
+        return;
+      }
       var pl = window.ppPlan ? ppPlan() : null, pay = '';
       if (!(pl && /^(paid|grant|owner|team)$/.test(pl.source)) && window.ppCheckout) { if (W.plan_w === 'praxis') pay = 'praxis'; else if (W.plan_w === 'pro' && pl && pl.source !== 'beta') pay = 'pro'; }
       ov().innerHTML = '<div class="ppw-in ppw-done"><div class="big">✓</div><h2>' + (prof && prof.status === 'approved' ? 'Profil gespeichert' : 'Danke! Dein Profil wird geprüft') + '</h2><p class="sub">' +
@@ -321,7 +351,7 @@
           '<button class="btn btn-primary" style="min-height:52px;padding:0 28px" onclick="ppWClose();showPage(\'start\')">Zu meinem Dashboard</button>') + '</div>';
       try { renderStart(); } catch (e) {}
     }).catch(function (e) {
-      btn.disabled = false; btn.textContent = 'Profil speichern';
+      btn.disabled = false; btn.textContent = edit ? 'Speichern' : 'Profil speichern';
       err.textContent = 'Speichern fehlgeschlagen: ' + (e && e.message || e);
     });
   }
@@ -410,9 +440,9 @@
   }
   window.ppMyProfile = function () { return prof; };
   window.ppDocSet = function (i, k, v) { if (DOCS && DOCS[i]) DOCS[i][k] = v; };
-  window.ppDocReset = function (i) {
+  window.ppDocReset = async function (i) {
     var def = PP_DOCS.defaults().filter(function (x) { return x.key === DOCS[i].key; })[0];
-    if (def && confirm('Text auf die Vorlage zurücksetzen?')) { DOCS[i].title = def.title; DOCS[i].body = def.body; drawDocs(); }
+    if (def && await ppAsk('Text auf die Vorlage zurücksetzen?')) { DOCS[i].title = def.title; DOCS[i].body = def.body; drawDocs(); }
   };
   window.ppDocsSave = function (b) {
     b.disabled = true; b.textContent = 'Speichert …';
@@ -454,9 +484,9 @@
   };
   window.ppDip = function (p) { sb().storage.from('diplomas').createSignedUrl(p, 300).then(function (r) { if (r.data) window.open(r.data.signedUrl, '_blank', 'noopener'); }); };
   // Nach der Entscheidung wird das Ausweisbild gelöscht (es bleibt nur der Vermerk „geprüft am“)
-  window.ppReview = function (id, ok, idFile) {
-    var note = ok ? null : prompt('Grund für die Ablehnung (sieht die Physio):', 'Urkunde nicht lesbar oder nicht passend.');
-    if (!ok && note === null) return;
+  window.ppReview = async function (id, ok, idFile) {
+    var note = null;
+    if (!ok) { var q = await ppDialog({ title: 'Grund für die Ablehnung', text: 'Die Physio sieht diesen Text.', input: 'Urkunde nicht lesbar oder nicht passend.', ok: 'Ablehnen' }); if (q === 'cancel') return; note = q.value; }
     var go = function () { sb().rpc('admin_review', { t: id, approve: ok, note: note }).then(function (r) { if (r.error) alert(r.error.message); ppAdmin(); }); };
     if (!idFile) { go(); return; }
     sb().storage.from('diplomas').remove([idFile]).then(function (r) { if (r && r.error) alert('Der Ausweis konnte nicht gelöscht werden: ' + r.error.message); go(); });

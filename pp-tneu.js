@@ -14,7 +14,7 @@
   function pname(p) { return ((p.vorname || '') + ' ' + (p.nachname || '')).trim(); }
   function fmtD(d) { if (!d) return ''; var x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString('de-DE'); }
   function colorOf(a) { try { return artColor(a); } catch (e) { return '#2F66F0'; } }
-  function arts() { var l = []; try { l = ART_LIST.slice(); } catch (e) { l = ['Krankengymnastik', 'Manuelle Therapie', 'Massage', 'MLD', 'KGG']; } return l; }
+  function arts() { try { return ppArtList(); } catch (e) { return ['Krankengymnastik', 'Manuelle Therapie', 'Massage', 'MLD', 'KGG']; } }
   var VERS = [['gkv', 'Gesetzlich versichert'], ['privat', 'Privat versichert'], ['selbst', 'Selbstzahler:in']];
   var DUR = [10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90, 120];
   var WARN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z" fill="#E0A100"/><path d="M12 10v5M12 18v.01" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -46,7 +46,7 @@
     S = {
       tab: 'termin', view: 'termin', q: pre.patient || '', pi: -1, open: false, hi: 0, more: false,
       datum: datum || dkey(now), zeit: zeit || (pad(Math.min(19, Math.max(8, now.getHours() + 1))) + ':00'),
-      dauer: String(pre.dauer || 40), art: pre.art || '', haus: !!pre.hausbesuch, vers: '', notiz: '', notify: true, serie: false, sN: 6, sI: 7, ther: '',
+      dauer: String(pre.dauer || 40), art: ppArtMatch(pre.art) || pre.art || '', haus: !!pre.hausbesuch, vers: '', notiz: '', notify: true, serie: false, sN: 6, sI: 7, ther: '',
       np: { anrede: '', nachname: '', vorname: '', geb: '', vers: 'gkv', kasse: '', mobil: '', fest: '', email: '', benach: true, strasse: '', plz: '', ort: '', err: {} },
       abw: { von: datum || dkey(now), bis: datum || dkey(now), ganz: true, start: '08:00', ende: '12:00', grund: '' }
     };
@@ -60,7 +60,7 @@
   function pick(i, silent) {
     var p = PAT()[i]; if (!p) return;
     S.pi = i; S.q = pname(p); S.open = false;
-    if (!S.art && p.art) S.art = p.art;
+    if (!S.art && p.art) S.art = ppArtMatch(p.art);
     if (p.hausbesuch) S.haus = true;
     S.vers = p.versicherung || (p.kasse && /privat|pkv|debeka|allianz|axa|signal|hallesche|barmenia|continentale|dkv|gothaer|huk|central|inter |lkh|mecklenburg|münchener|nürnberger|r\+v|universa|württembergische/i.test(p.kasse) ? 'privat' : '') || S.vers || 'gkv';
     if (!silent) draw();
@@ -96,9 +96,22 @@
 
   // ── Bausteine ──
   function fld(id, label, inner, cls) { return '<div class="tn-f' + (cls ? ' ' + cls : '') + '"><label for="' + id + '">' + label + '</label>' + inner + '</div>'; }
+  // Auswahlfeld: eigenes Auswahlfenster (ppPick) statt der Geräte-Liste; das <select> bleibt unsichtbar als Wertspeicher
   function selBox(id, label, opts, val, cls, style) {
-    return '<div class="tn-f tn-sel' + (cls ? ' ' + cls : '') + '"' + (style ? ' style="' + style + '"' : '') + '><label for="' + id + '">' + label + '</label><select id="' + id + '">' +
-      opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(val) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' + IC.chev + '</div>';
+    var cur = opts.filter(function (o) { return String(o[0]) === String(val); })[0] || opts[0] || ['', ''];
+    return '<div class="tn-f tn-sel' + (cls ? ' ' + cls : '') + '"' + (style ? ' style="' + style + '"' : '') + '><label for="' + id + '-b">' + label + '</label><select id="' + id + '" hidden tabindex="-1" aria-hidden="true">' +
+      opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' +
+      '<button type="button" class="tn-pk' + (cur[0] === '' && id === 'tn-art' ? ' ph' : '') + '" id="' + id + '-b" data-pk="' + id + '" aria-haspopup="dialog" aria-label="' + label + ': ' + esc(cur[1]) + '">' + esc(cur[1]) + '</button>' + IC.chev + '</div>';
+  }
+  function openPick(id) {
+    var s = el(id), b = el(id + '-b'); if (!s || !b) return;
+    var box = b.closest('.tn-sel'), lab = box.querySelector('label').textContent;
+    var o = [].slice.call(s.options).filter(function (x) { return id !== 'tn-art' || x.value !== ''; }).map(function (x) { return { v: x.value, label: x.text, color: id === 'tn-art' ? colorOf(x.value) : '' }; });
+    ppPick(box, { title: lab, value: s.value, options: o }).then(function (v) {
+      if (v == null || !S || !s.isConnected) return;
+      s.value = v; b.textContent = s.options[s.selectedIndex].text; b.classList.remove('ph'); box.classList.remove('bad'); b.setAttribute('aria-label', lab + ': ' + b.textContent);
+      s.dispatchEvent(new Event('change', { bubbles: true }));
+    });
   }
   function timeOpts() { var r = [], seen = {}; for (var m = 6 * 60; m < 22 * 60; m += 5) { r.push([hm(m), hm(m)]); seen[hm(m)] = 1; } if (!seen[S.zeit]) r.unshift([S.zeit, S.zeit]); return r; }
   function durOpts() { var l = DUR.slice(); var d = parseInt(S.dauer, 10); if (d && l.indexOf(d) < 0) { l.push(d); l.sort(function (a, b) { return a - b; }); } return l.map(function (x) { return [String(x), x + ' min']; }); }
@@ -251,6 +264,7 @@
 
   ov.addEventListener('click', function (e) {
     if (!S) return;
+    var pk = e.target.closest('.tn-sel'); if (pk) { e.preventDefault(); openPick(pk.querySelector('select').id); return; }
     var tb = e.target.closest('[data-tab]'); if (tb) { S.tab = tb.getAttribute('data-tab'); draw(); return; }
     var hb = e.target.closest('[data-haus]'); if (hb) { S.haus = hb.getAttribute('data-haus') === '1'; draw(true); return; }
     var po = e.target.closest('[data-pi]'); if (po) { pick(parseInt(po.getAttribute('data-pi'), 10)); return; }
@@ -272,7 +286,7 @@
   });
 
   // ── Speichern ──
-  function savePat() {
+  async function savePat() {
     var n = S.np, err = {};
     ['nachname', 'vorname', 'mobil', 'fest', 'email', 'plz', 'strasse', 'ort', 'kasse'].forEach(function (k) { n[k] = String(n[k] || '').trim(); });
     if (!n.nachname) err.nachname = 'Gib einen gültigen Nachnamen ein';
@@ -283,7 +297,8 @@
     n.err = err;
     if (Object.keys(err).length) { draw(true); var b = el('tn-card').querySelector('.tn-f.bad input'); if (b) b.focus(); return; }
     var dup = idxByName(n.vorname + ' ' + n.nachname);
-    if (dup >= 0 && !confirm(n.vorname + ' ' + n.nachname + ' gibt es schon. Trotzdem neu anlegen?')) { pick(dup); S.view = 'termin'; draw(); return; }
+    if (dup >= 0 && !await ppAsk('{0} gibt es schon\n\nTrotzdem neu anlegen?', { args: [n.vorname + ' ' + n.nachname], ok: 'Neu anlegen' })) { if (S) pick(dup); if (S) { S.view = 'termin'; draw(); } return; }
+    if (!S) return;
     var p = {
       vorname: n.vorname, nachname: n.nachname, geb: n.geb || '', geschlecht: n.anrede === 'Herr' ? 'männlich' : n.anrede === 'Frau' ? 'weiblich' : '–', anrede: n.anrede,
       telefon: n.mobil || n.fest, festnetz: n.fest, email: n.email, strasse: n.strasse, plz: n.plz, ort: n.ort,
@@ -300,7 +315,7 @@
     var name = S.pi >= 0 ? pname(PAT()[S.pi]) : String(S.q || '').trim();
     if (!name) { S.open = true; draw(); var f = el('tn-q'); if (f) { f.focus(); f.closest('.tn-f').classList.add('bad'); } toast('Bitte eine Patient:in wählen oder neu anlegen.'); return; }
     if (!S.datum) { toast('Bitte ein Datum wählen.'); return; }
-    if (!S.art) { var ab = el('tn-art'); if (ab) { ab.focus(); ab.closest('.tn-f').classList.add('bad'); } toast('Bitte eine Terminart wählen.'); return; }
+    if (!S.art) { var ab = el('tn-art'); if (ab) { ab.closest('.tn-f').classList.add('bad'); el('tn-art-b').focus(); } toast('Bitte eine Terminart wählen.'); return; }
     var pm = S.pi >= 0 ? PAT()[S.pi] : null, ne = el('tn-notify');
     var notify = !!(pm && pm.email) && (S.more && ne ? ne.checked : (S.notify && pm.benachrichtigen !== false));
     var team = window.ppPraxisTeam || [], th = S.ther ? team.filter(function (m) { return (m.user_id || m.email) === S.ther; })[0] : null;
@@ -352,6 +367,7 @@
     '.tn-f label{display:block;font-size:.74rem;font-weight:800;color:var(--navy,#16223B);margin:0 0 1px;letter-spacing:0;text-transform:none}.tn-f input,.tn-f select,.tn-f textarea{width:100%;border:0!important;outline:0;background:transparent!important;font:inherit;font-size:.97rem;color:var(--text,#1f2a44);padding:2px 0!important;min-height:26px;box-shadow:none!important;outline:none!important;border-radius:0!important;box-sizing:border-box;-webkit-appearance:none;appearance:none}' +
     '.tn-f textarea{resize:vertical;min-height:62px}.tn-f.bad{border-color:#D9304A}.tn-f.bad:focus-within{box-shadow:0 0 0 3px rgba(217,48,74,.15)}.tn-err{color:#D9304A;font-size:.8rem;font-weight:600;margin:-4px 2px 0}' +
     '.tn-sel>svg{position:absolute;right:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted,#5B6578);pointer-events:none}.tn-sel select{padding-right:22px!important;cursor:pointer}' +
+    '.tn-sel{cursor:pointer}.tn-sel select{display:none!important}.tn-pk{display:block;width:100%;border:0;background:none;font:inherit;font-size:.97rem;color:var(--text,#1f2a44);text-align:left;padding:2px 22px 2px 0;min-height:26px;cursor:pointer;outline:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tn-pk.ph{color:var(--muted,#5B6578)}' +
     '.tn-art{border-left:6px solid var(--ac,#C9D3E6)}' +
     '.tn-search{position:relative}.tn-sf{display:flex;align-items:center;gap:10px;padding:12px 14px}.tn-sf svg{width:20px;height:20px;color:var(--muted,#5B6578);flex:none}.tn-sf input{min-height:28px}' +
     '.tn-res{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;background:var(--white,#fff);border:1px solid var(--border,#E3E9F5);border-radius:14px;box-shadow:0 18px 40px rgba(31,64,140,.18);padding:6px;max-height:300px;overflow:auto}.tn-res[hidden]{display:none}' +

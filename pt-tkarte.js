@@ -114,7 +114,7 @@
     else if (w === 'print') { closeQuickModal(); if (window.ppPrintTermine) ppPrintTermine(i); }
     else if (w === 'chat') { closeQuickModal(); if (window.ppChatFor) ppChatFor(name); else if (window.ppChat) ppChat(); }
     else if (w === 'serie') { if (typeof toggleSerie === 'function') { toggleSerie(); var sec = el('qm-serie-section'); if (sec && sec.style.display !== 'none') sec.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
-    else if (w === 'del') { var t = T()[curIdx]; if (t && confirm('Termin am ' + fmt(t.datum) + ' um ' + (t.uhrzeit || '') + ' löschen?')) deleteEditTermin(); }
+    else if (w === 'del') { var t = T()[curIdx]; var ci = curIdx; if (t) ppAsk('Termin löschen?\n\n{0} um {1}', { args: [new Date(t.datum + 'T00:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }), t.uhrzeit || ''], del: 1 }).then(function (y) { if (y && curIdx === ci && T()[ci] === t) deleteEditTermin(); }); }
     else if (w === 'copy') {
       var src = T()[curIdx]; if (!src) return;
       var d = new Date(src.datum + 'T00:00:00'); d.setDate(d.getDate() + 7);
