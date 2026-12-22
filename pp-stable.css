@@ -18,6 +18,11 @@ html.pp-lk,html.pp-lk body{overflow:hidden!important;overscroll-behavior:none}
 .cloud,.nav2,.nav,.toast{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .nav2{left:16px!important;right:16px!important;width:auto!important;margin:0 auto!important;transform:none!important}
 @media(max-width:359px){.nav2 button span:not(.dot){display:none}.nav2 button{min-width:38px!important}.nav2 button.on{padding:0 10px!important}}
+/* Stimmungen der Wolke */
+.cloud.c-vamos,.cloud.c-liebe{animation:cJump 1.1s ease-in-out 3,cIdle 6s ease-in-out 3.3s infinite}
+.cloud.c-angst,.cloud.c-eilig,.cloud.c-schwindel{animation:cShake .5s ease-in-out 4,cIdle 6s ease-in-out 2s infinite}
+.cloud.c-schlaf,.cloud.c-weinen,.cloud.c-langweilig{animation:cBreath 4.5s ease-in-out infinite}
+@keyframes cShake{0%,100%{transform:none}25%{transform:translateX(-3px) rotate(-2deg)}75%{transform:translateX(3px) rotate(2deg)}}
 /* Fernbedienung und Tastatur: sichtbarer Rahmen */
 :focus-visible{outline:3px solid #2F66F0;outline-offset:2px}
 input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:0}

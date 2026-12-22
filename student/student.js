@@ -106,12 +106,24 @@
   function needPlus(what) { if (S.plus) return false; openPlus(what); return true; }
 
   // ── Wolke, Punkte und Level (gleiche Bilder wie in der Patienten-App) ──
-  var IMG = '/app/img/', CSZ = { hallo: [320, 202], front: [320, 245], tipp: [320, 262], jubel: [320, 220], ruhe: [320, 224], dehnen: [291, 307], muede: [314, 291] };
+  var IMG = '/app/img/', CSZ = { hallo: [320, 202], front: [320, 245], tipp: [320, 262], jubel: [320, 220], ruhe: [320, 224], dehnen: [291, 307], muede: [314, 291], denken: [460, 324], vamos: [460, 304], schlaf: [460, 324], weinen: [460, 324], wow: [460, 324], wut: [460, 324], angst: [460, 324], liebe: [460, 324], frage: [460, 324], stolz: [460, 324], scheu: [460, 324], idee: [460, 286], langweilig: [460, 324], eilig: [460, 324], schwindel: [460, 324], frech: [460, 324] };
   function cloud(pose, w) { var z = CSZ[pose] || CSZ.front; return '<img class="cloud c-' + pose + '" data-cloud src="' + IMG + 'n_' + pose + '.webp" alt="" width="' + w + '" height="' + Math.round(w * z[1] / z[0]) + '">'; }
   function say(pose, title, text, tag) { return '<div class="say">' + cloud(pose, 104) + '<div class="bb">' + (tag ? '<em>' + esc(tag) + '</em>' : '') + (title ? '<b>' + esc(title) + '</b>' : '') + (text ? esc(text) : '') + '</div></div>'; }
   function empty(pose, html) { return '<div class="card empty">' + cloud(pose, 132) + html + '</div>'; }
   var FACTS = ['Kurze Einheiten schlagen lange Nächte: 10 Karten am Tag bleiben besser hängen als 100 am Wochenende.', 'Erkläre ein Thema laut, als wäre ich deine Patientin. Wo du stockst, lohnt sich eine Karte.', 'Taste beim Lernen am eigenen Körper mit. So merkst du dir Ursprung und Ansatz leichter.', 'Schreib im Befund zuerst, was du siehst, und erst danach, was du vermutest.', 'Karten, die sich schwer anfühlen, bringen am meisten. Bleib dran!', 'Mach nach 25 Minuten eine Pause und beweg dich. Das hilft auch dem Kopf.', 'SMART-Ziele brauchen eine Zahl und ein Datum. „Mehr Beweglichkeit“ reicht nicht.'];
-  var TAPS = ['Du schaffst das!', 'Hihi, das kitzelt!', 'Noch eine Karte?', 'Ich glaube an dich!', 'Schultern locker lassen!', 'Einmal tief durchatmen.'];
+  var TAPS = { frech: 'Hihi, das kitzelt!', scheu: 'Oh, du bist ja lieb.', liebe: 'Ich glaube an dich!', wow: 'Huch! Noch eine Karte?', wut: 'He! Jetzt wird aber gelernt!', schwindel: 'Mir ist ganz schwindelig …' };
+  // Reaktionen im Quiz: wechseln, damit es nicht langweilig wird
+  function react(ok, run, n) { return ok ? (run >= 5 ? 'liebe' : run >= 3 ? 'vamos' : ['jubel', 'stolz'][n % 2]) : ['frage', 'wow', 'scheu', 'weinen'][n % 4]; }
+  // Stimmung auf der Startseite
+  function mood(pct, n, hr) {
+    var st = S.data.streak || {}, y = new Date(); y.setDate(y.getDate() - 1); var gap = st.last && st.last < dkey(y);
+    if (hr >= 23 || hr < 5) return ['schlaf', 'Schon spät! Auch dein Kopf braucht Schlaf.'];
+    if (pct >= 100) return ['stolz', 'Tagesziel geschafft. Klasse!'];
+    if (n) return ['vamos', 'Weiter so, noch ' + (GOAL - n) + ' bis zum Tagesziel!'];
+    if (gap) return ['liebe', 'Schön, dass du wieder da bist!'];
+    if (streakN() > 1 && hr >= 18) return ['eilig', 'Rette deine Serie: eine Karte reicht!'];
+    return ['tipp', ''];
+  }
   function xp() { if (S.data.xp == null) { var n = 0; Object.keys(S.data.srs).forEach(function (k) { n += (S.data.srs[k].box || 0) * 10; }); S.data.xp = n + S.data.prot.length * 20; } return S.data.xp; }
   function level() { return Math.floor(xp() / 100) + 1; }
   var LV_T = [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
@@ -168,7 +180,7 @@
   }
   function showAch() {
     if (document.getElementById('achov') || !achQ.length) return; var x = achQ.shift(), o = document.createElement('div'); o.id = 'achov'; o.className = 'ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Neuer Erfolg');
-    o.innerHTML = '<div class="achc">' + cloud('jubel', 150) + '<em>Neuer Erfolg</em>' + badge(Object.assign({}, x, { ok: true }), 116) + '<h2>' + esc(x.name) + '</h2><p>' + esc(unit(x.n, x.g[3])) + ' geschafft. Ich bin stolz auf dich!</p><button class="btn w">Weiter</button></div>';
+    o.innerHTML = '<div class="achc">' + cloud(['vamos', 'liebe', 'jubel', 'stolz'][x.tier % 4], 160) + '<em>Neuer Erfolg</em>' + badge(Object.assign({}, x, { ok: true }), 116) + '<h2>' + esc(x.name) + '</h2><p>' + esc(unit(x.n, x.g[3])) + ' geschafft. Ich bin stolz auf dich!</p><button class="btn w">Weiter</button></div>';
     document.body.appendChild(o); confetti(); var b = o.querySelector('button'); b.focus({ preventScroll: true });
     b.addEventListener('click', function () { o.remove(); showAch(); });
   }
@@ -181,7 +193,7 @@
     var h = '<div class="f-tabs"><button data-span="7" class="' + (stSpan === 7 ? 'on' : '') + '">7 Tage</button><button data-span="30" class="' + (stSpan === 30 ? 'on' : '') + '">30 Tage</button></div>' +
       '<div class="f-two"><div class="card"><small class="mute b">Punkte gesammelt</small><div class="f-big">' + sum + ' <span>XP</span></div><div class="f-ch s' + stSpan + '" role="img" aria-label="' + sum + ' XP in ' + stSpan + ' Tagen">' + V.map(function (v, j) { return '<div class="' + (j === V.length - 1 ? 'td' : '') + '"><b>' + (v && stSpan === 7 ? v : '') + '</b><i style="height:' + (v ? Math.max(6, Math.round(v / mx * 100)) : 3) + '%"' + (v ? '' : ' class="z"') + '></i><small>' + (stSpan === 7 || j % 5 === 4 ? L[j] : '') + '</small></div>'; }).join('') + '</div></div>' +
       '<div><div class="s-kpi" style="margin-top:0"><div><img src="/student/img/t_lernen.webp" alt=""><b>' + cards + '</b><small>Karten</small></div><div><img src="' + IMG + 'fire.webp" alt=""><b>' + sn + ' Tag' + (sn === 1 ? '' : 'e') + '</b><small>Serie · Rekord ' + cnt().serie + '</small></div><div><img src="' + IMG + 'lv' + tier + '.webp?v=2" alt=""><b>Level ' + lv + '</b><small>noch ' + (100 - xp() % 100) + ' XP</small></div></div>' +
-      '<div style="margin-top:16px">' + say(days ? 'jubel' : 'hallo', days ? 'An ' + days + ' von ' + stSpan + ' Tagen gelernt' : 'Los geht es!', nx ? 'Noch ' + unit(nx.n - nx.v, nx.g[3]) + ' bis „' + nx.name + '“.' : 'Du hast alle Erfolge geschafft. Wahnsinn!') + '</div></div></div>';
+      '<div style="margin-top:16px">' + say(days >= 5 ? 'stolz' : days ? 'vamos' : 'langweilig', days ? 'An ' + days + ' von ' + stSpan + ' Tagen gelernt' : 'Los geht es!', nx ? 'Noch ' + unit(nx.n - nx.v, nx.g[3]) + ' bis „' + nx.name + '“.' : 'Du hast alle Erfolge geschafft. Wahnsinn!') + '</div></div></div>';
     h += '<div class="sec">Erfolge<span class="sp"></span><small>' + got.length + ' von ' + A.length + '</small></div>' + ACH.map(function (g) {
       var B = A.filter(function (x) { return x.g === g; }), n = B.filter(function (x) { return !x.ok; })[0];
       return '<div class="card f-ach"><div class="hd"><b>' + g[1] + '</b><small>' + (n ? n.v + ' / ' + n.n : 'Komplett') + '</small></div><div class="bs">' + B.map(function (x) { return '<div class="' + (x.ok ? 'got' : '') + '">' + badge(x, 66) + '<small>' + esc(x.name) + '</small></div>'; }).join('') + '</div><div class="bar"><i style="width:' + (n ? Math.min(100, Math.round(n.v / n.n * 100)) : 100) + '%"></i></div></div>';
@@ -210,11 +222,11 @@
     var back = id ? 'thema/' + id : 'lernen', Q = quiz;
     if (Q.n >= Q.q.length) {
       var p = Q.q.length ? Q.ok / Q.q.length : 0;
-      return shell('Quiz', '<div class="card fin">' + cloud(p >= .6 ? 'jubel' : 'front', 190) + '<h2>' + (p === 1 ? 'Perfekt!' : p >= .6 ? 'Stark gemacht!' : 'Guter Anfang!') + '</h2><p class="mute b">' + Q.ok + ' von ' + Q.q.length + ' richtig · +' + (Q.ok * 10) + ' XP</p><p class="mute" style="margin-top:8px;font-weight:600">' + (p >= .6 ? 'Weiter so, ich bin stolz auf dich.' : 'Schau dir die Karten noch einmal an, dann klappt es.') + '</p><div class="btns" style="justify-content:center"><button class="btn" data-a="quiznew">Noch eine Runde</button><button class="btn ghost" data-a="quizend" data-back="' + back + '">Fertig</button></div></div>', { back: back });
+      return shell('Quiz', '<div class="card fin">' + cloud(p === 1 ? 'liebe' : p >= .6 ? 'vamos' : 'idee', 190) + '<h2>' + (p === 1 ? 'Perfekt!' : p >= .6 ? 'Stark gemacht!' : 'Guter Anfang!') + '</h2><p class="mute b">' + Q.ok + ' von ' + Q.q.length + ' richtig · +' + (Q.ok * 10) + ' XP</p><p class="mute" style="margin-top:8px;font-weight:600">' + (p >= .6 ? 'Weiter so, ich bin stolz auf dich.' : 'Schau dir die Karten noch einmal an, dann klappt es.') + '</p><div class="btns" style="justify-content:center"><button class="btn" data-a="quiznew">Noch eine Runde</button><button class="btn ghost" data-a="quizend" data-back="' + back + '">Fertig</button></div></div>', { back: back });
     }
     var q = Q.q[Q.n], done = Q.pick >= 0, right = done && q.a[Q.pick].ok;
     var h = '<div class="qq"><div class="qhd"><div class="bar"><i style="width:' + Math.round((Q.n + (done ? 1 : 0)) / Q.q.length * 100) + '%"></i></div><span>' + (Q.n + 1) + '/' + Q.q.length + '</span></div>' +
-      '<div class="say">' + cloud(!done ? 'tipp' : right ? 'jubel' : 'muede', 104) + '<div class="bb">' + (done ? '<em>' + (right ? (Q.run >= 3 ? Q.run + ' in Folge!' : 'Richtig!') : 'Fast! Schau auf die grüne Antwort.') + '</em>' : '') + esc(q.v) + '</div></div>' +
+      '<div class="say">' + cloud(!done ? 'denken' : react(right, Q.run, Q.n), 122) + '<div class="bb">' + (done ? '<em>' + (right ? (Q.run >= 3 ? Q.run + ' in Folge!' : 'Richtig!') : 'Fast! Schau auf die grüne Antwort.') + '</em>' : '') + esc(q.v) + '</div></div>' +
       '<div class="qa">' + q.a.map(function (a, i) { return '<button data-qa="' + i + '"' + (done ? ' disabled' : '') + ' class="' + (done ? (a.ok ? 'ok' : i === Q.pick ? 'no' : 'dim') : '') + '"><i>' + (done && a.ok ? ic('check', 18, 3) : done && i === Q.pick ? ic('x', 18, 3) : 'ABC'[i]) + '</i><span>' + esc(a.r) + '</span></button>'; }).join('') + '</div>' +
       (done ? '<button class="btn w" style="margin-top:18px" data-a="quiznext">Weiter</button>' : '') + '</div>';
     return shell('Quiz', h, { back: back });
@@ -345,12 +357,12 @@
     var d = S.data, due = allDue(), n = act()[today()] || 0, pct = Math.min(100, Math.round(n / GOAL * 100)), hr = new Date().getHours(), T = window.ST_LERNEN || [];
     var lastProt = d.prot.slice().sort(function (a, b) { return (b.upd || 0) - (a.upd || 0); })[0], sn = streakN(), lv = level(), tier = lvTier(lv);
     // Vorschlag: begonnenes Thema mit fälligen Karten, sonst das nächste neue
-    var beg = T.filter(function (t) { return topicStats(t).due && Object.keys(d.srs).some(function (k) { return k.indexOf('t:' + t.id + ':') === 0; }); })[0], nx = beg || T.filter(function (t) { return topicStats(t).known < t.karten.length; })[0] || T[0];
+    var beg = T.filter(function (t) { return topicStats(t).due && Object.keys(d.srs).some(function (k) { return k.indexOf('t:' + t.id + ':') === 0; }); })[0], md0 = mood(pct, n, hr), nx = beg || T.filter(function (t) { return topicStats(t).known < t.karten.length; })[0] || T[0];
     var doy = Math.floor(Date.now() / 864e5), mon = new Date(), wk = ''; mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
     for (var i = 0; i < 7; i++) { var x = new Date(mon); x.setDate(mon.getDate() + i); var k = dkey(x), on = act()[k] || (d.streak && d.streak.last === k); wk += '<span class="' + (on ? 'on' : '') + (k === today() ? ' td' : '') + '"><i>' + (on ? '<img src="' + IMG + 'fire.webp" alt="">' : '') + '</i>' + ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][i] + '</span>'; }
     var h = '<div class="s-top"><span class="s-fire"><img src="' + IMG + 'fire.webp" alt="" width="28" height="33" style="object-fit:contain">' + sn + ' Tag' + (sn === 1 ? '' : 'e') + '</span><button class="top-c back" data-go="konto" aria-label="Konto" style="width:46px;height:46px;border-radius:16px;background:#fff;box-shadow:var(--sh);display:flex;align-items:center;justify-content:center">' + ic('user', 21) + '</button></div>' +
-      '<div class="s-hi"><button class="avb big" data-go="avatar" aria-label="Avatar ändern">' + avaHtml(64) + '</button><div><h1>' + (hr < 11 ? 'Guten Morgen' : hr < 18 ? 'Hallo' : 'Guten Abend') + (firstName() ? ', ' + esc(firstName()) : '') + '</h1><p>' + (pct >= 100 ? 'Tagesziel geschafft. Klasse!' : due ? due + ' Karte' + (due === 1 ? ' wartet' : 'n warten') + ' auf dich' : 'Bereit für eine Runde Lernen?') + '</p></div></div>' +
-      '<div class="s-hero"><div><small>Dein Tagesziel</small><h2>' + (pct >= 100 ? 'Geschafft!' : esc(nx ? nx.titel : 'Los geht es')) + '</h2><div class="bar"><i style="width:' + pct + '%"></i></div><p>' + Math.min(n, GOAL) + ' von ' + GOAL + ' Karten</p><button class="go" data-go="karten/t/' + (nx ? nx.id : '') + (nx && !topicStats(nx).due ? '-alle' : '') + '">' + (pct >= 100 ? 'Weiterlernen' : 'Los geht\'s') + '<i>' + ic('chev', 16, 3) + '</i></button></div>' + cloud(pct >= 100 ? 'jubel' : 'tipp', 138) + '</div>' +
+      '<div class="s-hi"><button class="avb big" data-go="avatar" aria-label="Avatar ändern">' + avaHtml(64) + '</button><div><h1>' + (hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 18 ? 'Hallo' : 'Guten Abend') + (firstName() ? ', ' + esc(firstName()) : '') + '</h1><p>' + (md0[1] ? esc(md0[1]) : due ? due + ' Karte' + (due === 1 ? ' wartet' : 'n warten') + ' auf dich' : 'Bereit für eine Runde Lernen?') + '</p></div></div>' +
+      '<div class="s-hero"><div><small>Dein Tagesziel</small><h2>' + (pct >= 100 ? 'Geschafft!' : esc(nx ? nx.titel : 'Los geht es')) + '</h2><div class="bar"><i style="width:' + pct + '%"></i></div><p>' + Math.min(n, GOAL) + ' von ' + GOAL + ' Karten</p><button class="go" data-go="karten/t/' + (nx ? nx.id : '') + (nx && !topicStats(nx).due ? '-alle' : '') + '">' + (pct >= 100 ? 'Weiterlernen' : 'Los geht\'s') + '<i>' + ic('chev', 16, 3) + '</i></button></div>' + cloud(md0[0], 138) + '</div>' +
       '<div class="s-kpi" data-go="fortschritt" role="button" tabindex="0" style="cursor:pointer"><div><img src="' + IMG + 'xp.webp" alt=""><b>' + xp() + '</b><small>XP</small></div><div><img src="' + IMG + 'fire.webp" alt=""><b>' + sn + ' Tag' + (sn === 1 ? '' : 'e') + '</b><small>Serie</small></div><div><img src="' + IMG + 'lv' + tier + '.webp?v=2" alt=""><b>Level ' + lv + '</b><small>noch ' + (100 - xp() % 100) + ' XP</small></div></div>';
     h += '<div class="sec">Was machen wir heute?</div><button class="qz" data-go="quiz">' + cloud('front', 84) + '<span><b>Quiz mit der Wolke</b><small>8 Fragen, 3 Antworten, viele XP</small></span>' + ic('chev', 22, 2.6) + '</button><div class="s-go">' +
       [['lernen', 'Lernen', T.length + ' Themen'], ['uebungen', 'Übungen', exList().length + ' mit Anleitung'], ['protokoll', 'Neues Protokoll', 'Befund & Behandlung'], ['notizen', 'Notizen', 'Wie auf Papier'], ['patienten', 'Patienten', d.patients.length + ' zum Üben']].map(function (x) { return '<button class="g-' + x[0] + '" data-go="' + (x[0] === 'protokoll' ? 'protokoll/neu' : x[0]) + '">' + tile3(x[0], 96, true) + '<b>' + x[1] + '</b><small>' + esc(x[2]) + '</small></button>'; }).join('') +
@@ -359,7 +371,7 @@
     var A = achAll(), got = A.filter(function (x) { return x.ok; }).sort(function (x, y) { return ((d.ach || {})[y.id] || '').localeCompare((d.ach || {})[x.id] || ''); }), an = achNext(), show = got.slice(0, 3).concat(A.filter(function (x) { return !x.ok; }).sort(function (x, y) { return y.v / y.n - x.v / x.n; })).slice(0, 4);
     h += '<div class="sec">Deine Erfolge<span class="sp"></span><button class="lnk" data-go="fortschritt" style="font-size:.88rem">Alle ' + A.length + '</button></div><button class="card s-ach" data-go="fortschritt"><span class="bs">' + show.map(function (x) { return '<span class="' + (x.ok ? 'got' : '') + '">' + badge(x, 62) + '<small>' + esc(x.name) + '</small></span>'; }).join('') + '</span>' + (an ? '<span class="nx"><span>Nächster Erfolg: <b>' + esc(an.name) + '</b></span><span>' + an.v + ' / ' + an.n + '</span></span><span class="bar" style="display:block"><i style="width:' + Math.round(an.v / an.n * 100) + '%"></i></span>' : '') + '</button>';
     h += '<div class="sec">Deine Woche</div><div class="card"><div class="s-week" style="margin:0">' + wk + '</div></div>';
-    h += '<div style="margin-top:20px">' + say('hallo', '', FACTS[doy % FACTS.length], 'Tipp des Tages') + '</div>';
+    h += '<div style="margin-top:20px">' + say('idee', '', FACTS[doy % FACTS.length], 'Tipp des Tages') + '</div>';
     if (lastProt) h += '<div class="sec">Zuletzt bearbeitet</div><div class="list">' + protRow(lastProt) + '</div>';
     if (!S.plus) h += '<div style="height:20px"></div>' + plusTeaser();
     return shell('Start', h, { noTop: true });
@@ -409,7 +421,7 @@
     if (!sess || sess.kind !== kind || sess.id !== id) sess = buildSession(kind, id);
     var back = kind === 't' ? 'thema/' + sess.tid : 'stapel/' + sess.tid;
     if (!sess.q.length) {
-      return shell('Lernen', '<div class="card fin">' + cloud(sess.done ? 'jubel' : 'ruhe', 190) + '<h2>' + (sess.done ? 'Geschafft!' : 'Alles erledigt') + '</h2>' +
+      return shell('Lernen', '<div class="card fin">' + cloud(sess.done ? 'stolz' : 'ruhe', 190) + '<h2>' + (sess.done ? 'Geschafft!' : 'Alles erledigt') + '</h2>' +
         (sess.done ? sess.done + ' Karten wiederholt. Ich bin stolz auf dich!' : 'Heute ist hier nichts fällig.') + '<div class="btns" style="justify-content:center"><button class="btn" data-a="sessreset" data-back="' + back + '">Zurück zum Thema</button><button class="btn ghost" data-go="karten/' + kind + '/' + sess.tid + '-alle">Trotzdem alle üben</button></div></div>', { back: back });
     }
     var c = sess.q[0], pct = Math.round(sess.done / Math.max(1, sess.total) * 100);
@@ -439,7 +451,7 @@
   var kiChat = [];
   function kiView() {
     var h = '<div class="card" style="max-width:760px">' + (S.plus ? '' : '<div class="msg" style="background:#FFF4E3;color:#7A4A06">Die KI-Lernhilfe gehört zu Student Plus (' + PRICE + '/Monat).</div>') +
-      (kiChat.length ? '' : '<div style="margin-bottom:16px">' + say(S.busy ? 'ruhe' : 'front', S.busy ? 'Ich denke nach …' : 'Frag mich etwas!', S.busy ? '' : 'Ich erkläre dir Anatomie, Physiologie und Befund in einfachen Worten.') + '</div>') + '<form data-f="kiask"><label class="fld"><span>Deine Frage</span><textarea name="q" id="kiq" placeholder="z. B. Erkläre mir den Unterschied zwischen konzentrischer und exzentrischer Kontraktion mit Beispielen aus der Therapie."></textarea></label>' +
+      (kiChat.length ? '' : '<div style="margin-bottom:16px">' + say(S.busy ? 'denken' : 'idee', S.busy ? 'Ich denke nach …' : 'Frag mich etwas!', S.busy ? '' : 'Ich erkläre dir Anatomie, Physiologie und Befund in einfachen Worten.') + '</div>') + '<form data-f="kiask"><label class="fld"><span>Deine Frage</span><textarea name="q" id="kiq" placeholder="z. B. Erkläre mir den Unterschied zwischen konzentrischer und exzentrischer Kontraktion mit Beispielen aus der Therapie."></textarea></label>' +
       '<button class="btn" ' + (S.busy ? 'disabled' : '') + '>' + ic('send', 18) + (S.busy ? 'Denkt nach …' : 'Fragen') + '</button></form>' +
       kiChat.slice().reverse().map(function (m) { return '<div class="kiout"><p class="b" style="margin-bottom:6px">' + esc(m.q) + '</p><div class="prose">' + md(m.a) + '</div></div>'; }).join('') +
       '<p class="mute small" style="margin-top:12px">Die KI kann Fehler machen. Prüfe wichtige Inhalte mit deinen Unterlagen.</p></div>';
@@ -479,7 +491,7 @@
     return shell('Übungen', h, { right: '<button class="btn sm" data-a="newex">' + ic('plus', 16, 2.4) + '<span class="hideS">Eigene Übung</span>' + (S.plus ? '' : ic('lock', 13, 2.4)) + '</button>' });
   }
   function exRows(F) {
-    if (!F.length) return empty('muede', 'Keine Übung gefunden. Versuch ein anderes Wort.');
+    if (!F.length) return empty('frage', 'Keine Übung gefunden. Versuch ein anderes Wort.');
     return F.slice(0, 150).map(function (u) {
       return '<button class="row" data-a="ex" data-k="' + esc(u.key) + '">' + (u.foto ? '<img src="' + esc(u.foto) + '" alt="" loading="lazy" style="width:64px;height:64px;border-radius:14px;object-fit:cover;flex:none">' : tile3('uebungen', 60)) +
         '<span class="tx"><b>' + esc(u.name) + '</b><small>' + esc(u.cat || '') + (u.sets ? ' · ' + esc(u.sets) : '') + '</small></span>' + (u.own ? '<span class="pill">Eigene</span>' : u.std && S.data.exEdit[u.key] ? '<span class="pill">Angepasst</span>' : '') + '<span class="chev">' + ic('chev') + '</span></button>';
@@ -1050,7 +1062,7 @@
     var cat = e.target.closest('[data-cat]'); if (cat) { exF.cat = cat.getAttribute('data-cat'); render(); return; }
     var rt = e.target.closest('[data-rate]'); if (rt) { rateCard(+rt.getAttribute('data-rate')); return; }
     var nr = e.target.closest('[data-nrs]'); if (nr) { var f = nr.closest('form'), p = S.data.prot.filter(function (x) { return x.id === f.getAttribute('data-id'); })[0]; var n = +nr.getAttribute('data-nrs'); p.nrs = p.nrs === n ? null : n; save(); f.querySelectorAll('[data-nrs]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-nrs') === p.nrs); }); return; }
-    var cl = e.target.closest('[data-cloud]'); if (cl && !cl.closest('[data-go]')) { cl.classList.remove('hop'); void cl.offsetWidth; cl.classList.add('hop'); toast(TAPS[Math.floor(Math.random() * TAPS.length)]); return; }
+    var cl = e.target.closest('[data-cloud]'); if (cl && !cl.closest('[data-go]')) { toast(TAPS[ppCloudTap(cl)]); return; }
     var sp = e.target.closest('[data-span]'); if (sp) { stSpan = +sp.getAttribute('data-span'); render(); return; }
     var qa = e.target.closest('[data-qa]'); if (qa) { quizPick(+qa.getAttribute('data-qa')); return; }
     var av = e.target.closest('[data-av]'); if (av) { avPick.a = av.getAttribute('data-av'); var y1 = window.scrollY; render(); window.scrollTo(0, y1); return; }

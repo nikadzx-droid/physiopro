@@ -1,5 +1,5 @@
 // PhysioPro Student: immer die neueste Version laden, offline auf den Cache zurückfallen. Cloud-Daten werden nie zwischengespeichert.
-var CACHE = 'pp-student-v5';
+var CACHE = 'pp-student-v6';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', function (e) {

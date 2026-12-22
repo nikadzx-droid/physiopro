@@ -99,5 +99,13 @@
       limit(o.sb.auth.updateUser({ data: d })).then(function (r) { if (r.error) throw r.error; w.remove(); o.done(r.data.user, d); }).catch(function () { b.disabled = false; say(tx(lang, 'oErr')); });
     });
   }
+  // ── Wolke antippen: Sie reagiert jedes Mal anders und kehrt dann zu ihrer Stimmung zurück ──
+  var TAPP = ['frech', 'scheu', 'liebe', 'wow', 'wut', 'schwindel'], tapN = 0, tapAt = 0;
+  window.ppCloudTap = function (el) {
+    var now = Date.now(); tapN = now - tapAt > 4000 ? 0 : tapN + 1; tapAt = now; var pose = TAPP[tapN % TAPP.length];
+    if (!el.__src) { el.__src = el.getAttribute('src'); el.__h = el.style.objectFit; }
+    var im = new Image(); im.onload = function () { if (!el.isConnected) return; el.style.objectFit = 'contain'; el.src = im.src; el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); clearTimeout(el.__t); el.__t = setTimeout(function () { el.src = el.__src; el.style.objectFit = el.__h; el.__src = null; el.classList.remove('hop'); }, 1900); };
+    im.src = '/app/img/n_' + pose + '.webp'; return pose;
+  };
   window.ppAuth = { link: link, t: tx, limit: limit, setPw: setPw, init: init, slot: slot, needs: needs, profile: profile };
 })();

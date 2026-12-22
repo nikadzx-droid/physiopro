@@ -854,7 +854,7 @@
         '<small class="mu">' + icon('pin', 13) + ' ' + esc(x.city || '') + (x.dist != null ? ' · ' + (x.dist < 10 ? x.dist.toFixed(1) : Math.round(x.dist)) + ' ' + esc(t('kmAway')) : '') + '</small>' +
         ratingLine(x) + '<span class="tbs">' + badges(x) + '</span></span></button>';
     };
-    if (!shown.length && !others.length) return h + '<div class="card empty">' + esc(t('noResults')) + '</div></div>';
+    if (!shown.length && !others.length) return h + '<div class="card empty" style="text-align:center">' + cloud('frage', 130) + '<br>' + esc(t('noResults')) + '</div></div>';
     if (gk && shown.length) h += '<p class="mu" style="font-weight:800;margin:0 0 10px">' + esc(t('gkvSec')) + '</p>';
     h += shown.map(card).join('');
     if (others.length) h += '<p class="mu" style="font-weight:800;margin:' + (shown.length ? '18px' : '0') + ' 0 10px">' + esc(t('privSec')) + '</p>' + others.map(card).join('');
@@ -1127,9 +1127,9 @@
     var last = logs.reduce(function (m, l) { return l.day > m ? l.day : m; }, '');
     var away = n === 0 && (missed || (last && last < addDays(-2)));
     if (!items.length) return ['hallo', t('mEmpty')];
-    if (left === 0) return hr >= 19 ? ['ruhe', t('mRest')] : ['jubel', t('mDone')];
-    if (away) return ['muede', t('mMiss')];
-    if (n === 0 && s > 0 && hr >= 18) return ['muede', t('mRisk')];
+    if (left === 0) return hr >= 21 || hr < 5 ? ['schlaf', t('mRest')] : hr >= 19 ? ['ruhe', t('mRest')] : [['jubel', 'stolz', 'liebe', 'vamos'][new Date().getDate() % 4], t('mDone')];
+    if (away) return ['liebe', t('mMiss')];
+    if (n === 0 && s > 0 && hr >= 18) return ['eilig', t('mRisk')];
     if (!waved) return ['hallo', n === 0 ? t('mStart') : t('mLeft').replace('{n}', left)];
     return n === 0 ? ['tipp', t('mStart')] : ['dehnen', t('mLeft').replace('{n}', left)];
   }
@@ -1301,7 +1301,7 @@
   function chatListView() {
     var h = '<div class="h-wrap ch-wrap"><div class="f-top"><h1>' + esc(t('chatsT')) + '</h1><button type="button" class="ch-new" data-a="gofind">' + icon('plus', 20) + '<span>' + esc(t('newChat')) + '</span></button></div>';
     if (!chatList) return h + '<p class="mu" style="font-weight:700;padding:20px 4px">' + esc(t('loadingT')) + '</p></div>';
-    if (!chatList.length) return h + '<div class="h-tip nl">' + cloud('tipp', 104) + '<div class="h-bub"><div>' + esc(t('chatsNone')) + '</div></div></div><button class="g-btn" data-a="gofind">' + esc(t('findPhysio')) + '<span>' + I('arrow', 20, 2.4) + '</span></button></div>';
+    if (!chatList.length) return h + '<div class="h-tip nl">' + cloud('denken', 104) + '<div class="h-bub"><div>' + esc(t('chatsNone')) + '</div></div></div><button class="g-btn" data-a="gofind">' + esc(t('findPhysio')) + '<span>' + I('arrow', 20, 2.4) + '</span></button></div>';
     return h + '<div class="ch-list">' + chatList.map(function (c) {
       return '<button type="button" class="ch-row' + (c.unread ? ' un' : '') + (c.active ? '' : ' old') + '" data-a="chatopen" data-id="' + esc(c.link_id) + '">' + avatar({ name: c.name, photo_url: c.photo_url }, 56) + '<span class="ch-tx"><span class="ch-l1"><b>' + esc(c.name) + '</b><small>' + esc(chatWhen(c.last_at)) + '</small></span><span class="ch-l2"><span>' + esc(chatLast(c)) + '</span>' + (c.unread ? '<i>' + c.unread + '</i>' : '') + '</span>' + (c.active ? '' : '<em>' + esc(t('chatOld')) + '</em>') + '</span></button>';
     }).join('') + '</div></div>';
@@ -1329,7 +1329,7 @@
       var conf = ''; var cols = ['#0F6B5C', '#D9A23A', '#B7CBB3', '#D9B57E', '#1E3A5F'];
       for (var i = 0; i < 24; i++) conf += '<span class="conf" style="left:' + (4 + i * 4) + '%;background:' + cols[i % 5] + ';animation-delay:' + (i % 6) * 0.08 + 's"></span>';
       var high = celebrate.pain != null && celebrate.pain >= 7;
-      h += '<div class="ov"><div class="cel">' + conf + (celebrate.levelUp ? '<div class="celimg lvup">' + lvImg(celebrate.levelUp, 130) + '</div>' : '<div class="celimg">' + cloud('jubel', 130) + '</div>') + '<h2>' + esc(celebrate.tip ? t('tipDoneT') : celebrate.levelUp ? t('levelUp') : celebrate.booked ? t('booked') : t('great')) + '</h2>' +
+      h += '<div class="ov"><div class="cel">' + conf + (celebrate.levelUp ? '<div class="celimg lvup">' + lvImg(celebrate.levelUp, 130) + '</div>' : '<div class="celimg">' + cloud(high ? 'muede' : celebrate.tip ? 'liebe' : celebrate.booked ? 'stolz' : celebrate.all ? 'vamos' : 'jubel', 140) + '</div>') + '<h2>' + esc(celebrate.tip ? t('tipDoneT') : celebrate.levelUp ? t('levelUp') : celebrate.booked ? t('booked') : t('great')) + '</h2>' +
         '<p class="mu" style="font-size:1.02rem">' + esc(celebrate.tip ? t('tipDoneSub') : celebrate.levelUp ? t('levelUpSub') + ' ' + celebrate.levelUp + '!' : celebrate.booked ? t('bookedSub') : celebrate.all ? t('allDone') : t('oneDone')) + '</p>' + (celebrate.booked || celebrate.tip ? '' : '<p style="font-weight:900;color:#B45309">+10 ' + esc(t('xpT')) + '</p>') +
         (high ? '<p style="font-weight:700;color:#B42318">' + esc(t('painHigh')) + '</p><button class="btn ghost" data-a="tochat">' + esc(t('writePhysio')) + '</button>' : '') +
         (celebrate.all && !hasNextAppt() ? '<p style="font-weight:800;margin:6px 0 0">' + esc(t('reviewApptQ')) + '</p><button class="btn ghost" data-a="celbook">📅 ' + esc(t('reviewApptBtn')) + '</button>' : '') +
@@ -1581,7 +1581,7 @@
     if (disc.msg) h += '<p class="msg">' + esc(disc.msg) + '</p>';
     if (disc.busy || !disc.list) return h + '<p class="mu" style="font-weight:700">' + esc(t('searching')) + '</p></div>';
     var gk = kasse() === 'gkv', shown = gk ? disc.list.filter(function (x) { return x.gkv; }) : disc.list, others = gk ? disc.list.filter(function (x) { return !x.gkv; }) : [];
-    if (!shown.length && !others.length) return h + '<div class="card empty">' + esc(t('noResults')) + '</div></div>';
+    if (!shown.length && !others.length) return h + '<div class="card empty" style="text-align:center">' + cloud('frage', 130) + '<br>' + esc(t('noResults')) + '</div></div>';
     if (disc.map) h += '<div class="d-map">' + cityMap(disc.list) + '</div>';
     if (gk && shown.length) h += '<p class="d-sub">' + esc(t('gkvSec')) + '</p>';
     if (shown.length) h += '<div class="d-row">' + shown.map(physioCard).join('') + '</div>';
@@ -1842,7 +1842,7 @@
     else if (a === 'avsel') { avPick.a = el.getAttribute('data-k'); var ys = window.scrollY; render(); window.scrollTo(0, ys); }
     else if (a === 'avfr') { avPick.f = parseInt(el.getAttribute('data-n'), 10); var yf = window.scrollY; render(); window.scrollTo(0, yf); }
     else if (a === 'avsave') avSave();
-    else if (a === 'cloudtap') { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); var bu = el.parentNode && el.parentNode.querySelector('.bubble'), cs = t('mTap'); if (bu && cs && cs.length) bu.textContent = cs[Math.floor(Math.random() * cs.length)]; }
+    else if (a === 'cloudtap') { ppCloudTap(el); var bu = el.parentNode && el.parentNode.querySelector('.bubble'), cs = t('mTap'); if (bu && cs && cs.length) bu.textContent = cs[Math.floor(Math.random() * cs.length)]; }
     else if (a === 'peye') { var pf = document.getElementById('pw'); if (pf) { var sh = pf.type === 'password'; pf.type = sh ? 'text' : 'password'; el.innerHTML = I(sh ? 'eye' : 'eyeoff', 20); } }
     else if (a === 'dbp') { var bk2 = el.getAttribute('data-k'), cur = ''; try { cur = localStorage.getItem('lp_bp') || ''; } catch (x) {} var nv = cur === bk2 ? '' : bk2; try { localStorage.setItem('lp_bp', nv); } catch (x) {} if (user) sb.auth.updateUser({ data: { beschwerde: nv } }).then(function () {}); render(); var r0 = document.querySelector('.d-row'); if (r0 && nv) r0.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     else if (a === 'dmap') { disc.map = !disc.map; render(); }
