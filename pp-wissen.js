@@ -2,7 +2,7 @@
 // Ein Renderer für alle: die drei Apps (mount) und die öffentlichen Seiten unter /wissen/ (wissen/build.mjs).
 (function (root) {
   'use strict';
-  var V = '2', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
+  var V = '3', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
   // Fotos zu Artikeln: liegen öffentlich lesbar im Speicher des Admin-Kontos, nur dieses Konto darf dort schreiben.
   // bilder.json: { "<artikel>": { "titel": "<Adresse>", "<abschnitt>": "<Adresse>" } }
   var OWNER = '738d5b43-3fff-48e7-85ce-c3bc4d6bf710', ORD = OWNER + '/wissen/', PUB = 'https://unqodusmfnioetpcexab.supabase.co/storage/v1/object/public/avatars/' + ORD;
@@ -11,16 +11,6 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function svg(p, s) { return '<svg width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
   var IC = {
-    ortho: '<path d="M7.5 3a2.5 2.5 0 0 0-2 4 2.500 2.500 0 0 0 2.800 3.200l5.500 5.500A2.500 2.500 0 0 0 17 18.500a2.500 2.500 0 1 0 1.500-4.500 2.500 2.500 0 0 0-2.800-.2l-5.500-5.500A2.500 2.500 0 0 0 7.500 3z"/>',
-    innere: '<path d="M12 4v7M12 11c-1.500 0-2.500 1-3 2M12 11c1.500 0 2.500 1 3 2"/><path d="M8.500 6C5.500 6 3 12 3 16.500 3 19 4.300 20 6 20c2 0 3-1.200 3-3.500V8c0-1.200 0-2-.5-2zM15.500 6C18.500 6 21 12 21 16.500c0 2.500-1.300 3.500-3 3.500-2 0-3-1.200-3-3.500V8c0-1.200 0-2 .5-2z"/>',
-    neuro: '<path d="M12 5a3 3 0 0 0-5.800-1A3 3 0 0 0 4 8.500 3.500 3.500 0 0 0 4 15a3.500 3.500 0 0 0 4 4.500 2.500 2.500 0 0 0 4-1.500zM12 5a3 3 0 0 1 5.800-1A3 3 0 0 1 20 8.500 3.500 3.500 0 0 1 20 15a3.500 3.500 0 0 1-4 4.500 2.500 2.500 0 0 1-4-1.500z"/>',
-    kardio: '<path d="M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-2.800A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z"/><path d="M4.500 12H9l1.500-3 2.500 5 1.500-2h5"/>',
-    rheuma: '<path d="M8 12V5.500a1.500 1.500 0 0 1 3 0V11V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8a7 7 0 0 1-7 7c-3 0-4.500-1.500-6-4l-1.500-3a1.500 1.500 0 0 1 2.500-1.500z"/>',
-    paed: '<circle cx="12" cy="6" r="3"/><path d="M12 9v6M7 12h10M12 15l-3 6M12 15l3 6"/>',
-    geri: '<circle cx="10" cy="5" r="2.500"/><path d="M10 8v6l-3 7M10 14l3 7M10 10l5 3M16 12v9"/>',
-    gyn: '<circle cx="12" cy="8" r="5"/><path d="M12 13v8M9 18h6"/>',
-    sport: '<circle cx="14" cy="4.500" r="2"/><path d="M8 9l4-2 3 3 3 1M12 7l-2 6 4 3v5M10 13l-2 4H4"/>',
-    schmerz: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
     foto: '<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.500"/>',
     chev: '<path d="M9 6l6 6-6 6"/>', back: '<path d="M15 18l-6-6 6-6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.800-3.800"/>',
     warn: '<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17v.01"/>', dumb: '<path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10"/>', home: '<path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z"/>', pro: '<path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2z"/><path d="M8 8h8M8 12h8"/>'
@@ -56,10 +46,11 @@
   function promptFuer(a, k) { var B = a.bilder || [], b = k === 'titel' ? B[0] : null; if (!b) a.abschnitte.forEach(function (s) { if (s.bild && ab(s.titel) === k) b = B[s.bild - 1]; }); return b ? b.prompt + STIL : ''; }
   function slot(a, k, name) { return '<div class="kbw-slot" data-w-slot="' + k + '" data-w-name="' + esc(name) + '">' + slotInner(a.slug, k, name, promptFuer(a, k)) + '</div>'; }
   function kat(id) { return idx.kategorien.filter(function (k) { return k.id === id; })[0] || { id: '', name: '' }; }
+  function ikon(k) { return '<img src="/wissen/icons/' + esc(k) + '.webp?v=1" alt="" width="128" height="128">'; }
   function card(a) {
     var cov = sicher((BILD[a.slug] || {}).titel);
     return '<a class="kbw-card" data-w-a="' + esc(a.slug) + '" href="/wissen/' + esc(a.slug) + '/">' +
-      (cov ? '<img src="' + esc(cov) + '" alt="" loading="lazy">' : '<span class="kbw-ph">' + svg(IC[a.kat] || IC.pro, 34) + '</span>') +
+      (cov ? '<img src="' + esc(cov) + '" alt="" loading="lazy">' : '<span class="kbw-ph">' + ikon(a.kat) + '</span>') +
       '<span class="kbw-ct"><small>' + esc(kat(a.kat).name) + '</small><b>' + esc(a.titel) + '</b><span>' + esc(a.kurz) + '</span></span></a>';
   }
   function hits(q) { q = q.toLowerCase().trim(); return idx.artikel.filter(function (a) { return !q || (a.titel + ' ' + a.kurz + ' ' + (a.stichworte || []).join(' ') + ' ' + kat(a.kat).name).toLowerCase().indexOf(q) >= 0; }); }
@@ -68,7 +59,7 @@
     if (S.q.trim()) return '<h2>Suchergebnisse</h2>' + grid(hits(S.q));
     return '<h2>Fachgebiete</h2><div class="kbw-kats">' + idx.kategorien.map(function (k) {
       var n = idx.artikel.filter(function (a) { return a.kat === k.id; }).length;
-      return '<button type="button" class="kbw-kat" data-w-k="' + k.id + '"' + (n ? '' : ' disabled') + '><span class="kbw-ki">' + svg(IC[k.id], 24) + '</span><b>' + esc(k.name) + '</b><small>' + (n ? n + ' Artikel' : 'Folgt bald') + '</small></button>';
+      return '<button type="button" class="kbw-kat" data-w-k="' + k.id + '"' + (n ? '' : ' disabled') + '><span class="kbw-ki">' + ikon(k.id) + '</span><b>' + esc(k.name).replace('Sportverl', 'Sport&shy;verl') + '</b><small>' + (n ? n + ' Artikel' : 'Folgt bald') + '</small></button>';
     }).join('') + '</div><h2>Neueste Artikel</h2>' + grid(idx.artikel.slice(0, 8));
   }
   function homeHtml() {
