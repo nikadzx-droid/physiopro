@@ -145,7 +145,7 @@
   // Eigene oder geänderte Übungen: Text einmal übersetzen lassen und auf dem Gerät merken (die Bibliothek steckt schon im Paket)
   var UEB = null, uebBusy = false, uebAsked = {};
   function uebLoad() { if (!UEB) { try { UEB = JSON.parse(localStorage.getItem('pp_ueb_' + lang) || '{}') || {}; } catch (e) { UEB = {}; } } return UEB; }
-  function nochDe(y) { var n = {}; (y.toLowerCase().match(/(^|[^a-zà-ÿ])(der|das|und|nicht|wenn|oder|wird|einen|auf|mit|bei|dem|ist|eine|ein|zu)(?![a-zà-ÿ])/g) || []).forEach(function (w) { n[w.replace(/[^a-z]/g, '')] = 1; }); return !!n.und || Object.keys(n).length > 1; }
+  function nochDe(a, y) { function wo(t) { return String(t).toLowerCase().match(/[a-zäöüß]{5,}/g) || []; } var A = wo(a).filter(function (w, i, L) { return L.indexOf(w) === i; }), B = wo(y); if (A.length > 3 && A.filter(function (w) { return B.indexOf(w) >= 0; }).length / A.length > .35) return true; var n = {}; (y.toLowerCase().match(/(^|[^a-zà-ÿ])(der|das|und|nicht|wenn|oder|wird|einen|auf|mit|bei|dem|ist|eine|ein|zu)(?![a-zà-ÿ])/g) || []).forEach(function (w) { n[w.replace(/[^a-z]/g, '')] = 1; }); return !!n.und || Object.keys(n).length > 1; }
   function uebTr() {
     var sb = window.PhysioSB, L; try { if (STUD) { L = window.ppStudUeb && ppStudUeb.liste(); sb = window.ppStudUeb && ppStudUeb.sb; } else L = uebungen; } catch (e) { return; }
     if (lang === 'de-CH' && Array.isArray(L)) { // Schweiz: nur die Schreibweise anpassen
@@ -153,19 +153,19 @@
       if (ch) { done = new WeakMap(); walk(document.body); } return;
     }
     if (uebBusy || !HAS || (cache && cache.v !== PAKET) || !sb || !Array.isArray(L)) return;
-    var need = []; L.forEach(function (u) { if (u) ['name', 'cat', 'sets', 'desc', 'kontra'].forEach(function (f) { var x = String(u[f] || '').replace(/\s+/g, ' ').trim(); if (x.length < 2000 && /[A-Za-zÄÖÜäöüß]{3}/.test(x) && MAP[x] == null && !uebAsked[x]) { uebAsked[x] = 1; need.push(x); } }); });
+    var need = []; L.forEach(function (u) { if (u) ['name', 'cat', 'sets', 'desc', 'kontra'].forEach(function (f) { var x = String(u[f] || '').replace(/\s+/g, ' ').trim(); if (x.length < 2000 && /[A-Za-zÄÖÜäöüß]{3}/.test(x) && (MAP[x] == null || nochDe(x, MAP[x])) && !uebAsked[x]) { uebAsked[x] = 1; need.push(x); } }); });
     if (!need.length) return; uebBusy = true; var i = 0, neu = 0;
     function eins() {
       if (i >= need.length) return Promise.resolve(); var x = need[i++], z = 0;
       // Kommt der Text unübersetzt zurück, erzwingt ein Leerzeichen am Ende einen neuen Versuch
-      function hol() { return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: [x + '   '.slice(0, z)] } }).then(function (r) { var y = r.data && r.data.texts && r.data.texts[0]; if (y && y.trim() && y.trim() !== x && !nochDe(y)) { MAP[x] = UEB[x] = y.trim(); neu++; } else if (y && /[äöüß]|\s(der|die|das|und|nicht|mit|bei|im|auf|für|pro)\s/i.test(' ' + x + ' ') && z++ < 3) return hol(); }, function () {}); }
+      function hol() { return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: [x + '   '.slice(0, z)] } }).then(function (r) { var y = r.data && r.data.texts && r.data.texts[0]; if (y && z < 3 && nochDe(x, y)) { z++; return hol(); } if (y && y.trim() && y.trim() !== x && !nochDe(x, y)) { MAP[x] = UEB[x] = y.trim(); neu++; } else if (y && /[äöüß]|\s(der|die|das|und|nicht|mit|bei|im|auf|für|pro)\s/i.test(' ' + x + ' ') && z++ < 3) return hol(); }, function () {}); }
       // Lange Texte, die als Ganzes nicht klappen: Satz für Satz
       function saetze() {
         if (MAP[x] != null || x.length < 150) return; var S = x.match(/[^.!?]+[.!?]*\s*/g) || [], O = [], k = 0;
         function satz() {
           if (k >= S.length) { MAP[x] = UEB[x] = O.join(' '); neu++; return; }
           var s = S[k].trim(), v = 0; if (!s) { k++; return satz(); }
-          function ein() { return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: [s + '   '.slice(0, v)] } }).then(function (r) { var y = r.data && r.data.texts && r.data.texts[0]; if (y && y.trim() && y.trim() !== s && !nochDe(y)) { O.push(y.trim()); k++; return satz(); } if (y && v++ < 3) return ein(); }, function () {}); }
+          function ein() { return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: [s + '   '.slice(0, v)] } }).then(function (r) { var y = r.data && r.data.texts && r.data.texts[0]; if (y && y.trim() && y.trim() !== s && !nochDe(s, y)) { O.push(y.trim()); k++; return satz(); } if (y && v++ < 3) return ein(); }, function () {}); }
           return ein();
         }
         return satz();

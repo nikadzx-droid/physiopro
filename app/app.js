@@ -124,8 +124,8 @@
   }
   // ── Übersetzen: Übungen, Notiz, Nachrichten, Dokumente (in die Sprache des Patienten) ──
   var itemsOrig = [], noteOrig = '', trMap = {}, trLang = '', showOrig = false, msgTr = {};
-  function trLoad() { if (trLang === lang) return; trLang = lang; try { trMap = JSON.parse(localStorage.getItem('lp_tr_' + lang) || '{}') || {}; } catch (e) { trMap = {}; } }
-  function trSave() { try { var k = Object.keys(trMap); if (k.length > 600) k.slice(0, k.length - 600).forEach(function (x) { delete trMap[x]; }); localStorage.setItem('lp_tr_' + lang, JSON.stringify(trMap)); } catch (e) {} }
+  function trLoad() { if (trLang === lang) return; trLang = lang; try { trMap = JSON.parse(localStorage.getItem('lp_tr2_' + lang) || '{}') || {}; } catch (e) { trMap = {}; } }
+  function trSave() { try { var k = Object.keys(trMap); if (k.length > 600) k.slice(0, k.length - 600).forEach(function (x) { delete trMap[x]; }); localStorage.setItem('lp_tr2_' + lang, JSON.stringify(trMap)); } catch (e) {} }
   function trOn() { return !deut(); }
   function applyTr() {
     try { localStorage.setItem('pp_ba_ex', JSON.stringify(itemsOrig.map(function (x) { return { name: x.name, cat: x.cat || '' }; }))); } catch (e) {}
@@ -144,6 +144,7 @@
   function nochDe(a, b) {
     if (!b || !String(b).trim()) return true; a = String(a).trim(); b = String(b).trim();
     if (a === b) return /[äöüß]|(^|[^a-z])(der|die|das|und|nicht|mit|bei|im|auf|für|pro|den|dem)(?![a-zà-ÿ])/i.test(a);
+    function wo(t) { return String(t).toLowerCase().match(/[a-zäöüß]{5,}/g) || []; } var A = wo(a).filter(function (w, i, L) { return L.indexOf(w) === i; }), B = wo(b); if (A.length > 3 && A.filter(function (w) { return B.indexOf(w) >= 0; }).length / A.length > .35) return true;
     var n = {}; (b.toLowerCase().match(/(^|[^a-zà-ÿ])(der|das|und|nicht|wenn|oder|wird|einen|auf|mit|bei|dem|ist|eine|ein|zu)(?![a-zà-ÿ])/g) || []).forEach(function (w) { n[w.replace(/[^a-z]/g, '')] = 1; });
     return !!n.und || Object.keys(n).length > 1;
   }
