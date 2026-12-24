@@ -25,7 +25,7 @@
   };
   document.documentElement.lang = lang; if (lang === 'ar') document.documentElement.dir = 'rtl';
 
-  var PAKET = 6; // erhöhen, wenn neue Texte im Paket sind: Geräte holen es dann sofort neu
+  var PAKET = 7; // erhöhen, wenn neue Texte im Paket sind: Geräte holen es dann sofort neu
   function fetchBundle(l) {
     return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + ANON }, body: JSON.stringify({ action: 'ui_bundle', lang: l }) })
       .then(function (r) { return r.json(); })
