@@ -25,7 +25,7 @@
   };
   document.documentElement.lang = lang; if (lang === 'ar') document.documentElement.dir = 'rtl';
 
-  var PAKET = 2; // erhöhen, wenn neue Texte im Paket sind: Geräte holen es dann sofort neu
+  var PAKET = 3; // erhöhen, wenn neue Texte im Paket sind: Geräte holen es dann sofort neu
   function fetchBundle(l) {
     return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + ANON }, body: JSON.stringify({ action: 'ui_bundle', lang: l }) })
       .then(function (r) { return r.json(); })
@@ -151,8 +151,10 @@
     var need = []; L.forEach(function (u) { if (u) ['name', 'cat', 'sets', 'desc', 'kontra'].forEach(function (f) { var x = String(u[f] || '').replace(/\s+/g, ' ').trim(); if (x.length < 2000 && /[A-Za-zÄÖÜäöüß]{3}/.test(x) && MAP[x] == null && !uebAsked[x]) { uebAsked[x] = 1; need.push(x); } }); });
     if (!need.length) return; uebBusy = true; var i = 0, neu = 0;
     function eins() {
-      if (i >= need.length) return Promise.resolve(); var x = need[i++];
-      return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: [x] } }).then(function (r) { var y = r.data && r.data.texts && r.data.texts[0]; if (y && y.trim() && y.trim() !== x) { MAP[x] = UEB[x] = y.trim(); neu++; } }, function () {}).then(eins);
+      if (i >= need.length) return Promise.resolve(); var x = need[i++], z = 0;
+      // Kommt der Text unübersetzt zurück, erzwingt ein Leerzeichen am Ende einen neuen Versuch
+      function hol() { return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: [x + '   '.slice(0, z)] } }).then(function (r) { var y = r.data && r.data.texts && r.data.texts[0]; if (y && y.trim() && y.trim() !== x) { MAP[x] = UEB[x] = y.trim(); neu++; } else if (y && x.length > 25 && z++ < 3) return hol(); }, function () {}); }
+      return hol().then(eins);
     }
     Promise.all([eins(), eins(), eins(), eins()]).then(function () { uebBusy = false; if (!neu) return; try { localStorage.setItem('pp_ueb_' + lang, JSON.stringify(UEB)); } catch (e) {} done = new WeakMap(); walk(document.body); });
   }

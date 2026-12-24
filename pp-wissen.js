@@ -2,7 +2,7 @@
 // Ein Renderer für alle: die drei Apps (mount) und die öffentlichen Seiten unter /wissen/ (wissen/build.mjs).
 (function (root) {
   'use strict';
-  var V = '11', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
+  var V = '12', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
   // Fotos zu Artikeln: liegen öffentlich lesbar im Speicher des Admin-Kontos, nur dieses Konto darf dort schreiben.
   // bilder.json: { "<artikel>": { "titel": "<Adresse>", "<abschnitt>": "<Adresse>" } }
   var OWNER = '738d5b43-3fff-48e7-85ce-c3bc4d6bf710', ORD = OWNER + '/wissen/', PUB = 'https://unqodusmfnioetpcexab.supabase.co/storage/v1/object/public/avatars/' + ORD;
@@ -27,7 +27,7 @@
   function stuecke(t) { return String(t || '').split('\n').map(function (z) { return z.match(VOR)[2].trim(); }).filter(Boolean); }
   function X(t) { return trL === 'de' ? t : trL === 'de-CH' ? schweiz(t) : String(t || '').split('\n').map(function (z) { var m = z.match(VOR), k = m[2].trim(); return (m[1] || '') + (TR[k] != null ? TR[k] : k); }).join('\n'); }
   // Zahlen, Quellenverweise und Listen müssen in der Übersetzung erhalten bleiben, sonst wird sie nicht benutzt
-  function zahlen(t) { return (String(t).replace(/[\u0660-\u0669]/g, function (z) { return z.charCodeAt(0) - 0x660; }).replace(/(\d)[.,\s](?=\d{3}(?!\d))/g, '$1').replace(/(\d)[.,](?=\d)/g, '$1_').match(/\d+(?:_\d+)*/g) || []); }
+  function zahlen(t) { return (String(t).replace(/\b(FEV|VEMS|SpO|SaO|HbA|VO|pO|pCO|CO|O)\d\w*/g, '').replace(/[\u0660-\u0669]/g, function (z) { return z.charCodeAt(0) - 0x660; }).replace(/(\d)[.,\s](?=\d{3}(?!\d))/g, '$1').replace(/(\d)[.,](?=\d)/g, '$1_').match(/\d+(?:_\d+)*/g) || []); }
   var DEU = /[äöüß]|\b(der|die|das|und|nicht|mit|ist|eine?|zu|zum|von|bei|dem|den|des|im|auf|für|oder|Wdh)\b/i;
   function treu(a, b) {
     var z = zahlen(b), f = function (t, r) { return (t.match(r) || []).length; };
