@@ -178,7 +178,7 @@
   function setMap(m) {
     MAP = Object.assign({}, uebLoad(), (window.PP_I18N_X || {})[lang], m || {}); PAT = {};
     // Nachbesserungen liegen im Paket unter „Text + Leerzeichen“ und gewinnen
-    Object.keys(MAP).forEach(function (k) { var x = k.trim(); if (x !== k && MAP[k].trim() !== x) MAP[x] = MAP[k].trim(); }); Object.keys(MAP).forEach(function (k) { if (!String(MAP[k]).trim()) delete MAP[k]; }); Object.assign(MAP, (window.PP_I18N_FIX || {})[lang]); HAS = lang === 'de-CH' || Object.keys(m || {}).length > 0;
+    Object.keys(MAP).filter(function (k) { return k !== k.trim(); }).sort(function (p, q) { return p.length - q.length; }).forEach(function (k) { var x = k.trim(); if (x !== k && MAP[k].trim() !== x) MAP[x] = MAP[k].trim(); }); Object.keys(MAP).forEach(function (k) { if (!String(MAP[k]).trim()) delete MAP[k]; }); Object.assign(MAP, (window.PP_I18N_FIX || {})[lang]); HAS = lang === 'de-CH' || Object.keys(m || {}).length > 0;
     Object.keys(MAP).forEach(function (k) {
       if (/\d/.test(k) && !/\{\d\}/.test(k)) PAT[k.replace(/\d+(?:[.,:]\d+)*/g, '{#}')] = MAP[k].replace(/\d+(?:[.,:]\d+)*/g, '{#}');
     });
