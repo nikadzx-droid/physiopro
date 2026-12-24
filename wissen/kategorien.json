@@ -1,0 +1,12 @@
+[
+{"id":"ortho","name":"Chirurgie / Orthopädie"},
+{"id":"innere","name":"Innere Medizin"},
+{"id":"neuro","name":"Neurologie"},
+{"id":"kardio","name":"Herz und Gefäße"},
+{"id":"rheuma","name":"Rheumatologie"},
+{"id":"sport","name":"Sportverletzungen"},
+{"id":"geri","name":"Geriatrie"},
+{"id":"paed","name":"Pädiatrie"},
+{"id":"gyn","name":"Gynäkologie / Beckenboden"},
+{"id":"schmerz","name":"Schmerz und Psychosomatik"}
+]

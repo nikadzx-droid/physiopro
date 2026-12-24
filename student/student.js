@@ -39,6 +39,7 @@
   var P = {
     chart: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
     home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    pulse: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/><path d="M4.500 12H9l1.500-3 2.500 5 1.500-2h5"/>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     dumbbell: '<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',
     clip: '<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/>',
@@ -267,10 +268,10 @@
   window.addEventListener('hashchange', function () { if (S.user) { closeNoteEditor(true); render(); window.scrollTo(0, 0); } });
 
   var NAV = [
-    ['start', 'Start', 'home'], ['lernen', 'Lernen', 'book'], ['uebungen', 'Übungen', 'dumbbell'],
+    ['start', 'Start', 'home'], ['lernen', 'Lernen', 'book'], ['uebungen', 'Übungen', 'dumbbell'], ['wissen', 'Wissen', 'pulse'],
     ['protokolle', 'Protokolle', 'clip'], ['patienten', 'Patienten', 'users'], ['notizen', 'Notizen', 'pen'], ['fortschritt', 'Fortschritt', 'chart']
   ];
-  var MOBNAV = ['start', 'lernen', 'uebungen', 'protokolle', 'notizen', 'fortschritt'];
+  var MOBNAV = ['start', 'lernen', 'uebungen', 'wissen', 'protokolle', 'notizen'];
   function navKey(v) { return { thema: 'lernen', karten: 'lernen', stapel: 'lernen', ki: 'lernen', quiz: 'lernen', uebung: 'uebungen', patient: 'patienten', protokoll: 'protokolle', notiz: 'notizen', avatar: 'konto' }[v] || v; }
 
   function shell(title, body, opts) {
@@ -315,6 +316,7 @@
       case 'quiz': h = quizView(r.a); break;
       case 'fortschritt': checkAch(); h = fortschrittView(); break;
       case 'uebungen': h = uebungenView(); break;
+      case 'wissen': h = shell('Wissen', '<div id="kbw-host"></div>'); break;
       case 'patienten': h = patientenView(); break;
       case 'patient': h = patientView(r.a); break;
       case 'protokolle': h = protokolleView(); break;
@@ -1041,6 +1043,7 @@
 
   // ── Ereignisse ──
   function afterRender(r) {
+    if (r.v === 'wissen' && $('kbw-host')) PPWissen.mount($('kbw-host'), { rolle: 'student', foto: function (n) { var u = libMap[nrm(n)]; return u && u.foto || ''; } });
     var q = $('exq'); if (q) { q.addEventListener('input', function () { exF.q = q.value; var L = exList(), ql = exF.q.toLowerCase(); $('exlist').innerHTML = exRows(L.filter(function (u) { return (!exF.cat || (exF.cat === '_own' ? u.own : u.cat === exF.cat)) && (!ql || (u.name + ' ' + u.desc + ' ' + u.cat).toLowerCase().indexOf(ql) >= 0); })); }); }
     var pf = document.querySelector('form[data-f="prot"]');
     if (pf) { var t = null; pf.addEventListener('input', function () { protFromForm(pf); var s = $('psaved'); if (s) s.textContent = 'Speichert …'; clearTimeout(t); t = setTimeout(function () { save(); if ($('psaved')) $('psaved').textContent = 'Gespeichert'; }, 600); }); }
@@ -1056,7 +1059,7 @@
 
   document.addEventListener('click', function (e) {
     if ($('ned') && $('ned').contains(e.target)) return;
-    var g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); S.sheet = null; if (g.getAttribute('data-go').indexOf('karten/') === 0) sess = null; go(g.getAttribute('data-go')); return; }
+    var g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); if (g.getAttribute('data-go') === 'wissen') PPWissen.reset(); S.sheet = null; if (g.getAttribute('data-go').indexOf('karten/') === 0) sess = null; go(g.getAttribute('data-go')); return; }
     var bk = e.target.closest('[data-back]'); if (bk && !bk.getAttribute('data-a')) { go(bk.getAttribute('data-back')); return; }
     var au = e.target.closest('[data-auth]'); if (au) { S.auth = au.getAttribute('data-auth'); S.authMsg = null; render(); return; }
     var cat = e.target.closest('[data-cat]'); if (cat) { exF.cat = cat.getAttribute('data-cat'); render(); return; }

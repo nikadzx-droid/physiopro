@@ -1418,6 +1418,11 @@
     if (view === 'chat' && user && chatOpen && [].some.call(document.querySelectorAll('.ppm video'), function (v) { return !v.paused; })) return;
     if (!user || authMode === 'reset') { lastHtml = ''; app.innerHTML = ((role() === 'patient' || authMode === 'reset') ? authView() : roleView()) + (langPick ? langSheet() : '') + (prOpen ? privView() : ''); return; }
     try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
+    if (view === 'wissen') {
+      if (!paint('<div class="h-wrap w-wrap"><div class="f-top"><h1>' + esc(wisT(0)) + '</h1></div><div id="kbw-host"></div></div>' + navHtml() + overlays())) return;
+      PPWissen.mount(document.getElementById('kbw-host'), { rolle: 'patient', foto: function (n) { var u = (items || []).filter(function (x) { return x.name === n; })[0]; return u && u.foto || ''; } });
+      return;
+    }
     if (!link || view === 'find' || view === 'tprof' || (view === 'book' && bk && bk.pre)) {
       if (!link && !/^(tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find';
       if (!disc.list && !disc.busy) { disc.busy = true; loadTherapists().then(function () { sortByGeo(); disc.busy = false; render(); }); }
@@ -1577,6 +1582,7 @@
       '<div class="d-sec"><h2>' + esc(t('wherePain')) + '</h2></div><div class="d-bp">' + [['ruecken', 'bpR'], ['nacken', 'bpN'], ['knie', 'bpK'], ['sport', 'bpS']].map(function (b) {
         return '<button data-a="dbp" data-k="' + b[0] + '" class="' + (bp === b[0] ? 'on' : '') + '" aria-pressed="' + (bp === b[0]) + '"><img src="' + IMG + 'bp_' + b[0] + '.webp" alt="">' + esc(t(b[1])) + '</button>';
       }).join('') + '</div>';
+    h += '<div style="margin-top:16px">' + wisCard() + '</div>';
     h += '<div class="d-sec"><h2>' + esc(t('nearT')) + '</h2>' + (disc.list && disc.list.length ? '<button class="d-lk" data-a="dmap">' + esc(disc.map ? t('listT') : t('mapT')) + '</button>' : '') + '</div>';
     if (disc.msg) h += '<p class="msg">' + esc(disc.msg) + '</p>';
     if (disc.busy || !disc.list) return h + '<p class="mu" style="font-weight:700">' + esc(t('searching')) + '</p></div>';
@@ -1725,6 +1731,7 @@
       
       h += '<div class="h-card"><span class="h-goal">' + I('target', 24) + '</span><div style="flex:1"><div class="h-gr"><b>' + esc(t('goalToday')) + '</b><span>' + n + ' / ' + items.length + '</span></div><div class="h-gbar"><i style="width:' + pct + '%"></i></div></div></div>';
     }
+    h += wisCard();
     if (items.length && left === 0 && !hasNextAppt()) h += '<button class="h-card" data-a="book"><span class="h-date">' + I('cal', 22) + '</span><div style="flex:1;text-align:left"><b>' + esc(t('reviewApptBtn')) + '</b><small>' + esc(t('reviewApptQ')) + '</small></div><span class="h-ch">' + I('chev', 20, 2.4) + '</span></button>';
     var nx2 = (appts || []).filter(function (a) { return a.datum >= today(); })[0];
     if (nx2) {
@@ -1737,6 +1744,11 @@
     waveLater();
     return h + '</div>';
   }
+
+  // ── Wissen: Krankheitsbilder (/pp-wissen.js), Texte auf Deutsch ──
+  var WIS = { de: ['Wissen', 'Krankheitsbilder und Übungen verständlich erklärt'], en: ['Knowledge', 'Conditions and exercises explained (in German)'], es: ['Saber más', 'Enfermedades y ejercicios explicados (en alemán)'], tr: ['Bilgi', 'Hastalıklar ve egzersizler (Almanca)'], uk: ['Знання', 'Хвороби та вправи (німецькою)'], ru: ['Знания', 'Болезни и упражнения (на немецком)'], pl: ['Wiedza', 'Choroby i ćwiczenia (po niemiecku)'], ka: ['ცოდნა', 'დაავადებები და ვარჯიშები (გერმანულად)'] };
+  function wisT(i) { return (WIS[lang] || WIS.en)[i]; }
+  function wisCard() { return '<button class="h-card" data-a="nav" data-v="wissen"><span class="h-date"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><div style="flex:1;text-align:left"><b>' + esc(wisT(0)) + '</b><small>' + esc(wisT(1)) + '</small></div><span class="h-ch">' + I('chev', 20, 2.4) + '</span></button>'; }
 
   // ── Fortschritt ──
   function smooth(pts) {
@@ -1784,7 +1796,7 @@
   function navHtml() {
     var u = link ? unread() : 0;
     function b(v, ic, label) {
-      var on = view === v || (v === 'home' && /^(ex|find|tprof)$/.test(view)) || (v === 'appts' && view === 'book');
+      var on = view === v || (v === 'home' && /^(ex|find|tprof|wissen)$/.test(view)) || (v === 'appts' && view === 'book');
       return '<button type="button" data-a="nav" data-v="' + v + '" class="' + (on ? 'on' : '') + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + I(ic, on ? 20 : 22) + (on ? '<span>' + esc(label) + '</span>' : '') + (v === 'chat' && u ? '<span class="dot">' + u + '</span>' : '') + '</button>';
     }
     return '<nav class="nav2" aria-label="Navigation">' + b('home', 'home', t('navToday')) + b('appts', 'cal', t('navAppts')) + b('chat', 'chat', t('navChat')) + b('progress', 'chart', t('navProgress')) + b('avatar', 'user', t('navAvatar')) +
@@ -1827,7 +1839,7 @@
     var a = el.getAttribute('data-a'), id = el.getAttribute('data-id');
     if (a === 'closesheet' && e.target.closest('[data-stop]') && el.classList.contains('ov')) return;
     if (a === 'lang') return;
-    if (a === 'nav') { view = el.getAttribute('data-v'); pain = null; if (view === 'chat') { chatOpen = null; loadChats(); } render(); window.scrollTo(0, 0); }
+    if (a === 'nav') { view = el.getAttribute('data-v'); pain = null; if (view === 'wissen') PPWissen.reset(); if (view === 'chat') { chatOpen = null; loadChats(); } render(); window.scrollTo(0, 0); }
     else if (a === 'chatopen') openChat(id);
     else if (a === 'chatback') { chatOpen = null; render(); loadChats(); window.scrollTo(0, 0); }
     else if (a === 'calclose' || a === 'prclose') { if (el.classList.contains('ov') && e.target.closest('[data-stop]')) return; calFor = null; prOpen = false; render(); }
