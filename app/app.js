@@ -16,7 +16,18 @@
       if (!role()) { if (has('lp-patient-auth')) setRole('patient'); else if (has('sb-unqodusmfnioetpcexab-auth-token')) setRole('physio'); else if (has('pp-student-auth')) setRole('student'); }
     } catch (e) {}
   })();
-  if (!(window.ppAuth && ppAuth.link) && !/type=recovery|access_token=/.test(location.hash) && (role() === 'student' || role() === 'physio')) { location.replace(role() === 'student' ? '/student/' : '/?physio=1'); return; }
+  // Als Physio oder Student/in nur umgesehen, ohne Konto auf diesem Gerät: Rolle vergessen, damit man wieder frei wählen kann
+  function nurGast() {
+    try {
+      if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) return false;
+      var g = function (k) { return localStorage.getItem(k) || ''; }, tk = /"refresh_token"\s*:\s*"[^"]/;
+      if (tk.test(g('sb-unqodusmfnioetpcexab-auth-token')) || tk.test(g('pp-student-auth')) || g('physio_owner_uid') || g('pp_praxis')) return false;
+      if (['patienten', 'termine', 'rechnungen', 'protokolle'].some(function (k) { var v = g('physio_' + k).trim(); return v && !/^(\[\]|\{\}|null)$/.test(v); })) return false;
+      if (Object.keys(localStorage).some(function (k) { return /^st_data_(?!x$)/.test(k); })) return false;
+      localStorage.removeItem('pp_role'); return true;
+    } catch (e) { return false; }
+  }
+  if (!(window.ppAuth && ppAuth.link) && !/type=recovery|access_token=/.test(location.hash) && (role() === 'student' || role() === 'physio') && !nurGast()) { location.replace(role() === 'student' ? '/student/' : '/?physio=1'); return; }
   var app = document.getElementById('app');
   var insPick = false, langPick = false;
   var ratings = {}, reviews = {}, lastView = null, signed = [], sgs = null, signKasse = '', sb = null, user = null, link = null, items = [], note = '', logs = [], msgs = [], appts = [];
@@ -836,7 +847,7 @@
     return '<div class="rhero"><span class="rorb o1"></span><span class="rorb o2"></span><div class="rhero-in"><div class="logo"><img src="/logo-glyph.png" alt="" style="width:100%;height:100%;display:block"></div>' +
       '<h1>' + esc(t('roleT')) + '</h1><p>' + esc(t('roleSub')) + '</p></div></div>' +
       '<div class="rsheet">' + card('patient', 0, 'iamPatient', 'iamPatientSub') + card('physio', 0, 'iamPhysio', 'iamPhysioSub') + card('student', 0, 'iamStudent', 'iamStudentSub') +
-      '<button type="button" class="rlang" data-a="langpick">' + globe + '<span>' + esc(t('language')) + ':</span><b style="margin-left:4px">' + esc(L[lang].name) + '</b></button>' + instBtnHtml() + '<nav class="rfoot"><a href="/ueber/">Über PhysioPro</a><button type="button" data-a="priv">' + esc(t('prT')) + '</button><a href="/impressum/">Impressum</a></nav></div>';
+      '<button type="button" class="rlang" data-a="langpick">' + globe + '<span>' + esc(t('language')) + ':</span><b style="margin-left:4px">' + esc(L[lang].name) + '</b></button>' + instBtnHtml() + '<nav class="rfoot"><a href="/ueber/">' + esc(t('aboutPP')) + '</a><button type="button" data-a="priv">' + esc(t('prT')) + '</button><a href="/impressum/">' + esc(t('impr')) + '</a></nav></div>';
   }
 
   // ── Physio-Suche ──

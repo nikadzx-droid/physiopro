@@ -14,8 +14,12 @@ if(/[?&]embed=student(&|$)/.test(location.search)){document.documentElement.clas
 <script>/* Startseite: direkt in die App – Physios bleiben hier, Studierende nach /student/, bekannte Patient:innen in die App (/app/), neue Besucher zur Startseite (/start/). */(function(){try{if(document.documentElement.classList.contains("pp-embed"))return;var q=location.search,ss=sessionStorage,sa=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(/[?&](register|stripe|physio|app|abo)=/.test(q)){if(/[?&](physio|app)=/.test(q))localStorage.setItem("pp_role","physio");ss.setItem("pp_inapp","1");return;}
 var r=localStorage.getItem("pp_role"),phys=r==="physio"||localStorage.getItem("physio_owner_uid");
+/* Nur umgesehen (kein Konto auf diesem Gerät): beim nächsten Besuch wieder die Startseite, nicht fest der zuletzt gewählte Bereich */
+if((r==="physio"||r==="student")&&!sa&&document.referrer.indexOf(location.origin+"/")!==0){var kt=/"refresh_token"\s*:\s*"[^"]/,ge=function(k){return localStorage.getItem(k)||""},da=kt.test(ge("sb-unqodusmfnioetpcexab-auth-token"))||kt.test(ge("pp-student-auth"))||ge("physio_owner_uid")||ge("pp_praxis"),nv=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
+["patienten","termine","rechnungen","protokolle"].forEach(function(k){var v=ge("physio_"+k).trim();if(v&&v!=="[]"&&v!=="{}"&&v!=="null")da=1});Object.keys(localStorage).forEach(function(k){if(/^st_data_(?!x$)/.test(k))da=1});
+if(!da&&!(nv&&nv.type==="reload")){localStorage.removeItem("pp_role");r=null;phys=false;}}
 if(r==="student"){location.replace("/student/"+location.hash);return;}
-if(phys)return;if(r!=="patient"){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("physio_")===0&&k!=="physio_theme"&&k!=="physio_uilang"&&k!=="physio_lang")return;}}
+if(phys)return;if(r!=="patient"){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("physio_")===0&&k!=="physio_theme"&&k!=="physio_uebungen"&&k!=="physio_sync_dirty"&&k!=="physio_uilang"&&k!=="physio_lang")return;}}
 /* Links mit eigenen Angaben (Einladung, Anmeldung, Video) und die installierte App gehen weiter direkt in die App; reine Werbe-Anhängsel zählen nicht */
 var rest=q.replace(/([?&])(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|igsh|igshid|srsltid|lang)=[^&]*/gi,"").replace(/[?&]/g,"");
 if(r!=="patient"&&!localStorage.getItem("lp-patient-auth")&&!sa&&!rest&&!location.hash){location.replace("/start/"+q);return;}
@@ -2094,6 +2098,8 @@ tr:hover td{background:#F7F9FC}
   #loop-bnav button.on{color:var(--primary)}
   #loop-bnav button.on svg{background:var(--primary-light);border-radius:12px}
   #loop-bnav svg{width:44px;height:28px;padding:2px 10px;box-sizing:border-box}
+  #loop-bnav.eng button:not(.on){font-size:0!important;flex:1 1 0;justify-content:center}
+  #loop-bnav.eng button.on{flex:0 0 auto;padding:4px 6px;white-space:nowrap;font-size:11px!important}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   .card{border-radius:18px;padding:14px 16px}
   .btn{padding:8px 12px;font-size:.82rem;white-space:nowrap}
@@ -12258,7 +12264,7 @@ function pmTerminToggle(){
 <script src="/pp-ui.js?v=1"></script>
 <script src="/pp-auth.js?v=3"></script>
 <script src="/pp-login.js?v=8"></script>
-<script src="/pp-gast.js?v=1"></script>
+<script src="/pp-gast.js?v=2"></script>
 <script>
 
 (function () {
@@ -12794,6 +12800,9 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 </nav>
 <script>
 (function(){
+  // Namen der Bereiche dürfen sich in langen Sprachen nicht überlappen
+  function eng(){ var n=document.getElementById('loop-bnav'); if(!n||!n.offsetWidth) return; n.classList.remove('eng'); var B=[].slice.call(n.children), zu=B.some(function(b){ var r=document.createRange(); r.selectNodeContents(b); return Math.max(r.getBoundingClientRect().width, b.scrollWidth) > b.clientWidth + 1; }); B.forEach(function(b){ var t=b.textContent.trim(); if(t) b.setAttribute('aria-label', t); }); n.classList.toggle('eng', zu); }
+  [300,1500,4000].forEach(function(t){ setTimeout(eng,t); }); window.addEventListener('resize', eng); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(eng);
   function mark(id){ try{ document.querySelectorAll('#loop-bnav button').forEach(function(b){ var p=b.getAttribute('data-page'); b.classList.toggle('on', p===id || (id==='kalender' && p==='dashboard')); }); }catch(e){} }
   var sp2 = showPage;
   showPage = function(id){ var r = sp2.apply(this, arguments); mark(id); return r; };
