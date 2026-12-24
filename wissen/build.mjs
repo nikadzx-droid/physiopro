@@ -13,18 +13,17 @@ const arts = fs.readdirSync(path.join(D, 'daten')).filter(f => f.endsWith('.json
   if (!kats.some(k => k.id === a.kat)) e('unbekannte Kategorie ' + a.kat);
   if (a.uebungen.length < 3 || a.uebungen.length > 4) e('3–4 Übungen nötig');
   a.uebungen.forEach(u => { if (!namen.has(u.name)) e('Übung nicht in der Bibliothek: ' + u.name); });
-  if (a.bilder.length < 2) e('mindestens 2 Bilder nötig'); if (!a.quellen.length) e('Quellen fehlen');
+  if (a.bilder.length < 2) e('mindestens 2 Bild-Prompts nötig'); if (!a.quellen.length) e('Quellen fehlen');
   const refs = new Set([...JSON.stringify(a).matchAll(/\[(\d{1,2})\]/g)].map(m => +m[1]));
   refs.forEach(n => { if (!a.quellen[n - 1]) e('Quelle [' + n + '] fehlt'); }); a.quellen.forEach((q, i) => { if (!refs.has(i + 1)) e('Quelle ' + (i + 1) + ' wird nicht zitiert'); });
-  a.srcs = a.bilder.map((b, i) => { const p = 'img/' + a.slug + '-' + (i + 1) + '.webp', ok = fs.existsSync(path.join(D, p)); if (!ok) console.log('Bild fehlt noch:', p); return ok ? '/wissen/' + p + '?v=' + fs.statSync(path.join(D, p)).size : ''; });
   return a;
 }).sort((a, b) => b.datum.localeCompare(a.datum) || a.titel.localeCompare(b.titel, 'de'));
 if (fail.length) { console.error(fail.join('\n')); process.exit(1); }
 const fotos = {}; arts.forEach(a => a.uebungen.forEach(u => { if (FO.fotos[u.name]) fotos[u.name] = FO.basis + FO.fotos[u.name]; }));
-const index = { kategorien: kats, artikel: arts.map(a => ({ slug: a.slug, titel: a.titel, kurz: a.kurz, kat: a.kat, stichworte: a.stichworte, datum: a.datum, bild: a.srcs.find(Boolean) || '', bilder: a.srcs })), fotos };
+const index = { kategorien: kats, artikel: arts.map(a => ({ slug: a.slug, titel: a.titel, kurz: a.kurz, kat: a.kat, stichworte: a.stichworte, datum: a.datum })), fotos };
 fs.writeFileSync(path.join(D, 'daten/index.json'), JSON.stringify(index)); W.setIndex(index);
 
-const page = (t, d, url, body, ld, ogimg) => `<!DOCTYPE html>
+const page = (t, d, url, body, ld, slug = '') => `<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
@@ -35,12 +34,12 @@ const page = (t, d, url, body, ld, ogimg) => `<!DOCTYPE html>
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="article"><meta property="og:site_name" content="PhysioPro"><meta property="og:locale" content="de_DE">
 <meta property="og:title" content="${esc(t)}"><meta property="og:description" content="${esc(d)}"><meta property="og:url" content="https://physiopros.de${url}">
-<meta property="og:image" content="https://physiopros.de${ogimg || '/og-image.jpg'}">
+<meta property="og:image" content="https://physiopros.de/og-image.jpg">
 <meta name="theme-color" content="#1E3A5F">
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="/physiotherapie/seo.css?v=3"><link rel="stylesheet" href="/pp-wissen.css?v=1">
+<link rel="stylesheet" href="/physiotherapie/seo.css?v=3"><link rel="stylesheet" href="/pp-wissen.css?v=2">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
@@ -53,16 +52,16 @@ const page = (t, d, url, body, ld, ogimg) => `<!DOCTYPE html>
   <a class="brand" href="/app/"><img src="/icon-192.png" alt="" width="28" height="28" style="width:28px;height:28px">PhysioPro</a>
   <a href="/app/">App für Patient:innen</a><a href="/?physio=1">Für Physiotherapeut:innen</a><a href="/student/">Für Studierende</a><a href="/wissen/">Wissen</a><a href="/physiotherapie/ratgeber/">Ratgeber</a><a href="/datenschutz/">Datenschutz</a><a href="/impressum/">Impressum</a>
 </div></footer>
+<script src="/pp-wissen.js?v=2"></script><script>PPWissen.hydrate('${slug}')</script>
 </body>
 </html>
 `;
 const org = { '@type': 'Organization', name: 'PhysioPro', url: 'https://physiopros.de/' };
 arts.forEach(a => {
-  a.bilder.forEach((b, i) => { b.src = a.srcs[i]; });
   const url = `/wissen/${a.slug}/`, k = kats.find(x => x.id === a.kat);
-  const ld = { '@context': 'https://schema.org', '@type': 'MedicalWebPage', headline: a.titel, description: a.kurz, url: 'https://physiopros.de' + url, inLanguage: 'de', datePublished: a.datum, dateModified: a.datum, publisher: org, citation: a.quellen.map(q => q.url), image: a.srcs.filter(Boolean).map(s => 'https://physiopros.de' + s) };
+  const ld = { '@context': 'https://schema.org', '@type': 'MedicalWebPage', headline: a.titel, description: a.kurz, url: 'https://physiopros.de' + url, inLanguage: 'de', datePublished: a.datum, dateModified: a.datum, publisher: org, citation: a.quellen.map(q => q.url) };
   fs.mkdirSync(path.join(D, a.slug), { recursive: true });
-  fs.writeFileSync(path.join(D, a.slug, 'index.html'), page(a.titel, a.kurz, url, `<div class="kbw kbw-art"><div class="crumbs"><a href="/wissen/">Wissen</a> › <a href="/wissen/#${a.kat}">${esc(k.name)}</a></div>${W.artikelHtml(a, { rolle: 'web', fotos })}</div>`, ld, a.srcs.find(Boolean)));
+  fs.writeFileSync(path.join(D, a.slug, 'index.html'), page(a.titel, a.kurz, url, `<div class="kbw kbw-art"><div class="crumbs"><a href="/wissen/">Wissen</a> › <a href="/wissen/#${a.kat}">${esc(k.name)}</a></div>${W.artikelHtml(a, { rolle: 'web', fotos })}</div>`, ld, a.slug));
 });
 const da = kats.filter(k => arts.some(a => a.kat === k.id)), kurz = 'Krankheitsbilder verständlich erklärt, mit passenden Übungen für zu Hause und Quellen.';
 fs.writeFileSync(path.join(D, 'index.html'), page('Wissen: Krankheitsbilder und Übungen', kurz, '/wissen/', `<div class="kbw"><h1>Wissen</h1><p class="kbw-intro">${kurz}</p>${da.map(k => `<h2 id="${k.id}" style="scroll-margin-top:80px">${esc(k.name)}</h2><div class="kbw-grid">${index.artikel.filter(a => a.kat === k.id).map(W.card).join('')}</div>`).join('')}</div>`, { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Wissen', url: 'https://physiopros.de/wissen/', inLanguage: 'de', publisher: org }));

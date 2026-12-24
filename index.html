@@ -4733,7 +4733,7 @@ select{padding-right:30px}
 
 
 
-<script src="/pp-wissen.js?v=1"></script>
+<script src="/pp-wissen.js?v=2"></script>
 <script>
 
 
@@ -5027,7 +5027,7 @@ function showPage(id) {
 
   if (id === 'uebungen') renderUebungen();
 
-  if (id === 'wissen') PPWissen.mount(document.getElementById('kbw-host'), { rolle: 'physio', foto: function (n) { var u = (DB.get('uebungen') || []).filter(function (x) { return x && x.name === n; })[0]; return u && u.foto || ''; } });
+  if (id === 'wissen') PPWissen.mount(document.getElementById('kbw-host'), { rolle: 'physio', sb: function () { return window.PhysioSB; }, foto: function (n) { var u = (DB.get('uebungen') || []).filter(function (x) { return x && x.name === n; })[0]; return u && u.foto || ''; } });
 
   if (id === 'rechnungen') renderRechnungen();
 
