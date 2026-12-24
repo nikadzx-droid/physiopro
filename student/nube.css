@@ -104,3 +104,7 @@ html,body{background:#EEF2FB linear-gradient(180deg,#F3F6FD 0%,#E9F0FE 100%) no-
 @media(min-width:900px) and (max-height:700px){.side .cloud{display:none}}
 @media(min-width:1800px){html{font-size:19px}.side{width:300px}.wrap{max-width:1500px}.top{max-width:1500px;margin:0 auto}}
 @media(max-width:359px){.nav button.on span{display:none}.s-hero .cloud{width:104px}.say .cloud{width:78px}.s-hi h1{font-size:1.35rem}}
+
+/* Sieben Bereiche in der unteren Leiste */
+@media(max-width:899px){.nav button{flex:1 1 34px;min-width:0}.nav button.on{flex:0 0 auto}}
+@media(max-width:399px){.nav button.on span{display:none}.nav button.on{padding:0 11px}}

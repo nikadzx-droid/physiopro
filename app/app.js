@@ -1486,7 +1486,7 @@
     if ((!user && role() !== 'patient') || authMode === 'reset') { lastHtml = ''; app.innerHTML = ((role() === 'patient' || authMode === 'reset') ? authView() : roleView()) + (langPick ? langSheet() : '') + (prOpen ? privView() : ''); return; }
     try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
     if (view === 'wissen') {
-      if (!paint('<div class="h-wrap w-wrap"><div class="f-top"><h1>' + esc(wisT()) + '</h1></div><div id="kbw-host"></div></div>' + navHtml() + overlays())) return;
+      if (!paint('<div class="h-wrap w-wrap"><div class="f-top"><h1>' + esc(wisT()) + '</h1></div>' + anaCard() + '<div id="kbw-host" style="margin-top:16px"></div></div>' + navHtml() + overlays())) return;
       PPWissen.mount(document.getElementById('kbw-host'), { rolle: 'patient', lang: function () { return lang; }, sb: function () { return sb; }, foto: function (n) { var u = (items || []).filter(function (x) { return x.name === n; })[0]; return u && u.foto || ''; } });
       return;
     }
@@ -1533,6 +1533,7 @@
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
     check: '<path d="M5 12l5 5L20 7"/>', pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>',
     nav: '<path d="M3 11l19-9-9 19-2-8z"/>',
+    koerper: '<circle cx="12" cy="4.2" r="2.2"/><path d="M4 8.5l5.5 1h5L20 8.5M9.5 9.5V21M14.5 9.5V21M9.5 15h5"/>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     dumb: '<rect x="2" y="9" width="3" height="6" rx="1"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><path d="M8 12h8"/>',
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
@@ -1804,6 +1805,7 @@
       var nd = new Date(nx2.datum + 'T12:00:00');
       h += '<button class="h-card" data-a="nav" data-v="appts"><span class="h-date"><b>' + nd.getDate() + '</b><small>' + esc(nd.toLocaleDateString(lang, { month: 'short' }).replace('.', '').toUpperCase()) + '</small></span><div style="flex:1;text-align:left"><b>' + esc(t('nextAppt')) + ' · ' + esc(String(nx2.zeit || '').slice(0, 5)) + '</b><small>' + esc(t('withT').replace('{art}', nx2.art || '').replace('{name}', ti.name || '')) + '</small></div></button>';
     }
+    h += anaCard();
     if (note) h += '<div class="note"><b>' + esc(t('noteFrom')) + ':</b> ' + esc(note) + '</div>';
     var cm = cloudMood(n, left, s, hr);
     h += '<div class="h-tip">' + cloud(cm[0], 112) + '<div class="h-bub"><b class="mood">' + esc(cm[1]) + '</b><div class="lbl">' + esc(t('tipLbl')) + '</div><div>' + esc(t('tip' + (1 + doy % 5))) + '</div></div></div>';
@@ -1814,6 +1816,10 @@
   // ── Wissen: Krankheitsbilder (/pp-wissen.js), Texte auf Deutsch ──
   var WIS = { de: 'Wissen', en: 'Knowledge', es: 'Saber más', tr: 'Bilgi', uk: 'Знання', ru: 'Знания', pl: 'Wiedza', ka: 'ცოდნა', fr: 'Savoir', it: 'Sapere', ar: 'معرفة', 'de-CH': 'Wissen' };
   function wisT() { return WIS[lang] || WIS.en; }
+  // ── 3D Anatomie (/anatomie/, Patientenansicht) ──
+  var ANA = { de: ['3D Anatomie', 'Muskeln und Knochen entdecken'], en: ['3D anatomy', 'Explore muscles and bones'], es: ['Anatomía 3D', 'Descubre músculos y huesos'], tr: ['3D anatomi', 'Kasları ve kemikleri keşfet'], uk: ['3D-анатомія', 'Дізнайся про м’язи й кістки'], ru: ['3D-анатомия', 'Изучай мышцы и кости'], pl: ['Anatomia 3D', 'Poznaj mięśnie i kości'], ka: ['3D ანატომია', 'გაიცანი კუნთები და ძვლები'], fr: ['Anatomie 3D', 'Découvre les muscles et les os'], it: ['Anatomia 3D', 'Scopri muscoli e ossa'], ar: ['تشريح ثلاثي الأبعاد', 'اكتشف العضلات والعظام'], 'de-CH': ['3D Anatomie', 'Muskeln und Knochen entdecken'] };
+  function anaT(i) { return (ANA[lang] || ANA.en)[i]; }
+  function anaCard() { return '<button class="h-card" data-a="anatomie"><span class="h-date">' + I('koerper', 24) + '</span><div style="flex:1;text-align:left"><b>' + esc(anaT(0)) + '</b><small>' + esc(anaT(1)) + '</small></div><span class="h-ch">' + I('chev', 20, 2.4) + '</span></button>'; }
 
   // ── Fortschritt ──
   function smooth(pts) {
@@ -1864,7 +1870,7 @@
       var on = view === v || (v === 'home' && /^(ex|find|tprof)$/.test(view)) || (v === 'appts' && view === 'book');
       return '<button type="button" data-a="nav" data-v="' + v + '" class="' + (on ? 'on' : '') + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + I(ic, on ? 20 : 22) + (on ? '<span>' + esc(label) + '</span>' : '') + (v === 'chat' && u ? '<span class="dot">' + u + '</span>' : '') + '</button>';
     }
-    return '<nav class="nav2" aria-label="Navigation">' + b('home', 'home', t('navToday')) + b('appts', 'cal', t('navAppts')) + b('chat', 'chat', t('navChat')) + b('progress', 'chart', t('navProgress')) + b('wissen', 'book', wisT()) + b('avatar', 'user', t('navAvatar')) +
+    return '<nav class="nav2" aria-label="Navigation">' + b('home', 'home', t('navToday')) + b('appts', 'cal', t('navAppts')) + b('chat', 'chat', t('navChat')) + b('progress', 'chart', t('navProgress')) + '<button type="button" data-a="anatomie" aria-label="' + esc(anaT(0)) + '">' + I('koerper', 22) + '</button>' + b('wissen', 'book', wisT()) + b('avatar', 'user', t('navAvatar')) +
       '<button type="button" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + icon('gear', 22) + '</button></nav>';
   }
   function needLinkView() {
@@ -1906,6 +1912,7 @@
     var a = el.getAttribute('data-a'), id = el.getAttribute('data-id');
     if (a === 'closesheet' && e.target.closest('[data-stop]') && el.classList.contains('ov')) return;
     if (a === 'lang') return;
+    if (a === 'anatomie') { location.href = '/anatomie/?von=patient'; return; }
     if (a === 'nav') { view = el.getAttribute('data-v'); pain = null; if (view === 'wissen') PPWissen.reset(); if (view === 'chat') { chatOpen = null; loadChats(); } render(); window.scrollTo(0, 0); }
     else if (a === 'chatopen') openChat(id);
     else if (a === 'chatback') { chatOpen = null; render(); loadChats(); window.scrollTo(0, 0); }

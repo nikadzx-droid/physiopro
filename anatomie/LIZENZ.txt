@@ -1,0 +1,9 @@
+3D-Modell (koerper.json, innen.json)
+Bearbeitet nach: Z-Anatomy, The libre 3D atlas of anatomy (Gauthier Kervyn, Marcin Zielinski), CC BY-SA 4.0
+https://github.com/Z-Anatomy/Models-of-human-anatomy
+Grundlage: BodyParts3D, The Database Center for Life Science, CC BY-SA 2.1 Japan
+Hirnnerven: Cranial Nerves and Foramina, University of Dundee, CAHID, CC BY 4.0
+Änderungen: Auswahl von Strukturen, geglättete und vereinfachte Netze, neue Farben, Faserverlauf und Schatten. Nieren und Innenohr sind nicht enthalten.
+Die beiden Modelldateien stehen unter CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+
+three.min.js: three.js r128, MIT-Lizenz

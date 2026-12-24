@@ -42,6 +42,7 @@
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     pulse: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/><path d="M4.500 12H9l1.500-3 2.500 5 1.500-2h5"/>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+    koerper: '<circle cx="12" cy="4.2" r="2.2"/><path d="M4 8.5l5.5 1h5L20 8.5M9.5 9.5V21M14.5 9.5V21M9.5 15h5"/>',
     dumbbell: '<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',
     clip: '<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/>',
     pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
@@ -265,14 +266,14 @@
 
   // ── Router ──
   function route() { var h = (location.hash || '#start').slice(1).split('/'); return { v: h[0] || 'start', a: h[1] ? decodeURIComponent(h[1]) : '', b: h[2] ? decodeURIComponent(h[2]) : '' }; }
-  function go(h) { if (location.hash === '#' + h) render(); else location.hash = h; }
+  function go(h) { if (h === 'anatomie') { location.href = '/anatomie/?von=student'; return; } if (location.hash === '#' + h) render(); else location.hash = h; }
   window.addEventListener('hashchange', function () { if (S.user) { closeNoteEditor(true); render(); window.scrollTo(0, 0); } });
 
   var NAV = [
-    ['start', 'Start', 'home'], ['lernen', 'Lernen', 'book'], ['uebungen', 'Übungen', 'dumbbell'], ['wissen', 'Wissen', 'pulse'],
+    ['start', 'Start', 'home'], ['lernen', 'Lernen', 'book'], ['uebungen', 'Übungen', 'dumbbell'], ['anatomie', '3D Anatomie', 'koerper'], ['wissen', 'Wissen', 'pulse'],
     ['protokolle', 'Protokolle', 'clip'], ['patienten', 'Patienten', 'users'], ['notizen', 'Notizen', 'pen'], ['fortschritt', 'Fortschritt', 'chart']
   ];
-  var MOBNAV = ['start', 'lernen', 'uebungen', 'wissen', 'protokolle', 'notizen'];
+  var MOBNAV = ['start', 'lernen', 'uebungen', 'anatomie', 'wissen', 'protokolle', 'notizen'];
   function navKey(v) { return { thema: 'lernen', karten: 'lernen', stapel: 'lernen', ki: 'lernen', quiz: 'lernen', uebung: 'uebungen', patient: 'patienten', protokoll: 'protokolle', notiz: 'notizen', avatar: 'konto' }[v] || v; }
 
   function shell(title, body, opts) {
