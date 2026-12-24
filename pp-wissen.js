@@ -2,7 +2,7 @@
 // Ein Renderer für alle: die drei Apps (mount) und die öffentlichen Seiten unter /wissen/ (wissen/build.mjs).
 (function (root) {
   'use strict';
-  var V = '3', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
+  var V = '4', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
   // Fotos zu Artikeln: liegen öffentlich lesbar im Speicher des Admin-Kontos, nur dieses Konto darf dort schreiben.
   // bilder.json: { "<artikel>": { "titel": "<Adresse>", "<abschnitt>": "<Adresse>" } }
   var OWNER = '738d5b43-3fff-48e7-85ce-c3bc4d6bf710', ORD = OWNER + '/wissen/', PUB = 'https://unqodusmfnioetpcexab.supabase.co/storage/v1/object/public/avatars/' + ORD;
