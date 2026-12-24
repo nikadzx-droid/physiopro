@@ -2,7 +2,7 @@
 // Ein Renderer für alle: die drei Apps (mount) und die öffentlichen Seiten unter /wissen/ (wissen/build.mjs).
 (function (root) {
   'use strict';
-  var V = '5', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
+  var V = '6', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
   // Fotos zu Artikeln: liegen öffentlich lesbar im Speicher des Admin-Kontos, nur dieses Konto darf dort schreiben.
   // bilder.json: { "<artikel>": { "titel": "<Adresse>", "<abschnitt>": "<Adresse>" } }
   var OWNER = '738d5b43-3fff-48e7-85ce-c3bc4d6bf710', ORD = OWNER + '/wissen/', PUB = 'https://unqodusmfnioetpcexab.supabase.co/storage/v1/object/public/avatars/' + ORD;
@@ -19,24 +19,33 @@
   var WT = {}, TR = {}, trL = 'de', trBusy = {}, trFehl = {};
   function spr() { var l = 'de'; try { l = opt.lang ? opt.lang() : 'de'; } catch (e) {} return l || 'de'; }
   function T(t) { var d = WT[trL]; return d && d[t] || (t === 'Artikel1' ? 'Artikel' : t); }
-  function trLaden() { var l = spr(); if (l === trL) return; trL = l; trFehl = {}; try { TR = JSON.parse(localStorage.getItem('pp_wtr_' + l) || '{}') || {}; } catch (e) { TR = {}; } }
-  function trSichern() { try { var k = Object.keys(TR); if (k.length > 500) k.slice(0, k.length - 500).forEach(function (x) { delete TR[x]; }); localStorage.setItem('pp_wtr_' + trL, JSON.stringify(TR)); } catch (e) {} }
+  function trLaden() { var l = spr(); if (l === trL) return; trL = l; trFehl = {}; try { TR = JSON.parse(localStorage.getItem('pp_wtr2_' + l) || '{}') || {}; } catch (e) { TR = {}; } }
+  function trSichern() { try { var k = Object.keys(TR); if (k.length > 500) k.slice(0, k.length - 500).forEach(function (x) { delete TR[x]; }); localStorage.setItem('pp_wtr2_' + trL, JSON.stringify(TR)); } catch (e) {} }
   function stuecke(t) { return String(t || '').trim().split(/\n{2,}/).filter(Boolean); }
   function X(t) { return trL === 'de' ? t : stuecke(t).map(function (p) { return TR[p] != null ? TR[p] : p; }).join('\n\n'); }
   // Zahlen, Quellenverweise und Listen müssen in der Übersetzung erhalten bleiben, sonst wird sie nicht benutzt
   function zahlen(t) { return (String(t).replace(/(\d)[.,\s](?=\d{3}(?!\d))/g, '$1').replace(/(\d)[.,](?=\d)/g, '$1_').match(/\d+(?:_\d+)*/g) || []); }
+  var DEU = /[äöüß]|\b(der|die|das|und|nicht|mit|ist|eine?|zu|zum|von|bei|dem|den|des|im|auf|für|oder|Wdh)\b/i;
   function treu(a, b) {
     var z = zahlen(b), f = function (t, r) { return (t.match(r) || []).length; };
+    if (a.trim() === b && DEU.test(a)) return false; // unübersetzt zurückgekommen
+    if (/^(uk|ru)$/.test(trL) && f(a, /\S+/g) > 3 && !/[\u0400-\u04FF]{3}/.test(b)) return false;
+    if (trL === 'ka' && f(a, /\S+/g) > 3 && !/[\u10A0-\u10FF]{3}/.test(b)) return false;
     return zahlen(a).every(function (n) { var i = z.indexOf(n); if (i < 0) return false; z.splice(i, 1); return true; }) && f(a, /\[\d+\]/g) === f(b, /\[\d+\]/g) && f(a, /^(- |\d+\. |### )/gm) === f(b, /^(- |\d+\. |### )/gm);
   }
-  function hole(L, zusatz) {
-    var P = [], n = 12, l = trL, map = TR, rest = [];
-    for (var i = 0; i < L.length; i += n) P.push(L.slice(i, i + n));
-    return Promise.all(P.map(function (c) {
-      return opt.sb().functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: l, texts: c.map(function (x) { return x + zusatz; }) } }).then(function (r) {
-        var o = r.data && r.data.texts; c.forEach(function (x, k) { var y = o && typeof o[k] === 'string' ? o[k].trim() : ''; if (y && treu(x, y)) map[x] = y; else rest.push(x); });
-      }, function () { rest = rest.concat(c); });
-    })).then(function () { return rest; });
+  // Einzeln anfragen: In Paketen lässt das Übersetzungsmodell oft Texte unübersetzt. „zusatz“ (Leerzeichen) erzwingt bei Wiederholung einen neuen Versuch.
+  function hole(L, zusatz, stand) {
+    var l = trL, map = TR, rest = [], i = 0;
+    function weiter() {
+      if (i >= L.length || l !== trL) return Promise.resolve();
+      var x = L[i++];
+      return opt.sb().functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: l, texts: [x + zusatz] } }).then(function (r) {
+        var o = r.data && r.data.texts, y = o && typeof o[0] === 'string' ? o[0].trim() : '';
+        if (y && l === trL && treu(x, y)) { map[x] = y; if (stand) stand(); } else rest.push(x);
+      }, function () { rest.push(x); }).then(weiter);
+    }
+    var P = []; for (var k = 0; k < 10; k++) P.push(weiter());
+    return Promise.all(P).then(function () { return rest; });
   }
   // Liefert true, wenn alles da ist. Sonst wird im Hintergrund übersetzt und danach fertig() aufgerufen.
   function uebersetzt(id, texte, fertig) {
@@ -44,8 +53,8 @@
     var seen = {}, need = []; texte.forEach(function (t) { stuecke(t).forEach(function (p) { if (TR[p] == null && !seen[p] && /[A-Za-zÄÖÜäöüß]{2}/.test(p)) { seen[p] = 1; need.push(p); } }); });
     var key = trL + '|' + id; if (!need.length || trFehl[key] || !opt.sb || !opt.sb()) return true;
     if (trBusy[key]) return false;
-    var l = trL; trBusy[key] = 1;
-    hole(need, '').then(function (r) { return r.length && l === trL ? hole(r, ' ') : r; }).then(function (r) { delete trBusy[key]; if (l !== trL) return; if (r.length) trFehl[key] = r; trSichern(); fertig(); });
+    var l = trL, fertigN = 0, stand = function () { fertigN++; var e = host && host.querySelector('[data-w-stand="' + id + '"]'); if (e) e.textContent = Math.round(fertigN / need.length * 100) + ' %'; }; trBusy[key] = 1;
+    hole(need, '   ', stand).then(function (r) { return r.length && l === trL ? hole(r, '    ', stand) : r; }).then(function (r) { return r.length && l === trL ? hole(r, '     ', stand) : r; }).then(function (r) { delete trBusy[key]; if (l !== trL) return; if (r.length) trFehl[key] = r; trSichern(); fertig(); });
     return false;
   }
   function artikelTexte(a) {
@@ -141,7 +150,7 @@
     if (S.a) {
       var a = arts[S.a], want = S.a;
       if (!a) { host.innerHTML = '<div class="kbw"><p class="kbw-empty">' + T('Lädt …') + '</p></div>'; get('/wissen/daten/' + encodeURIComponent(want) + '.json').then(function (d) { arts[want] = d; if (S.a === want) draw(); }, function () { if (S.a === want) { S.a = ''; draw(); } }); return; }
-      if (!uebersetzt('a:' + want, artikelTexte(a), function () { if (S.a === want) draw(); })) { host.innerHTML = '<div class="kbw">' + backBtn(T('Alle Artikel')) + '<p class="kbw-empty" role="status">' + T('Artikel wird übersetzt …') + '</p></div>'; return; }
+      if (!uebersetzt('a:' + want, artikelTexte(a), function () { if (S.a === want) draw(); })) { host.innerHTML = '<div class="kbw">' + backBtn(T('Alle Artikel')) + '<p class="kbw-empty" role="status">' + T('Artikel wird übersetzt …') + ' <b data-w-stand="a:' + esc(want) + '"></b></p></div>'; return; }
       host.innerHTML = '<div class="kbw kbw-art">' + '<div class="kbw-bar">' + backBtn(T(S.k ? kat(S.k).name : 'Alle Artikel')) + (darf ? '<button type="button" class="kbw-back" data-w-edit aria-pressed="' + edit + '">' + svg(IC.foto, 18) + T(edit ? 'Fertig' : 'Fotos bearbeiten') + '</button>' : '') + '</div>' + artikelHtml(a, opt) + '</div>';
     } else {
       host.innerHTML = S.k ? katHtml(S.k) : homeHtml();
@@ -216,6 +225,6 @@
   }
   function reset() { edit = false; meld = {}; S.k = ''; S.a = ''; S.q = ''; }
 
-  var api = { mount: mount, hydrate: hydrate, reset: reset, artikelHtml: artikelHtml, card: card, setIndex: function (d) { idx = d; }, esc: esc, icon: function (k, s) { return svg(IC[k], s); } };
+  var api = { fehler: function () { return trFehl; }, mount: mount, hydrate: hydrate, reset: reset, artikelHtml: artikelHtml, card: card, setIndex: function (d) { idx = d; }, esc: esc, icon: function (k, s) { return svg(IC[k], s); } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PPWissen = api;
 })(typeof window !== 'undefined' ? window : globalThis);
