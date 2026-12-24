@@ -5,8 +5,8 @@
 if(/[?&]embed=student(&|$)/.test(location.search)){document.documentElement.classList.add("pp-embed");(function(P){var g=P.getItem,s=P.setItem,r=P.removeItem,x="ste:";P.getItem=function(k){return g.call(this,x+k)};P.setItem=function(k,v){try{s.call(this,x+k,v)}catch(e){}};P.removeItem=function(k){r.call(this,x+k)};try{["patienten","termine","protokolle","rechnungen"].forEach(function(k){r.call(localStorage,x+"physio_"+k)})}catch(e){}})(Storage.prototype);}</script>
 <script id="pp-theme-early">try{var _t=localStorage.getItem("physio_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);var _px=JSON.parse(localStorage.getItem("pp_praxis")||"null");if(_px&&_px.role==="therapeut")document.documentElement.classList.add("pp-ther");}catch(e){}</script>
 <script>/*Erstes Bild ohne Aufblitzen: ohne Anmeldung sofort blauer Hintergrund*/try{if(!document.documentElement.classList.contains("pp-embed")&&!localStorage.getItem("sb-unqodusmfnioetpcexab-auth-token")){document.documentElement.classList.add("pp-pre");if(localStorage.getItem("pp_role"))document.documentElement.classList.add("pp-lt")}setTimeout(function(){document.documentElement.classList.remove("pp-pre")},4000)}catch(e){}</script><style>html.pp-pre,html.pp-pre body{background:#1B4AA8!important}@media(max-width:759px){html.pp-pre.pp-lt,html.pp-pre.pp-lt body{background:#EEF3FF!important}}html.pp-pre body>*:not(#pplg):not(script):not(style){visibility:hidden}</style>
-<script src="/pp-i18n-x.js?v=9"></script>
-<script src="/pp-i18n.js?v=21"></script>
+<script src="/pp-i18n-x.js?v=10"></script>
+<script src="/pp-i18n.js?v=22"></script>
 <script src="/pp-geld.js?v=1"></script>
 <script src="/pp-land.js?v=1"></script>
 <script src="/pp-rechn.js?v=2"></script>
@@ -12253,7 +12253,8 @@ function pmTerminToggle(){
 
 <script src="/pp-ui.js?v=1"></script>
 <script src="/pp-auth.js?v=3"></script>
-<script src="/pp-login.js?v=6"></script>
+<script src="/pp-login.js?v=7"></script>
+<script src="/pp-gast.js?v=1"></script>
 <script>
 
 (function () {
@@ -12346,16 +12347,21 @@ function pmTerminToggle(){
   var recovering = !!(ppAuth.link && ppAuth.link.kind === 'reset');
   var login = window.ppLogin({
     role: 'physio', sb: function () { return sb; }, redirect: location.origin + '/?register=1',
-    onSession: function (ses) { if (ses && !recovering) begin(ses); },
+    onSession: function (ses) { if (!ses || recovering) return; if (ppGast.an()) { login.hide(); location.href = '/?physio=1'; return; } begin(ses); },
     onOld: function () { recovering = false; sb.auth.signOut({ scope: 'local' }).catch(function () {}); },
     onReset: function () {
       recovering = false; try { history.replaceState(null, '', location.pathname); } catch (x) {}
       sb.auth.getSession().then(function (s) { if (s.data && s.data.session) begin(s.data.session); else showLogin(); });
     }
   });
-  function showLogin(note) { login.show(null, typeof note === 'string' ? note : ''); badge.style.display = 'none'; requestAnimationFrame(function () { document.documentElement.classList.remove('pp-pre'); }); }
-  function hideLogin() { login.hide(); document.documentElement.classList.remove('pp-pre'); }
-  function showReset() { recovering = true; login.show('reset'); document.documentElement.classList.remove('pp-pre'); }
+  // Ohne Anmeldung: neues Gerät → umsehen als Gast. Liegen hier schon Praxisdaten, bleibt alles verdeckt, bis man angemeldet ist.
+  function ohneKonto() {
+    if (ppGast.eigeneDaten()) { document.documentElement.classList.add('pp-zu'); showLogin(); return; }
+    ppGast.start(function (m) { login.show(m, '', true); }); if (ppAuth.link && ppAuth.link.kind !== 'reset') login.show('login', '', true);
+  }
+  function showLogin(note) { document.documentElement.classList.add('pp-zu'); login.show(null, typeof note === 'string' ? note : ''); badge.style.display = 'none'; requestAnimationFrame(function () { document.documentElement.classList.remove('pp-pre'); }); }
+  function hideLogin() { login.hide(); document.documentElement.classList.remove('pp-pre', 'pp-zu'); }
+  function showReset() { recovering = true; document.documentElement.classList.add('pp-zu'); login.show('reset'); document.documentElement.classList.remove('pp-pre'); }
 
 
 
@@ -12400,6 +12406,7 @@ function pmTerminToggle(){
   function ppPraxisSkip(k) { try { var x = JSON.parse(LS.getItem('pp_praxis') || 'null'); return !!(x && x.role === 'therapeut' && (k === 'patienten' || k === 'termine' || k === 'protokolle')); } catch (e) { return false; } }
 
   Storage.prototype.setItem = function (k, v) {
+    if (this === LS && ppGast.sperrt(k)) return; // ohne Konto keine Praxisdaten speichern
 
     protoSet.call(this, k, v);
 
@@ -12614,12 +12621,12 @@ function pmTerminToggle(){
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
     window.PhysioSB = sb;
 
-    sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') { showReset(); return; } if (ev === 'SIGNED_OUT' && !recovering) { uid = null; showLogin(); } });
+    sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') { showReset(); return; } if (ev === 'SIGNED_OUT' && !recovering) { uid = null; if (!ppGast.an()) ohneKonto(); } });
 
     // Gespeicherte Anmeldung verwenden – auch wenn das Netz beim Öffnen der App kurz fehlt (nicht gleich zur Anmeldung schicken)
     window.ppSession(sb, AUTH_KEY, 'physio', function (ses) {
       if (recovering) { if (ses || (ppAuth.link && ppAuth.link.token)) showReset(); else { recovering = false; showLogin('expired'); } return; }
-      if (ses) begin(ses); else showLogin();
+      if (ses) begin(ses); else ohneKonto();
     }, function () { document.documentElement.classList.remove('pp-pre'); status('⟳ verbindet …'); });
 
   };
@@ -12904,7 +12911,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pt-tkarte.js?v=9"></script>
 <script src="/pp-tneu.js?v=3"></script>
 <script src="/pt-praxis.js?v=9"></script>
-<script src="pt-dash.js?v=11"></script>
+<script src="pt-dash.js?v=12"></script>
 <script src="/pt-print.js?v=8"></script>
 <script src="pt-pro.js?v=22"></script>
 <script src="/pp-plan.js?v=7"></script>

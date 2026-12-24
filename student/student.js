@@ -106,7 +106,18 @@
   function loadPlus() {
     return sb.rpc('student_status').then(function (r) { S.plusInfo = r.data || null; S.plus = !!(r.data && r.data.plus); }).catch(function () { S.plus = false; });
   }
-  function needPlus(what) { if (S.plus) return false; openPlus(what); return true; }
+  // Ohne Konto umsehen: Lernen, Karten, Quiz, Übungen und Wissen sind frei, der Fortschritt bleibt auf dem Gerät.
+  // Etwas anlegen (Notizen, Protokolle, eigene Karten und Übungen), KI und 3D Anatomie brauchen ein Konto. Nur die KI kostet (Student Plus).
+  function gast() { return !S.user; }
+  function konto(nach) { S.nach = nach || ''; S.sheet = null; try { if (nach) sessionStorage.setItem('st_nach', nach); else sessionStorage.removeItem('st_nach'); } catch (e) {} render(); login.show('signup', '', true); return true; }
+  function needKonto(nach) { return gast() ? konto(nach) : false; }
+  function needPlus(what) { if (gast()) return konto(what === 'ki' ? 'ki' : ''); if (what !== 'ki' || S.plus) return false; openPlus(what); return true; }
+  // Lernstand von vor der Anmeldung übernehmen, ohne vorhandene Daten zu überschreiben
+  function gastDazu(g) {
+    if (!g || !g.ts) return; var leer = !S.data.ts, d = S.data;
+    if (leer) { S.data = Object.assign(blank(), g); } else { Object.keys(g.srs || {}).forEach(function (k) { if (!d.srs[k]) d.srs[k] = g.srs[k]; }); }
+    try { localStorage.removeItem('st_data_x'); } catch (e) {} save();
+  }
 
   // ── Wolke, Punkte und Level (gleiche Bilder wie in der Patienten-App) ──
   var IMG = '/app/img/', CSZ = { hallo: [320, 202], front: [320, 245], tipp: [320, 262], jubel: [320, 220], ruhe: [320, 224], dehnen: [291, 307], muede: [314, 291], denken: [460, 324], vamos: [460, 304], schlaf: [460, 324], weinen: [460, 324], wow: [460, 324], wut: [460, 324], angst: [460, 324], liebe: [460, 324], frage: [460, 324], stolz: [460, 324], scheu: [460, 324], idee: [460, 286], langweilig: [460, 324], eilig: [460, 324], schwindel: [460, 324], frech: [460, 324] };
@@ -266,8 +277,8 @@
 
   // ── Router ──
   function route() { var h = (location.hash || '#start').slice(1).split('/'); return { v: h[0] || 'start', a: h[1] ? decodeURIComponent(h[1]) : '', b: h[2] ? decodeURIComponent(h[2]) : '' }; }
-  function go(h) { if (h === 'anatomie') { location.href = '/anatomie/?von=student'; return; } if (location.hash === '#' + h) render(); else location.hash = h; }
-  window.addEventListener('hashchange', function () { if (S.user) { closeNoteEditor(true); render(); window.scrollTo(0, 0); } });
+  function go(h) { if (gast() && (h === 'anatomie' || h === 'avatar' || h.indexOf('protokoll/') === 0)) { konto(h === 'avatar' ? '' : h); return; } if (h === 'anatomie') { location.href = '/anatomie/?von=student'; return; } if (location.hash === '#' + h) render(); else location.hash = h; }
+  window.addEventListener('hashchange', function () { if (S.data) { closeNoteEditor(true); render(); window.scrollTo(0, 0); } });
 
   var NAV = [
     ['start', 'Start', 'home'], ['lernen', 'Lernen', 'book'], ['uebungen', 'Übungen', 'dumbbell'], ['anatomie', '3D Anatomie', 'koerper'], ['wissen', 'Wissen', 'pulse'],
@@ -286,7 +297,7 @@
       (S.plus ? '<div class="pill plus" style="align-self:flex-start;margin:0 0 10px 10px">' + ic('crown', 14, 2.2) + 'Student Plus</div>' : '<button class="btn amber sm" data-a="plus" style="margin:0 6px 10px">' + ic('crown', 16, 2.2) + 'Plus holen</button>') +
       '<button class="it' + (cur === 'konto' ? ' on' : '') + '" data-go="konto">' + ic('user') + 'Konto</button></aside>';
     var top = opts.noTop ? '' : '<div class="top">' + (opts.back ? '<button class="back" data-back="' + esc(opts.back) + '" aria-label="Zurück">' + ic('back') + '</button>' : '') +
-      '<h1>' + esc(title) + '</h1>' + (opts.right || '') + '<button class="avb" data-go="konto" aria-label="Konto">' + avaHtml(40) + '</button></div>';
+      '<h1>' + esc(title) + '</h1>' + (opts.right || '') + (gast() ? '<button class="btn sm" data-a="anmelden">Anmelden</button>' : '') + '<button class="avb" data-go="konto" aria-label="Konto">' + avaHtml(40) + '</button></div>';
     var nav = '<nav class="nav">' + MOBNAV.map(function (k) { var n = NAV.filter(function (x) { return x[0] === k; })[0]; return '<button class="' + (cur === k || (k === 'protokolle' && cur === 'patienten') ? 'on' : '') + '" data-go="' + k + '" aria-label="' + n[1] + '">' + ic(n[2], 23) + '<span>' + n[1] + '</span></button>'; }).join('') + '</nav>';
     return '<div class="shell">' + side + '<main class="mainc">' + top + '<div class="wrap">' + body + '</div></main></div>' + nav;
   }
@@ -302,9 +313,10 @@
   function render() {
     if (S.user && S.data) purgeEmpty();
     if (!S.booted) { if (!document.querySelector('.boot')) app.innerHTML = '<div class="boot">' + cloud('hallo', 150) + '<span>PhysioPro Student</span></div>'; return; }
-    if (!S.user || S.auth === 'newpw') { app.innerHTML = ''; login.show(S.auth === 'newpw' ? 'reset' : null); return; }
-    login.hide();
+    if (S.auth === 'newpw') { app.innerHTML = ''; login.show('reset'); return; }
+    if (S.user) login.hide(); else if (!S.data) { S.data = loadLocal() || blank(); S.notes = []; gastFotos(); }
     var r = route(), h;
+    if (gast() && /^(protokoll|avatar)$/.test(r.v)) r = { v: 'protokolle', a: '', b: '' };
     // Das eingebettete Protokoll nicht neu laden, wenn sich nur drumherum etwas ändert
     if (r.v === 'protokoll' && PF && PF.id === r.a && $('pframe')) { var ks = $('kislot'); if (ks) ks.innerHTML = kiBox(PF.id); renderSheetOnly(); return; }
     if (r.v !== 'avatar') avPick = null;
@@ -334,7 +346,7 @@
   }
 
   // ── Anmeldung (gleiches Aussehen wie bei Patienten und Physios, siehe /pp-login.js) ──
-  var login = window.ppLogin({ role: 'student', sb: function () { return sb; }, redirect: location.origin + '/student/', onOld: function () { S.auth = ''; S.user = null; sb.auth.signOut({ scope: 'local' }).catch(function () {}); }, onReset: function () { S.auth = ''; login.hide(); sb.auth.getSession().then(function (r) { if (r.data && r.data.session) enter(r.data.session.user); else render(); }); } });
+  var login = window.ppLogin({ role: 'student', sb: function () { return sb; }, onClose: function () { S.nach = ''; try { sessionStorage.removeItem('st_nach'); } catch (e) {} }, redirect: location.origin + '/student/', onOld: function () { S.auth = ''; S.user = null; sb.auth.signOut({ scope: 'local' }).catch(function () {}); }, onReset: function () { S.auth = ''; login.hide(); sb.auth.getSession().then(function (r) { if (r.data && r.data.session) enter(r.data.session.user); else render(); }); } });
 
   // ── Avatar (dieselben Bilder und Rahmen wie in der Patienten-App) ──
   var AV_KEYS = (function () { var r = []; ['w1', 'm1', 'w2', 'm2', 'w3', 'm3', 'w4', 'm4'].forEach(function (k) { ['', 'c', 'd', 'e', 'b'].forEach(function (x) { r.push(x + k); }); }); return r; })(), AV_FR = ['#2F66F0', '#22A06B', '#F08A24', '#8B5CF6', '#E5B52E'], avPick = null;
@@ -380,7 +392,7 @@
     if (!S.plus) h += '<div style="height:20px"></div>' + plusTeaser();
     return shell('Start', h, { noTop: true });
   }
-  function plusTeaser() { return '<div class="plusbox" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><div class="pill plus">' + ic('crown', 14, 2.2) + 'Student Plus</div><p class="b" style="margin-top:8px">KI-Unterstützung, eigene Übungen und eigene Lernkarten</p><p class="mute small" style="margin-top:4px">' + ppGeldHtml(EUR) + ' im Monat, monatlich kündbar.</p></div><button class="btn amber" data-a="plus">Mehr erfahren</button></div>'; }
+  function plusTeaser() { return '<div class="plusbox" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><div class="pill plus">' + ic('crown', 14, 2.2) + 'Student Plus</div><p class="b" style="margin-top:8px">KI-Lernhilfe, KI im Protokoll und Lernkarten von der KI</p><p class="mute small" style="margin-top:4px">' + ppGeldHtml(EUR) + ' im Monat, monatlich kündbar.</p></div><button class="btn amber" data-a="plus">Mehr erfahren</button></div>'; }
 
   // ── Lernen ──
   function lernenView() {
@@ -393,7 +405,7 @@
       }).join('') + '</div>';
     });
     var D = S.data.decks;
-    h += '<div class="sec">Meine Lernkarten<span class="sp"></span><button class="btn soft sm" data-a="newdeck">' + ic('plus', 16, 2.4) + 'Neuer Stapel' + (S.plus ? '' : ' ' + ic('lock', 13, 2.4)) + '</button></div>';
+    h += '<div class="sec">Meine Lernkarten<span class="sp"></span><button class="btn soft sm" data-a="newdeck">' + ic('plus', 16, 2.4) + 'Neuer Stapel' + '</button></div>';
     h += D.length ? '<div class="grid">' + D.map(function (d) { var s = deckStats(d); return '<button class="card topic" data-go="stapel/' + d.id + '"><div class="hd"><span class="ic" style="width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#F0ECFB;color:#5B45B0">' + ic('cards') + '</span><b>' + esc(d.name) + '</b></div><div class="bar"><i style="width:' + s.pct + '%"></i></div><small class="mute b">' + s.total + ' Karten · ' + s.due + ' fällig</small></button>'; }).join('') + '</div>'
       : '<div class="card empty">' + cloud('tipp', 132) + 'Erstelle eigene Karteikarten für deine Prüfungen – selbst geschrieben oder von der KI aus deinem Lernstoff erstellt.</div>';
     return shell('Lernen', h);
@@ -480,6 +492,8 @@
     try { if (!lib) { var c = JSON.parse(localStorage.getItem('st_lib') || 'null'); if (c) libSet(c); } } catch (e) {}
     return sb.rpc('lib_uebungen').then(function (r) { if (r.error || !Array.isArray(r.data)) return; var same = JSON.stringify(lib) === JSON.stringify(r.data); libSet(r.data); try { localStorage.setItem('st_lib', JSON.stringify(r.data)); } catch (e) {} if (!same && route().v === 'uebungen' && !S.sheet) render(); }).catch(function () {});
   }
+  // Fotos der Bibliothek ohne Konto
+  function gastFotos() { if (lib) return; fetch('/wissen/fotos.json').then(function (r) { return r.json(); }).then(function (d) { if (lib || S.user) return; Object.keys(d.fotos).forEach(function (n) { libMap[nrm(n)] = { name: n, foto: d.basis + d.fotos[n] }; }); if (/^uebung/.test(route().v) && !S.sheet) render(); }).catch(function () {}); }
   function exList() {
     var base = (window.ST_UEBUNGEN || []).map(function (u, i) { var k = 'b' + i, e = S.data.exEdit[k]; var l = libMap[nrm(u.name)]; return Object.assign({ key: k, std: true }, u, l && l.foto ? { foto: l.foto } : {}, e || {}); })
       .concat(libExtra.map(function (u) { var k = 'l:' + nrm(u.name); return Object.assign({ key: k, std: true }, u, S.data.exEdit[k] || {}); })).filter(function (u) { return !u.hidden; });
@@ -493,7 +507,7 @@
     var h = '<div class="srch">' + ic('search', 20) + '<input id="exq" placeholder="Übung suchen …" value="' + esc(exF.q) + '"></div>' +
       '<div class="chips"><button class="chip' + (!exF.cat ? ' on' : '') + '" data-cat="">Alle</button>' + (S.data.myEx.length ? '<button class="chip' + (exF.cat === '_own' ? ' on' : '') + '" data-cat="_own">Meine</button>' : '') + cats.map(function (c) { return '<button class="chip' + (exF.cat === c ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
       '<div id="exlist" class="list">' + exRows(F) + '</div>';
-    return shell('Übungen', h, { right: '<button class="btn sm" data-a="newex">' + ic('plus', 16, 2.4) + '<span class="hideS">Eigene Übung</span>' + (S.plus ? '' : ic('lock', 13, 2.4)) + '</button>' });
+    return shell('Übungen', h, { right: '<button class="btn sm" data-a="newex">' + ic('plus', 16, 2.4) + '<span class="hideS">Eigene Übung</span>' + '</button>' });
   }
   function exRows(F) {
     if (!F.length) return empty('frage', 'Keine Übung gefunden. Versuch ein anderes Wort.');
@@ -510,7 +524,7 @@
       (u.sets ? '<p style="margin-top:14px"><b>Dosierung:</b> ' + esc(u.sets) + '</p>' : '') +
       '<div class="prose" style="margin-top:10px"><p>' + esc(u.desc || '') + '</p></div>' +
       (u.kontra ? '<div class="msg" style="background:#FFF4E3;color:#7A4A06;margin-top:6px"><b>Kontraindikation / Vorsicht:</b> ' + esc(u.kontra) + '</div>' : '') +
-      '<div class="btns"><button class="btn ghost" data-a="editex" data-k="' + esc(u.key) + '">' + ic('edit', 18) + 'Bearbeiten' + (S.plus ? '' : ' ' + ic('lock', 13, 2.4)) + '</button>' +
+      '<div class="btns"><button class="btn ghost" data-a="editex" data-k="' + esc(u.key) + '">' + ic('edit', 18) + 'Bearbeiten' + '</button>' +
       (u.own ? '<button class="btn red" data-a="delex" data-k="' + esc(u.key) + '">' + ic('trash', 18) + 'Löschen</button>' : u.std && S.data.exEdit[u.key] ? '<button class="btn ghost" data-a="resetex" data-k="' + esc(u.key) + '">Original wiederherstellen</button>' : '') + '</div>';
   }
   function exForm(k) {
@@ -991,6 +1005,11 @@
 
   // ── Konto ──
   function kontoView() {
+    if (gast()) return shell('Konto', say('hallo', 'Du siehst dich ohne Konto um.', 'Mit einem kostenlosen Konto schreibst du Notizen und Protokolle, legst eigene Karten an und öffnest die 3D Anatomie. Nur die KI kostet extra.') +
+      '<div class="btns" style="margin-top:16px"><button class="btn" data-a="konto">Konto erstellen</button><button class="btn ghost" data-a="anmelden">Anmelden</button></div><div class="sec">Mehr</div><div class="list">' +
+      '<button class="row" data-a="sprache"><span class="ic" style="width:52px;height:52px">' + ic('globe', 24) + '</span><span class="tx"><b>Sprache</b><small data-notr="1">' + esc(ppLang.names[ppLang.lang]) + '</small></span><span class="chev">' + ic('chev') + '</span></button>' +
+      '<a class="row" href="/datenschutz/#student" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">' + tile3('datenschutz', 52) + '<span class="tx"><b>Datenschutz</b><small>Gespeichert in der EU, nur für dich sichtbar, kein Verkauf</small></span><span class="chev">' + ic('chev') + '</span></a>' +
+      '<button class="row" data-a="rolle">' + tile3('rolle', 52) + '<span class="tx"><b>Rolle wechseln</b><small>Zur Auswahl Patient/in, Physio, Student/in</small></span><span class="chev">' + ic('chev') + '</span></button></div>');
     var u = S.user, pi = S.plusInfo || {};
     var h = '<div class="card" style="display:flex;gap:16px;align-items:center"><button class="avb big" data-go="avatar" aria-label="Avatar ändern">' + avaHtml(66) + '</button><div style="flex:1;min-width:0"><b style="font-size:1.1rem">' + esc((u.user_metadata && u.user_metadata.name) || 'Student/in') + '</b><p class="mute b small" style="overflow:hidden;text-overflow:ellipsis">' + esc(u.email) + '</p>' + (u.user_metadata && u.user_metadata.schule ? '<p class="mute small">' + esc(u.user_metadata.schule) + '</p>' : '') + '</div></div>';
     h += '<div class="list" style="margin-top:14px"><button class="row" data-go="fortschritt"><img class="i3" src="' + IMG + 'lv' + lvTier(level()) + '.webp?v=2" alt="" width="52" height="52"><span class="tx"><b>Fortschritt und Erfolge</b><small>Level ' + level() + ' · ' + achAll().filter(function (x) { return x.ok; }).length + ' Erfolge</small></span><span class="chev">' + ic('chev') + '</span></button></div><div class="sec">Mitgliedschaft</div>';
@@ -1012,12 +1031,11 @@
   // ── Plus ──
   function openPlus(what) { S.sheet = { k: 'plus', what: what }; render(); }
   function plusSheet() {
-    var why = { ki: 'Die KI-Unterstützung', ex: 'Eigene Übungen und Änderungen', deck: 'Eigene Lernkarten' }[S.sheet.what] || '';
-    return '<h2>Student Plus</h2>' + (why ? '<p class="mute b">' + why + ' gehören zu Student Plus.</p>' : '<p class="mute b">Mehr Unterstützung für deine Ausbildung.</p>') +
+    return '<h2>Student Plus</h2>' + '<p class="mute b">Mehr Unterstützung für deine Ausbildung.</p>' +
       '<div class="plusbox" style="margin-top:14px"><div class="price">' + ppGeldHtml(EUR) + ' <small>pro Monat</small></div>' + (ppGeldNote('x') ? '<p class="mute small">' + ppGeldNote('5,99 €') + '</p>' : '') + '<ul>' +
-      ['KI-Lernhilfe: Fragen zu jedem Thema stellen', 'KI im Protokoll: ausformulieren, prüfen, SMART-Ziele vorschlagen', 'KI erstellt Lernkarten aus deinem Lernstoff', 'Eigene Lernkarten-Stapel ohne Grenze', 'Eigene Übungen anlegen und Übungen anpassen'].map(function (x) { return '<li>' + ic('check', 18, 2.6) + x + '</li>'; }).join('') +
+      ['KI-Lernhilfe: Fragen zu jedem Thema stellen', 'KI im Protokoll: ausformulieren, prüfen, SMART-Ziele vorschlagen', 'KI erstellt Lernkarten aus deinem Lernstoff'].map(function (x) { return '<li>' + ic('check', 18, 2.6) + x + '</li>'; }).join('') +
       '</ul><button class="btn amber w" data-a="checkout" ' + (S.busy ? 'disabled' : '') + '>' + (S.busy ? 'Einen Moment …' : 'Jetzt Plus holen') + '</button><p class="mute small" style="margin-top:10px;text-align:center">Monatlich kündbar. Bezahlung sicher über Stripe.</p></div>' +
-      '<p class="mute small" style="margin-top:12px">Lernen, Übungen ansehen, Protokolle, Notizen und Patienten bleiben kostenlos.</p>';
+      '<p class="mute small" style="margin-top:12px">Alles andere ist mit Konto kostenlos.</p>';
   }
   function checkout(kind) {
     S.busy = true; render();
@@ -1084,8 +1102,8 @@
     switch (a) {
       case 'close': S.sheet = null; S.busy = false; render(); break;
       case 'doccheck': window.open(DOCCHECK, '_blank', 'noopener'); break;
-      case 'plus': openPlus(''); break;
-      case 'checkout': checkout('checkout'); break;
+      case 'plus': if (needKonto('plus')) break; openPlus(''); break;
+      case 'checkout': if (needKonto('plus')) break; checkout('checkout'); break;
       case 'portal': checkout('portal'); break;
       case 'flip': sess.flip = !sess.flip; var fc = document.querySelector('.fc'); if (fc) { fc.classList.toggle('flip', sess.flip); document.querySelector('.fbtns').innerHTML = sess.flip ? '<button class="btn f1" data-rate="1">Nochmal</button><button class="btn f2" data-rate="2">Schwer</button><button class="btn f3" data-rate="3">Gewusst</button>' : '<button class="btn" data-a="flip">Antwort zeigen</button>'; } break;
       case 'quiznext': quiz.n++; quiz.pick = -1; var qe = quiz.n >= quiz.q.length; if (qe) { cnt().quiz++; if (quiz.ok === quiz.q.length) cnt().perfekt++; save(); } render(); window.scrollTo(0, 0); if (qe && !checkAch() && quiz.ok / quiz.q.length >= .6) confetti(); break;
@@ -1106,7 +1124,7 @@
       case 'editex': if (needPlus('ex')) break; S.sheet = { k: 'exform', id: b.getAttribute('data-k') }; render(); break;
       case 'delex': if (confirm('Diese Übung löschen?')) { var ek = b.getAttribute('data-k'); S.data.myEx = S.data.myEx.filter(function (x) { return x.id !== ek; }); save(); S.sheet = null; render(); } break;
       case 'resetex': delete S.data.exEdit[b.getAttribute('data-k')]; save(); S.sheet = { k: 'ex', id: b.getAttribute('data-k') }; render(); break;
-      case 'newpat': S.sheet = { k: 'pat' }; render(); break;
+      case 'newpat': if (needKonto()) break; S.sheet = { k: 'pat' }; render(); break;
       case 'editpat': S.sheet = { k: 'pat', id: b.getAttribute('data-id') }; render(); break;
       case 'delpat': if (confirm('Patient/in löschen? Die Protokolle bleiben erhalten (ohne Zuordnung).')) { var pid = b.getAttribute('data-id'); S.data.patients = S.data.patients.filter(function (x) { return x.id !== pid; }); S.data.prot.forEach(function (x) { if (x.pid === pid) x.pid = ''; }); save(); S.sheet = null; go('patienten'); } break;
       case 'delprot': if (confirm('Dieses Protokoll löschen?')) { var prid = b.getAttribute('data-id'), pp = S.data.prot.filter(function (x) { return x.id === prid; })[0]; S.data.prot = S.data.prot.filter(function (x) { return x.id !== prid; }); save(); go(pp && pp.pid ? 'patient/' + pp.pid : 'protokolle'); } break;
@@ -1119,13 +1137,15 @@
       case 'kiziele': if (PF && PF.api) { var zt = kiRes.text.replace(/^#+\s*/gm, '').replace(/\*\*/g, ''), z0 = PF.api.get().f['p-zkurz']; PF.api.put('p-zkurz', (z0 ? z0 + '\n\n' : '') + zt); toast('In Ziele übernommen'); kiRes = null; render(); break; }
         var pz = S.data.prot.filter(function (x) { return x.id === kiRes.id; })[0]; if (pz) { pz.f.ziel_k = (pz.f.ziel_k ? pz.f.ziel_k + '\n\n' : '') + kiRes.text.replace(/^#+\s*/gm, '').replace(/\*\*/g, ''); save(); toast('In Ziele übernommen'); } kiRes = null; render(); break;
       case 'kiclose': kiRes = null; render(); break;
-      case 'newnb': S.sheet = { k: 'newnb' }; render(); break;
-      case 'opennb': openNoteEditor(b.getAttribute('data-id')); break;
+      case 'newnb': if (needKonto()) break; S.sheet = { k: 'newnb' }; render(); break;
+      case 'opennb': if (needKonto()) break; openNoteEditor(b.getAttribute('data-id')); break;
       case 'setpaper': ED.nb.paper = b.getAttribute('data-v'); ED.nb.pages.forEach(function (p) { delete p.paper; }); saveNote(ED.nb); S.sheet = null; render(); drawEditor(); break;
       case 'delpage': if (ED.nb.pages.length <= 1) { ED.nb.pages = [{ s: [] }]; } else if (confirm('Seite ' + (visiblePage() + 1) + ' löschen?')) { ED.nb.pages.splice(visiblePage(), 1); } else break; ED.undo = []; ED.redo = []; saveNote(ED.nb); S.sheet = null; render(); drawEditor(); break;
       case 'delnb': if (confirm('Notizbuch „' + ED.nb.title + '“ endgültig löschen?')) { var nid = ED.nb.id; S.notes = S.notes.filter(function (n) { return n.id !== nid; }); idbDel(nid); if (notesCloud) sb.from('student_notes').delete().eq('id', nid).then(function () {}); S.sheet = null; var el = $('ned'); if (el) el.remove(); document.body.style.overflow = ''; ED = null; render(); } break;
       case 'rolle': try { localStorage.removeItem('pp_role'); } catch (x) {} location.href = '/app/?rolle=1'; break;
       case 'sprache': ppLangPick(); break;
+      case 'konto': konto(''); break;
+      case 'anmelden': konto(''); login.show('login', '', true); break;
       case 'logout': sb.auth.signOut({ scope: 'local' }).then(function () { S.user = null; S.data = null; S.notes = []; location.hash = ''; render(); }); break;
     }
   });
@@ -1194,12 +1214,18 @@
   }
 
   // ── Start ──
+  // Nach der Anmeldung dort weitermachen, wo das Konto gebraucht wurde
+  function weiter() {
+    var n = S.nach; try { n = n || sessionStorage.getItem('st_nach'); sessionStorage.removeItem('st_nach'); } catch (e) {} S.nach = '';
+    if (!n || !S.user) return; if (n === 'plus') openPlus(''); else if (n === 'ki') { if (S.plus) go('ki'); else openPlus('ki'); } else go(n);
+  }
   function enter(user) {
-    if (ppAuth.needs(user)) { S.user = null; S.booted = true; login.show(); ppAuth.profile({ user: user, sb: sb, lang: login.lang(), role: 'student', t: { name: login.t('yourName'), nameBad: login.t('nameBad'), school: login.t('school'), ok: login.t('ok'), okNeed: login.t('okNeed'), out: login.t('close') }, done: function (u) { login.hide(); enter(u); }, leave: function () { sb.auth.signOut({ scope: 'local' }); } }); return; }
+    if (ppAuth.needs(user)) { S.user = null; S.booted = true; login.hide(); render(); ppAuth.profile({ user: user, sb: sb, lang: login.lang(), role: 'student', t: { name: login.t('yourName'), nameBad: login.t('nameBad'), school: login.t('school'), ok: login.t('ok'), okNeed: login.t('okNeed'), out: login.t('close') }, done: function (u) { login.hide(); enter(u); }, leave: function () { sb.auth.signOut({ scope: 'local' }); } }); return; }
     markStudent(user.user_metadata && user.user_metadata.role === 'student');
-    S.user = user; S.data = loadLocal() || blank();
+    var g = S.user ? null : S.data || (function () { try { return JSON.parse(localStorage.getItem('st_data_x') || 'null'); } catch (e) { return null; } })();
+    S.user = user; S.data = loadLocal() || blank(); login.hide();
     loadLib();
-    Promise.all([pullCloud(), loadPlus(), loadNotes()]).then(function () { S.booted = true; if (S.user && S.data) checkAch(true); render(); });
+    Promise.all([pullCloud(), loadPlus(), loadNotes()]).then(function () { S.booted = true; if (S.user && S.data) { gastDazu(g); checkAch(true); } render(); weiter(); });
     if (/[?&]abo=ok/.test(location.search)) { toast('Danke! Student Plus wird freigeschaltet …'); var n = 0; var poll = setInterval(function () { loadPlus().then(function () { if (S.plus || ++n > 10) { clearInterval(poll); render(); if (S.plus) toast('Student Plus ist aktiv'); } }); }, 2500); history.replaceState(null, '', location.pathname + location.hash); }
     if (/[?&]abo=abbruch/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
   }
@@ -1213,7 +1239,11 @@
   if (ppAuth.link && ppAuth.link.kind === 'reset') { S.auth = 'newpw'; S.booted = true; }
   window.ppSession(sb, 'pp-student-auth', 'student', function (s) {
     if (S.auth === 'newpw') return;
-    if (s) { if (!S.user) enter(s.user); } else if (!S.user) { S.booted = true; render(); }
+    if (s) { if (!S.user) enter(s.user); return; } if (S.user) return;
+    S.booted = true; render();
+    // Schon einmal hier angemeldet gewesen, Link aus einer E-Mail oder Rückkehr von einer gesperrten Seite → Anmeldung gleich zeigen
+    var w = null; try { w = sessionStorage.getItem('st_nach'); if (!w && Object.keys(localStorage).some(function (k) { return /^st_data_(?!x$)/.test(k); })) w = 'war'; } catch (e) {}
+    if (w === 'anatomie') konto('anatomie'); else if (w === 'war' || (ppAuth.link && ppAuth.link.kind !== 'reset')) login.show('login', '', true);
   });
   render();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/student/sw.js').catch(function () {});

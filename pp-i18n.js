@@ -25,7 +25,7 @@
   };
   document.documentElement.lang = lang; if (lang === 'ar') document.documentElement.dir = 'rtl';
 
-  var PAKET = 4; // erhöhen, wenn neue Texte im Paket sind: Geräte holen es dann sofort neu
+  var PAKET = 5; // erhöhen, wenn neue Texte im Paket sind: Geräte holen es dann sofort neu
   function fetchBundle(l) {
     return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + ANON }, body: JSON.stringify({ action: 'ui_bundle', lang: l }) })
       .then(function (r) { return r.json(); })
@@ -152,7 +152,7 @@
       var ch = 0; L.forEach(function (u) { if (u) ['name', 'cat', 'sets', 'desc', 'kontra'].forEach(function (f) { var x = String(u[f] || '').replace(/\s+/g, ' ').trim(); if (/ß/.test(x) && MAP[x] == null) { MAP[x] = x.replace(/ß/g, 'ss'); ch++; } }); });
       if (ch) { done = new WeakMap(); walk(document.body); } return;
     }
-    if (uebBusy || !HAS || (cache && cache.v !== PAKET) || !sb || !Array.isArray(L)) return;
+    if (uebBusy || !HAS || (window.ppGast && ppGast.an()) || (cache && cache.v !== PAKET) || !sb || !Array.isArray(L)) return;
     var need = []; L.forEach(function (u) { if (u) ['name', 'cat', 'sets', 'desc', 'kontra'].forEach(function (f) { var x = String(u[f] || '').replace(/\s+/g, ' ').trim(); if (x.length < 2000 && /[A-Za-zÄÖÜäöüß]{3}/.test(x) && (MAP[x] == null || nochDe(x, MAP[x])) && !uebAsked[x]) { uebAsked[x] = 1; need.push(x); } }); });
     if (!need.length) return; uebBusy = true; var i = 0, neu = 0;
     function eins() {

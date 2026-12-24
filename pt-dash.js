@@ -202,7 +202,7 @@
       (feed.length ? feed.map(function (f) {
         var ic = IC[f.k] || IC.msg;
         return '<button type="button" class="db-ev" data-key="' + esc(f.l.patient_key || '') + '" onclick="ptOpenByKey(this.getAttribute(\'data-key\'))"><span class="ic" style="background:' + ic[0] + '">' + ic[1] + '</span><div><b>' + esc(f.l.patient_name || '') + '</b> ' + f.t + '<small>' + esc(ago(f.at)) + '</small></div></button>';
-      }).join('') : '<div class="db-empty">' + (app.ok ? 'Noch keine Aktivität. Lade Patienten in die App ein – dann siehst du hier Übungen, Schmerzwerte, Unterschriften und Trinkgeld.' : 'Wird geladen …') + '</div>') + '</section>';
+      }).join('') : '<div class="db-empty">' + (app.ok || (window.ppGast && ppGast.an()) ? 'Noch keine Aktivität. Lade Patienten in die App ein – dann siehst du hier Übungen, Schmerzwerte, Unterschriften und Trinkgeld.' : 'Wird geladen …') + '</div>') + '</section>';
 
     // ── Zu erledigen ──
     var dm = doneMap(), todos = [];
