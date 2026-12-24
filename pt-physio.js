@@ -1,7 +1,7 @@
 // PhysioPro ↔ PhysioPro Patienten-App (Seite der Physiotherapeutin)
 (function () {
   'use strict';
-  var APP_URL = location.origin + '/app/';
+  var APP_URL = location.origin + '/app/?konto=1'; // eingeladen = Physio schon gewählt, deshalb direkt zum Konto
   var VIDEO_BASE = 'https://meet.ffmuc.net/';
   function sb() { return window.PhysioSB || null; }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

@@ -28,6 +28,16 @@
   function setRole(r) { try { if (r) localStorage.setItem('pp_role', r); else localStorage.removeItem('pp_role'); } catch (e) {} }
   var view = (function () { try { var v = sessionStorage.getItem('lp_view'); return /^(home|appts|progress|chat|avatar)$/.test(v || '') ? v : 'home'; } catch (e) { return 'home'; } })(), exId = null, pain = null, celebrate = null, sheet = false, authMode = 'choose', authMsg = '', authOk = false;
   var toastTimer = null, pollTimer = null, booting = true;
+  // Ohne Konto umsehen: Das Konto kommt erst, wenn man eine Physio gewählt hat (Termin oder Nachricht).
+  // authOpen = Anmeldung sichtbar, nachher = was danach weitergeht. Wer schon verbunden war, sieht gleich die Anmeldung.
+  var nachher = null, authOpen = (function () { try { return !!localStorage.getItem('lp_link') || /[?&]konto=1/.test(location.search); } catch (e) { return false; } })();
+  function gast() { return !user && role() === 'patient' && !authOpen && authMode !== 'reset'; }
+  function kontoFuer(act, id) {
+    nachher = { act: act, id: id }; qrInfo = tinfo[id] || null; deepT = id;
+    try { localStorage.setItem('lp_deepT', id); } catch (e) {}
+    authOpen = true; authMode = 'choose'; authMsg = ''; render(); window.scrollTo(0, 0);
+  }
+  function authZu() { authOpen = false; authMsg = ''; qrInfo = null; if (nachher) { nachher = null; deepT = null; try { localStorage.removeItem('lp_deepT'); } catch (e) {} } render(); window.scrollTo(0, 0); }
 
   // ── Hilfen ──
   function pickLang() {
@@ -1384,7 +1394,7 @@
       var kv = kasse();
       h += '<div class="ov" data-a="closesheet"><div class="sheet st-sheet" data-stop="1">' +
         '<div class="st-head"><h2>' + esc(t('settings')) + '</h2><button type="button" class="st-x" data-a="closesheet" aria-label="' + esc(t('close')) + '">' + icon('x', 20) + '</button></div>' +
-        '<div class="st-me">' + meAv(48, false) + '<div><b>' + esc(link ? link.patient_name || '' : '') + '</b><small>' + esc(user && user.email || '') + '</small></div></div>' +
+        (user ? '<div class="st-me">' + meAv(48, false) + '<div><b>' + esc(link ? link.patient_name || '' : '') + '</b><small>' + esc(user && user.email || '') + '</small></div></div>' : '') +
         '<div class="st-grp"><div class="st-gt">' + esc(t('stPhysio')) + '</div>' +
           (link ? '<div class="st-row st-static"><span class="st-ic">' + avatar(tiS, 36) + '</span><span class="st-tx"><b>' + esc(tiS.name || 'Physio') + '</b><small>' + esc(t('stYourPhysio')) + '</small></span></div>' : '') +
           (links.length > 1 ? links.filter(function (l) { return !link || l.id !== link.id; }).map(function (l) { var ti = tinfo[l.physio_id] || {}; return '<button type="button" class="st-row" data-a="swlink" data-id="' + esc(l.id) + '"><span class="st-ic">' + avatar(ti, 36) + '</span><span class="st-tx"><b>' + esc(ti.name || 'Physio') + '</b><small>' + esc(t('stSwitch')) + '</small></span><span class="st-ch">›</span></button>'; }).join('') : '') +
@@ -1394,12 +1404,12 @@
         '<div class="st-grp"><div class="st-gt">' + esc(t('stApp')) + '</div>' +
           row('langpick', 'globe', t('language'), L[lang].name) +
           row('inspick', 'shield', t('insShort'), kv === 'privat' ? t('insPriv') : kv === 'gkv' ? t('insGkv') : t('insNone')) +
-          row('push', 'bell', t('notif'), '') + '<div id="pmsg" class="msg"></div>' +
+          (user ? row('push', 'bell', t('notif'), '') : '') + '<div id="pmsg" class="msg"></div>' +
           (standalone() ? '' : row('install', 'phone', t('instBtn'), '')) +
           row('priv', 'shield', t('prT'), t('prSub')) +
         '</div>' +
         '<div class="st-grp"><div class="st-gt">' + esc(t('stAccount')) + '</div>' +
-          row('logout', 'out', t('logout'), '') +
+          (user ? row('logout', 'out', t('logout'), '') : row('tologin', 'out', t('login'), '') + row('rolereset', 'back', t('roleBack'), '')) +
           (link ? row('endtherapy', 'stop', t('endT'), '', 'danger') : '') +
         '</div>' +
         '</div></div>';
@@ -1443,7 +1453,7 @@
     if (document.documentElement.classList.contains('pp-pre')) requestAnimationFrame(function () { document.documentElement.classList.remove('pp-pre'); });
     var cw0 = document.querySelector('.chatv .chatwrap'); chatPos = cw0 ? { top: cw0.scrollTop, bottom: cw0.scrollHeight - cw0.scrollTop - cw0.clientHeight < 60 } : null;
     if (view === 'chat' && user && chatOpen && [].some.call(document.querySelectorAll('.ppm video'), function (v) { return !v.paused; })) return;
-    if (!user || authMode === 'reset') { lastHtml = ''; app.innerHTML = ((role() === 'patient' || authMode === 'reset') ? authView() : roleView()) + (langPick ? langSheet() : '') + (prOpen ? privView() : ''); return; }
+    if ((!user && !gast()) || authMode === 'reset') { lastHtml = ''; app.innerHTML = ((role() === 'patient' || authMode === 'reset') ? authView() : roleView()) + (langPick ? langSheet() : '') + (prOpen ? privView() : ''); return; }
     try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
     if (view === 'wissen') {
       if (!paint('<div class="h-wrap w-wrap"><div class="f-top"><h1>' + esc(wisT()) + '</h1></div><div id="kbw-host"></div></div>' + navHtml() + overlays())) return;
@@ -1453,7 +1463,7 @@
     if (!link || view === 'find' || view === 'tprof' || (view === 'book' && bk && bk.pre)) {
       if (!link && !/^(tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find';
       if (!disc.list && !disc.busy) { disc.busy = true; loadTherapists().then(function () { sortByGeo(); disc.busy = false; render(); }); }
-      var p1 = paint((view === 'tprof' ? tprofView() : view === 'book' ? bookView() : view === 'avatar' ? avatarView() : (!link && view === 'chat') ? (chatOpen ? oldChatView() : chatListView()) : (!link && /^(appts|progress)$/.test(view)) ? needLinkView() : findView()) + navHtml() + overlays()); if (!p1) return;
+      var p1 = paint((view === 'tprof' ? tprofView() : view === 'book' ? bookView() : view === 'avatar' ? avatarView() : (!link && user && view === 'chat') ? (chatOpen ? oldChatView() : chatListView()) : (!link && /^(appts|progress|chat)$/.test(view)) ? needLinkView() : findView()) + navHtml() + overlays()); if (!p1) return;
       var dq = document.getElementById('dq'); if (dq) dq.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
       fitChat(); if (view === 'chat' && chatOpen && window.PP_MEDIA) PP_MEDIA.hydrate(sb, app);
       mountMap();
@@ -1555,12 +1565,12 @@
     var reset = authMode === 'reset', su = authMode === 'signup', ch = authMode === 'choose';
     var keep = true; try { keep = localStorage.getItem('lp_nokeep') !== '1'; } catch (e) {}
     var h = '<div class="g-wrap"><i class="g-o o1"></i><i class="g-o o2"></i><i class="g-o o3"></i><i class="g-o o4"></i><i class="g-o o5"></i>' +
-      '<div class="g-top">' + langPill('lsel') + '<button class="g-sq" data-a="' + (ch || reset ? 'rolereset' : 'tochoose') + '" aria-label="' + esc(t('roleBack')) + '">' + I('back', 20, 2.4) + '</button></div>' +
+      '<div class="g-top">' + langPill('lsel') + '<button class="g-sq" data-a="' + (reset ? 'rolereset' : ch ? 'authzu' : 'tochoose') + '" aria-label="' + esc(t(reset ? 'roleBack' : 'back')) + '">' + I('back', 20, 2.4) + '</button></div>' +
       '<div class="g-head"><div class="g-tile"><div class="g-logo">' + LOGO + '</div></div><div class="g-word"><span>Physio</span><span>Pro</span></div>' +
-      (qrInfo && !reset ? '<div class="g-qr">' + avatar(qrInfo, 44) + '<span><b>' + esc(t('qrT').replace('{name}', qrInfo.name || 'Physio')) + '</b><small>' + esc(t('qrS')) + '</small></span></div>' : '') + '<h1>' + esc(reset ? t('newPw') : ch ? t('chooseT') : su ? t('signup') : t('welcomeBack')) + '</h1><p>' + esc(reset ? '' : ch ? t('chooseSub') : su ? t('createSub') : t('loginSub')) + '</p></div><div class="g-form">';
+      (qrInfo && !reset ? '<div class="g-qr">' + avatar(qrInfo, 44) + '<span><b>' + esc(t('qrT').replace('{name}', qrInfo.name || 'Physio')) + '</b><small>' + esc(t(nachher ? 'chooseHint' : 'qrS')) + '</small></span></div>' : '') + '<h1>' + esc(reset ? t('newPw') : ch ? t('chooseT') : su ? t('signup') : t('welcomeBack')) + '</h1><p>' + esc(reset ? '' : ch ? t('chooseSub') : su ? t('createSub') : t('loginSub')) + '</p></div><div class="g-form">';
     if (ch) return h + '<button class="g-btn" data-a="tologin">' + esc(t('login')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>' +
       '<button class="g-ghost" data-a="tosignup">' + esc(t('signup')) + '</button>' +
-      ppAuth.slot(lang) + '<p class="g-hint">' + esc(t('chooseHint')) + '</p>' + instBtnHtml() + trustLine() + '</div><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
+      ppAuth.slot(lang) + (qrInfo && nachher ? '' : '<p class="g-hint">' + esc(t('chooseHint')) + '</p>') + instBtnHtml() + trustLine() + '</div><p class="g-tag">' + esc(t('tagline')) + '</p></div>';
     var eye = '<button type="button" class="g-eye" data-a="peye" aria-label="' + esc(t('password')) + '">' + I('eyeoff', 20) + '</button>';
     if (reset) {
       h += gField('lock', '<input id="pw" type="password" autocomplete="new-password" minlength="8" placeholder="' + esc(t('newPw')) + '">', eye) +
@@ -1603,7 +1613,7 @@
     var fn = first2(pname()), bp = ''; try { bp = localStorage.getItem('lp_bp') || ''; } catch (e) {}
     var all = disc.list || [], hv = all.filter(function (x) { return x.home_visits; }).length;
     var h = '<div class="d-wrap"><div class="d-head">' + meAv(50, false) + '<div class="d-hi"><small>' + esc(t('dHello')) + (fn ? ', ' + esc(fn) : '') + '</small><b>' + esc(t('dHow')) + '</b></div>' +
-      (link ? '<button class="d-ib" data-a="nav" data-v="home" aria-label="' + esc(t('back')) + '">' + I('back', 21, 2.2) + '</button>' : '<button class="d-ib" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + I('menu', 21, 2.2) + '</button>') + '</div>' +
+      (link ? '<button class="d-ib" data-a="nav" data-v="home" aria-label="' + esc(t('back')) + '">' + I('back', 21, 2.2) + '</button>' : (user ? '' : '<button class="d-login" data-a="tologin">' + esc(t('login')) + '</button>') + '<button class="d-ib" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + I('menu', 21, 2.2) + '</button>') + '</div>' +
       '<div class="d-search">' + I('search', 20) + '<input id="dq" placeholder="' + esc(t('searchPh')) + '" value="' + esc(disc.q) + '" enterkeyhint="search" aria-label="' + esc(t('searchPh')) + '"><button data-a="dsearch" aria-label="' + esc(t('searchPh')) + '">' + I('filter', 18, 2.2) + '</button></div>' +
       '<div class="d-blue"><i class="o1"></i><i class="o2"></i><div class="d-bin">' + cloud('hallo', 78) + '<div><b>' + esc(t('findCardT')) + '</b><small>' + esc(disc.list ? t('findCount').replace('{n}', all.length).replace('{h}', hv) : t('searching')) + '</small></div></div>' +
       '<div class="d-chips"><button data-a="dnear">' + I('pin', 15, 2.2) + esc(t('nearMe')) + '</button><span>' + I('check', 15, 2.6) + esc(t('verified')) + '</span></div></div>' +
@@ -1830,7 +1840,7 @@
   function needLinkView() {
     var tt = view === 'chat' ? t('navChat') : view === 'progress' ? t('navProgress') : t('navAppts');
     return '<div class="h-wrap"><div class="f-top"><h1>' + esc(tt) + '</h1></div><div class="h-tip nl">' + cloud('tipp', 104) + '<div class="h-bub"><b class="mood">' + esc(t('nlT')) + '</b><div>' + esc(t('nlS')) + '</div></div></div>' +
-      '<button class="g-btn" data-a="nav" data-v="home">' + esc(t('findCardT')) + '<span>' + I('arrow', 20, 2.4) + '</span></button></div>';
+      '<button class="g-btn" data-a="nav" data-v="home">' + esc(t('findCardT')) + '<span>' + I('arrow', 20, 2.4) + '</span></button>' + (user ? '' : '<button class="g-ghost" style="margin-top:12px" data-a="tologin">' + esc(t('login')) + '</button>') + '</div>';
   }
   // ── Avatar-Seite: Porträt + Rahmenfarbe ──
   function avatarView() {
@@ -1934,19 +1944,21 @@
     else if (a === 'logout') { sheet = false; sb.auth.signOut({ scope: 'local' }); }
     else if (a === 'retry') claim();
     else if (a === 'login' || a === 'signup' || a === 'forgot' || a === 'savepw' || a === 'resend') { if (a === 'login') { var kp = document.getElementById('keep'); try { localStorage.setItem('lp_nokeep', kp && !kp.checked ? '1' : '0'); sessionStorage.setItem('lp_alive', '1'); } catch (x) {} } authAction(a); }
-    else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?physio=1'; } else if (r === 'student') { setRole('student'); location.href = '/student/'; } else { setRole('patient'); authMode = 'choose'; authMsg = ''; if (document.startViewTransition) document.startViewTransition(function () { render(); }); else render(); } }
-    else if (a === 'rolereset') { if (authMode === 'reset' && user) { ppAuth.link = null; authMode = 'login'; authMsg = ''; claim(); return; } setRole(null); qrInfo = null; authMode = 'login'; authMsg = ''; render(); }
+    else if (a === 'role') { var r = el.getAttribute('data-r'); if (r === 'physio') { setRole('physio'); location.href = '/?physio=1'; } else if (r === 'student') { setRole('student'); location.href = '/student/'; } else { setRole('patient'); authMode = 'choose'; authMsg = ''; view = 'find'; if (document.startViewTransition) document.startViewTransition(function () { render(); }); else render(); } }
+    else if (a === 'rolereset') { if (authMode === 'reset' && user) { ppAuth.link = null; authMode = 'login'; authMsg = ''; claim(); return; } setRole(null); qrInfo = null; sheet = false; authOpen = false; nachher = null; authMode = 'choose'; authMsg = ''; render(); }
+    else if (a === 'authzu') authZu();
     else if (a === 'skasse') { var nmv = (document.getElementById('nm') || {}).value, phv = (document.getElementById('ph') || {}).value, emv = (document.getElementById('em') || {}).value, pwv = (document.getElementById('pw') || {}).value; signKasse = el.getAttribute('data-k'); render(); [['nm', nmv], ['ph', phv], ['em', emv], ['pw', pwv]].forEach(function (p) { var f = document.getElementById(p[0]); if (f && p[1]) f.value = p[1]; }); }
-    else if (a === 'tosignup') { authMode = 'signup'; authMsg = ''; render(); }
-    else if (a === 'tologin') { authMode = 'login'; authMsg = ''; render(); }
+    else if (a === 'tosignup') { sheet = false; authOpen = true; authMode = 'signup'; authMsg = ''; render(); }
+    else if (a === 'tologin') { sheet = false; authOpen = true; authMode = 'login'; authMsg = ''; render(); }
     else if (a === 'tochoose') { authMode = 'choose'; authMsg = ''; render(); }
     else if (a === 'dsearch') doSearch();
     else if (a === 'dnear') nearMe();
     else if (a === 'gofind') { sheet = false; view = 'find'; render(); window.scrollTo(0, 0); }
     else if (a === 'tprof') { tprof = id; disc.msg = ''; view = 'tprof'; render(); window.scrollTo(0, 0); }
     else if (a === 'back2find') { view = 'find'; render(); }
-    else if (a === 'tbook') openBookingPre(id);
+    else if (a === 'tbook') { if (user) openBookingPre(id); else kontoFuer('book', id); }
     else if (a === 'bback') { if (bk && bk.tid) { tprof = bk.tid; view = 'tprof'; } else view = 'appts'; bk = null; render(); window.scrollTo(0, 0); }
+    else if (a === 'tmsg' && !user) kontoFuer('msg', id);
     else if (a === 'tmsg') { connectTo(id, true).then(function () { if (a === 'tmsg') { openChat(link.id); } }).catch(function () {}); }
     else if (a === 'csign') signConsent();
     else if (a === 'cclose') { consent = null; render(); }
@@ -1989,7 +2001,7 @@
       setBusy(true); setAuthMsg(ppAuth.t(lang, 'wait'), true);
       ppAuth.setPw(sb, pw).then(function (r) {
         setBusy(false);
-        if (r.old) { ppAuth.link = null; authMode = 'login'; authOk = false; authMsg = ppAuth.t(lang, 'old'); setRole('patient'); if (user) { user = null; sb.auth.signOut({ scope: 'local' }).catch(function () {}); } render(); return; }
+        if (r.old) { ppAuth.link = null; authMode = 'login'; authOpen = true; authOk = false; authMsg = ppAuth.t(lang, 'old'); setRole('patient'); if (user) { user = null; sb.auth.signOut({ scope: 'local' }).catch(function () {}); } render(); return; }
         if (r.error) { setAuthMsg(r.same ? ppAuth.t(lang, 'same') : authErr(r.error)); pwAgain(); return; }
         authMode = 'login'; authMsg = ''; toast(t('pwSaved')); try { history.replaceState(null, '', location.pathname); } catch (e) {}
         sb.auth.getSession().then(function (g) { var s = g.data && g.data.session; if (s) { user = s.user; claim(); } else render(); });
@@ -2048,7 +2060,8 @@
   function deepOpen() {
     if (!deepT) return; var id = deepT; deepT = null;
     try { localStorage.removeItem('lp_deepT'); } catch (e) {}
-    sb.from('therapists_public').select('*').eq('id', id).maybeSingle().then(function (q) { if (!q || !q.data) return; tinfo[id] = q.data; tprof = id; view = 'tprof'; render(); window.scrollTo(0, 0); });
+    sb.from('therapists_public').select('*').eq('id', id).maybeSingle().then(function (q) { if (!q || !q.data) return; tinfo[id] = q.data; tprof = id; view = 'tprof'; render(); window.scrollTo(0, 0);
+      var n = user && nachher; if (n) { nachher = null; if (n.act === 'book') openBookingPre(id); else connectTo(id, true).then(function () { openChat(link.id); }).catch(function () {}); } });
   }
   function claim() {
     if (ppAuth.needs(user)) { booting = false; document.documentElement.classList.remove('pp-pre'); ppAuth.profile({ user: user, sb: sb, lang: lang, role: 'patient', phone: fullPhone, t: { name: t('yourName'), nameBad: t('yourName'), phone: t('phoneReq'), phoneBad: t('phoneBad'), ok: t('consOk'), okNeed: t('consNeed'), out: t('logout') }, done: function (u) { user = u; claim(); }, leave: function () { sb.auth.signOut({ scope: 'local' }); } }); return Promise.resolve(); }
@@ -2056,7 +2069,7 @@
       links = r.data || [];
       var saved = null; try { saved = localStorage.getItem('lp_link'); } catch (e) {}
       link = links.filter(function (l) { return l.id === saved; })[0] || links[0] || null;
-      setRole('patient');
+      setRole('patient'); authOpen = false;
       if (!link) { booting = false; if (view === 'chat') loadChats(); if (!/^(find|tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find'; render(); deepOpen(); return; }
       sb.from('therapists_public').select('*').in('id', links.map(function (l) { return l.physio_id; })).then(function (q) { (q.data || []).forEach(function (x) { tinfo[x.id] = x; }); render(); });
       if (link.lang !== lang) sb.rpc('pt_set_lang', { l: lang }).then(function () {});
@@ -2117,7 +2130,9 @@
     if (ev === 'PASSWORD_RECOVERY') { if (aBusy) return; authMode = 'reset'; booting = false; render(); return; }
     var u = session ? session.user : null;
     if (!u && ev !== 'SIGNED_OUT' && stored()) return; // Netz fehlt gerade: Anmeldung ist noch gespeichert → weiter versuchen (unten)
-    if (ev === 'SIGNED_OUT' || !u) { user = null; link = null; links = []; view = 'home'; booting = false; clearInterval(pollTimer); try { if (liveCh) sb.removeChannel(liveCh); } catch (x) {} liveCh = null; otherUnread = 0; updateBadge(); render(); return; }
+    if (ev === 'SIGNED_OUT' || !u) { if (user || ev === 'SIGNED_OUT') { view = 'home'; authOpen = (function () { try { return !!localStorage.getItem('lp_link'); } catch (x) { return false; } })(); if (authOpen) authMode = 'login'; }
+      else if (booting) return; // erster Start ohne Konto: siehe sess() unten
+      user = null; link = null; links = []; booting = false; clearInterval(pollTimer); try { if (liveCh) sb.removeChannel(liveCh); } catch (x) {} liveCh = null; otherUnread = 0; updateBadge(); render(); return; }
     if (!user || user.id !== u.id) {
       try { var la = localStorage.getItem('lp_av_u'); if (la && la !== u.id) { localStorage.removeItem('lp_av'); localStorage.removeItem('lp_avf'); } localStorage.setItem('lp_av_u', u.id); var um = u.user_metadata || {}; if (!localStorage.getItem('lp_av') && um.avatar) { localStorage.setItem('lp_av', um.avatar); localStorage.setItem('lp_avf', String(um.aframe || 0)); } } catch (x) {}
       user = u; if (authMode !== 'reset') { claim(); instAuto(); setTimeout(avSync, 1500); }
@@ -2125,14 +2140,14 @@
   });
   function stored() { try { return /"refresh_token"\s*:\s*"[^"]/.test(localStorage.getItem('lp-patient-auth') || ''); } catch (e) { return false; } }
   var sTry = 0;
-  ppAuth.init({ sb: function () { return sb; }, redirect: location.origin + '/app/', lang: function () { return lang; }, before: function () { setRole('patient'); try { localStorage.setItem('lp_nokeep', '0'); sessionStorage.setItem('lp_alive', '1'); } catch (e) {} }, fail: function (m) { setAuthMsg(m); } });
+  ppAuth.init({ sb: function () { return sb; }, redirect: location.origin + '/app/', lang: function () { return lang; }, before: function () { setRole('patient'); try { localStorage.setItem('lp_nokeep', '0'); sessionStorage.setItem('lp_alive', '1'); } catch (e) {} }, fail: function (m) { if (!user && !authOpen) { authOpen = true; authMode = 'login'; render(); } setAuthMsg(m); } });
   if (ppAuth.link) {
     if (ppAuth.link.kind === 'reset') { authMode = 'reset'; booting = false; render(); }
-    else if (!stored()) { setRole('patient'); authMode = 'login'; authMsg = ppAuth.t(lang, ppAuth.link.kind === 'old' ? 'old' : 'oErr'); ppAuth.link = null; }
+    else if (!stored()) { setRole('patient'); authOpen = true; authMode = 'login'; authMsg = ppAuth.t(lang, ppAuth.link.kind === 'old' ? 'old' : 'oErr'); ppAuth.link = null; }
     else ppAuth.link = null;
   }
   (function sess() {
-    var next = function () { if (user) return; if (!stored()) { booting = false; render(); return; } setTimeout(sess, Math.min(1000 * Math.pow(1.6, sTry++), 15000)); };
+    var next = function () { if (user) return; if (!stored()) { booting = false; if (deepT && !role()) setRole('patient'); if (/[?&]konto=1/.test(location.search)) { setRole('patient'); authOpen = true; authMode = 'signup'; } else if (authOpen) authMode = 'login'; var dg = gast() && deepT; render(); if (dg) deepOpen(); return; } setTimeout(sess, Math.min(1000 * Math.pow(1.6, sTry++), 15000)); };
     sb.auth.getSession().then(function (r) { if (r.data && r.data.session) { if (!user) { user = r.data.session.user; if (authMode !== 'reset') { claim(); instAuto(); setTimeout(avSync, 1500); } } } else next(); }, next);
   })();
   // QR-Code einer Physio gescannt: zeigen, bei wem man sich registriert

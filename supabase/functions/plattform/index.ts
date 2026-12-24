@@ -69,6 +69,19 @@ async function aiTranslate(texts: string[], lang: string, kind: string): Promise
   if (!Array.isArray(arr) || arr.length !== texts.length) throw new Error("KI: falsche Anzahl");
   return arr.map((x: unknown, i: number) => (typeof x === "string" && x.trim() ? x : texts[i]));
 }
+const ARTIKEL_CACHE: Record<string, { at: number; zeilen: Set<string> }> = {};
+async function ausArtikel(slug: string, texts: unknown) {
+  if (!/^[a-z0-9-]{2,80}$/.test(slug) || !Array.isArray(texts) || !texts.length || texts.length > 25) return false;
+  let c = ARTIKEL_CACHE[slug];
+  if (!c || Date.now() - c.at > 600000) {
+    const r = await fetch("https://physiopros.de/wissen/daten/" + slug + ".json").catch(() => null); if (!r || !r.ok) return false;
+    const zeilen = new Set<string>();
+    const lauf = (x: unknown) => { if (typeof x === "string") x.split("\n").forEach((z) => zeilen.add(z.replace(/^(- |\d+\. |### )/, "").trim())); else if (x && typeof x === "object") Object.values(x).forEach(lauf); };
+    lauf(await r.json()); c = ARTIKEL_CACHE[slug] = { at: Date.now(), zeilen };
+  }
+  // höchstens 8 Leerzeichen am Ende (zweiter Versuch), sonst exakt der Artikeltext
+  return texts.every((x) => typeof x === "string" && x.length - x.trimEnd().length <= 8 && x.trim() !== "" && c.zeilen.has(x.trim()));
+}
 async function translate(body: { texts?: unknown; lang?: string; kind?: string }) {
   const lang = String(body.lang || ""), kind = body.kind === "ui" ? "ui" : "content";
   if (!LANGS[lang]) return { error: "Sprache?" };
@@ -498,6 +511,8 @@ Deno.serve(async (req) => {
     // Übersetzungen der Oberfläche: öffentlich (nur UI-Texte, keine persönlichen Daten)
     if (body0.action === "ui_bundle") return json(await uiBundle(String(body0.lang || "")));
     if (body0.action === "ui_seed") return json(await uiSeed(String(body0.lang || "")).catch((e) => ({ ok: false, error: String((e as Error).message || e).slice(0, 200) })));
+    // Wissens-Artikel: öffentlich, aber nur Zeilen, die wirklich in einem veröffentlichten Artikel stehen
+    if (body0.action === "translate" && body0.wissen && await ausArtikel(String(body0.wissen), body0.texts)) return json(await translate({ texts: body0.texts, lang: body0.lang, kind: "content" }));
     const ur = await fetch(SB + "/auth/v1/user", { headers: { apikey: KEY, Authorization: "Bearer " + tok } });
     const u = ur.ok ? await ur.json() : null;
     if (!u || !u.id) return json({ error: "Nicht angemeldet" }, 401);
