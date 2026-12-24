@@ -1,0 +1,2 @@
+3D-Körper (img/turn_m.webp, img/turn_k.webp): gerendert aus dem Anatomie-Atlas unter /anatomie/, Grundlage Z-Anatomy, CC BY-SA 4.0. Diese beiden Bilder stehen unter CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ (Einzelheiten: /anatomie/LIZENZ.txt)
+Schriften: Plus Jakarta Sans und Noto Sans, SIL Open Font License 1.1
