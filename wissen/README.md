@@ -18,3 +18,5 @@ Nika fügt Titelbild und Fotos selbst hinzu: Physio-App, Wissen, Artikel öffnen
 ## Sprachen
 
 Artikel werden nur auf Deutsch geschrieben. In den Apps übersetzt `pp-wissen.js` sie beim ersten Öffnen in die eingestellte Sprache (Edge Function `plattform`, Aktion `translate`), das Ergebnis wird für alle gespeichert. Zahlen dürfen dabei nicht verändert werden, deshalb im Text Zahlen möglichst als Ziffern schreiben. Übersetzt wird Zeile für Zeile ohne Zusammenhang: Jede Zeile und jeder Listenpunkt muss für sich allein eindeutig sein (nicht „Mittel:“, sondern „Mittlere Reizbarkeit:“). Neue feste Texte oder Fachgebiete in `sprachen.json` in allen 10 Sprachen (en, es, fr, it, ar, tr, uk, ru, pl, ka) ergänzen. Deutsch (Schweiz) entsteht automatisch aus dem deutschen Text.
+
+Neue feste Texte der Physio- und Studierenden-App: in `i18n/quelltexte.json` ergänzen, übersetzen lassen und `PAKET` in `pp-i18n.js` erhöhen.

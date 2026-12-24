@@ -25,12 +25,13 @@
   };
   document.documentElement.lang = lang; if (lang === 'ar') document.documentElement.dir = 'rtl';
 
+  var PAKET = 2; // erhöhen, wenn neue Texte im Paket sind: Geräte holen es dann sofort neu
   function fetchBundle(l) {
     return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + ANON }, body: JSON.stringify({ action: 'ui_bundle', lang: l }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.map) throw new Error('bundle');
-        try { localStorage.setItem('pp_i18n_' + l, JSON.stringify({ at: Date.now(), map: j.map })); } catch (e) {}
+        try { localStorage.setItem('pp_i18n_' + l, JSON.stringify({ at: Date.now(), v: PAKET, map: j.map })); } catch (e) {}
         return j.map;
       });
   }
@@ -146,7 +147,7 @@
   function uebLoad() { if (!UEB) { try { UEB = JSON.parse(localStorage.getItem('pp_ueb_' + lang) || '{}') || {}; } catch (e) { UEB = {}; } } return UEB; }
   function uebTr() {
     var sb = window.PhysioSB, L; try { L = uebungen; } catch (e) { return; }
-    if (uebBusy || !HAS || STUD || lang === 'de-CH' || !sb || !Array.isArray(L)) return;
+    if (uebBusy || !HAS || (cache && cache.v !== PAKET) || STUD || lang === 'de-CH' || !sb || !Array.isArray(L)) return;
     var need = []; L.forEach(function (u) { if (u) ['name', 'cat', 'sets', 'desc', 'kontra'].forEach(function (f) { var x = String(u[f] || '').replace(/\s+/g, ' ').trim(); if (x.length < 2000 && /[A-Za-zÄÖÜäöüß]{3}/.test(x) && MAP[x] == null && !uebAsked[x]) { uebAsked[x] = 1; need.push(x); } }); });
     if (!need.length) return; uebBusy = true; var i = 0, neu = 0;
     function eins() {
@@ -173,6 +174,8 @@
     var reveal = function () { if (hidden) { hidden = false; document.documentElement.style.visibility = ''; } };
     setTimeout(reveal, 5000);
     fetchBundle(lang).then(function (m) { setMap(m); if (document.body) walk(document.body); document.title = tr(document.title); reveal(); }, reveal);
+  } else if (cache.v !== PAKET) {
+    fetchBundle(lang).then(function (m) { cache.v = PAKET; setMap(m); done = new WeakMap(); if (document.body) walk(document.body); }, function () {});
   } else if (Date.now() - (cache.at || 0) > 864e5) {
     setTimeout(function () { fetchBundle(lang).then(setMap, function () {}); }, 8000);
   }
