@@ -134,7 +134,7 @@
     document.querySelectorAll('.pptx[data-id="' + id + '"]').forEach(function (sp) { sp.textContent = hidden[id] ? body : x; });
     document.querySelectorAll('.pptr[data-id="' + id + '"]').forEach(function (y) { y.textContent = '🌐 ' + (hidden[id] ? BTN[0] : BTN[1]); });
   }, true);
-  (function () { var st = document.createElement('style'); st.textContent = '.pptr{display:block;background:none;border:0;padding:4px 0 0;font:inherit;font-size:.75rem;font-weight:800;color:inherit;opacity:.75;text-decoration:underline;cursor:pointer;min-height:28px;text-align:left}.pptx{white-space:pre-wrap}'; (document.head || document.documentElement).appendChild(st); })();
+  (function () { var st = document.createElement('style'); st.textContent = '.pptr{display:block;background:none;border:0;padding:4px 0 0;font:inherit;font-size:.75rem;font-weight:800;color:inherit;opacity:.75;text-decoration:underline;cursor:pointer;min-height:28px;text-align:left}.pptx{white-space:pre-wrap}html:not([lang^=de]) .ub-long{display:none}'; (document.head || document.documentElement).appendChild(st); })();
 
   if (lang === 'de') return;
 
