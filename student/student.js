@@ -39,6 +39,7 @@
   var P = {
     chart: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
     home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     pulse: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/><path d="M4.500 12H9l1.500-3 2.500 5 1.500-2h5"/>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     dumbbell: '<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',
@@ -316,7 +317,7 @@
       case 'quiz': h = quizView(r.a); break;
       case 'fortschritt': checkAch(); h = fortschrittView(); break;
       case 'uebungen': h = uebungenView(); break;
-      case 'wissen': h = shell('Wissen', '<div id="kbw-host"></div>'); break;
+      case 'wissen': h = shell('Wissen', '<div id="kbw-host" data-notr="1"></div>'); break;
       case 'patienten': h = patientenView(); break;
       case 'patient': h = patientView(r.a); break;
       case 'protokolle': h = protokolleView(); break;
@@ -994,6 +995,7 @@
     if (S.plus) h += '<div class="plusbox"><div class="pill plus">' + ic('crown', 14, 2.2) + 'Student Plus aktiv</div><p class="b" style="margin-top:10px">' + (pi.source === 'paid' ? (pi.cancel_at_end ? 'Gekündigt – aktiv bis ' : 'Verlängert sich am ') + fmtD(pi.until) : 'Freigeschaltet') + '</p>' + (pi.source === 'paid' ? '<div class="btns"><button class="btn ghost" data-a="portal">Abo verwalten</button></div>' : '') + '</div>';
     else h += plusTeaser() + (pi.had_sub ? '<div class="btns"><button class="btn ghost sm" data-a="portal">Rechnungen und früheres Abo</button></div>' : '');
     h += '<div class="sec">Mehr</div><div class="list">' +
+      '<button class="row" data-a="sprache"><span class="ic" style="width:52px;height:52px">' + ic('globe', 24) + '</span><span class="tx"><b>Sprache</b><small data-notr="1">' + esc(ppLang.names[ppLang.lang]) + '</small></span><span class="chev">' + ic('chev') + '</span></button>' +
       '<button class="row" data-go="avatar">' + tile3('avatar', 52) + '<span class="tx"><b>Avatar</b><small>Bild und Rahmenfarbe wählen</small></span><span class="chev">' + ic('chev') + '</span></button>' +
       '<a class="row" href="/datenschutz/#student" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">' + tile3('datenschutz', 52) + '<span class="tx"><b>Datenschutz</b><small>Gespeichert in der EU, nur für dich sichtbar, kein Verkauf</small></span><span class="chev">' + ic('chev') + '</span></a>' +
       '<button class="row" data-a="doccheck"><img class="i3" src="/student/img/doccheck.webp" alt="" width="52" height="52"><span class="tx"><b>DocCheck</b><small>Login und Fachwissen für Gesundheitsberufe</small></span><span class="chev">' + ic('chev') + '</span></button>' +
@@ -1121,6 +1123,7 @@
       case 'delpage': if (ED.nb.pages.length <= 1) { ED.nb.pages = [{ s: [] }]; } else if (confirm('Seite ' + (visiblePage() + 1) + ' löschen?')) { ED.nb.pages.splice(visiblePage(), 1); } else break; ED.undo = []; ED.redo = []; saveNote(ED.nb); S.sheet = null; render(); drawEditor(); break;
       case 'delnb': if (confirm('Notizbuch „' + ED.nb.title + '“ endgültig löschen?')) { var nid = ED.nb.id; S.notes = S.notes.filter(function (n) { return n.id !== nid; }); idbDel(nid); if (notesCloud) sb.from('student_notes').delete().eq('id', nid).then(function () {}); S.sheet = null; var el = $('ned'); if (el) el.remove(); document.body.style.overflow = ''; ED = null; render(); } break;
       case 'rolle': try { localStorage.removeItem('pp_role'); } catch (x) {} location.href = '/app/?rolle=1'; break;
+      case 'sprache': ppLangPick(); break;
       case 'logout': sb.auth.signOut({ scope: 'local' }).then(function () { S.user = null; S.data = null; S.notes = []; location.hash = ''; render(); }); break;
     }
   });

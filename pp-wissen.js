@@ -2,7 +2,7 @@
 // Ein Renderer für alle: die drei Apps (mount) und die öffentlichen Seiten unter /wissen/ (wissen/build.mjs).
 (function (root) {
   'use strict';
-  var V = '9', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
+  var V = '10', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
   // Fotos zu Artikeln: liegen öffentlich lesbar im Speicher des Admin-Kontos, nur dieses Konto darf dort schreiben.
   // bilder.json: { "<artikel>": { "titel": "<Adresse>", "<abschnitt>": "<Adresse>" } }
   var OWNER = '738d5b43-3fff-48e7-85ce-c3bc4d6bf710', ORD = OWNER + '/wissen/', PUB = 'https://unqodusmfnioetpcexab.supabase.co/storage/v1/object/public/avatars/' + ORD;
@@ -18,23 +18,25 @@
   // ── Sprache: feste Texte aus wissen/sprachen.json, Artikel über die Übersetzung der Edge Function (dort für alle zwischengespeichert) ──
   var WT = {}, TR = {}, trL = 'de', trBusy = {}, trFehl = {};
   function spr() { var l = 'de'; try { l = opt.lang ? opt.lang() : 'de'; } catch (e) {} return l || 'de'; }
-  function T(t) { var d = WT[trL]; return d && d[t] || (t === 'Artikel1' ? 'Artikel' : t); }
+  function schweiz(t) { return String(t).replace(/ß/g, 'ss').replace(/„/g, '«').replace(/“/g, '»'); }
+  function T(t) { if (trL === 'de-CH') return t === 'Artikel1' ? 'Artikel' : schweiz(t); var d = WT[trL]; return d && d[t] || (t === 'Artikel1' ? 'Artikel' : t); }
   function trLaden() { var l = spr(); if (l === trL) return; trL = l; trFehl = {}; try { TR = JSON.parse(localStorage.getItem('pp_wtr4_' + l) || '{}') || {}; } catch (e) { TR = {}; } }
   function trSichern() { try { var k = Object.keys(TR); if (k.length > 900) k.slice(0, k.length - 900).forEach(function (x) { delete TR[x]; }); localStorage.setItem('pp_wtr4_' + trL, JSON.stringify(TR)); } catch (e) {} }
   // Übersetzt wird Zeile für Zeile, Listenzeichen (- , 1. , ###) bleiben außen vor
   var VOR = /^(- |\d+\. |### )?([\s\S]*)$/;
   function stuecke(t) { return String(t || '').split('\n').map(function (z) { return z.match(VOR)[2].trim(); }).filter(Boolean); }
-  function X(t) { return trL === 'de' ? t : String(t || '').split('\n').map(function (z) { var m = z.match(VOR), k = m[2].trim(); return (m[1] || '') + (TR[k] != null ? TR[k] : k); }).join('\n'); }
+  function X(t) { return trL === 'de' ? t : trL === 'de-CH' ? schweiz(t) : String(t || '').split('\n').map(function (z) { var m = z.match(VOR), k = m[2].trim(); return (m[1] || '') + (TR[k] != null ? TR[k] : k); }).join('\n'); }
   // Zahlen, Quellenverweise und Listen müssen in der Übersetzung erhalten bleiben, sonst wird sie nicht benutzt
-  function zahlen(t) { return (String(t).replace(/(\d)[.,\s](?=\d{3}(?!\d))/g, '$1').replace(/(\d)[.,](?=\d)/g, '$1_').match(/\d+(?:_\d+)*/g) || []); }
+  function zahlen(t) { return (String(t).replace(/[\u0660-\u0669]/g, function (z) { return z.charCodeAt(0) - 0x660; }).replace(/(\d)[.,\s](?=\d{3}(?!\d))/g, '$1').replace(/(\d)[.,](?=\d)/g, '$1_').match(/\d+(?:_\d+)*/g) || []); }
   var DEU = /[äöüß]|\b(der|die|das|und|nicht|mit|ist|eine?|zu|zum|von|bei|dem|den|des|im|auf|für|oder|Wdh)\b/i;
   function treu(a, b) {
     var z = zahlen(b), f = function (t, r) { return (t.match(r) || []).length; };
     if (a.trim() === b && DEU.test(a)) return false; // unübersetzt zurückgekommen
-    if (/[\u0590-\u06FF\u0900-\u0DFF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(b) || (!/^(uk|ru)$/.test(trL) && /[\u0400-\u04FF]/.test(b)) || (trL !== 'ka' && /[\u10A0-\u10FF]/.test(b))) return false; // fremde Schrift hineingerutscht
+    if ((trL !== 'ar' && /[\u0590-\u06FF]/.test(b)) || /[\u0900-\u0DFF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(b) || (!/^(uk|ru)$/.test(trL) && /[\u0400-\u04FF]/.test(b)) || (trL !== 'ka' && /[\u10A0-\u10FF]/.test(b))) return false; // fremde Schrift hineingerutscht
     var de = {}; (b.toLowerCase().match(/(^|[^a-zà-ÿ])(der|das|und|nicht|wenn|oder|wird|einen|auf|mit|bei|dem|ist|eine|ein|zu)(?![a-zà-ÿ])/g) || []).forEach(function (w) { de[w.replace(/[^a-z]/g, '')] = 1; });
     if (de.und || Object.keys(de).length > 1) return false; // noch (teilweise) Deutsch
     if (/^(uk|ru)$/.test(trL) && f(a, /[A-Za-zÄÖÜäöüß]{4,}/g) > 2 && !/[\u0400-\u04FF]{3}/.test(b)) return false;
+    if (trL === 'ar' && f(a, /[A-Za-zÄÖÜäöüß]{4,}/g) > 2 && !/[\u0600-\u06FF]{3}/.test(b)) return false;
     if (trL === 'ka' && f(a, /[A-Za-zÄÖÜäöüß]{4,}/g) > 2 && !/[\u10A0-\u10FF]{3}/.test(b)) return false;
     return zahlen(a).every(function (n) { var i = z.indexOf(n); if (i < 0) return false; z.splice(i, 1); return true; }) && f(a, /\[\d+\]/g) === f(b, /\[\d+\]/g) && b.indexOf('\n') < 0 && f(a, /\*\*/g) === f(b, /\*\*/g);
   }
@@ -54,7 +56,7 @@
   }
   // Liefert true, wenn alles da ist. Sonst wird im Hintergrund übersetzt und danach fertig() aufgerufen.
   function uebersetzt(id, texte, fertig) {
-    if (trL === 'de') return true;
+    if (trL === 'de' || trL === 'de-CH') return true;
     var seen = {}, need = []; texte.forEach(function (t) { stuecke(t).forEach(function (p) { if (TR[p] == null && !seen[p] && /[A-Za-zÄÖÜäöüß]{2}/.test(p)) { seen[p] = 1; need.push(p); } }); });
     var key = trL + '|' + id; if (!need.length || trFehl[key] || !opt.sb || !opt.sb()) return true;
     if (trBusy[key]) return false;
@@ -128,7 +130,7 @@
       return '<div class="kbw-ex">' + (f ? '<img src="' + esc(f) + '" alt="' + esc(u.name) + '" loading="lazy" onerror="this.remove()">' : '') + '<div><h3>' + esc(X(u.titel || u.name)) + '</h3><span class="kbw-pill">' + esc(X(u.dosis)) + '</span>' + (u.phase ? '<span class="kbw-pill g">' + esc(X(u.phase)) + '</span>' : '') + '<p>' + inl(X(u.text)) + '</p>' + (u.vorsicht ? '<p class="v"><strong>' + T('Achte darauf:') + '</strong> ' + inl(X(u.vorsicht)) + '</p>' : '') + '</div></div>';
     }).join('');
     var d = String(a.datum || '').split('-').reverse().join('.');
-    return slot(a, 'titel', a.titel) + '<h1>' + esc(X(a.titel)) + '</h1><p class="kbw-meta">' + (a.geprueft ? T('Fachlich geprüft:') + ' ' + esc(a.geprueft) : T('Mit KI-Unterstützung aus den unten genannten Quellen erstellt')) + ' · ' + T('Stand') + ' ' + esc(d) + (trL !== 'de' ? ' · ' + T('Automatisch aus dem Deutschen übersetzt') : '') + '</p>' + (trL !== 'de' && trFehl[trL + '|a:' + a.slug] ? '<p class="kbw-meta"><strong>' + T('Die Übersetzung ist gerade nicht vollständig. Fehlende Teile stehen auf Deutsch.') + '</strong> <button type="button" class="kbw-back" data-w-trneu>' + T('Erneut versuchen') + '</button></p>' : '') +
+    return slot(a, 'titel', a.titel) + '<h1>' + esc(X(a.titel)) + '</h1><p class="kbw-meta">' + (a.geprueft ? T('Fachlich geprüft:') + ' ' + esc(a.geprueft) : T('Mit KI-Unterstützung aus den unten genannten Quellen erstellt')) + ' · ' + T('Stand') + ' ' + esc(d) + (trL !== 'de' && trL !== 'de-CH' ? ' · ' + T('Automatisch aus dem Deutschen übersetzt') : '') + '</p>' + (trL !== 'de' && trFehl[trL + '|a:' + a.slug] ? '<p class="kbw-meta"><strong>' + T('Die Übersetzung ist gerade nicht vollständig. Fehlende Teile stehen auf Deutsch.') + '</strong> <button type="button" class="kbw-back" data-w-trneu>' + T('Erneut versuchen') + '</button></p>' : '') +
       '<p class="kbw-intro">' + inl(X(a.intro)) + '</p>' +
       (a.notfall ? '<div class="kbw-warn hot"><h2>' + svg(IC.warn, 20) + esc(X(a.notfall.titel)) + '</h2>' + md(X(a.notfall.text)) + '</div>' : '') +
       a.abschnitte.map(function (s) { return '<h2>' + esc(X(s.titel)) + '</h2>' + md(X(s.text)) + slot(a, ab(s.titel), X(s.titel)); }).join('') +
@@ -146,7 +148,7 @@
   function draw() {
     if (!host || !host.isConnected) return;
     trLaden();
-    if (trL !== 'de' && !WT[trL] && !WT._) { WT._ = 1; get('/wissen/sprachen.json').then(function (d) { WT = d; WT._ = 1; draw(); }, function () { draw(); }); return; }
+    if (trL !== 'de' && trL !== 'de-CH' && !WT[trL] && !WT._) { WT._ = 1; get('/wissen/sprachen.json').then(function (d) { WT = d; WT._ = 1; draw(); }, function () { draw(); }); return; }
     if (!idx) {
       host.innerHTML = '<div class="kbw"><p class="kbw-empty">' + T('Lädt …') + '</p></div>';
       if (!loading) loading = get('/wissen/daten/index.json').then(function (d) { return ladeBilder().catch(function () {}).then(function () { idx = d; loading = null; draw(); }); }, function () { loading = null; if (host) host.innerHTML = '<div class="kbw"><p class="kbw-empty">' + T('Artikel konnten nicht geladen werden.') + '</p><button type="button" class="kbw-back" data-w-retry>' + T('Erneut versuchen') + '</button></div>'; });

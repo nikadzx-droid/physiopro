@@ -28,6 +28,9 @@
     danke: { e: '🙏', de: 'Danke!', svg: badge(BLUE, '<path d="M50 80 C20 60 18 38 32 30 C42 25 48 32 50 38 C52 32 58 25 68 30 C82 38 80 60 50 80 Z" fill="#E5484D"/><path d="M38 40 Q42 34 48 38" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>') }
   };
   var L = {
+    fr: { knie: "Douleur au genou", ruecken: "Mal de dos", schulter: "Douleur à l’épaule", nacken: "Douleur à la nuque", huefte: "Douleur à la hanche", fuss: "Pied / cheville", hand: "Main / poignet", ellenbogen: "Coude", kopf: "Mal de tête", besser: "Je vais mieux", schlimmer: "C’est pire", geschafft: "Exercices faits !", danke: "Merci !" },
+    it: { knie: "Dolore al ginocchio", ruecken: "Mal di schiena", schulter: "Dolore alla spalla", nacken: "Dolore al collo", huefte: "Dolore all’anca", fuss: "Piede / caviglia", hand: "Mano / polso", ellenbogen: "Gomito", kopf: "Mal di testa", besser: "Sto meglio", schlimmer: "È peggiorato", geschafft: "Esercizi fatti!", danke: "Grazie!" },
+    ar: { knie: "ألم في الركبة", ruecken: "ألم في الظهر", schulter: "ألم في الكتف", nacken: "ألم في الرقبة", huefte: "ألم في الورك", fuss: "القدم / الكاحل", hand: "اليد / المعصم", ellenbogen: "المرفق", kopf: "صداع", besser: "أشعر بتحسن", schlimmer: "ازداد الأمر سوءًا", geschafft: "أنجزت التمارين!", danke: "شكرًا!" },
     en: { knie: 'Knee pain', ruecken: 'Back pain', schulter: 'Shoulder pain', nacken: 'Neck pain', huefte: 'Hip pain', fuss: 'Foot / ankle', hand: 'Hand / wrist', ellenbogen: 'Elbow', kopf: 'Headache', besser: 'I feel better', schlimmer: 'It got worse', geschafft: 'Exercises done!', danke: 'Thank you!' },
     es: { knie: 'Dolor de rodilla', ruecken: 'Dolor de espalda', schulter: 'Dolor de hombro', nacken: 'Dolor de cuello', huefte: 'Dolor de cadera', fuss: 'Pie / tobillo', hand: 'Mano / muñeca', ellenbogen: 'Codo', kopf: 'Dolor de cabeza', besser: 'Estoy mejor', schlimmer: 'Ha empeorado', geschafft: '¡Ejercicios hechos!', danke: '¡Gracias!' },
     tr: { knie: 'Diz ağrısı', ruecken: 'Sırt ağrısı', schulter: 'Omuz ağrısı', nacken: 'Boyun ağrısı', huefte: 'Kalça ağrısı', fuss: 'Ayak / bilek', hand: 'El / el bileği', ellenbogen: 'Dirsek', kopf: 'Baş ağrısı', besser: 'Daha iyiyim', schlimmer: 'Daha kötü oldu', geschafft: 'Egzersizler tamam!', danke: 'Teşekkürler!' },
@@ -37,7 +40,7 @@
     pl: { knie: 'Ból kolana', ruecken: 'Ból pleców', schulter: 'Ból barku', nacken: 'Ból karku', huefte: 'Ból biodra', fuss: 'Stopa / kostka', hand: 'Dłoń / nadgarstek', ellenbogen: 'Łokieć', kopf: 'Ból głowy', besser: 'Czuję się lepiej', schlimmer: 'Jest gorzej', geschafft: 'Ćwiczenia zrobione!', danke: 'Dziękuję!' }
   };
   var TABS = [
-    { k: 'body', ic: '🦵', name: { de: 'Körper', en: 'Body', es: 'Cuerpo', tr: 'Vücut', uk: 'Тіло', ru: 'Тело', pl: 'Ciało', ka: 'სხეული' } },
+    { k: 'body', ic: '🦵', name: { fr: 'Corps', it: 'Corpo', ar: 'الجسم', de: 'Körper', en: 'Body', es: 'Cuerpo', tr: 'Vücut', uk: 'Тіло', ru: 'Тело', pl: 'Ciało', ka: 'სხეული' } },
     { k: 'feel', ic: '😊', list: '😀 😃 😄 😁 😊 🙂 😉 😍 🥰 😘 😅 😂 🤗 🤔 😐 😕 😟 😢 😭 😣 😖 😫 😩 😴 🥱 😤 😡 🥵 🥶 🤒 🤕 😷 🤢 😮‍💨 🙄 😬 😇 🤩 🥳' },
     { k: 'heart', ic: '❤️', list: '❤️ 🧡 💛 💚 💙 💜 🤍 🖤 🤎 💖 💗 💓 💞 💕 💘 💝 ❣️ ❤️‍🩹 🫶 😻 💐 🌹 🌷 🌸 ✨ ⭐ 🌟 🌈' },
     { k: 'hand', ic: '👍', list: '👍 👎 👌 ✌️ 🤞 🤙 👋 👏 🙌 🙏 💪 🫡 🤝 ☝️ 👆 👇 👉 👈 ✋ 🖐️ 🤚 ✊ 👊' },

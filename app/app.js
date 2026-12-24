@@ -4,7 +4,8 @@
   var SUPABASE_URL = 'https://unqodusmfnioetpcexab.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8';
   var L = window.LP_I18N;
-  var LANGS = ['de', 'en', 'es', 'uk', 'ru', 'tr', 'pl', 'ka'];
+  var LANGS = ['de', 'de-CH', 'fr', 'it', 'en', 'es', 'ar', 'tr', 'uk', 'ru', 'pl', 'ka'];
+  function deut() { return lang === 'de' || lang === 'de-CH'; }
 
   // Das App-Symbol öffnet immer /app/. Physios und Studierende direkt in ihren Bereich schicken, wo ihre Anmeldung gespeichert ist.
   (function () {
@@ -125,7 +126,7 @@
   var itemsOrig = [], noteOrig = '', trMap = {}, trLang = '', showOrig = false, msgTr = {};
   function trLoad() { if (trLang === lang) return; trLang = lang; try { trMap = JSON.parse(localStorage.getItem('lp_tr_' + lang) || '{}') || {}; } catch (e) { trMap = {}; } }
   function trSave() { try { var k = Object.keys(trMap); if (k.length > 600) k.slice(0, k.length - 600).forEach(function (x) { delete trMap[x]; }); localStorage.setItem('lp_tr_' + lang, JSON.stringify(trMap)); } catch (e) {} }
-  function trOn() { return lang !== 'de'; }
+  function trOn() { return !deut(); }
   function applyTr() {
     try { localStorage.setItem('pp_ba_ex', JSON.stringify(itemsOrig.map(function (x) { return { name: x.name, cat: x.cat || '' }; }))); } catch (e) {}
     trLoad();
@@ -170,7 +171,7 @@
   // Systemnachrichten: gespeichert auf Deutsch (für die Physio), angezeigt in der App-Sprache
   function sysBody(m) {
     var b = String(m.body || ''), x;
-    if (lang === 'de') return null;
+    if (deut()) return null;
     if (m.file_type === 'appt') { try { var i = JSON.parse(m.file_name || '{}'); return i.act === 'cancel' ? t('apMsgCancel').replace('{d}', dayLabel(i.datum, true) + ', ' + i.zeit) : t('apMsgMove').replace('{d}', dayLabel(i.datum, true) + ', ' + i.zeit).replace('{n}', dayLabel(i.neu_datum, true) + ', ' + i.neu_zeit); } catch (e) { return null; } }
     if ((x = b.match(/^✅ Alle Übungen von heute geschafft \((\d+)\/(\d+)\)!/))) return '✅ ' + t('sysAll').replace('{n}', x[1]).replace('{m}', x[2]) + (/📅/.test(b) ? '\n📅 ' + t('sysAskAppt') : '');
     if ((x = b.match(/^🛑 Therapie beendet – Grund: ([\s\S]*)$/))) return '🛑 ' + t('sysEnded') + ': ' + x[1];
@@ -915,7 +916,7 @@
   function consentView() {
     return '<div class="ov"><div class="sheet" style="max-height:92vh;overflow:auto"><h2>' + esc(t('consentT')) + '</h2><p class="mu">' + esc(t('consentSub')) + '</p>' +
       '<div class="desc" style="background:var(--bg);border-radius:14px;padding:12px;font-size:.88rem;max-height:40vh;overflow:auto">' + esc(CONTRACT) + '</div>' +
-      (lang !== 'de' ? '<p class="mu" style="font-size:.8rem">Der Vertrag gilt in deutscher Sprache.</p>' : '') +
+      (!deut() ? '<p class="mu" style="font-size:.8rem">Der Vertrag gilt in deutscher Sprache.</p>' : '') +
       '<label class="field">' + esc(t('consentSign')) + '<input id="csig" autocomplete="name" value="' + esc((user && user.user_metadata && user.user_metadata.name) || (link && link.patient_name) || '') + '"></label>' +
       '<div class="msg">' + esc(consent && consent.err || '') + '</div><button class="btn" data-a="csign">' + esc(t('consentAccept')) + '</button><button class="btn link" data-a="cclose">' + esc(t('close')) + '</button></div></div>';
   }
@@ -989,8 +990,8 @@
     var d = sgs.docs[sgs.i], n = sgs.docs.length, el = sgEl();
     el.innerHTML = '<div class="sg"><div class="sg-top"><button class="sg-x" data-sg="x" aria-label="' + esc(t('close')) + '">' + icon('x', 22) + '</button><div class="sg-prog"><i style="width:' + Math.round((sgs.i) / n * 100) + '%"></i></div><b>' + (sgs.i + 1) + '/' + n + '</b></div>' +
       '<div class="sg-in">' + (sgs.i === 0 ? '<div class="sg-intro">' + icon('pen', 22) + '<span>' + esc(t('docIntro').replace('{n}', n)) + '</span></div>' : '') +
-      (function () { var tl = (link && tinfo[link.physio_id]) || {}; return '<div class="sg-brand">' + (tl.logo ? '<img src="' + esc(tl.logo) + '" alt="Logo">' : '') + '<span>' + esc(tl.name || '') + '</span></div>'; })() + '<p class="sg-step"><span>1</span>' + esc(t('docStep1')) + '</p><h2>' + esc(d.title) + '</h2>' + (lang !== 'de' ? '<p class="mu" style="font-weight:700;margin:0 0 8px">' + esc(t('docLang')) + '</p>' : '') +
-      (function () { if (lang === 'de') return '<div class="sg-doc">' + esc(d.body) + '</div>'; trLoad(); var tr = trMap[d.body], orig = sgs.orig || tr == null;
+      (function () { var tl = (link && tinfo[link.physio_id]) || {}; return '<div class="sg-brand">' + (tl.logo ? '<img src="' + esc(tl.logo) + '" alt="Logo">' : '') + '<span>' + esc(tl.name || '') + '</span></div>'; })() + '<p class="sg-step"><span>1</span>' + esc(t('docStep1')) + '</p><h2>' + esc(d.title) + '</h2>' + (!deut() ? '<p class="mu" style="font-weight:700;margin:0 0 8px">' + esc(t('docLang')) + '</p>' : '') +
+      (function () { if (deut()) return '<div class="sg-doc">' + esc(d.body) + '</div>'; trLoad(); var tr = trMap[d.body], orig = sgs.orig || tr == null;
         if (tr == null && !sgs.trBusy) { sgs.trBusy = true; var cur = sgs; trFetch([d.body]).then(function () { if (sgs === cur) { cur.trBusy = false; sgDraw(); } }); }
         return (orig ? '' : '<p class="sg-trn">' + esc(t('trDocNote')) + '</p>') + '<div class="sg-doc">' + esc(orig ? d.body : tr) + '</div>' + (tr == null ? '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p>' : '<button type="button" class="trl sg-trb" data-sg="trdoc">🌐 ' + esc(orig ? t('trShow') : t('trOrig')) + '</button>'); })() +
       '<p class="sg-step"><span>2</span>' + esc(t('docStep2')) + '</p>' +
@@ -1401,7 +1402,7 @@
   function langSheet() {
     return '<div class="ov" data-a="lpclose" style="z-index:80"><div class="sheet kp-sheet" data-stop="1">' +
         '<div class="st-head"><h2>' + esc(t('language')) + '</h2><button type="button" class="st-x" data-a="lpclose" aria-label="' + esc(t('close')) + '">' + icon('x', 20) + '</button></div>' +
-        '<div class="kp-list">' + LANGS.map(function (k) { return '<button type="button" class="kp-opt' + (k === lang ? ' on' : '') + '" data-a="lpick" data-k="' + k + '"><span class="kp-ic kp-lc">' + esc(k.toUpperCase()) + '</span><span class="kp-tx"><b>' + esc(L[k].name) + '</b></span><span class="kp-ck">' + (k === lang ? icon('check', 18) : '') + '</span></button>'; }).join('') + '</div></div></div>';
+        '<div class="kp-list">' + LANGS.map(function (k) { return '<button type="button" class="kp-opt' + (k === lang ? ' on' : '') + '" data-a="lpick" data-k="' + k + '"><span class="kp-ic kp-lc">' + esc(k.slice(-2).toUpperCase()) + '</span><span class="kp-tx"><b>' + esc(L[k].name) + '</b></span><span class="kp-ck">' + (k === lang ? icon('check', 18) : '') + '</span></button>'; }).join('') + '</div></div></div>';
   }
   var lastHtml = '', bgRender = false;
   // Bei Aktualisierungen im Hintergrund nur neu zeichnen, wenn sich wirklich etwas geändert hat (kein Flackern)
@@ -1411,7 +1412,7 @@
     lastHtml = h; app.innerHTML = h.replace(/<img /g, '<img decoding="sync" '); return true;
   }
   function render() {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     if (booting) return;
     if (document.documentElement.classList.contains('pp-pre')) requestAnimationFrame(function () { document.documentElement.classList.remove('pp-pre'); });
     var cw0 = document.querySelector('.chatv .chatwrap'); chatPos = cw0 ? { top: cw0.scrollTop, bottom: cw0.scrollHeight - cw0.scrollTop - cw0.clientHeight < 60 } : null;
@@ -1497,7 +1498,7 @@
     return '<button type="button" class="g-pill" data-a="langpick">' + I('globe', 16) + '<span>' + esc(L[lang].name) + '</span>' + I('down', 14, 2.6) + '</button>';
   }
   // Ländervorwahl mit Flaggen
-  var phCc = (function () { try { return localStorage.getItem('lp_cc') || ''; } catch (e) { return ''; } })() || ({ es: 'ES', tr: 'TR', uk: 'UA', ru: 'RU', pl: 'PL', ka: 'GE', en: 'GB' }[lang] || 'DE');
+  var phCc = (function () { try { return localStorage.getItem('lp_cc') || ''; } catch (e) { return ''; } })() || ({ es: 'ES', tr: 'TR', uk: 'UA', ru: 'RU', pl: 'PL', ka: 'GE', en: 'GB', fr: 'FR', it: 'IT', 'de-CH': 'CH' }[lang] || 'DE');
   function ccDial(c) { var r = (window.PP_CC || []).filter(function (x) { return x[0] === c; })[0]; return r ? r[1] : '49'; }
   function ccName(c) { try { return new Intl.DisplayNames([lang, 'de'], { type: 'region' }).of(c) || c; } catch (e) { return c; } }
   function ccFlag(c) { return '<img class="cc-fl" src="/app/flags/' + String(c).toLowerCase() + '.svg" alt="" width="24" height="18" loading="lazy">'; }
@@ -1745,7 +1746,7 @@
   }
 
   // ── Wissen: Krankheitsbilder (/pp-wissen.js), Texte auf Deutsch ──
-  var WIS = { de: 'Wissen', en: 'Knowledge', es: 'Saber más', tr: 'Bilgi', uk: 'Знання', ru: 'Знания', pl: 'Wiedza', ka: 'ცოდნა' };
+  var WIS = { de: 'Wissen', en: 'Knowledge', es: 'Saber más', tr: 'Bilgi', uk: 'Знання', ru: 'Знания', pl: 'Wiedza', ka: 'ცოდნა', fr: 'Savoir', it: 'Sapere', ar: 'معرفة', 'de-CH': 'Wissen' };
   function wisT() { return WIS[lang] || WIS.en; }
 
   // ── Fortschritt ──

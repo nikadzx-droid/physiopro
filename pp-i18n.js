@@ -2,12 +2,14 @@
    Läuft früh im <head>: übersetzt jeden Text, bevor er angezeigt wird.
    Nur Oberflächen-Texte aus dem fertigen Übersetzungspaket – keine Patientendaten verlassen das Gerät. */
 (function () {
-  var LANGS = { de: 'Deutsch', en: 'English', es: 'Español', tr: 'Türkçe', uk: 'Українська', ru: 'Русский', pl: 'Polski', ka: 'ქართული' };
-  var LOC = { de: 'de-DE', en: 'en-GB', es: 'es-ES', tr: 'tr-TR', uk: 'uk-UA', ru: 'ru-RU', pl: 'pl-PL', ka: 'ka-GE' };
+  var LANGS = { de: 'Deutsch', 'de-CH': 'Deutsch (Schweiz)', fr: 'Français', it: 'Italiano', en: 'English', es: 'Español', ar: 'العربية', tr: 'Türkçe', uk: 'Українська', ru: 'Русский', pl: 'Polski', ka: 'ქართული' };
+  // Studierenden-App: gleiche Technik, aber die Sprache aus der Anmeldung (lp_lang)
+  var STUD = location.pathname.indexOf('/student') === 0;
+  var LOC = { de: 'de-DE', en: 'en-GB', es: 'es-ES', tr: 'tr-TR', uk: 'uk-UA', ru: 'ru-RU', pl: 'pl-PL', ka: 'ka-GE', fr: 'fr-FR', it: 'it-IT', ar: 'ar-u-nu-latn', 'de-CH': 'de-CH' };
   var FN = 'https://unqodusmfnioetpcexab.supabase.co/functions/v1/plattform';
   var ANON = 'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8';
   function getLang() {
-    try { var l = localStorage.getItem('physio_uilang') || ''; if (l.charAt(0) === '"') l = JSON.parse(l); return LANGS[l] ? l : 'de'; } catch (e) { return 'de'; }
+    try { var l = localStorage.getItem(STUD ? 'lp_lang' : 'physio_uilang') || ''; if (l.charAt(0) === '"') l = JSON.parse(l); return LANGS[l] ? l : 'de'; } catch (e) { return 'de'; }
   }
   var lang = getLang();
   try { var ql = new URLSearchParams(location.search).get('lang'); if (ql && LANGS[ql]) lang = ql; } catch (e) {}
@@ -15,13 +17,13 @@
     lang: lang, names: LANGS, locale: LOC[lang],
     set: function (l) {
       if (!LANGS[l]) return;
-      try { localStorage.setItem('physio_uilang', JSON.stringify(l)); } catch (e) {}
-      if (l === 'de') { location.reload(); return; }
+      try { if (STUD) localStorage.setItem('lp_lang', l); else localStorage.setItem('physio_uilang', JSON.stringify(l)); } catch (e) {}
+      if (l === 'de' || l === 'de-CH') { location.reload(); return; }
       fetchBundle(l).then(function () { location.reload(); }, function () { location.reload(); });
     },
     t: function (s) { return s; }
   };
-  document.documentElement.lang = lang;
+  document.documentElement.lang = lang; if (lang === 'ar') document.documentElement.dir = 'rtl';
 
   function fetchBundle(l) {
     return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + ANON }, body: JSON.stringify({ action: 'ui_bundle', lang: l }) })
@@ -51,7 +53,7 @@
       o = document.createElement('div'); o.id = 'pp-langpick'; o.setAttribute('data-notr', '1');
       o.innerHTML = '<div class="plp-box" role="dialog" aria-label="Sprache / Language"><div class="plp-h"><b>Sprache · Language</b><button type="button" class="plp-x" aria-label="Schließen">✕</button></div>' +
         Object.keys(LANGS).map(function (k) { return '<button type="button" class="plp-l' + (k === lang ? ' on' : '') + '" data-l="' + k + '">' + LANGS[k] + (k === lang ? ' ✓' : '') + '</button>'; }).join('') +
-        '<p class="plp-n">' + (lang === 'de' ? 'Übungen und Nachrichten deiner Patienten kannst du im Chat mit „Übersetzen“ in deine Sprache holen.' : '') + '</p></div>';
+        '<p class="plp-n">' + (lang === 'de' && !STUD ? 'Übungen und Nachrichten deiner Patienten kannst du im Chat mit „Übersetzen“ in deine Sprache holen.' : '') + '</p></div>';
       document.body.appendChild(o);
       o.addEventListener('click', function (e) {
         var b = e.target.closest('[data-l]');
@@ -83,7 +85,7 @@
     if (dd && !document.getElementById('dd-lang')) {
       var b = document.createElement('button');
       b.type = 'button'; b.id = 'dd-lang'; b.className = 'dropdown-item'; b.setAttribute('data-notr', '1');
-      b.textContent = '🌐 Sprache · Language: ' + LANGS[lang];
+      b.textContent = 'Sprache · Language: ' + LANGS[lang];
       b.setAttribute('onclick', 'try{closeDropdown()}catch(e){}ppLangPick()');
       dd.insertBefore(b, dd.firstChild);
     }
@@ -91,14 +93,14 @@
     if (lg && !document.getElementById('pp-langbtn')) {
       var card = lg.parentNode, c = document.createElement('button');
       c.type = 'button'; c.id = 'pp-langbtn'; c.setAttribute('data-notr', '1');
-      c.textContent = '🌐 ' + LANGS[lang];
+      c.textContent = LANGS[lang];
       c.onclick = picker; card.insertBefore(c, card.firstChild);
     }
   }
   document.addEventListener('DOMContentLoaded', function () { addMenu(); setTimeout(addMenu, 1500); setTimeout(addMenu, 4000); });
 
   // ── Nachrichten von Patienten übersetzen (in die Sprache der Physio-App) ──
-  var BTN = { de: ['Übersetzen', 'Original'], en: ['Translate', 'Original'], es: ['Traducir', 'Original'], tr: ['Çevir', 'Orijinal'], uk: ['Перекласти', 'Оригінал'], ru: ['Перевести', 'Оригинал'], pl: ['Przetłumacz', 'Oryginał'], ka: ['თარგმნა', 'ორიგინალი'] }[lang];
+  var BTN = { de: ['Übersetzen', 'Original'], en: ['Translate', 'Original'], es: ['Traducir', 'Original'], tr: ['Çevir', 'Orijinal'], uk: ['Перекласти', 'Оригінал'], ru: ['Перевести', 'Оригинал'], pl: ['Przetłumacz', 'Oryginał'], ka: ['თარგმნა', 'ორიგინალი'], fr: ['Traduire', 'Original'], it: ['Traduci', 'Originale'], ar: ['ترجمة', 'النص الأصلي'] }[lang];
   BTN = BTN || ['Übersetzen', 'Original']; BTN = [BTN[0] === 'Übersetzen' ? 'Übersetzung' : BTN[0], BTN[1]];
   var trc = null, shown = {};
   function trcLoad() { if (!trc) { try { trc = JSON.parse(localStorage.getItem('pp_trc_' + lang) || '{}') || {}; } catch (e) { trc = {}; } } return trc; }
@@ -116,7 +118,7 @@
       if (trBusy) return; var c = trcLoad(), seen = {};
       var need = (list || []).filter(function (m) { if (!window.ppTr.can(m) || c[m.body] != null || trAsked[m.body] || seen[m.body] || !/[A-Za-zÀ-ɏЀ-ӿ\u10A0-\u10FF]{3}/.test(m.body)) return false; seen[m.body] = 1; return true; }).slice(-30).map(function (m) { return m.body; });
       var sb = window.PhysioSB; if (!need.length || !sb) return; trBusy = true; need.forEach(function (b) { trAsked[b] = 1; });
-      sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: need } }).then(function (r) {
+      sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang === 'de-CH' ? 'de' : lang, texts: need } }).then(function (r) {
         trBusy = false; var out = r.data && r.data.texts; if (!out) return; need.forEach(function (b, k) { if (out[k] != null) c[b] = out[k]; }); trcSave();
         if (need.some(function (b) { return trd(c, b) != null; }) && redraw) redraw();
       }, function () { trBusy = false; });
@@ -140,14 +142,17 @@
   try { cache = JSON.parse(localStorage.getItem('pp_i18n_' + lang) || 'null'); } catch (e) {}
   var MAP = {}, PAT = {}, HAS = false;
   function setMap(m) {
-    MAP = Object.assign({}, (window.PP_I18N_X || {})[lang], m || {}); PAT = {}; HAS = Object.keys(m || {}).length > 0;
+    MAP = Object.assign({}, (window.PP_I18N_X || {})[lang], m || {}); PAT = {};
+    // Nachbesserungen liegen im Paket unter „Text + Leerzeichen“ und gewinnen
+    Object.keys(MAP).forEach(function (k) { var x = k.trim(); if (x !== k && MAP[k].trim() !== x) MAP[x] = MAP[k].trim(); }); HAS = lang === 'de-CH' || Object.keys(m || {}).length > 0;
     Object.keys(MAP).forEach(function (k) {
       if (/\d/.test(k) && !/\{\d\}/.test(k)) PAT[k.replace(/\d+(?:[.,:]\d+)*/g, '{#}')] = MAP[k].replace(/\d+(?:[.,:]\d+)*/g, '{#}');
     });
   }
   setMap(cache && cache.map);
   var hidden = false;
-  if (!cache || !cache.map || !Object.keys(cache.map).length) {
+  if (lang === 'de-CH') { /* nur Schreibweise, kein Paket nötig */ }
+  else if (!cache || !cache.map || !Object.keys(cache.map).length) {
     // Erstes Mal: kurz verbergen, bis die Übersetzung da ist
     hidden = true; document.documentElement.style.visibility = 'hidden';
     var reveal = function () { if (hidden) { hidden = false; document.documentElement.style.visibility = ''; } };

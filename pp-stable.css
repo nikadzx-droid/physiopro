@@ -27,3 +27,8 @@ html.pp-lk,html.pp-lk body{overflow:hidden!important;overscroll-behavior:none}
 :focus-visible{outline:3px solid #2F66F0;outline-offset:2px}
 input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Arabisch: von rechts nach links. Pfeile spiegeln, keine Laufweite (verbundene Schrift) */
+[dir=rtl] *{letter-spacing:0!important}
+[dir=rtl] svg:has(>path[d="M9 6l6 6-6 6"]),[dir=rtl] svg:has(>path[d="M15 18l-6-6 6-6"]),[dir=rtl] svg:has(>path[d="M9 18l6-6-6-6"]),[dir=rtl] svg:has(>path[d="M15 5l-7 7 7 7"]),[dir=rtl] svg:has(>path[d="M5 12h14M13 6l6 6-6 6"]),[dir=rtl] svg:has(>polyline[points="9 18 15 12 9 6"]),[dir=rtl] svg:has(>polyline[points="15 18 9 12 15 6"]){transform:scaleX(-1)}
+[dir=rtl] input[type=tel],[dir=rtl] input[type=email],[dir=rtl] input[type=password]{direction:ltr;text-align:right}
