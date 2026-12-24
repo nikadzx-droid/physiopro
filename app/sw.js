@@ -1,7 +1,11 @@
 // PhysioPro Patienten-App: Push-Benachrichtigungen + App-Symbol-Zähler
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
-self.addEventListener('fetch', function () {});
+// Seite immer frisch holen, damit neue Versionen sofort ankommen (GitHub Pages erlaubt sonst 10 Minuten alte Kopien)
+self.addEventListener('fetch', function (e) {
+  var req = e.request; if (req.method !== 'GET' || req.mode !== 'navigate') return;
+  e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (res) { return res.redirected ? Response.redirect(res.url, 302) : res; }).catch(function () { return fetch(req); }));
+});
 self.addEventListener('push', function (e) {
   var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
   var opt = { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', data: { url: d.url || '/app/' }, tag: d.call ? 'pp-call' : 'pp-chat', renotify: true };
