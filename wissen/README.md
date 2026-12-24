@@ -14,3 +14,7 @@
 ## Fotos
 
 Nika fügt Titelbild und Fotos selbst hinzu: Physio-App, Wissen, Artikel öffnen, „Fotos bearbeiten“. Sie liegen im Supabase-Speicher (`avatars/<Admin>/wissen/`, Zuordnung in `bilder.json`), nicht im Repository. Der Schlüssel eines Fotos ist die Abschnittsüberschrift: Überschriften veröffentlichter Artikel deshalb nicht ändern, sonst verschwindet das Foto.
+
+## Sprachen
+
+Artikel werden nur auf Deutsch geschrieben. In den Apps übersetzt `pp-wissen.js` sie beim ersten Öffnen in die eingestellte Sprache (Edge Function `plattform`, Aktion `translate`), das Ergebnis wird für alle gespeichert. Zahlen dürfen dabei nicht verändert werden, deshalb im Text Zahlen möglichst als Ziffern schreiben. Neue feste Texte oder Fachgebiete in `sprachen.json` in allen 7 Sprachen ergänzen.

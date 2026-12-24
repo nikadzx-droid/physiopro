@@ -2,7 +2,7 @@
 // Ein Renderer für alle: die drei Apps (mount) und die öffentlichen Seiten unter /wissen/ (wissen/build.mjs).
 (function (root) {
   'use strict';
-  var V = '4', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
+  var V = '5', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
   // Fotos zu Artikeln: liegen öffentlich lesbar im Speicher des Admin-Kontos, nur dieses Konto darf dort schreiben.
   // bilder.json: { "<artikel>": { "titel": "<Adresse>", "<abschnitt>": "<Adresse>" } }
   var OWNER = '738d5b43-3fff-48e7-85ce-c3bc4d6bf710', ORD = OWNER + '/wissen/', PUB = 'https://unqodusmfnioetpcexab.supabase.co/storage/v1/object/public/avatars/' + ORD;
@@ -15,6 +15,44 @@
     chev: '<path d="M9 6l6 6-6 6"/>', back: '<path d="M15 18l-6-6 6-6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.800-3.800"/>',
     warn: '<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17v.01"/>', dumb: '<path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10"/>', home: '<path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z"/>', pro: '<path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2z"/><path d="M8 8h8M8 12h8"/>'
   };
+  // ── Sprache: feste Texte aus wissen/sprachen.json, Artikel über die Übersetzung der Edge Function (dort für alle zwischengespeichert) ──
+  var WT = {}, TR = {}, trL = 'de', trBusy = {}, trFehl = {};
+  function spr() { var l = 'de'; try { l = opt.lang ? opt.lang() : 'de'; } catch (e) {} return l || 'de'; }
+  function T(t) { var d = WT[trL]; return d && d[t] || (t === 'Artikel1' ? 'Artikel' : t); }
+  function trLaden() { var l = spr(); if (l === trL) return; trL = l; trFehl = {}; try { TR = JSON.parse(localStorage.getItem('pp_wtr_' + l) || '{}') || {}; } catch (e) { TR = {}; } }
+  function trSichern() { try { var k = Object.keys(TR); if (k.length > 500) k.slice(0, k.length - 500).forEach(function (x) { delete TR[x]; }); localStorage.setItem('pp_wtr_' + trL, JSON.stringify(TR)); } catch (e) {} }
+  function stuecke(t) { return String(t || '').trim().split(/\n{2,}/).filter(Boolean); }
+  function X(t) { return trL === 'de' ? t : stuecke(t).map(function (p) { return TR[p] != null ? TR[p] : p; }).join('\n\n'); }
+  // Zahlen, Quellenverweise und Listen müssen in der Übersetzung erhalten bleiben, sonst wird sie nicht benutzt
+  function zahlen(t) { return (String(t).replace(/(\d)[.,\s](?=\d{3}(?!\d))/g, '$1').replace(/(\d)[.,](?=\d)/g, '$1_').match(/\d+(?:_\d+)*/g) || []); }
+  function treu(a, b) {
+    var z = zahlen(b), f = function (t, r) { return (t.match(r) || []).length; };
+    return zahlen(a).every(function (n) { var i = z.indexOf(n); if (i < 0) return false; z.splice(i, 1); return true; }) && f(a, /\[\d+\]/g) === f(b, /\[\d+\]/g) && f(a, /^(- |\d+\. |### )/gm) === f(b, /^(- |\d+\. |### )/gm);
+  }
+  function hole(L, zusatz) {
+    var P = [], n = 12, l = trL, map = TR, rest = [];
+    for (var i = 0; i < L.length; i += n) P.push(L.slice(i, i + n));
+    return Promise.all(P.map(function (c) {
+      return opt.sb().functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: l, texts: c.map(function (x) { return x + zusatz; }) } }).then(function (r) {
+        var o = r.data && r.data.texts; c.forEach(function (x, k) { var y = o && typeof o[k] === 'string' ? o[k].trim() : ''; if (y && treu(x, y)) map[x] = y; else rest.push(x); });
+      }, function () { rest = rest.concat(c); });
+    })).then(function () { return rest; });
+  }
+  // Liefert true, wenn alles da ist. Sonst wird im Hintergrund übersetzt und danach fertig() aufgerufen.
+  function uebersetzt(id, texte, fertig) {
+    if (trL === 'de') return true;
+    var seen = {}, need = []; texte.forEach(function (t) { stuecke(t).forEach(function (p) { if (TR[p] == null && !seen[p] && /[A-Za-zÄÖÜäöüß]{2}/.test(p)) { seen[p] = 1; need.push(p); } }); });
+    var key = trL + '|' + id; if (!need.length || trFehl[key] || !opt.sb || !opt.sb()) return true;
+    if (trBusy[key]) return false;
+    var l = trL; trBusy[key] = 1;
+    hole(need, '').then(function (r) { return r.length && l === trL ? hole(r, ' ') : r; }).then(function (r) { delete trBusy[key]; if (l !== trL) return; if (r.length) trFehl[key] = r; trSichern(); fertig(); });
+    return false;
+  }
+  function artikelTexte(a) {
+    var t = [a.titel, a.intro, a.uebungIntro, a.warnzeichen, a.fach]; if (a.notfall) t.push(a.notfall.titel, a.notfall.text);
+    a.abschnitte.forEach(function (s) { t.push(s.titel, s.text); }); a.uebungen.forEach(function (u) { t.push(u.titel || u.name, u.dosis, u.phase, u.text, u.vorsicht); });
+    return t.filter(Boolean);
+  }
   function inl(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[(\d{1,2})\]/g, '<a class="ref" href="#kbw-q$1" aria-label="Quelle $1">[$1]</a>'); }
   function md(t) {
     return String(t || '').trim().split(/\n{2,}/).map(function (b) {
@@ -38,10 +76,10 @@
     var u = sicher((BILD[slug] || {})[k]), h = u ? '<figure><img src="' + esc(u) + '" alt="' + esc(name) + '"></figure>' : '';
     if (!edit || !darf) return h;
     var b = busy === k;
-    return h + '<div class="kbw-ed"><b>' + (k === 'titel' ? 'Titelbild' : 'Foto unter diesem Abschnitt') + '</b><div>' +
-      '<label class="kbw-btn' + (b ? ' off' : '') + '">' + svg(IC.foto, 18) + (b ? 'Wird gespeichert …' : u ? 'Ersetzen' : 'Foto hinzufügen') + '<input type="file" accept="image/*" data-w-file="' + k + '"' + (busy ? ' disabled' : '') + '></label>' +
-      (u ? '<button type="button" class="kbw-btn g" data-w-weg="' + k + '"' + (busy ? ' disabled' : '') + '>Entfernen</button>' : '') +
-      (prompt ? '<button type="button" class="kbw-btn g" data-w-prompt="' + k + '">Prompt für Gemini kopieren</button>' : '') + '</div>' + (meld[k] ? '<small role="status">' + esc(meld[k]) + '</small>' : '') + '</div>';
+    return h + '<div class="kbw-ed"><b>' + (k === 'titel' ? T('Titelbild') : T('Foto unter diesem Abschnitt')) + '</b><div>' +
+      '<label class="kbw-btn' + (b ? ' off' : '') + '">' + svg(IC.foto, 18) + T(b ? 'Wird gespeichert …' : u ? 'Ersetzen' : 'Foto hinzufügen') + '<input type="file" accept="image/*" data-w-file="' + k + '"' + (busy ? ' disabled' : '') + '></label>' +
+      (u ? '<button type="button" class="kbw-btn g" data-w-weg="' + k + '"' + (busy ? ' disabled' : '') + '>' + T('Entfernen') + '</button>' : '') +
+      (prompt ? '<button type="button" class="kbw-btn g" data-w-prompt="' + k + '">' + T('Prompt für Gemini kopieren') + '</button>' : '') + '</div>' + (meld[k] ? '<small role="status">' + esc(meld[k]) + '</small>' : '') + '</div>';
   }
   function promptFuer(a, k) { var B = a.bilder || [], b = k === 'titel' ? B[0] : null; if (!b) a.abschnitte.forEach(function (s) { if (s.bild && ab(s.titel) === k) b = B[s.bild - 1]; }); return b ? b.prompt + STIL : ''; }
   function slot(a, k, name) { return '<div class="kbw-slot" data-w-slot="' + k + '" data-w-name="' + esc(name) + '">' + slotInner(a.slug, k, name, promptFuer(a, k)) + '</div>'; }
@@ -51,40 +89,40 @@
     var cov = sicher((BILD[a.slug] || {}).titel);
     return '<a class="kbw-card" data-w-a="' + esc(a.slug) + '" href="/wissen/' + esc(a.slug) + '/">' +
       (cov ? '<img src="' + esc(cov) + '" alt="" loading="lazy">' : '<span class="kbw-ph">' + ikon(a.kat) + '</span>') +
-      '<span class="kbw-ct"><small>' + esc(kat(a.kat).name) + '</small><b>' + esc(a.titel) + '</b><span>' + esc(a.kurz) + '</span></span></a>';
+      '<span class="kbw-ct"><small>' + esc(T(kat(a.kat).name)) + '</small><b>' + esc(X(a.titel)) + '</b><span>' + esc(X(a.kurz)) + '</span></span></a>';
   }
-  function hits(q) { q = q.toLowerCase().trim(); return idx.artikel.filter(function (a) { return !q || (a.titel + ' ' + a.kurz + ' ' + (a.stichworte || []).join(' ') + ' ' + kat(a.kat).name).toLowerCase().indexOf(q) >= 0; }); }
-  function grid(L) { return L.length ? '<div class="kbw-grid">' + L.map(card).join('') + '</div>' : '<p class="kbw-empty">Kein Artikel gefunden.</p>'; }
+  function hits(q) { q = q.toLowerCase().trim(); return idx.artikel.filter(function (a) { return !q || (a.titel + ' ' + a.kurz + ' ' + X(a.titel) + ' ' + X(a.kurz) + ' ' + T(kat(a.kat).name) + ' ' + (a.stichworte || []).join(' ') + ' ' + kat(a.kat).name).toLowerCase().indexOf(q) >= 0; }); }
+  function grid(L) { return L.length ? '<div class="kbw-grid">' + L.map(card).join('') + '</div>' : '<p class="kbw-empty">' + T('Kein Artikel gefunden.') + '</p>'; }
   function results() {
-    if (S.q.trim()) return '<h2>Suchergebnisse</h2>' + grid(hits(S.q));
-    return '<h2>Fachgebiete</h2><div class="kbw-kats">' + idx.kategorien.map(function (k) {
+    if (S.q.trim()) return '<h2>' + T('Suchergebnisse') + '</h2>' + grid(hits(S.q));
+    return '<h2>' + T('Fachgebiete') + '</h2><div class="kbw-kats">' + idx.kategorien.map(function (k) {
       var n = idx.artikel.filter(function (a) { return a.kat === k.id; }).length;
-      return '<button type="button" class="kbw-kat" data-w-k="' + k.id + '"' + (n ? '' : ' disabled') + '><span class="kbw-ki">' + ikon(k.id) + '</span><b>' + esc(k.name).replace('Sportverl', 'Sport&shy;verl') + '</b><small>' + (n ? n + ' Artikel' : 'Folgt bald') + '</small></button>';
-    }).join('') + '</div><h2>Neueste Artikel</h2>' + grid(idx.artikel.slice(0, 8));
+      return '<button type="button" class="kbw-kat" data-w-k="' + k.id + '"' + (n ? '' : ' disabled') + '><span class="kbw-ki">' + ikon(k.id) + '</span><b>' + esc(T(k.name)).replace('Sportverl', 'Sport&shy;verl') + '</b><small>' + (n ? n + ' ' + T(n === 1 ? 'Artikel1' : 'Artikel') : T('Folgt bald')) + '</small></button>';
+    }).join('') + '</div><h2>' + T('Neueste Artikel') + '</h2>' + grid(idx.artikel.slice(0, 8));
   }
   function homeHtml() {
-    return '<div class="kbw"><div class="kbw-srch">' + svg(IC.search, 19) + '<input type="search" id="kbw-q" autocomplete="off" placeholder="Krankheitsbild suchen …" aria-label="Krankheitsbild suchen" value="' + esc(S.q) + '"></div><div id="kbw-r">' + results() + '</div></div>';
+    return '<div class="kbw"><div class="kbw-srch">' + svg(IC.search, 19) + '<input type="search" id="kbw-q" autocomplete="off" placeholder="' + T('Krankheitsbild suchen …') + '" aria-label="' + T('Krankheitsbild suchen …') + '" value="' + esc(S.q) + '"></div><div id="kbw-r">' + results() + '</div></div>';
   }
   function backBtn(t) { return '<button type="button" class="kbw-back" data-w-back>' + svg(IC.back, 18) + esc(t) + '</button>'; }
-  function katHtml(id) { var k = kat(id); return '<div class="kbw">' + backBtn('Alle Fachgebiete') + '<h1>' + esc(k.name) + '</h1>' + grid(idx.artikel.filter(function (a) { return a.kat === id; })) + '</div>'; }
+  function katHtml(id) { var k = kat(id); return '<div class="kbw">' + backBtn(T('Alle Fachgebiete')) + '<h1>' + esc(T(k.name)) + '</h1>' + grid(idx.artikel.filter(function (a) { return a.kat === id; })) + '</div>'; }
   // o: { rolle: 'physio'|'student'|'patient'|'web', foto: function (name) -> Adresse, fotos: {} }
   function artikelHtml(a, o) {
     o = o || {};
     var F = o.fotos || (idx && idx.fotos) || {}, pro = o.rolle === 'physio' || o.rolle === 'student';
     var ex = (a.uebungen || []).map(function (u) {
       var f = (o.foto && o.foto(u.name)) || F[u.name] || '';
-      return '<div class="kbw-ex">' + (f ? '<img src="' + esc(f) + '" alt="' + esc(u.name) + '" loading="lazy" onerror="this.remove()">' : '') + '<div><h3>' + esc(u.titel || u.name) + '</h3><span class="kbw-pill">' + esc(u.dosis) + '</span>' + (u.phase ? '<span class="kbw-pill g">' + esc(u.phase) + '</span>' : '') + '<p>' + inl(u.text) + '</p>' + (u.vorsicht ? '<p class="v"><strong>Achte darauf:</strong> ' + inl(u.vorsicht) + '</p>' : '') + '</div></div>';
+      return '<div class="kbw-ex">' + (f ? '<img src="' + esc(f) + '" alt="' + esc(u.name) + '" loading="lazy" onerror="this.remove()">' : '') + '<div><h3>' + esc(X(u.titel || u.name)) + '</h3><span class="kbw-pill">' + esc(X(u.dosis)) + '</span>' + (u.phase ? '<span class="kbw-pill g">' + esc(X(u.phase)) + '</span>' : '') + '<p>' + inl(X(u.text)) + '</p>' + (u.vorsicht ? '<p class="v"><strong>' + T('Achte darauf:') + '</strong> ' + inl(X(u.vorsicht)) + '</p>' : '') + '</div></div>';
     }).join('');
     var d = String(a.datum || '').split('-').reverse().join('.');
-    return slot(a, 'titel', a.titel) + '<h1>' + esc(a.titel) + '</h1><p class="kbw-meta">' + (a.geprueft ? 'Fachlich geprüft: ' + esc(a.geprueft) : 'Mit KI-Unterstützung aus den unten genannten Quellen erstellt') + ' · Stand ' + esc(d) + '</p>' +
-      '<p class="kbw-intro">' + inl(a.intro) + '</p>' +
-      (a.notfall ? '<div class="kbw-warn hot"><h2>' + svg(IC.warn, 20) + esc(a.notfall.titel) + '</h2>' + md(a.notfall.text) + '</div>' : '') +
-      a.abschnitte.map(function (s) { return '<h2>' + esc(s.titel) + '</h2>' + md(s.text) + slot(a, ab(s.titel), s.titel); }).join('') +
-      '<h2>Übungen für zu Hause</h2><p>' + inl(a.uebungIntro) + '</p><div class="kbw-exs">' + ex + '</div>' +
-      '<div class="kbw-warn"><h2>' + svg(IC.warn, 20) + 'Wann ärztlich abklären?</h2>' + md(a.warnzeichen) + '</div>' +
-      '<details class="kbw-pro"' + (pro ? ' open' : '') + '><summary>' + svg(IC.pro, 20) + 'Fachwissen für Physios und Studierende</summary>' + md(a.fach) + '</details>' +
-      '<section class="kbw-qu"><h2>Quellen</h2><ol>' + a.quellen.map(function (q, i) { return '<li id="kbw-q' + (i + 1) + '">' + esc(q.von) + ': <a href="' + esc(q.url) + '" target="_blank" rel="noopener nofollow">' + esc(q.titel) + '</a></li>'; }).join('') + '</ol></section>' +
-      '<p class="kbw-note">Dieser Artikel dient der allgemeinen Information und ersetzt keine ärztliche oder physiotherapeutische Untersuchung. Vorgaben deiner Klinik oder deiner Praxis haben immer Vorrang.</p>';
+    return slot(a, 'titel', a.titel) + '<h1>' + esc(X(a.titel)) + '</h1><p class="kbw-meta">' + (a.geprueft ? T('Fachlich geprüft:') + ' ' + esc(a.geprueft) : T('Mit KI-Unterstützung aus den unten genannten Quellen erstellt')) + ' · ' + T('Stand') + ' ' + esc(d) + (trL !== 'de' ? ' · ' + T('Automatisch aus dem Deutschen übersetzt') : '') + '</p>' + (trL !== 'de' && trFehl[trL + '|a:' + a.slug] ? '<p class="kbw-meta"><strong>' + T('Die Übersetzung ist gerade nicht vollständig. Fehlende Teile stehen auf Deutsch.') + '</strong> <button type="button" class="kbw-back" data-w-trneu>' + T('Erneut versuchen') + '</button></p>' : '') +
+      '<p class="kbw-intro">' + inl(X(a.intro)) + '</p>' +
+      (a.notfall ? '<div class="kbw-warn hot"><h2>' + svg(IC.warn, 20) + esc(X(a.notfall.titel)) + '</h2>' + md(X(a.notfall.text)) + '</div>' : '') +
+      a.abschnitte.map(function (s) { return '<h2>' + esc(X(s.titel)) + '</h2>' + md(X(s.text)) + slot(a, ab(s.titel), X(s.titel)); }).join('') +
+      '<h2>' + T('Übungen für zu Hause') + '</h2><p>' + inl(X(a.uebungIntro)) + '</p><div class="kbw-exs">' + ex + '</div>' +
+      '<div class="kbw-warn"><h2>' + svg(IC.warn, 20) + T('Wann ärztlich abklären?') + '</h2>' + md(X(a.warnzeichen)) + '</div>' +
+      '<details class="kbw-pro"' + (pro ? ' open' : '') + '><summary>' + svg(IC.pro, 20) + T('Fachwissen für Physios und Studierende') + '</summary>' + md(X(a.fach)) + '</details>' +
+      '<section class="kbw-qu"><h2>' + T('Quellen') + '</h2><ol>' + a.quellen.map(function (q, i) { return '<li id="kbw-q' + (i + 1) + '">' + esc(q.von) + ': <a href="' + esc(q.url) + '" target="_blank" rel="noopener nofollow">' + esc(q.titel) + '</a></li>'; }).join('') + '</ol></section>' +
+      '<p class="kbw-note">' + T('Dieser Artikel dient der allgemeinen Information und ersetzt keine ärztliche oder physiotherapeutische Untersuchung. Vorgaben deiner Klinik oder deiner Praxis haben immer Vorrang.') + '</p>';
   }
   function get(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function css() { if (document.getElementById('kbw-css')) return; var l = document.createElement('link'); l.id = 'kbw-css'; l.rel = 'stylesheet'; l.href = '/pp-wissen.css?v=' + V; document.head.appendChild(l); }
@@ -93,16 +131,22 @@
   function key() { return S.a ? 'a:' + S.a : 'k:' + S.k; }
   function draw() {
     if (!host || !host.isConnected) return;
+    trLaden();
+    if (trL !== 'de' && !WT[trL] && !WT._) { WT._ = 1; get('/wissen/sprachen.json').then(function (d) { WT = d; WT._ = 1; draw(); }, function () { draw(); }); return; }
     if (!idx) {
-      host.innerHTML = '<div class="kbw"><p class="kbw-empty">Lädt …</p></div>';
-      if (!loading) loading = get('/wissen/daten/index.json').then(function (d) { return ladeBilder().catch(function () {}).then(function () { idx = d; loading = null; draw(); }); }, function () { loading = null; if (host) host.innerHTML = '<div class="kbw"><p class="kbw-empty">Artikel konnten nicht geladen werden.</p><button type="button" class="kbw-back" data-w-retry>Erneut versuchen</button></div>'; });
+      host.innerHTML = '<div class="kbw"><p class="kbw-empty">' + T('Lädt …') + '</p></div>';
+      if (!loading) loading = get('/wissen/daten/index.json').then(function (d) { return ladeBilder().catch(function () {}).then(function () { idx = d; loading = null; draw(); }); }, function () { loading = null; if (host) host.innerHTML = '<div class="kbw"><p class="kbw-empty">' + T('Artikel konnten nicht geladen werden.') + '</p><button type="button" class="kbw-back" data-w-retry>' + T('Erneut versuchen') + '</button></div>'; });
       return;
     }
     if (S.a) {
       var a = arts[S.a], want = S.a;
-      if (!a) { host.innerHTML = '<div class="kbw"><p class="kbw-empty">Lädt …</p></div>'; get('/wissen/daten/' + encodeURIComponent(want) + '.json').then(function (d) { arts[want] = d; if (S.a === want) draw(); }, function () { if (S.a === want) { S.a = ''; draw(); } }); return; }
-      host.innerHTML = '<div class="kbw kbw-art">' + '<div class="kbw-bar">' + backBtn(S.k ? kat(S.k).name : 'Alle Artikel') + (darf ? '<button type="button" class="kbw-back" data-w-edit aria-pressed="' + edit + '">' + svg(IC.foto, 18) + (edit ? 'Fertig' : 'Fotos bearbeiten') + '</button>' : '') + '</div>' + artikelHtml(a, opt) + '</div>';
-    } else host.innerHTML = S.k ? katHtml(S.k) : homeHtml();
+      if (!a) { host.innerHTML = '<div class="kbw"><p class="kbw-empty">' + T('Lädt …') + '</p></div>'; get('/wissen/daten/' + encodeURIComponent(want) + '.json').then(function (d) { arts[want] = d; if (S.a === want) draw(); }, function () { if (S.a === want) { S.a = ''; draw(); } }); return; }
+      if (!uebersetzt('a:' + want, artikelTexte(a), function () { if (S.a === want) draw(); })) { host.innerHTML = '<div class="kbw">' + backBtn(T('Alle Artikel')) + '<p class="kbw-empty" role="status">' + T('Artikel wird übersetzt …') + '</p></div>'; return; }
+      host.innerHTML = '<div class="kbw kbw-art">' + '<div class="kbw-bar">' + backBtn(T(S.k ? kat(S.k).name : 'Alle Artikel')) + (darf ? '<button type="button" class="kbw-back" data-w-edit aria-pressed="' + edit + '">' + svg(IC.foto, 18) + T(edit ? 'Fertig' : 'Fotos bearbeiten') + '</button>' : '') + '</div>' + artikelHtml(a, opt) + '</div>';
+    } else {
+      host.innerHTML = S.k ? katHtml(S.k) : homeHtml();
+      uebersetzt('liste', idx.artikel.reduce(function (t, x) { return t.concat(x.titel, x.kurz); }, []), function () { if (S.a) return; var e = document.getElementById('kbw-r'); if (e) e.innerHTML = results(); else draw(); });
+    }
   }
   function neuZeichnen() { var y = window.scrollY; draw(); window.scrollTo(0, y); }
   function verkleinern(file) {
@@ -132,7 +176,7 @@
   }
   function speichere(k, p) {
     busy = k; meld = {}; neuZeichnen();
-    p.then(function () { meld[k] = 'Gespeichert. Jetzt für alle sichtbar.'; }, function (e) { meld[k] = 'Nicht gespeichert: ' + (e && e.message || e); }).then(function () { busy = ''; neuZeichnen(); });
+    p.then(function () { meld[k] = T('Gespeichert. Jetzt für alle sichtbar.'); }, function (e) { meld[k] = T('Nicht gespeichert:') + ' ' + (e && e.message || e); }).then(function () { busy = ''; neuZeichnen(); });
   }
   function onChange(e) {
     var k = e.target.getAttribute && e.target.getAttribute('data-w-file'), f = k && e.target.files[0], slug = S.a; if (!f || busy || !darf) return;
@@ -149,9 +193,10 @@
     else if ((x = e.target.closest('[data-w-k]'))) goto({ k: x.getAttribute('data-w-k'), a: '' });
     else if (e.target.closest('[data-w-back]')) goto({ k: S.a ? S.k : '', a: '', back: 1 });
     else if (e.target.closest('[data-w-retry]')) draw();
+    else if (e.target.closest('[data-w-trneu]')) { trFehl = {}; draw(); }
     else if (e.target.closest('[data-w-edit]')) { edit = !edit; meld = {}; neuZeichnen(); }
-    else if ((x = e.target.closest('[data-w-weg]'))) { var k = x.getAttribute('data-w-weg'), sl = S.a; ppAsk('Foto entfernen?', { del: 1 }).then(function (y) { if (y) speichere(k, sichern(sl, k, '')); }); }
-    else if ((x = e.target.closest('[data-w-prompt]'))) { var pk = x.getAttribute('data-w-prompt'); navigator.clipboard.writeText(promptFuer(arts[S.a], pk)).then(function () { meld = {}; meld[pk] = 'Prompt kopiert. Jetzt in Gemini einfügen.'; neuZeichnen(); }, function () { meld = {}; meld[pk] = promptFuer(arts[S.a], pk); neuZeichnen(); }); }
+    else if ((x = e.target.closest('[data-w-weg]'))) { var k = x.getAttribute('data-w-weg'), sl = S.a; ppAsk(T('Foto entfernen?'), { del: 1 }).then(function (y) { if (y) speichere(k, sichern(sl, k, '')); }); }
+    else if ((x = e.target.closest('[data-w-prompt]'))) { var pk = x.getAttribute('data-w-prompt'); navigator.clipboard.writeText(promptFuer(arts[S.a], pk)).then(function () { meld = {}; meld[pk] = T('Prompt kopiert. Jetzt in Gemini einfügen.'); neuZeichnen(); }, function () { meld = {}; meld[pk] = promptFuer(arts[S.a], pk); neuZeichnen(); }); }
     else if ((x = e.target.closest('a.ref'))) { e.preventDefault(); var t = document.getElementById(x.getAttribute('href').slice(1)); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     else return;
     e.stopPropagation();

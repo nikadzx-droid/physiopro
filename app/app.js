@@ -1420,7 +1420,7 @@
     try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
     if (view === 'wissen') {
       if (!paint('<div class="h-wrap w-wrap"><div class="f-top"><h1>' + esc(wisT()) + '</h1></div><div id="kbw-host"></div></div>' + navHtml() + overlays())) return;
-      PPWissen.mount(document.getElementById('kbw-host'), { rolle: 'patient', foto: function (n) { var u = (items || []).filter(function (x) { return x.name === n; })[0]; return u && u.foto || ''; } });
+      PPWissen.mount(document.getElementById('kbw-host'), { rolle: 'patient', lang: function () { return lang; }, sb: function () { return sb; }, foto: function (n) { var u = (items || []).filter(function (x) { return x.name === n; })[0]; return u && u.foto || ''; } });
       return;
     }
     if (!link || view === 'find' || view === 'tprof' || (view === 'book' && bk && bk.pre)) {

@@ -1043,7 +1043,7 @@
 
   // ── Ereignisse ──
   function afterRender(r) {
-    if (r.v === 'wissen' && $('kbw-host')) PPWissen.mount($('kbw-host'), { rolle: 'student', foto: function (n) { var u = libMap[nrm(n)]; return u && u.foto || ''; } });
+    if (r.v === 'wissen' && $('kbw-host')) PPWissen.mount($('kbw-host'), { rolle: 'student', lang: login.lang, sb: function () { return sb; }, foto: function (n) { var u = libMap[nrm(n)]; return u && u.foto || ''; } });
     var q = $('exq'); if (q) { q.addEventListener('input', function () { exF.q = q.value; var L = exList(), ql = exF.q.toLowerCase(); $('exlist').innerHTML = exRows(L.filter(function (u) { return (!exF.cat || (exF.cat === '_own' ? u.own : u.cat === exF.cat)) && (!ql || (u.name + ' ' + u.desc + ' ' + u.cat).toLowerCase().indexOf(ql) >= 0); })); }); }
     var pf = document.querySelector('form[data-f="prot"]');
     if (pf) { var t = null; pf.addEventListener('input', function () { protFromForm(pf); var s = $('psaved'); if (s) s.textContent = 'Speichert …'; clearTimeout(t); t = setTimeout(function () { save(); if ($('psaved')) $('psaved').textContent = 'Gespeichert'; }, 600); }); }
