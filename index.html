@@ -5,7 +5,7 @@
 if(/[?&]embed=student(&|$)/.test(location.search)){document.documentElement.classList.add("pp-embed");(function(P){var g=P.getItem,s=P.setItem,r=P.removeItem,x="ste:";P.getItem=function(k){return g.call(this,x+k)};P.setItem=function(k,v){try{s.call(this,x+k,v)}catch(e){}};P.removeItem=function(k){r.call(this,x+k)};try{["patienten","termine","protokolle","rechnungen"].forEach(function(k){r.call(localStorage,x+"physio_"+k)})}catch(e){}})(Storage.prototype);}</script>
 <script id="pp-theme-early">try{var _t=localStorage.getItem("physio_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);var _px=JSON.parse(localStorage.getItem("pp_praxis")||"null");if(_px&&_px.role==="therapeut")document.documentElement.classList.add("pp-ther");}catch(e){}</script>
 <script>/*Erstes Bild ohne Aufblitzen: ohne Anmeldung sofort blauer Hintergrund*/try{if(!document.documentElement.classList.contains("pp-embed")&&!localStorage.getItem("sb-unqodusmfnioetpcexab-auth-token")){document.documentElement.classList.add("pp-pre");if(localStorage.getItem("pp_role"))document.documentElement.classList.add("pp-lt")}setTimeout(function(){document.documentElement.classList.remove("pp-pre")},4000)}catch(e){}</script><style>html.pp-pre,html.pp-pre body{background:#1B4AA8!important}@media(max-width:759px){html.pp-pre.pp-lt,html.pp-pre.pp-lt body{background:#EEF3FF!important}}html.pp-pre body>*:not(#pplg):not(script):not(style){visibility:hidden}</style>
-<script src="/pp-i18n-x.js?v=1"></script>
+<script src="/pp-i18n-x.js?v=2"></script>
 <script src="/pp-i18n.js?v=12"></script>
 <script>try{var _pp=sessionStorage.getItem("pp_page");if(_pp&&_pp!=="start")document.documentElement.setAttribute("data-pp-restore",_pp);setTimeout(function(){document.documentElement.removeAttribute("data-pp-restore")},4000);}catch(e){}</script><style>html[data-pp-restore] body{visibility:hidden}</style>
 <script>/* Startseite: direkt in die App – Physios bleiben hier, Studierende nach /student/, alle anderen zur Rollenwahl (/app/). */(function(){try{if(document.documentElement.classList.contains("pp-embed"))return;var q=location.search,ss=sessionStorage,sa=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -2327,7 +2327,7 @@ select{padding-right:30px}
 .pta-it{background:var(--silver);border:2px solid transparent;border-radius:16px;padding:8px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit;color:var(--text)}
 .pta-it.on{border-color:var(--primary);background:var(--primary-light)}
 .pta-img{position:relative;display:block;aspect-ratio:4/3;border-radius:12px;background:var(--white);overflow:hidden}
-.pta-img img{width:100%;height:100%;object-fit:cover}
+.pta-img img{width:100%;height:100%;object-fit:contain;background:#fff}
 .pta-img i{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-style:normal;font-weight:900;display:none;align-items:center;justify-content:center}
 .pta-it.on .pta-img i{display:flex}
 .pta-it b{font-size:.85rem;line-height:1.2}
@@ -2336,7 +2336,7 @@ select{padding-right:30px}
 @media (max-width:760px){.pta-ov{padding:0;align-items:flex-end}.pta-pk{border-radius:22px 22px 0 0;max-height:94vh}.pta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pta-chips{display:flex;flex-wrap:wrap;gap:8px}
 .pta-chip{display:flex;align-items:center;gap:8px;background:var(--primary-light);border-radius:12px;padding:4px 4px 4px 6px;font-size:.85rem}
-.pta-chip img{width:34px;height:34px;border-radius:8px;object-fit:cover;background:#fff}
+.pta-chip img{width:34px;height:34px;border-radius:8px;object-fit:contain;background:#fff}
 .pta-chip b{font-weight:700;color:var(--primary-dark)}
 .pta-chip button{width:32px;height:32px;border:none;border-radius:8px;background:transparent;color:var(--muted);font-size:1.2rem;cursor:pointer}
 .pta-chip button:hover{background:#FBE0DD;color:#B42318}
@@ -3448,6 +3448,7 @@ select{padding-right:30px}
         <div class="ub-bar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
 
 
+          <div class="pp-srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input type="search" id="uebung-search" autocomplete="off" enterkeyhint="search" placeholder="Übung suchen …" aria-label="Übung suchen" oninput="ppUebSearch(this)"><button type="button" id="uebung-search-x" aria-label="Suche löschen" onclick="ppUebSearchClear()" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
           <select id="uebung-cat-filter" onchange="renderUebungen()" style="width:auto;">
 
             <option value="">Alle Kategorien</option>
@@ -3489,6 +3490,7 @@ select{padding-right:30px}
           <button class="btn btn-primary btn-sm" onclick="openUebungModal()">+ Übung</button>
 
           <button class="btn btn-primary btn-sm" onclick="openUebungsplan()" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);">📋 Übungsplan<span class="ub-long"> erstellen</span></button>
+          <button class="btn btn-outline btn-sm" onclick="ppBlatt()">Übungsblatt<span class="ub-long"> (PDF)</span></button>
 
         </div>
 
@@ -4488,7 +4490,7 @@ select{padding-right:30px}
 
         <div id="um-foto-preview" style="margin-top:8px;display:none;">
 
-          <img id="um-foto-img" src="" style="width:100%;max-height:160px;object-fit:cover;border-radius:7px;border:1px solid var(--border);">
+          <img id="um-foto-img" src="" style="width:100%;max-height:260px;object-fit:contain;background:#fff;border-radius:7px;border:1px solid var(--border);">
 
           <button onclick="clearUebungFoto()" style="margin-top:4px;font-size:0.75rem;color:var(--red);background:none;border:none;cursor:pointer;">× Foto entfernen</button>
 
@@ -7095,11 +7097,11 @@ uebCatKeep();
 function renderUebungen(){
 
   uebCatKeep();
-  const search=document.getElementById('uebung-search')?.value.toLowerCase()||'';
+  const search=document.getElementById('uebung-search')?.value||'';
 
   const cat=document.getElementById('uebung-cat-filter')?.value||'';
 
-  const filtered=uebungen.filter(u=>(u.name+' '+u.desc+' '+u.cat).toLowerCase().includes(search)&&(!cat||u.cat===cat));
+  const filtered=window.ppUebFind?ppUebFind(uebungen,search,cat):uebungen.filter(u=>!cat||u.cat===cat);
 
   const grid=document.getElementById('uebungen-grid'), empty=document.getElementById('uebungen-empty');
 
@@ -7111,7 +7113,7 @@ function renderUebungen(){
 
     <div class="uebung-card" style="padding:0;overflow:hidden;cursor:pointer;" onclick="openUebungDetail(${uebungen.indexOf(u)})">
 
-      ${u.foto ? `<img src="${u.foto}" style="width:100%;height:130px;object-fit:cover;display:block;" onerror="this.style.display='none'">` : ''}
+      ${u.foto ? `<div class="ub-foto"><img src="${u.foto}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"></div>` : ''}
 
       <div style="padding:14px;">
 
@@ -11579,7 +11581,7 @@ function printUebungsplan() {
 
     var fullU = uebungen.find(function(e){ return e.name === u.name; }) || u;
 
-    var hasFoto = fullU.foto && fullU.foto.length > 100 && fullU.foto.startsWith('data:');
+    var hasFoto = /^(data:image|https?:)/.test(fullU.foto || '');
 
     var imgHtml = hasFoto
 
@@ -12882,7 +12884,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 })();
 </script>
 
-<script src="pt-physio.js?v=31"></script>
+<script src="pt-physio.js?v=32"></script>
 <script src="/pp-docs.js?v=2"></script>
 <script src="/pp-media.js?v=2"></script>
 <script src="/pp-emoji.js?v=5"></script>
@@ -12894,7 +12896,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pt-print.js?v=7"></script>
 <script src="pt-pro.js?v=20"></script>
 <script src="/pp-plan.js?v=6"></script>
-<script src="/pp-befund.js?v=4"></script><script src="/pp-scan.js?v=1"></script><script src="/pp-proto.js?v=5"></script><script src="/pp-rezept.js?v=2"></script>
+<script src="/pp-befund.js?v=5"></script><script src="/pp-scan.js?v=1"></script><script src="/pp-proto.js?v=5"></script><script src="/pp-rezept.js?v=2"></script>
 <script src="/pp-akte.js?v=11"></script>
 <script src="pt-chat.js?v=22"></script>
 <script src="pt-stats.js?v=5"></script>
@@ -12909,7 +12911,8 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pp-install.js?v=3"></script>
 <script src="/pp-video.js?v=4"></script>
 <script src="/pp-xbtn.js?v=1"></script>
-<script src="/pp-rescue.js?v=3"></script>
+<script src="/pp-rescue.js?v=4"></script>
+<script src="/pp-blatt.js?v=1"></script>
 <script src="/pp-gkv.js?v=3"></script>
 <script src="/pp-extras.js?v=1"></script>
 <script src="/pp-protosnap.js?v=1"></script>

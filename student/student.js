@@ -493,7 +493,7 @@
   function exRows(F) {
     if (!F.length) return empty('frage', 'Keine Übung gefunden. Versuch ein anderes Wort.');
     return F.slice(0, 150).map(function (u) {
-      return '<button class="row" data-a="ex" data-k="' + esc(u.key) + '">' + (u.foto ? '<img src="' + esc(u.foto) + '" alt="" loading="lazy" style="width:64px;height:64px;border-radius:14px;object-fit:cover;flex:none">' : tile3('uebungen', 60)) +
+      return '<button class="row" data-a="ex" data-k="' + esc(u.key) + '">' + (u.foto ? '<img src="' + esc(u.foto) + '" alt="" loading="lazy" style="width:84px;height:64px;border-radius:14px;object-fit:contain;background:#fff;flex:none">' : tile3('uebungen', 60)) +
         '<span class="tx"><b>' + esc(u.name) + '</b><small>' + esc(u.cat || '') + (u.sets ? ' · ' + esc(u.sets) : '') + '</small></span>' + (u.own ? '<span class="pill">Eigene</span>' : u.std && S.data.exEdit[u.key] ? '<span class="pill">Angepasst</span>' : '') + '<span class="chev">' + ic('chev') + '</span></button>';
     }).join('') + (F.length > 150 ? '<p class="mute small" style="text-align:center">… und ' + (F.length - 150) + ' weitere. Suche genauer.</p>' : '');
   }
@@ -501,7 +501,7 @@
   function exSheet(k) {
     var u = findEx(k); if (!u) return '';
     return '<h2>' + esc(u.name) + '</h2><p><span class="pill">' + esc(u.cat || 'Übung') + '</span>' + (u.own ? ' <span class="pill">Eigene</span>' : '') + '</p>' +
-      (u.foto ? '<img src="' + esc(u.foto) + '" alt="" style="width:100%;border-radius:18px;margin-top:14px;max-height:320px;object-fit:cover">' : '') +
+      (u.foto ? '<img src="' + esc(u.foto) + '" alt="" style="width:100%;border-radius:18px;margin-top:14px;max-height:60vh;object-fit:contain;background:#fff">' : '') +
       (u.sets ? '<p style="margin-top:14px"><b>Dosierung:</b> ' + esc(u.sets) + '</p>' : '') +
       '<div class="prose" style="margin-top:10px"><p>' + esc(u.desc || '') + '</p></div>' +
       (u.kontra ? '<div class="msg" style="background:#FFF4E3;color:#7A4A06;margin-top:6px"><b>Kontraindikation / Vorsicht:</b> ' + esc(u.kontra) + '</div>' : '') +
