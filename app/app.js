@@ -1419,7 +1419,7 @@
     if (!user || authMode === 'reset') { lastHtml = ''; app.innerHTML = ((role() === 'patient' || authMode === 'reset') ? authView() : roleView()) + (langPick ? langSheet() : '') + (prOpen ? privView() : ''); return; }
     try { if (/^(home|appts|progress|chat|avatar)$/.test(view)) sessionStorage.setItem('lp_view', view); } catch (e) {}
     if (view === 'wissen') {
-      if (!paint('<div class="h-wrap w-wrap"><div class="f-top"><h1>' + esc(wisT(0)) + '</h1></div><div id="kbw-host"></div></div>' + navHtml() + overlays())) return;
+      if (!paint('<div class="h-wrap w-wrap"><div class="f-top"><h1>' + esc(wisT()) + '</h1></div><div id="kbw-host"></div></div>' + navHtml() + overlays())) return;
       PPWissen.mount(document.getElementById('kbw-host'), { rolle: 'patient', foto: function (n) { var u = (items || []).filter(function (x) { return x.name === n; })[0]; return u && u.foto || ''; } });
       return;
     }
@@ -1466,6 +1466,7 @@
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
     check: '<path d="M5 12l5 5L20 7"/>', pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>',
     nav: '<path d="M3 11l19-9-9 19-2-8z"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     dumb: '<rect x="2" y="9" width="3" height="6" rx="1"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><path d="M8 12h8"/>',
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
     down: '<path d="M6 9l6 6 6-6"/>'
@@ -1582,7 +1583,6 @@
       '<div class="d-sec"><h2>' + esc(t('wherePain')) + '</h2></div><div class="d-bp">' + [['ruecken', 'bpR'], ['nacken', 'bpN'], ['knie', 'bpK'], ['sport', 'bpS']].map(function (b) {
         return '<button data-a="dbp" data-k="' + b[0] + '" class="' + (bp === b[0] ? 'on' : '') + '" aria-pressed="' + (bp === b[0]) + '"><img src="' + IMG + 'bp_' + b[0] + '.webp" alt="">' + esc(t(b[1])) + '</button>';
       }).join('') + '</div>';
-    h += '<div style="margin-top:16px">' + wisCard() + '</div>';
     h += '<div class="d-sec"><h2>' + esc(t('nearT')) + '</h2>' + (disc.list && disc.list.length ? '<button class="d-lk" data-a="dmap">' + esc(disc.map ? t('listT') : t('mapT')) + '</button>' : '') + '</div>';
     if (disc.msg) h += '<p class="msg">' + esc(disc.msg) + '</p>';
     if (disc.busy || !disc.list) return h + '<p class="mu" style="font-weight:700">' + esc(t('searching')) + '</p></div>';
@@ -1731,7 +1731,6 @@
       
       h += '<div class="h-card"><span class="h-goal">' + I('target', 24) + '</span><div style="flex:1"><div class="h-gr"><b>' + esc(t('goalToday')) + '</b><span>' + n + ' / ' + items.length + '</span></div><div class="h-gbar"><i style="width:' + pct + '%"></i></div></div></div>';
     }
-    h += wisCard();
     if (items.length && left === 0 && !hasNextAppt()) h += '<button class="h-card" data-a="book"><span class="h-date">' + I('cal', 22) + '</span><div style="flex:1;text-align:left"><b>' + esc(t('reviewApptBtn')) + '</b><small>' + esc(t('reviewApptQ')) + '</small></div><span class="h-ch">' + I('chev', 20, 2.4) + '</span></button>';
     var nx2 = (appts || []).filter(function (a) { return a.datum >= today(); })[0];
     if (nx2) {
@@ -1746,9 +1745,8 @@
   }
 
   // ── Wissen: Krankheitsbilder (/pp-wissen.js), Texte auf Deutsch ──
-  var WIS = { de: ['Wissen', 'Krankheitsbilder und Übungen verständlich erklärt'], en: ['Knowledge', 'Conditions and exercises explained (in German)'], es: ['Saber más', 'Enfermedades y ejercicios explicados (en alemán)'], tr: ['Bilgi', 'Hastalıklar ve egzersizler (Almanca)'], uk: ['Знання', 'Хвороби та вправи (німецькою)'], ru: ['Знания', 'Болезни и упражнения (на немецком)'], pl: ['Wiedza', 'Choroby i ćwiczenia (po niemiecku)'], ka: ['ცოდნა', 'დაავადებები და ვარჯიშები (გერმანულად)'] };
-  function wisT(i) { return (WIS[lang] || WIS.en)[i]; }
-  function wisCard() { return '<button class="h-card" data-a="nav" data-v="wissen"><span class="h-date"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><div style="flex:1;text-align:left"><b>' + esc(wisT(0)) + '</b><small>' + esc(wisT(1)) + '</small></div><span class="h-ch">' + I('chev', 20, 2.4) + '</span></button>'; }
+  var WIS = { de: 'Wissen', en: 'Knowledge', es: 'Saber más', tr: 'Bilgi', uk: 'Знання', ru: 'Знания', pl: 'Wiedza', ka: 'ცოდნა' };
+  function wisT() { return WIS[lang] || WIS.en; }
 
   // ── Fortschritt ──
   function smooth(pts) {
@@ -1796,10 +1794,10 @@
   function navHtml() {
     var u = link ? unread() : 0;
     function b(v, ic, label) {
-      var on = view === v || (v === 'home' && /^(ex|find|tprof|wissen)$/.test(view)) || (v === 'appts' && view === 'book');
+      var on = view === v || (v === 'home' && /^(ex|find|tprof)$/.test(view)) || (v === 'appts' && view === 'book');
       return '<button type="button" data-a="nav" data-v="' + v + '" class="' + (on ? 'on' : '') + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + I(ic, on ? 20 : 22) + (on ? '<span>' + esc(label) + '</span>' : '') + (v === 'chat' && u ? '<span class="dot">' + u + '</span>' : '') + '</button>';
     }
-    return '<nav class="nav2" aria-label="Navigation">' + b('home', 'home', t('navToday')) + b('appts', 'cal', t('navAppts')) + b('chat', 'chat', t('navChat')) + b('progress', 'chart', t('navProgress')) + b('avatar', 'user', t('navAvatar')) +
+    return '<nav class="nav2" aria-label="Navigation">' + b('home', 'home', t('navToday')) + b('appts', 'cal', t('navAppts')) + b('chat', 'chat', t('navChat')) + b('progress', 'chart', t('navProgress')) + b('wissen', 'book', wisT()) + b('avatar', 'user', t('navAvatar')) +
       '<button type="button" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + icon('gear', 22) + '</button></nav>';
   }
   function needLinkView() {
