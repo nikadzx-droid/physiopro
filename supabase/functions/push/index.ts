@@ -16,6 +16,7 @@ const json = (b: unknown, s = 200) =>
 const CALL: Record<string, string> = {
   de: "📞 Deine Physiotherapeutin ruft an", en: "📞 Your physiotherapist is calling", es: "📞 Tu fisioterapeuta te está llamando",
   tr: "📞 Fizyoterapistin arıyor", ru: "📞 Вам звонит физиотерапевт", pl: "📞 Dzwoni Twój fizjoterapeuta", uk: "📞 Вам телефонує фізіотерапевт",
+  fr: "📞 Ton kiné t’appelle", it: "📞 Il tuo fisioterapista ti sta chiamando", ar: "📞 معالجك الفيزيائي يتصل بك", ka: "📞 გირეკავს ფიზიოთერაპევტი",
 };
 const TITLE: Record<string, string> = {
   de: "Neue Nachricht von deiner Physiotherapie",
@@ -25,6 +26,10 @@ const TITLE: Record<string, string> = {
   ru: "Новое сообщение от физиотерапевта",
   pl: "Nowa wiadomość od fizjoterapeuty",
   uk: "Нове повідомлення від фізіотерапевта",
+  fr: "Nouveau message de ton kiné",
+  it: "Nuovo messaggio dal tuo fisioterapista",
+  ar: "رسالة جديدة من معالجك الفيزيائي",
+  ka: "ახალი შეტყობინება ფიზიოთერაპევტისგან",
 };
 
 Deno.serve(async (req) => {

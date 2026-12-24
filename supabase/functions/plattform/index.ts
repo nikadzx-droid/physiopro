@@ -37,7 +37,7 @@ function b64(buf: ArrayBuffer) { let s = ""; const a = new Uint8Array(buf); for 
 
 
 // ── Übersetzen (Oberfläche + Inhalte wie Übungen und Nachrichten) ──
-const LANGS: Record<string, string> = { de: "German", en: "English", es: "Spanish (Spain)", tr: "Turkish", uk: "Ukrainian", ru: "Russian", pl: "Polish", ka: "Georgian" };
+const LANGS: Record<string, string> = { de: "German", en: "English", es: "Spanish (Spain)", tr: "Turkish", uk: "Ukrainian", ru: "Russian", pl: "Polish", ka: "Georgian", fr: "French", it: "Italian", ar: "Modern Standard Arabic (use Western digits 0-9)" };
 async function sha(s: string) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 40); }
 async function uiBundle(lang: string) {
   if (!LANGS[lang] || lang === "de") return { ok: true, map: {} };
