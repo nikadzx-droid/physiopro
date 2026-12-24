@@ -18,6 +18,16 @@ const arts = fs.readdirSync(path.join(D, 'daten')).filter(f => f.endsWith('.json
   refs.forEach(n => { if (!a.quellen[n - 1]) e('Quelle [' + n + '] fehlt'); }); a.quellen.forEach((q, i) => { if (!refs.has(i + 1)) e('Quelle ' + (i + 1) + ' wird nicht zitiert'); });
   return a;
 }).sort((a, b) => b.datum.localeCompare(a.datum) || a.titel.localeCompare(b.titel, 'de'));
+// Wechselkurse für die Preisanzeige (pp-geld.js) mitnehmen; klappt der Abruf nicht, bleiben die alten Kurse
+try {
+  const { execFileSync } = await import('node:child_process'), os = await import('node:os'), T = fs.mkdtempSync(path.join(os.tmpdir(), 'kurse-'));
+  execFileSync('npm', ['pack', '@fawazahmed0/currency-api', '--silent'], { cwd: T, timeout: 90000, stdio: 'pipe' });
+  execFileSync('tar', ['xzf', fs.readdirSync(T).find(f => f.endsWith('.tgz')), 'package/v1/currencies/eur.json'], { cwd: T });
+  const k = JSON.parse(fs.readFileSync(path.join(T, 'package/v1/currencies/eur.json'), 'utf8')), out = {};
+  for (const w of ['CHF', 'USD', 'GBP', 'TRY', 'UAH', 'RUB', 'GEL', 'AED', 'SAR', 'EGP', 'MAD', 'TND', 'DZD', 'JOD', 'QAR', 'KWD', 'BHD', 'OMR', 'IQD']) if (k.eur[w.toLowerCase()] > 0) out[w] = +k.eur[w.toLowerCase()].toPrecision(6);
+  if (Object.keys(out).length > 15) fs.writeFileSync(path.join(R, 'kurse.json'), JSON.stringify({ stand: k.date, kurse: out }));
+  fs.rmSync(T, { recursive: true, force: true });
+} catch (e) { console.warn('Wechselkurse nicht aktualisiert:', e.message.slice(0, 120)); }
 if (fail.length) { console.error(fail.join('\n')); process.exit(1); }
 const fotos = {}; arts.forEach(a => a.uebungen.forEach(u => { if (FO.fotos[u.name]) fotos[u.name] = FO.basis + FO.fotos[u.name]; }));
 const index = { kategorien: kats, artikel: arts.map(a => ({ slug: a.slug, titel: a.titel, kurz: a.kurz, kat: a.kat, stichworte: a.stichworte, datum: a.datum })), fotos };

@@ -6,7 +6,7 @@
   function mins(t) { var p = String(t.uhrzeit || '00:00').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
   function arr(k) { try { var a = DB.get(k); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function color(a) { try { return getArtColor(a); } catch (e) { return '#16A06A'; } }
-  function euro(n) { n = Math.round((Number(n) || 0) * 100) / 100; return n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; }
+  function euro(n) { n = Math.round((Number(n) || 0) * 100) / 100; var t = ppRechn.geld(n); return n % 1 ? t : t.replace(/[.,]00(?!\d)/, ''); }
   function dur(t) { return parseInt(t.dauer, 10) || 30; }
   function pnameOf(p) { return ((p.vorname || '') + ' ' + (p.nachname || '')).trim(); }
   function split(n) { var s = String(n || '').trim().split(/\s+/); if (s.length < 2) return '<b>' + esc(s[0] || '') + '</b>'; var last = s.pop(); return '<b>' + esc(last.toUpperCase()) + '</b> ' + esc(s.join(' ')); }
@@ -136,7 +136,7 @@
       '<h1>' + hello + (first ? ', ' + esc(first) : '') + '</h1><p>' + esc(summary) + '</p>' +
       '<div class="db-qa"><button type="button" class="pri" onclick="dwNew(event)">+ Termin</button>' +
       '<button type="button" onclick="openPatientModal()">+ Patient</button>' +
-      '<button type="button" onclick="window.open(\'https://app.lexware.de/dashboard\',\'_blank\',\'noopener\')">Rechnung (Lexware)</button>' +
+      '<button type="button" onclick="ppRechnung(1)">Rechnung schreiben</button>' +
       '<button type="button" onclick="showPage(\'uebungen\')">Übungsplan</button></div></section>';
 
     // ── Nächster Termin ──

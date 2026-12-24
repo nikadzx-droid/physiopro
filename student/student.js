@@ -3,7 +3,7 @@
   'use strict';
   var SUPABASE_URL = 'https://unqodusmfnioetpcexab.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8';
-  var PRICE = '5,99 €';
+  var EUR = 5.99; // Preis Student Plus
   var DOCCHECK = 'https://www.doccheck.com/welcome';
   var app = document.getElementById('app');
   function markStudent(force) { try { if (force || !localStorage.getItem('pp_role')) localStorage.setItem('pp_role', 'student'); } catch (e) {} }
@@ -379,7 +379,7 @@
     if (!S.plus) h += '<div style="height:20px"></div>' + plusTeaser();
     return shell('Start', h, { noTop: true });
   }
-  function plusTeaser() { return '<div class="plusbox" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><div class="pill plus">' + ic('crown', 14, 2.2) + 'Student Plus</div><p class="b" style="margin-top:8px">KI-Unterstützung, eigene Übungen und eigene Lernkarten</p><p class="mute small" style="margin-top:4px">' + PRICE + ' im Monat, monatlich kündbar.</p></div><button class="btn amber" data-a="plus">Mehr erfahren</button></div>'; }
+  function plusTeaser() { return '<div class="plusbox" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><div class="pill plus">' + ic('crown', 14, 2.2) + 'Student Plus</div><p class="b" style="margin-top:8px">KI-Unterstützung, eigene Übungen und eigene Lernkarten</p><p class="mute small" style="margin-top:4px">' + ppGeldHtml(EUR) + ' im Monat, monatlich kündbar.</p></div><button class="btn amber" data-a="plus">Mehr erfahren</button></div>'; }
 
   // ── Lernen ──
   function lernenView() {
@@ -453,7 +453,7 @@
   }
   var kiChat = [];
   function kiView() {
-    var h = '<div class="card" style="max-width:760px">' + (S.plus ? '' : '<div class="msg" style="background:#FFF4E3;color:#7A4A06">Die KI-Lernhilfe gehört zu Student Plus (' + PRICE + '/Monat).</div>') +
+    var h = '<div class="card" style="max-width:760px">' + (S.plus ? '' : '<div class="msg" style="background:#FFF4E3;color:#7A4A06">Die KI-Lernhilfe gehört zu Student Plus.</div>') +
       (kiChat.length ? '' : '<div style="margin-bottom:16px">' + say(S.busy ? 'denken' : 'idee', S.busy ? 'Ich denke nach …' : 'Frag mich etwas!', S.busy ? '' : 'Ich erkläre dir Anatomie, Physiologie und Befund in einfachen Worten.') + '</div>') + '<form data-f="kiask"><label class="fld"><span>Deine Frage</span><textarea name="q" id="kiq" placeholder="z. B. Erkläre mir den Unterschied zwischen konzentrischer und exzentrischer Kontraktion mit Beispielen aus der Therapie."></textarea></label>' +
       '<button class="btn" ' + (S.busy ? 'disabled' : '') + '>' + ic('send', 18) + (S.busy ? 'Denkt nach …' : 'Fragen') + '</button></form>' +
       kiChat.slice().reverse().map(function (m) { return '<div class="kiout"><p class="b" style="margin-bottom:6px">' + esc(m.q) + '</p><div class="prose">' + md(m.a) + '</div></div>'; }).join('') +
@@ -1012,7 +1012,7 @@
   function plusSheet() {
     var why = { ki: 'Die KI-Unterstützung', ex: 'Eigene Übungen und Änderungen', deck: 'Eigene Lernkarten' }[S.sheet.what] || '';
     return '<h2>Student Plus</h2>' + (why ? '<p class="mute b">' + why + ' gehören zu Student Plus.</p>' : '<p class="mute b">Mehr Unterstützung für deine Ausbildung.</p>') +
-      '<div class="plusbox" style="margin-top:14px"><div class="price">' + PRICE + ' <small>pro Monat</small></div><ul>' +
+      '<div class="plusbox" style="margin-top:14px"><div class="price">' + ppGeldHtml(EUR) + ' <small>pro Monat</small></div>' + (ppGeldNote('x') ? '<p class="mute small">' + ppGeldNote('5,99 €') + '</p>' : '') + '<ul>' +
       ['KI-Lernhilfe: Fragen zu jedem Thema stellen', 'KI im Protokoll: ausformulieren, prüfen, SMART-Ziele vorschlagen', 'KI erstellt Lernkarten aus deinem Lernstoff', 'Eigene Lernkarten-Stapel ohne Grenze', 'Eigene Übungen anlegen und Übungen anpassen'].map(function (x) { return '<li>' + ic('check', 18, 2.6) + x + '</li>'; }).join('') +
       '</ul><button class="btn amber w" data-a="checkout" ' + (S.busy ? 'disabled' : '') + '>' + (S.busy ? 'Einen Moment …' : 'Jetzt Plus holen') + '</button><p class="mute small" style="margin-top:10px;text-align:center">Monatlich kündbar. Bezahlung sicher über Stripe.</p></div>' +
       '<p class="mute small" style="margin-top:12px">Lernen, Übungen ansehen, Protokolle, Notizen und Patienten bleiben kostenlos.</p>';

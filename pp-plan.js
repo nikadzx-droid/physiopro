@@ -99,13 +99,13 @@
     else if (src) h += '<div class="ppl-beta"><div class="i">' + ic('<path d="M5 12l5 5L20 7"/>') + '</div><div><b>' + esc(NAMES[p.plan]) + ' ist aktiv</b><span>' + esc(src) + '</span></div></div>';
     h += '<div class="ppl-note">' + ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>') + '<span><b>In allen Plänen:</b> dein Profil in der Physio-Suche – Patient:innen in der Nähe finden dich und buchen direkt.</span></div>';
     h += '<div class="ppl-tog" role="group" aria-label="Abrechnung"><button class="' + (y ? '' : 'on') + '" onclick="ppPlanYear(false)">Monatlich</button><button class="' + (y ? 'on' : '') + '" onclick="ppPlanYear(true)">Jährlich · 2 Monate gratis</button></div>';
-    h += card('start', { bg: '#E6EEFF', fg: '#2F66F0', icon: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'), price: '0 €', per: 'für immer',
+    h += card('start', { bg: '#E6EEFF', fg: '#2F66F0', icon: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'), price: ppGeldHtml(0), per: 'für immer',
       items: ['Profil in der Physio-Suche', 'Kalender und Online-Buchung', 'Patientenakte für bis zu ' + ((p.limit) || 15) + ' Patient:innen'] });
-    h += card('pro', { rec: true, bg: '#FFF1D1', fg: '#8A5A00', icon: ic('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'), price: y ? '190 €' : '19 €', per: per,
+    h += card('pro', { rec: true, bg: '#FFF1D1', fg: '#8A5A00', icon: ic('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'), price: ppGeldHtml(y ? 190 : 19), per: per,
       items: ['Alles aus Start, unbegrenzt viele Patient:innen', 'Patienten-App mit Heimübungen und Fotos', 'Chat mit Push-Benachrichtigungen', 'Dokumente digital unterschreiben lassen', 'Termin-E-Mails und Videoanruf', 'KI-Vorschlag aus Befund und Bildgebung'], btn: cta('pro') });
-    h += card('praxis', { bg: '#DDF3EE', fg: '#0F6B5C', icon: ic('<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M10 21v-5h4v5"/>'), price: y ? '490 €' : '49 €', per: per,
+    h += card('praxis', { bg: '#DDF3EE', fg: '#0F6B5C', icon: ic('<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M10 21v-5h4v5"/>'), price: ppGeldHtml(y ? 490 : 49), per: per,
       items: ['Alles aus Pro', 'Mehrere Therapeut:innen, Beitritt per Praxis-Code', 'Rollen: Chef:in und Therapeut:in', 'Statistiken für die ganze Praxis'], btn: cta('praxis') });
-    h += '<p class="ppl-foot">Monatlich kündbar. Preise zzgl. MwSt.<br>Deine Patient:innen sehen keine Preise.</p></div>';
+    h += '' + (ppGeldNote('x') ? '<p class="ppl-foot">' + ppGeldNote(y ? '190 € (Pro), 490 € (Praxis)' : '19 € (Pro), 49 € (Praxis)') + '</p>' : '') + '<p class="ppl-foot">Monatlich kündbar. Preise zzgl. MwSt.<br>Deine Patient:innen sehen keine Preise.</p></div>';
     ov().innerHTML = h;
   };
   window.ppPlanYear = function (v) { yearly = !!v; var o = document.getElementById('ppl'), st = o ? o.scrollTop : 0; ppPlans(); if (o) o.scrollTop = st; };

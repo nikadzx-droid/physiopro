@@ -6,7 +6,9 @@ if(/[?&]embed=student(&|$)/.test(location.search)){document.documentElement.clas
 <script id="pp-theme-early">try{var _t=localStorage.getItem("physio_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);var _px=JSON.parse(localStorage.getItem("pp_praxis")||"null");if(_px&&_px.role==="therapeut")document.documentElement.classList.add("pp-ther");}catch(e){}</script>
 <script>/*Erstes Bild ohne Aufblitzen: ohne Anmeldung sofort blauer Hintergrund*/try{if(!document.documentElement.classList.contains("pp-embed")&&!localStorage.getItem("sb-unqodusmfnioetpcexab-auth-token")){document.documentElement.classList.add("pp-pre");if(localStorage.getItem("pp_role"))document.documentElement.classList.add("pp-lt")}setTimeout(function(){document.documentElement.classList.remove("pp-pre")},4000)}catch(e){}</script><style>html.pp-pre,html.pp-pre body{background:#1B4AA8!important}@media(max-width:759px){html.pp-pre.pp-lt,html.pp-pre.pp-lt body{background:#EEF3FF!important}}html.pp-pre body>*:not(#pplg):not(script):not(style){visibility:hidden}</style>
 <script src="/pp-i18n-x.js?v=5"></script>
-<script src="/pp-i18n.js?v=13"></script>
+<script src="/pp-i18n.js?v=14"></script>
+<script src="/pp-geld.js?v=1"></script>
+<script src="/pp-rechn.js?v=1"></script>
 <script>try{var _pp=sessionStorage.getItem("pp_page");if(_pp&&_pp!=="start")document.documentElement.setAttribute("data-pp-restore",_pp);setTimeout(function(){document.documentElement.removeAttribute("data-pp-restore")},4000);}catch(e){}</script><style>html[data-pp-restore] body{visibility:hidden}</style>
 <script>/* Startseite: direkt in die App – Physios bleiben hier, Studierende nach /student/, alle anderen zur Rollenwahl (/app/). */(function(){try{if(document.documentElement.classList.contains("pp-embed"))return;var q=location.search,ss=sessionStorage,sa=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(/[?&](register|stripe|physio|app|abo)=/.test(q)){if(/[?&](physio|app)=/.test(q))localStorage.setItem("pp_role","physio");ss.setItem("pp_inapp","1");return;}
@@ -2374,7 +2376,7 @@ select{padding-right:30px}
 
 
 
-    <nav class="topbtns" id="topbtns"><button type="button" class="topbtn" data-page="start" onclick="showPage('start')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Start</span></button><button type="button" class="topbtn" data-page="dashboard" style="--c:#4f46e5" onclick="showPage('dashboard')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Kalender</span></button><button type="button" class="topbtn" data-page="patienten" style="--c:#2459E6" onclick="showPage('patienten')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Patienten</span></button><button type="button" class="topbtn" data-page="uebungen" style="--c:#7c3aed" onclick="showPage('uebungen')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><path d="M8 12h8"/></svg><span>Übungen</span></button><button type="button" class="topbtn" data-page="wissen" style="--c:#2F66F0" onclick="PPWissen.reset();showPage('wissen')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Wissen</span></button><button type="button" class="topbtn" data-page="protokoll" style="--c:#2F66F0" onclick="showPage('protokoll')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>Protokoll</span></button><button type="button" class="topbtn" data-page="rechnungen" style="--c:#d97706" onclick="showPage('rechnungen')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Rechnungen</span></button><button type="button" class="topbtn" data-page="rverwaltung" style="--c:#0891b2" onclick="showPage('rverwaltung')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Verwaltung</span></button><button type="button" class="topbtn" data-page="rezepte" style="--c:#db2777" onclick="showPage('rezepte')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg><span>Rezepte</span></button><button type="button" class="topbtn" data-page="honorar" style="--c:#ea580c" onclick="showPage('honorar')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Honorar</span></button><button type="button" class="topbtn" data-page="dsgvo" style="--c:#16a34a" onclick="showPage('dsgvo')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>DSGVO</span></button><button type="button" class="topbtn" data-page="adressetiketten" style="--c:#2459E6" onclick="showPage('adressetiketten')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Etiketten</span></button><i class="topsep"></i><button type="button" class="topbtn topext" id="gbtn" style="--c:#4285f4" title="Google" onclick="gMenuToggle(this)"><svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.100 0 24s.9 7.600 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 12-2.100 16-5.800l-7.500-5.800c-2.100 1.400-4.800 2.300-8.500 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg><span>Google</span><b class="caret">▾</b></button><button type="button" class="topbtn topext" style="--c:#1f9d55" title="Lexware öffnen" onclick="window.open('https://app.lexware.de/dashboard','_blank','noopener')"><svg viewBox="0 0 48 48" width="22" height="22" class="ext-svg"> <rect width="48" height="48" rx="8" fill="#fff"/> <rect x="9" y="6" width="30" height="36" rx="3" fill="#fff" stroke="#c8102e" stroke-width="2.5"/> <path d="M15 16h18M15 23h18M15 30h10" stroke="#c8102e" stroke-width="2.5" stroke-linecap="round"/> <circle cx="33" cy="33" r="6" fill="#c8102e"/> <text x="33" y="36.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Arial">€</text> </svg><span>Lexware</span></button><button type="button" class="topbtn topext" style="--c:#0a3d7a" title="ELSTER öffnen" onclick="window.open('https://www.elster.de/eportal/start','_blank','noopener')"><svg viewBox="0 0 48 48" width="22" height="22" class="ext-svg"> <rect width="48" height="48" rx="8" fill="#fff"/> <rect x="8" y="8" width="32" height="32" rx="6" fill="#003a70"/> <text x="24" y="31" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" font-family="Arial">E</text> <path d="M33 11v8M29 15h8" stroke="#f5a800" stroke-width="3" stroke-linecap="round"/> </svg><span>ELSTER</span></button><button type="button" class="topbtn topext" style="--c:#e11d48" title="DocCheck öffnen" onclick="window.open('https://www.doccheck.com/welcome','_blank','noopener')"><svg viewBox="0 0 40 40" width="22" height="22" class="ext-svg"> <rect width="40" height="40" rx="8" fill="#e11d48"/> <text x="20" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="white" font-family="Arial">Doc</text> <text x="20" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#fda4af" font-family="Arial">Check</text> </svg><span>DocCheck</span></button><button type="button" class="topbtn topext" style="--c:#16a34a" title="KenHub öffnen" onclick="window.open('https://www.kenhub.com/es/articles','_blank','noopener')"><svg viewBox="0 0 40 40" width="22" height="22" class="ext-svg"> <rect width="40" height="40" rx="8" fill="#16a34a"/> <text x="20" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="white" font-family="sans-serif">KEN</text> <text x="20" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#86efac" font-family="sans-serif">HUB</text> </svg><span>KenHub</span></button></nav>
+    <nav class="topbtns" id="topbtns"><button type="button" class="topbtn" data-page="start" onclick="showPage('start')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Start</span></button><button type="button" class="topbtn" data-page="dashboard" style="--c:#4f46e5" onclick="showPage('dashboard')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Kalender</span></button><button type="button" class="topbtn" data-page="patienten" style="--c:#2459E6" onclick="showPage('patienten')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Patienten</span></button><button type="button" class="topbtn" data-page="uebungen" style="--c:#7c3aed" onclick="showPage('uebungen')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><path d="M8 12h8"/></svg><span>Übungen</span></button><button type="button" class="topbtn" data-page="wissen" style="--c:#2F66F0" onclick="PPWissen.reset();showPage('wissen')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Wissen</span></button><button type="button" class="topbtn" data-page="protokoll" style="--c:#2F66F0" onclick="showPage('protokoll')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>Protokoll</span></button><button type="button" class="topbtn" data-page="rechnungen" style="--c:#d97706" onclick="showPage('rechnungen')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Rechnungen</span></button><button type="button" class="topbtn" data-page="rverwaltung" style="--c:#0891b2" onclick="showPage('rverwaltung')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Verwaltung</span></button><button type="button" class="topbtn" data-page="rezepte" style="--c:#db2777" onclick="showPage('rezepte')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg><span>Rezepte</span></button><button type="button" class="topbtn" data-page="honorar" style="--c:#ea580c" onclick="showPage('honorar')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Honorar</span></button><button type="button" class="topbtn" data-page="dsgvo" style="--c:#16a34a" onclick="showPage('dsgvo')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>DSGVO</span></button><button type="button" class="topbtn" data-page="adressetiketten" style="--c:#2459E6" onclick="showPage('adressetiketten')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Etiketten</span></button><i class="topsep"></i><button type="button" class="topbtn topext" id="gbtn" style="--c:#4285f4" title="Google" onclick="gMenuToggle(this)"><svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.100 0 24s.9 7.600 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 12-2.100 16-5.800l-7.500-5.800c-2.100 1.400-4.800 2.300-8.500 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg><span>Google</span><b class="caret">▾</b></button><button type="button" class="topbtn topext" style="--c:#1f9d55" title="Rechnungsprogramm öffnen" onclick="ppRechnung()"><svg viewBox="0 0 48 48" width="22" height="22" class="ext-svg"> <rect width="48" height="48" rx="8" fill="#fff"/> <rect x="9" y="6" width="30" height="36" rx="3" fill="#fff" stroke="#c8102e" stroke-width="2.5"/> <path d="M15 16h18M15 23h18M15 30h10" stroke="#c8102e" stroke-width="2.5" stroke-linecap="round"/> <circle cx="33" cy="33" r="6" fill="#c8102e"/> <text x="33" y="36.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Arial">€</text> </svg><span class="pp-rname">Lexware</span></button><button type="button" class="topbtn topext" style="--c:#0a3d7a" title="ELSTER öffnen" onclick="window.open('https://www.elster.de/eportal/start','_blank','noopener')"><svg viewBox="0 0 48 48" width="22" height="22" class="ext-svg"> <rect width="48" height="48" rx="8" fill="#fff"/> <rect x="8" y="8" width="32" height="32" rx="6" fill="#003a70"/> <text x="24" y="31" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" font-family="Arial">E</text> <path d="M33 11v8M29 15h8" stroke="#f5a800" stroke-width="3" stroke-linecap="round"/> </svg><span>ELSTER</span></button><button type="button" class="topbtn topext" style="--c:#e11d48" title="DocCheck öffnen" onclick="window.open('https://www.doccheck.com/welcome','_blank','noopener')"><svg viewBox="0 0 40 40" width="22" height="22" class="ext-svg"> <rect width="40" height="40" rx="8" fill="#e11d48"/> <text x="20" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="white" font-family="Arial">Doc</text> <text x="20" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#fda4af" font-family="Arial">Check</text> </svg><span>DocCheck</span></button><button type="button" class="topbtn topext" style="--c:#16a34a" title="KenHub öffnen" onclick="window.open('https://www.kenhub.com/es/articles','_blank','noopener')"><svg viewBox="0 0 40 40" width="22" height="22" class="ext-svg"> <rect width="40" height="40" rx="8" fill="#16a34a"/> <text x="20" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="white" font-family="sans-serif">KEN</text> <text x="20" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#86efac" font-family="sans-serif">HUB</text> </svg><span>KenHub</span></button></nav>
 
     <div class="topbar-right">
 
@@ -2413,7 +2415,7 @@ select{padding-right:30px}
           <button class="dropdown-item" onclick="showPage(&#39;protokoll&#39;);closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1"></rect></svg>Protokoll</button>
           <button class="dropdown-item" onclick="showPage(&#39;uebungen&#39;);closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><path d="M8 12h8"/></svg>Übungen</button>
           <button class="dropdown-item" onclick="PPWissen.reset();showPage(&#39;wissen&#39;);closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Wissen</button>
-          <button class="dropdown-item" onclick="window.open(&#39;https://app.lexware.de/dashboard&#39;,&#39;_blank&#39;,&#39;noopener&#39;);closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>Rechnungen</button>
+          <button class="dropdown-item" onclick="ppRechnung();closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>Rechnungen</button>
           <button class="dropdown-item" onclick="showPage(&#39;rezepte&#39;);closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>Rezepte</button>
           <button type="button" class="dd-group" onclick="ddGroup(this)"><span class="dd-lbl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg> Dokumente &amp; Vorlagen</span><span class="dd-arrow">▾</span></button>
           <div class="dd-sub">
@@ -2437,7 +2439,7 @@ select{padding-right:30px}
           </div>
           <button type="button" class="dd-group" onclick="ddGroup(this)"><span class="dd-lbl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg> Externe Links</span><span class="dd-arrow">▾</span></button>
           <div class="dd-sub">
-          <button class="dropdown-item" onclick="window.open('https://app.lexware.de/dashboard','_blank','noopener');closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>Lexware (Rechnung schreiben)</button>
+          <button class="dropdown-item" onclick="ppRechnWahl();closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>Rechnungsprogramm wählen</button>
           <button class="dropdown-item" onclick="window.open('https://www.elster.de/eportal/start','_blank','noopener');closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>ELSTER (Steuern)</button>
           <button class="dropdown-item" onclick="window.open('https://www.doccheck.com/welcome','_blank','noopener');closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>DocCheck</button>
           <button class="dropdown-item" onclick="window.open('https://www.kenhub.com/es/articles','_blank','noopener');closeDropdown()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>KenHub</button>
@@ -3593,7 +3595,7 @@ select{padding-right:30px}
 
           <span style="font-size:0.82rem;color:var(--muted);">Alle Rechnungen</span>
 
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><a class="btn btn-outline btn-sm" href="https://app.lexware.de/dashboard" target="_blank" rel="noopener" style="text-decoration:none;">Lexware öffnen ↗</a><button class="btn btn-primary btn-sm" onclick="openRechnungModal()">+ Rechnung</button></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" onclick="openRechnungModal()">+ Rechnung</button></div>
 
         </div>
 
@@ -3805,7 +3807,7 @@ select{padding-right:30px}
 
           <table>
 
-            <thead><tr><th>#</th><th>Datum</th><th>Patient</th><th>Leistung</th><th>Betrag (€)</th><th>Status</th><th>Aktionen</th></tr></thead>
+            <thead><tr><th>#</th><th>Datum</th><th>Patient</th><th>Leistung</th><th>Betrag</th><th>Status</th><th>Aktionen</th></tr></thead>
 
             <tbody id="rv-table-body"></tbody>
 
@@ -4439,7 +4441,7 @@ select{padding-right:30px}
 
     <div style="margin:14px 0 8px;"><label style="margin-bottom:8px;display:block;">Positionen</label>
 
-      <div id="rm-positionen"><div class="rm-pos grid-3" style="margin-bottom:7px;"><input type="text" placeholder="Beschreibung"><input type="number" placeholder="Preis (€)" min="0" step="0.01"><input type="number" placeholder="Anzahl" value="1" min="1"></div></div>
+      <div id="rm-positionen"><div class="rm-pos grid-3" style="margin-bottom:7px;"><input type="text" placeholder="Beschreibung"><input type="number" placeholder="Preis" min="0" step="0.01"><input type="number" placeholder="Anzahl" value="1" min="1"></div></div>
 
       <button class="btn btn-ghost btn-sm" onclick="addRechnungPosition()">+ Position</button>
 
@@ -4754,7 +4756,7 @@ function physioNikaHeader(p) {
 
   var details = [];
 
-  if (p.name) details.push(escapeDocumentText(p.name) + ' · Physiotherapie');
+  if (p.name) details.push(escapeDocumentText(p.name) + ' · ' + (p.beruf || 'Physiotherapie'));
 
   if(p.adresse) details.push(escapeDocumentText(p.adresse));
 
@@ -7308,7 +7310,7 @@ function renderRechnungen() {
 
   empty.style.display='none';
 
-  tbody.innerHTML=rechnungen.map(function(r,i){return '<tr><td><strong>'+r.nr+'</strong></td><td>'+r.patient+'</td><td>'+formatDate(r.datum)+'</td><td><strong>€'+r.total.toFixed(2)+'</strong></td><td><span class="badge '+(r.bezahlt?'badge-green':'badge-yellow')+'">'+(r.bezahlt?'Bezahlt':'Offen')+'</span></td><td><div style="display:flex;gap:4px;flex-wrap:wrap;"><button class="btn btn-outline btn-xs" onclick="previewRechnung('+i+')">Vorschau</button><button class="btn btn-outline btn-xs" onclick="editRechnung('+i+')">✎</button><button class="btn btn-outline btn-xs" onclick="toggleBezahlt('+i+')">'+(r.bezahlt?'Offen':'✓ Bezahlt')+'</button><button class="btn btn-danger btn-xs" onclick="deleteRechnung('+i+')">×</button></div></td></tr>';}).join('');
+  tbody.innerHTML=rechnungen.map(function(r,i){return '<tr><td><strong>'+r.nr+'</strong></td><td>'+r.patient+'</td><td>'+formatDate(r.datum)+'</td><td><strong>'+ppRechn.geld(r.total,r.waehrung||'EUR')+'</strong></td><td><span class="badge '+(r.bezahlt?'badge-green':'badge-yellow')+'">'+(r.bezahlt?'Bezahlt':'Offen')+'</span></td><td><div style="display:flex;gap:4px;flex-wrap:wrap;"><button class="btn btn-outline btn-xs" onclick="previewRechnung('+i+')">Vorschau</button><button class="btn btn-outline btn-xs" onclick="editRechnung('+i+')">✎</button><button class="btn btn-outline btn-xs" onclick="toggleBezahlt('+i+')">'+(r.bezahlt?'Offen':'✓ Bezahlt')+'</button><button class="btn btn-danger btn-xs" onclick="deleteRechnung('+i+')">×</button></div></td></tr>';}).join('');
 
 }
 
@@ -7326,7 +7328,7 @@ function openRechnungModal() {
 
   document.getElementById('rm-patient-list').innerHTML = patienten.map(function(p){ return '<option value="' + p.vorname + ' ' + p.nachname + '">'; }).join('');
 
-  document.getElementById('rm-positionen').innerHTML = '<div class="rm-pos grid-3" style="margin-bottom:7px;"><input type="text" placeholder="Beschreibung"><input type="number" placeholder="Preis (€)" min="0" step="0.01"><input type="number" placeholder="Anzahl" value="1" min="1"></div>';
+  document.getElementById('rm-positionen').innerHTML = '<div class="rm-pos grid-3" style="margin-bottom:7px;"><input type="text" placeholder="Beschreibung"><input type="number" placeholder="Preis" min="0" step="0.01"><input type="number" placeholder="Anzahl" value="1" min="1"></div>';
 
   document.getElementById('rechnung-modal-overlay').classList.add('show');
 
@@ -7334,7 +7336,7 @@ function openRechnungModal() {
 
 function closeRechnungModal(e){if(!e||e.target===document.getElementById('rechnung-modal-overlay'))document.getElementById('rechnung-modal-overlay').classList.remove('show');}
 
-function addRechnungPosition(){const div=document.createElement('div');div.className='rm-pos grid-3';div.style.marginBottom='7px';div.innerHTML='<input type="text" placeholder="Beschreibung"><input type="number" placeholder="Preis (€)" min="0" step="0.01"><input type="number" placeholder="Anzahl" value="1" min="1">';document.getElementById('rm-positionen').appendChild(div);}
+function addRechnungPosition(){const div=document.createElement('div');div.className='rm-pos grid-3';div.style.marginBottom='7px';div.innerHTML='<input type="text" placeholder="Beschreibung"><input type="number" placeholder="Preis" min="0" step="0.01"><input type="number" placeholder="Anzahl" value="1" min="1">';document.getElementById('rm-positionen').appendChild(div);}
 
 function editRechnung(i) {
 
@@ -7366,7 +7368,7 @@ function editRechnung(i) {
 
     var div = document.createElement('div'); div.className = 'rm-pos grid-3'; div.style.marginBottom = '7px';
 
-    div.innerHTML = '<input type="text" placeholder="Beschreibung" value="' + (pos.desc||'').replace(/"/g,'&quot;') + '"><input type="number" placeholder="Preis (€)" min="0" step="0.01" value="' + (pos.preis||0) + '"><input type="number" placeholder="Anzahl" value="' + (pos.anz||1) + '" min="1">';
+    div.innerHTML = '<input type="text" placeholder="Beschreibung" value="' + (pos.desc||'').replace(/"/g,'&quot;') + '"><input type="number" placeholder="Preis" min="0" step="0.01" value="' + (pos.preis||0) + '"><input type="number" placeholder="Anzahl" value="' + (pos.anz||1) + '" min="1">';
 
     wrap.appendChild(div);
 
@@ -7412,7 +7414,7 @@ function saveRechnung() {
 
   var idx = parseInt(document.getElementById('rm-edit-idx').value);
 
-  var entry = { patient:patient, datum:datum, nr:nr, therapeut:therapeut, strasse:strasse, plz:plz, ort:ort, adresse:adresse, positionen:positionen, total:total, bezahlt:idx>=0?rechnungen[idx].bezahlt:false, id:idx>=0?rechnungen[idx].id:Date.now() };
+  var entry = { patient:patient, datum:datum, nr:nr, therapeut:therapeut, strasse:strasse, plz:plz, ort:ort, adresse:adresse, positionen:positionen, total:total, waehrung:idx>=0?(rechnungen[idx].waehrung||'EUR'):ppRechn.waehrung(), bezahlt:idx>=0?rechnungen[idx].bezahlt:false, id:idx>=0?rechnungen[idx].id:Date.now() };
 
   if (idx >= 0) { rechnungen[idx] = entry; } else { rechnungen.push(entry); }
 
@@ -7434,19 +7436,19 @@ function previewRechnung(i) {
 
   var p=getPraxisData(); var zahlungsziel=p.zahlungsziel||'14'; var kleinunternehmer=p.kleinunternehmer!=='nein';
 
-  var rows=r.positionen.map(function(pos){return '<tr><td style="padding:8px 10px;border-bottom:1px solid #eee;">'+pos.desc+'</td><td style="padding:8px 10px;border-bottom:1px solid #eee;text-align:center;">'+pos.anz+'</td><td style="padding:8px 10px;border-bottom:1px solid #eee;text-align:right;">€ '+pos.preis.toFixed(2)+'</td><td style="padding:8px 10px;border-bottom:1px solid #eee;text-align:right;font-weight:600;">€ '+(pos.preis*pos.anz).toFixed(2)+'</td></tr>';}).join('');
+  var rows=r.positionen.map(function(pos){return '<tr><td style="padding:8px 10px;border-bottom:1px solid #eee;">'+pos.desc+'</td><td style="padding:8px 10px;border-bottom:1px solid #eee;text-align:center;">'+pos.anz+'</td><td style="padding:8px 10px;border-bottom:1px solid #eee;text-align:right;">'+ppRechn.geld(pos.preis,r.waehrung||'EUR')+'</td><td style="padding:8px 10px;border-bottom:1px solid #eee;text-align:right;font-weight:600;">'+ppRechn.geld(pos.preis*pos.anz,r.waehrung||'EUR')+'</td></tr>';}).join('');
 
   var datumStr=r.datum?new Date(r.datum+'T00:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
 
-  document.getElementById('rechnung-preview-content').innerHTML='<div id="rechnung-doc" class="physionika-document" style="font-family:Arial,sans-serif;font-size:0.88rem;color:#111;line-height:1.5;background:white;padding:4px;">'
+  document.getElementById('rechnung-preview-content').innerHTML='<div id="rechnung-doc"'+(ppRechn.deutsch()?' data-notr="1"':'')+' class="physionika-document" style="font-family:Arial,sans-serif;font-size:0.88rem;color:#111;line-height:1.5;background:white;padding:4px;">'
 
     +physioNikaHeader(p)+'<h2 style="font-size:22px;margin:0 0 18px;">RECHNUNG</h2>'
 
     +'<div style="display:flex;justify-content:space-between;margin-bottom:28px;"><div><div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#888;margin-bottom:6px;">Rechnungsempfänger</div><div style="font-weight:600;">'+r.patient+'</div>'+(r.strasse?'<div style="color:#555;">'+r.strasse+'</div>':r.adresse?'<div style="color:#555;">'+r.adresse+'</div>':'')+((r.plz||r.ort)?'<div style="color:#555;">'+(r.plz||'')+' '+(r.ort||'')+'</div>':'')+'</div><div style="text-align:right;font-size:0.85rem;"><table style="border-collapse:collapse;margin-left:auto;"><tr><td style="padding:2px 12px 2px 0;color:#555;">Rechnungsnr.:</td><td style="font-weight:600;">'+r.nr+'</td></tr><tr><td style="padding:2px 12px 2px 0;color:#555;">Datum:</td><td>'+datumStr+'</td></tr>'+(p.steuernr?'<tr><td style="padding:2px 12px 2px 0;color:#555;">Steuernr.:</td><td>'+p.steuernr+'</td></tr>':'')+'</table></div></div>'
 
-    +'<table style="width:100%;border-collapse:collapse;margin-bottom:8px;"><thead><tr style="background:#1a1f36;color:white;"><th style="padding:9px 10px;text-align:left;font-size:0.8rem;">Leistung</th><th style="padding:9px 10px;text-align:center;font-size:0.8rem;width:60px;">Menge</th><th style="padding:9px 10px;text-align:right;font-size:0.8rem;width:110px;">Einzelpreis (€)</th><th style="padding:9px 10px;text-align:right;font-size:0.8rem;width:110px;">Gesamt (€)</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="3" style="padding:10px 10px;text-align:right;font-weight:700;font-size:0.95rem;border-top:2px solid #1a1f36;">Gesamtbetrag</td><td style="padding:10px 10px;text-align:right;font-weight:700;font-size:0.95rem;border-top:2px solid #1a1f36;">€ '+r.total.toFixed(2)+'</td></tr></tfoot></table>'
+    +'<table style="display:table;width:100%;border-collapse:collapse;margin-bottom:8px;"><thead><tr style="background:#1a1f36;color:white;"><th style="padding:9px 10px;text-align:left;font-size:0.8rem;">Leistung</th><th style="padding:9px 10px;text-align:center;font-size:0.8rem;width:80px;white-space:nowrap;">Menge</th><th style="padding:9px 10px;text-align:right;font-size:0.8rem;width:110px;">Einzelpreis</th><th style="padding:9px 10px;text-align:right;font-size:0.8rem;width:110px;">Gesamt</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="3" style="padding:10px 10px;text-align:right;font-weight:700;font-size:0.95rem;border-top:2px solid #1a1f36;">Gesamtbetrag</td><td style="padding:10px 10px;text-align:right;font-weight:700;font-size:0.95rem;border-top:2px solid #1a1f36;">'+ppRechn.geld(r.total,r.waehrung||'EUR')+'</td></tr></tfoot></table>'
 
-    +(kleinunternehmer?'<div style="font-size:0.77rem;color:#555;margin:8px 0 20px;">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</div>':'<div style="margin-bottom:20px;"></div>')
+    +(ppRechn.land()!=='DE'?'<div style="font-size:0.77rem;color:#555;margin:8px 0 20px;">'+escapeDocumentText(ppRechn.hinweis())+'</div>':kleinunternehmer?'<div style="font-size:0.77rem;color:#555;margin:8px 0 20px;">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</div>':'<div style="margin-bottom:20px;"></div>')
 
     +'<div style="font-size:0.85rem;margin-bottom:20px;">Zahlungsziel: <strong>'+zahlungsziel+' Tage</strong> nach Rechnungserhalt</div>'
 
@@ -8334,7 +8336,7 @@ function initRverwaltungPage() {
 
       + '<td style="font-size:0.8rem;color:var(--muted);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + leistung + '</td>'
 
-      + '<td style="font-weight:600;">' + (r.total || 0).toFixed(2) + ' €</td>'
+      + '<td style="font-weight:600;">' + ppRechn.geld(r.total, r.waehrung || 'EUR') + '</td>'
 
       + '<td><span class="badge ' + (r.bezahlt ? 'badge-green' : 'badge-yellow') + '">' + (r.bezahlt ? 'Bezahlt' : 'Offen') + '</span></td>'
 
@@ -8388,7 +8390,7 @@ function printRverwaltung() {
 
       + '<td style="padding:6px 8px;border-bottom:1px solid #eee;font-size:12px;color:#555;">' + leistung + '</td>'
 
-      + '<td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right;font-weight:600;">' + (r.total || 0).toFixed(2) + ' €</td>'
+      + '<td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right;font-weight:600;">' + ppRechn.geld(r.total, r.waehrung || 'EUR') + '</td>'
 
       + '<td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:center;">' + (r.bezahlt ? '✓' : '–') + '</td>'
 
@@ -8416,23 +8418,23 @@ function printRverwaltung() {
 
     + '<div style="display:flex;gap:30px;margin-bottom:18px;padding:10px 14px;background:#F3F6FD;border-radius:6px;">'
 
-    +   '<div><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#888;">Total fakturiert</div><div style="font-size:16px;font-weight:700;">' + total.toFixed(2) + ' €</div></div>'
+    +   '<div><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#888;">Total fakturiert</div><div style="font-size:16px;font-weight:700;">' + ppRechn.geld(total) + '</div></div>'
 
-    +   '<div><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#888;">Bezahlt</div><div style="font-size:16px;font-weight:700;color:#16a34a;">' + bezahlt.toFixed(2) + ' €</div></div>'
+    +   '<div><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#888;">Bezahlt</div><div style="font-size:16px;font-weight:700;color:#16a34a;">' + ppRechn.geld(bezahlt) + '</div></div>'
 
-    +   '<div><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#888;">Ausstehend</div><div style="font-size:16px;font-weight:700;color:#ea580c;">' + (total - bezahlt).toFixed(2) + ' €</div></div>'
+    +   '<div><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#888;">Ausstehend</div><div style="font-size:16px;font-weight:700;color:#ea580c;">' + ppRechn.geld(total - bezahlt) + '</div></div>'
 
     + '</div>'
 
-    + '<table><thead><tr><th>Nr.</th><th>Datum</th><th>Patient</th><th>Leistung</th><th style="text-align:right;">Betrag (€)</th><th style="text-align:center;">Bezahlt</th></tr></thead>'
+    + '<table><thead><tr><th>Nr.</th><th>Datum</th><th>Patient</th><th>Leistung</th><th style="text-align:right;">Betrag</th><th style="text-align:center;">Bezahlt</th></tr></thead>'
 
     + '<tbody>' + rows + '</tbody>'
 
-    + '<tfoot><tr><td colspan="4" style="padding:8px;text-align:right;font-weight:700;border-top:2px solid #1a1f36;">GESAMT</td><td style="padding:8px;text-align:right;font-weight:700;border-top:2px solid #1a1f36;">' + total.toFixed(2) + ' €</td><td style="border-top:2px solid #1a1f36;"></td></tr></tfoot>'
+    + '<tfoot><tr><td colspan="4" style="padding:8px;text-align:right;font-weight:700;border-top:2px solid #1a1f36;">GESAMT</td><td style="padding:8px;text-align:right;font-weight:700;border-top:2px solid #1a1f36;">' + ppRechn.geld(total) + '</td><td style="border-top:2px solid #1a1f36;"></td></tr></tfoot>'
 
     + '</table>'
 
-    + (p.kleinunternehmer !== 'nein' ? '<div style="margin-top:14px;font-size:11px;color:#555;">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. Kleinunternehmer-Jahresgrenze: 25.000 €</div>' : '')
+    + (ppRechn.land() === 'DE' && p.kleinunternehmer !== 'nein' ? '<div style="margin-top:14px;font-size:11px;color:#555;">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. Kleinunternehmer-Jahresgrenze: 25.000 €</div>' : '')
 
     + '</body></html>';
 
@@ -9096,7 +9098,7 @@ function renderPatientDetail() {
 
       var datStr = r.datum ? new Date(r.datum+'T00:00:00').toLocaleDateString('de-DE') : '';
 
-      return '<tr><td><strong>' + r.nr + '</strong></td><td>' + datStr + '</td><td>€ ' + r.total.toFixed(2) + '</td>'
+      return '<tr><td><strong>' + r.nr + '</strong></td><td>' + datStr + '</td><td>' + ppRechn.geld(r.total, r.waehrung || 'EUR') + '</td>'
 
         + '<td><span class="badge ' + (r.bezahlt?'badge-green':'badge-yellow') + '">' + (r.bezahlt?'Bezahlt':'Offen') + '</span></td></tr>';
 
@@ -9244,7 +9246,7 @@ function createRechnungFromPatient(i) {
 
   document.getElementById('rm-ort').value = p.ort || '';
 
-  document.getElementById('rm-positionen').innerHTML = '<div class="rm-pos grid-3" style="margin-bottom:7px;"><input type="text" placeholder="Beschreibung" value="Physiotherapeutische Behandlung"><input type="number" placeholder="Preis (€)" min="0" step="0.01" value="50"><input type="number" placeholder="Anzahl" value="1" min="1"></div>';
+  document.getElementById('rm-positionen').innerHTML = '<div class="rm-pos grid-3" style="margin-bottom:7px;"><input type="text" placeholder="Beschreibung" value="Physiotherapeutische Behandlung"><input type="number" placeholder="Preis" min="0" step="0.01" value="50"><input type="number" placeholder="Anzahl" value="1" min="1"></div>';
 
   document.getElementById('rechnung-modal-overlay').classList.add('show');
 
@@ -9687,6 +9689,7 @@ function getPraxisData() {
     if (!p.telefon && t.phone) p.telefon = t.phone;
     if (!p.email && t.email) p.email = t.email;
     if (!p.logo && t.logo) p.logo = t.logo;
+    if (/Trainer/.test(t.title || '')) p.beruf = 'Personal Training'; else if (/Osteopath/.test(t.title || '')) p.beruf = 'Osteopathie'; else if (/^Masseur/.test(t.title || '')) p.beruf = 'Massage';
   }
   return p;
 }
@@ -12249,7 +12252,7 @@ function pmTerminToggle(){
 
 <script src="/pp-ui.js?v=1"></script>
 <script src="/pp-auth.js?v=3"></script>
-<script src="/pp-login.js?v=5"></script>
+<script src="/pp-login.js?v=6"></script>
 <script>
 
 (function () {
@@ -12258,7 +12261,7 @@ function pmTerminToggle(){
 
   var SUPABASE_ANON_KEY = 'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8';
 
-  var SYNC_KEYS = ['patienten','termine','abwesenheit','rechnungen','uebungen','protokolle','rezepte_fotos','honorar_liste','praxis','preise_vorlage', 'calhours', 'uilang', 'uebungen_bib', 'uebungen_del', 'gkv_preise', 'foto_ok'];
+  var SYNC_KEYS = ['patienten','termine','abwesenheit','rechnungen','uebungen','protokolle','rezepte_fotos','honorar_liste','praxis','preise_vorlage', 'calhours', 'uilang', 'uebungen_bib', 'uebungen_del', 'gkv_preise', 'foto_ok', 'rechn_einst'];
 
   if (document.documentElement.classList.contains('pp-embed')) return; // eingebettet: keine Cloud, keine Anmeldung
   if (!SUPABASE_URL || SUPABASE_URL.indexOf('__') === 0 || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.indexOf('__') === 0) return;
@@ -12782,7 +12785,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
   function mins(t){ var p = String(t.uhrzeit || '00:00').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
   function arr(k){ try { var a = DB.get(k); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function color(a){ try { return getArtColor(a); } catch (e) { return '#1F9D6B'; } }
-  function euro(n){ return (Number(n) || 0).toFixed(2).replace('.', ',') + ' €'; }
+  function euro(n){ return ppRechn.geld(n); }
   var I = {
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg>',
     pat: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>',
@@ -12849,12 +12852,12 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
         '<div class="st-stats">' +
           '<button type="button" class="st-stat" onclick="showPage(\'dashboard\')"><b>' + today.length + '</b><span>Termine heute</span></button>' +
           '<button type="button" class="st-stat" onclick="showPage(\'dashboard\')"><b>' + onlineN + '</b><span>Online-Termine</span></button>' +
-          '<button type="button" class="st-stat" onclick="window.open(\'https://app.lexware.de/dashboard\',\'_blank\',\'noopener\')"><b class="' + (open.length ? 'warn' : '') + '">' + open.length + '</b><span>Offene Rechnungen' + (open.length ? ' · ' + euro(openSum) : '') + '</span></button>' +
+          '<button type="button" class="st-stat" onclick="ppRechnung()"><b class="' + (open.length ? 'warn' : '') + '">' + open.length + '</b><span>Offene Rechnungen' + (open.length ? ' · ' + euro(openSum) : '') + '</span></button>' +
         '</div>' + nextHtml +
         '<div class="st-qa">' +
           '<button type="button" onclick="dwNew(event)">' + I.cal + 'Neuer Termin</button>' +
           '<button type="button" onclick="openPatientModal()">' + I.pat + 'Neuer Patient</button>' +
-          '<button type="button" onclick="window.open(\'https://app.lexware.de/dashboard\',\'_blank\',\'noopener\')">' + I.rech + 'Rechnung (Lexware)</button>' +
+          '<button type="button" onclick="ppRechnung(1)">' + I.rech + 'Rechnung schreiben</button>' +
           '<button type="button" onclick="showPage(\'uebungen\')">' + I.ueb + 'Übungen</button>' +
         '</div>' +
       '</div>' +
@@ -12898,11 +12901,11 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pt-termin.js?v=6"></script>
 <script src="/pt-tkarte.js?v=9"></script>
 <script src="/pp-tneu.js?v=3"></script>
-<script src="/pt-praxis.js?v=8"></script>
-<script src="pt-dash.js?v=10"></script>
+<script src="/pt-praxis.js?v=9"></script>
+<script src="pt-dash.js?v=11"></script>
 <script src="/pt-print.js?v=8"></script>
-<script src="pt-pro.js?v=20"></script>
-<script src="/pp-plan.js?v=6"></script>
+<script src="pt-pro.js?v=21"></script>
+<script src="/pp-plan.js?v=7"></script>
 <script src="/pp-befund.js?v=5"></script><script src="/pp-scan.js?v=1"></script><script src="/pp-proto.js?v=5"></script><script src="/pp-rezept.js?v=2"></script>
 <script src="/pp-akte.js?v=11"></script>
 <script src="pt-chat.js?v=22"></script>
@@ -12914,7 +12917,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pp-hit.js?v=2"></script>
 <script src="pt-photos.js?v=2"></script>
 <script src="/pp-chips.js?v=7"></script>
-<script src="/pp-fix.js?v=10"></script>
+<script src="/pp-fix.js?v=11"></script>
 <script src="/pp-install.js?v=3"></script>
 <script src="/pp-video.js?v=4"></script>
 <script src="/pp-xbtn.js?v=1"></script>

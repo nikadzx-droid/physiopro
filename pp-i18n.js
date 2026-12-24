@@ -141,8 +141,23 @@
   var cache = null;
   try { cache = JSON.parse(localStorage.getItem('pp_i18n_' + lang) || 'null'); } catch (e) {}
   var MAP = {}, PAT = {}, HAS = false;
+  // Eigene oder geänderte Übungen: Text einmal übersetzen lassen und auf dem Gerät merken (die Bibliothek steckt schon im Paket)
+  var UEB = null, uebBusy = false, uebAsked = {};
+  function uebLoad() { if (!UEB) { try { UEB = JSON.parse(localStorage.getItem('pp_ueb_' + lang) || '{}') || {}; } catch (e) { UEB = {}; } } return UEB; }
+  function uebTr() {
+    var sb = window.PhysioSB, L; try { L = uebungen; } catch (e) { return; }
+    if (uebBusy || !HAS || STUD || lang === 'de-CH' || !sb || !Array.isArray(L)) return;
+    var need = []; L.forEach(function (u) { if (u) ['name', 'cat', 'sets', 'desc', 'kontra'].forEach(function (f) { var x = String(u[f] || '').replace(/\s+/g, ' ').trim(); if (x.length < 2000 && /[A-Za-zÄÖÜäöüß]{3}/.test(x) && MAP[x] == null && !uebAsked[x]) { uebAsked[x] = 1; need.push(x); } }); });
+    if (!need.length) return; uebBusy = true; var i = 0, neu = 0;
+    function eins() {
+      if (i >= need.length) return Promise.resolve(); var x = need[i++];
+      return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: [x] } }).then(function (r) { var y = r.data && r.data.texts && r.data.texts[0]; if (y && y.trim() && y.trim() !== x) { MAP[x] = UEB[x] = y.trim(); neu++; } }, function () {}).then(eins);
+    }
+    Promise.all([eins(), eins(), eins(), eins()]).then(function () { uebBusy = false; if (!neu) return; try { localStorage.setItem('pp_ueb_' + lang, JSON.stringify(UEB)); } catch (e) {} done = new WeakMap(); walk(document.body); });
+  }
+  setTimeout(uebTr, 6000); setInterval(uebTr, 20000);
   function setMap(m) {
-    MAP = Object.assign({}, (window.PP_I18N_X || {})[lang], m || {}); PAT = {};
+    MAP = Object.assign({}, uebLoad(), (window.PP_I18N_X || {})[lang], m || {}); PAT = {};
     // Nachbesserungen liegen im Paket unter „Text + Leerzeichen“ und gewinnen
     Object.keys(MAP).forEach(function (k) { var x = k.trim(); if (x !== k && MAP[k].trim() !== x) MAP[x] = MAP[k].trim(); }); HAS = lang === 'de-CH' || Object.keys(m || {}).length > 0;
     Object.keys(MAP).forEach(function (k) {

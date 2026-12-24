@@ -129,8 +129,8 @@
     'html[data-theme="dark"] .pl-btn{background:var(--pd-raised,#252D42);border-color:var(--pd-line,#2D3348);color:var(--pd-text,#E8EAF0)}html[data-theme="dark"] .pl-btn.pl-del{background:#3A1E22;border-color:#5A2A30;color:#FF8A80}',
     'html[data-theme="dark"] .pl-av{filter:saturate(.9) brightness(.95)}html[data-theme="dark"] .pl-eic{background:#1B2B47;color:#A9C3FF}',
     // Rechnungen → Lexware
-    '.pda-tabs button[data-t="rech"]::after{content:" ↗";font-weight:800}',
-    '.pda-pane[data-pane="rech"]>*:not(.ppf-lex){display:none!important}',
+    'html:not([data-rechn="app"]) .pda-tabs button[data-t="rech"]::after{content:" ↗";font-weight:800}',
+    'html:not([data-rechn="app"]) .pda-pane[data-pane="rech"]>*:not(.ppf-lex){display:none!important}',
     '.ppf-lex{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:20px;border-radius:24px;background:linear-gradient(135deg,#5B8DFF 0%,#2F66F0 55%,#2450CF 100%);color:#fff;box-shadow:0 14px 30px rgba(47,102,240,.3)}',
     '.ppf-lex b{font-size:1.15rem;font-weight:800}.ppf-lex p{margin:0;font-size:.9rem;line-height:1.45;color:#E6EEFF}',
     '.ppf-lex a{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:14px;background:#fff;color:#2459E6!important;font-weight:800;text-decoration:none;margin-top:4px}',
@@ -349,13 +349,13 @@
 
   /* ───────────── Seitenwechsel merken + Rechnungen → Lexware ───────────── */
   // Echter Link statt Pop-up: Ist die Lexware-App auf dem Handy installiert, kann das Handy den Link direkt dort öffnen
-  function lex() { var a = D.createElement('a'); a.href = LEX; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('data-ppf-lex', '1'); D.body.appendChild(a); a.click(); a.remove(); }
+  function lex() { window.ppRechnung(); }
   window.ppLexware = lex;
   function wrapNav() {
     var sp = window.showPage;
     if (typeof sp !== 'function' || sp.__ppf) return;
     var w = function (id) {
-      if (id === 'rechnungen') { lex(); try { closeDropdown(); } catch (e) {} return; }
+      if (id === 'rechnungen' && !ppRechn.app()) { lex(); try { closeDropdown(); } catch (e) {} return; }
       var from = curPage;
       var r = sp.apply(this, arguments);
       var act = D.querySelector('.page.active'); var now = act ? act.id.replace(/^page-/, '') : id;
@@ -366,7 +366,7 @@
     };
     w.__ppf = true;
     window.showPage = w; try { showPage = w; } catch (e) {}
-    ['openRechnungModal', 'createRechnungFromDetail'].forEach(function (n) { if (typeof window[n] === 'function') { window[n] = lex; } });
+    ['openRechnungModal', 'createRechnungFromDetail'].forEach(function (n) { var alt = window[n]; if (typeof alt === 'function' && !alt.__ppr) { window[n] = function () { return ppRechn.app() ? alt.apply(this, arguments) : lex(); }; window[n].__ppr = 1; } });
     var act = D.querySelector('.page.active'); if (act) curPage = act.id.replace(/^page-/, '');
   }
 
@@ -378,13 +378,13 @@
   // Patientenakte: Reiter „Rechnungen“ öffnet Lexware
   D.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('.pda-tabs button[data-t="rech"]');
-    if (t) { e.preventDefault(); e.stopPropagation(); lex(); }
+    if (t && !ppRechn.app()) { e.preventDefault(); e.stopPropagation(); lex(); }
   }, true);
   function lexCard() {
     var pane = D.querySelector('.pda-pane[data-pane="rech"]');
-    if (!pane || pane.querySelector('.ppf-lex')) return;
+    if (!pane) return; var da = pane.querySelector('.ppf-lex'); if (ppRechn.app()) { if (da) da.remove(); return; } if (da) return;
     var c = D.createElement('div'); c.className = 'ppf-lex';
-    c.innerHTML = '<b>Rechnungen in Lexware</b><p>Rechnungen schreibst und verwaltest du rechtssicher in Lexware – nicht in der App.</p><a class="ppf-lexa" href="' + LEX + '" target="_blank" rel="noopener">Lexware öffnen ' + EXT + '</a>';
+    c.innerHTML = '<b>Rechnungen</b><p>Du schreibst Rechnungen in einem anderen Programm.</p><button type="button" class="ppf-lexa" onclick="ppRechnung()"><span class="pp-rname" data-notr="1">' + (ppRechn.name() || 'Lexware') + '</span> ' + EXT + '</button><button type="button" class="btn btn-outline btn-sm" style="margin-left:8px" onclick="ppRechnWahl()">Rechnungsprogramm ändern</button>';
     pane.insertBefore(c, pane.firstChild);
   }
 

@@ -301,7 +301,7 @@
       if (j >= 0) openPatientDetail(j); else toast(t.patient + ' · ' + t.datum + ' ' + t.uhrzeit);
     };
     // Verbotene Menüpunkte entfernen (auch die, die später dazukommen)
-    var BAD = /showPage\(['"](rechnungen|rverwaltung|adressetiketten|honorar|preise|dsgvo|terminbed|rezepte)['"]\)|openPraxisModal|ppPayments|ppDocs|ppAdmin|ppApprove|ppWizard|apikey|api-key|openApiKey|lexware|elster|exportBackup|backup/i;
+    var BAD = /showPage\(['"](rechnungen|rverwaltung|adressetiketten|honorar|preise|dsgvo|terminbed|rezepte)['"]\)|openPraxisModal|ppRechnung|ppRechnWahl|ppPayments|ppDocs|ppAdmin|ppApprove|ppWizard|apikey|api-key|openApiKey|lexware|elster|exportBackup|backup/i;
     var clean = function () {
       document.querySelectorAll('#main-dropdown .dropdown-item, #main-dropdown button, #main-dropdown a').forEach(function (b) {
         var s = (b.getAttribute('onclick') || '') + ' ' + (b.getAttribute('href') || '') + ' ' + b.textContent;
@@ -331,7 +331,7 @@
     '#pp-prxtoast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:100003;background:#1B2230;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:.9rem;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:all .25s;max-width:min(92vw,460px);text-align:center}#pp-prxtoast.show{opacity:1;transform:translate(-50%,0)}#pp-prxtoast.bad{background:#9A3412}' +
     // Therapeut:in: was nicht erlaubt ist, ausblenden
     'html.pp-ther #pph-tip,html.pp-ther #pp-start-extra,html.pp-ther .dc-new,html.pp-ther .dc-fc,html.pp-ther .dc-btn.dc-pri,html.pp-ther [onclick*="abwOpen"],html.pp-ther [onclick*="dcHours"],html.pp-ther .dc-sbtn[data-a="abw"],html.pp-ther .dc-sbtn[data-a="hrs"],' +
-    'html.pp-ther [onclick*="dwNew"],html.pp-ther [onclick*="openPatientModal"],html.pp-ther [onclick*="lexware"],html.pp-ther [onclick*="showPage(\'rechnungen\')"],html.pp-ther [onclick*="showPage(\'rverwaltung\')"],' +
+    'html.pp-ther [onclick*="dwNew"],html.pp-ther [onclick*="openPatientModal"],html.pp-ther [onclick*="lexware"],html.pp-ther [onclick*="ppRechn"],html.pp-ther [onclick*="showPage(\'rechnungen\')"],html.pp-ther [onclick*="showPage(\'rverwaltung\')"],' +
     'html.pp-ther [onclick*="terminFromDetail"],html.pp-ther [onclick*="editPatientFromDetail"],html.pp-ther [onclick*="addRezeptToPatient"],html.pp-ther [onclick*="createRechnungFromDetail"],html.pp-ther #pd-rechnungen,' +
     'html.pp-ther #pd-rezepte button,html.pp-ther [onclick*="createRechnungFromPatient"],html.pp-ther [onclick*="openAddressLabelForPatient"],html.pp-ther [onclick*="deletePatient"],html.pp-ther #patient-detail-overlay .card:has(.card-title),html.pp-ther .topext,html.pp-ther #qm-delete-btn{display:none!important}' +
     'html.pp-ther #patient-detail-overlay div:has(> button[onclick*="createRechnungFromDetail"]){display:none!important}' +
