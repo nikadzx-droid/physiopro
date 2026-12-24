@@ -161,7 +161,14 @@
         // Unübersetzt zurückgekommen: einzeln erneut anfragen (Leerzeichen am Ende erzwingen einen neuen Versuch)
         return Promise.all(nochmal.map(function (src) {
           var z = 0; function hol() { z++; return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: L, texts: [src + '    '.slice(0, z)] } }).then(function (q) { var y = q.data && q.data.texts && q.data.texts[0]; if (L !== lang) return; if (y && !nochDe(src, y)) trMap[src] = y.trim(); else if (z < 4) return hol(); }, function () {}); }
-          return hol();
+          return hol().then(function () { // lange Texte: Satz für Satz
+            if (trMap[src] != null || L !== lang || String(src).length < 150) return; var S = String(src).match(/[^.!?]+[.!?]*\s*/g) || [];
+            return Promise.all(S.map(function (s) {
+              var v = 0, k = s.trim(); if (!k) return s;
+              function ein() { return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: L, texts: [k + '    '.slice(0, v)] } }).then(function (q) { var y = q.data && q.data.texts && q.data.texts[0]; if (y && !nochDe(k, y)) return y.trim() + (/\n/.test(s) ? '\n' : ' '); if (y && v++ < 3) return ein(); return null; }, function () { return null; }); }
+              return ein();
+            })).then(function (O) { if (L === lang && O.every(function (o) { return o != null; })) trMap[src] = O.join('').trim(); });
+          });
         }));
       });
     })).then(function () { trSave(); return true; }).catch(function () { return false; });

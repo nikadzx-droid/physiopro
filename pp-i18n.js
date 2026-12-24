@@ -159,7 +159,18 @@
       if (i >= need.length) return Promise.resolve(); var x = need[i++], z = 0;
       // Kommt der Text unübersetzt zurück, erzwingt ein Leerzeichen am Ende einen neuen Versuch
       function hol() { return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: [x + '   '.slice(0, z)] } }).then(function (r) { var y = r.data && r.data.texts && r.data.texts[0]; if (y && y.trim() && y.trim() !== x && !nochDe(y)) { MAP[x] = UEB[x] = y.trim(); neu++; } else if (y && /[äöüß]|\s(der|die|das|und|nicht|mit|bei|im|auf|für|pro)\s/i.test(' ' + x + ' ') && z++ < 3) return hol(); }, function () {}); }
-      return hol().then(eins);
+      // Lange Texte, die als Ganzes nicht klappen: Satz für Satz
+      function saetze() {
+        if (MAP[x] != null || x.length < 150) return; var S = x.match(/[^.!?]+[.!?]*\s*/g) || [], O = [], k = 0;
+        function satz() {
+          if (k >= S.length) { MAP[x] = UEB[x] = O.join(' '); neu++; return; }
+          var s = S[k].trim(), v = 0; if (!s) { k++; return satz(); }
+          function ein() { return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: [s + '   '.slice(0, v)] } }).then(function (r) { var y = r.data && r.data.texts && r.data.texts[0]; if (y && y.trim() && y.trim() !== s && !nochDe(y)) { O.push(y.trim()); k++; return satz(); } if (y && v++ < 3) return ein(); }, function () {}); }
+          return ein();
+        }
+        return satz();
+      }
+      return hol().then(saetze).then(eins);
     }
     Promise.all([eins(), eins(), eins(), eins()]).then(function () { uebBusy = false; if (!neu) return; try { localStorage.setItem('pp_ueb_' + lang, JSON.stringify(UEB)); } catch (e) {} done = new WeakMap(); walk(document.body); });
   }
