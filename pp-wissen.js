@@ -2,7 +2,7 @@
 // Ein Renderer für alle: die drei Apps (mount) und die öffentlichen Seiten unter /wissen/ (wissen/build.mjs).
 (function (root) {
   'use strict';
-  var V = '10', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
+  var V = '11', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
   // Fotos zu Artikeln: liegen öffentlich lesbar im Speicher des Admin-Kontos, nur dieses Konto darf dort schreiben.
   // bilder.json: { "<artikel>": { "titel": "<Adresse>", "<abschnitt>": "<Adresse>" } }
   var OWNER = '738d5b43-3fff-48e7-85ce-c3bc4d6bf710', ORD = OWNER + '/wissen/', PUB = 'https://unqodusmfnioetpcexab.supabase.co/storage/v1/object/public/avatars/' + ORD;
@@ -69,7 +69,7 @@
     a.abschnitte.forEach(function (s) { t.push(s.titel, s.text); }); a.uebungen.forEach(function (u) { t.push(u.titel || u.name, u.dosis, u.phase, u.text, u.vorsicht); });
     return t.filter(Boolean);
   }
-  function inl(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[(\d{1,2})\]/g, '<a class="ref" href="#kbw-q$1" aria-label="Quelle $1">[$1]</a>'); }
+  function inl(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/<\/strong>(?=[A-Za-zÀ-ž])/g, trL === 'de' || trL === 'de-CH' ? '</strong>' : '</strong> ').replace(/\[(\d{1,2})\]/g, '<a class="ref" href="#kbw-q$1" aria-label="Quelle $1">[$1]</a>'); }
   function md(t) {
     return String(t || '').trim().split(/\n{2,}/).map(function (b) {
       var L = b.split('\n'), m;

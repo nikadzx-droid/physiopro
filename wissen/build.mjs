@@ -39,7 +39,7 @@ const page = (t, d, url, body, ld, slug = '') => `<!DOCTYPE html>
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="/physiotherapie/seo.css?v=3"><link rel="stylesheet" href="/pp-wissen.css?v=10">
+<link rel="stylesheet" href="/physiotherapie/seo.css?v=3"><link rel="stylesheet" href="/pp-wissen.css?v=11">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
@@ -52,7 +52,7 @@ const page = (t, d, url, body, ld, slug = '') => `<!DOCTYPE html>
   <a class="brand" href="/app/"><img src="/icon-192.png" alt="" width="28" height="28" style="width:28px;height:28px">PhysioPro</a>
   <a href="/app/">App für Patient:innen</a><a href="/?physio=1">Für Physiotherapeut:innen</a><a href="/student/">Für Studierende</a><a href="/wissen/">Wissen</a><a href="/physiotherapie/ratgeber/">Ratgeber</a><a href="/datenschutz/">Datenschutz</a><a href="/impressum/">Impressum</a>
 </div></footer>
-<script src="/pp-wissen.js?v=10"></script><script>PPWissen.hydrate('${slug}')</script>
+<script src="/pp-wissen.js?v=11"></script><script>PPWissen.hydrate('${slug}')</script>
 </body>
 </html>
 `;
