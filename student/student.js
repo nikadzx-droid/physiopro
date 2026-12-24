@@ -1224,6 +1224,8 @@
     markStudent(user.user_metadata && user.user_metadata.role === 'student');
     var g = S.user ? null : S.data || (function () { try { return JSON.parse(localStorage.getItem('st_data_x') || 'null'); } catch (e) { return null; } })();
     S.user = user; S.data = loadLocal() || blank(); login.hide();
+    // Sprache: die Wahl auf diesem Gerät zählt und wird im Konto gemerkt, ohne Wahl gilt die aus dem Konto
+    try { var hierL = localStorage.getItem('pp_lang') || localStorage.getItem('lp_lang'), dortL = um().lang; if (hierL && hierL !== dortL) sb.auth.updateUser({ data: { lang: hierL } }).then(function (r) { if (r.data && r.data.user && S.user && S.user.id === r.data.user.id) S.user.user_metadata = r.data.user.user_metadata; }, function () {}); else if (!hierL && dortL && ppLang.names[dortL] && dortL !== ppLang.lang) ppLang.set(dortL); } catch (e) {}
     loadLib();
     Promise.all([pullCloud(), loadPlus(), loadNotes()]).then(function () { S.booted = true; if (S.user && S.data) { gastDazu(g); checkAch(true); } render(); weiter(); });
     if (/[?&]abo=ok/.test(location.search)) { toast('Danke! Student Plus wird freigeschaltet …'); var n = 0; var poll = setInterval(function () { loadPlus().then(function () { if (S.plus || ++n > 10) { clearInterval(poll); render(); if (S.plus) toast('Student Plus ist aktiv'); } }); }, 2500); history.replaceState(null, '', location.pathname + location.hash); }

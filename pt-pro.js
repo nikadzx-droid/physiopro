@@ -7,18 +7,23 @@
   var DAYS = [['1', 'Montag'], ['2', 'Dienstag'], ['3', 'Mittwoch'], ['4', 'Donnerstag'], ['5', 'Freitag'], ['6', 'Samstag'], ['0', 'Sonntag']];
   var LANGS = [['de', 'Deutsch'], ['en', 'Englisch'], ['es', 'Spanisch'], ['tr', 'Türkisch'], ['ru', 'Russisch'], ['uk', 'Ukrainisch'], ['pl', 'Polnisch'], ['ka', 'Georgisch'], ['ar', 'Arabisch'], ['fr', 'Französisch'], ['it', 'Italienisch']];
   var SUGGEST = [['Krankengymnastik (KG)', 30], ['Krankengymnastik am Gerät (KGG)', 45], ['Manuelle Therapie (MT)', 30], ['Klassische Massage', 30], ['Manuelle Lymphdrainage', 45], ['Wärmetherapie', 20], ['Elektrotherapie', 20], ['Online-Therapie (Video)', 30]];
-  var TITLES = ['Physiotherapeut/in', 'Physiotherapeut/in (B.Sc.)', 'Physiotherapeut/in mit sektoraler Heilpraktiker-Erlaubnis', 'Masseur/in und med. Bademeister/in', 'Masseur/in', 'Osteopath/in', 'Personal Trainer/in'];
+  var TITLES = ['Physiotherapeut/in', 'Physiotherapeut/in (B.Sc.)', 'Physiotherapeut/in mit sektoraler Heilpraktiker-Erlaubnis', 'Masseur/in und med. Bademeister/in', 'Masseur/in', 'Osteopath/in', 'Personal Trainer/in', 'Pilates-Trainer/in', 'Yogalehrer/in', 'Ergotherapeut/in', 'Ernährungsberater/in'];
   // Berufsgruppe aus der Berufsbezeichnung: bestimmt Nachweis und Leistungs-Vorschläge
-  function beruf(t) { return /Trainer/.test(t) ? 'trainer' : /Osteopath/.test(t) ? 'osteo' : /Masseur/.test(t) ? 'massage' : 'physio'; }
+  function beruf(t) { return /Pilates/.test(t) ? 'pilates' : /Yoga/.test(t) ? 'yoga' : /Ergo/.test(t) ? 'ergo' : /Ernährung/.test(t) ? 'ernaehrung' : /Trainer/.test(t) ? 'trainer' : /Osteopath/.test(t) ? 'osteo' : /Masseur/.test(t) ? 'massage' : 'physio'; }
   var NACHWEIS = {
     physio: 'Berufsurkunde (Erlaubnis zum Führen der Berufsbezeichnung)', massage: 'Berufsurkunde oder Ausbildungszertifikat Massage',
-    osteo: 'Ausbildungsnachweis Osteopathie und Erlaubnis zur Ausübung der Heilkunde (zusammen als eine PDF)', trainer: 'Trainerlizenz oder Zertifikat'
+    osteo: 'Ausbildungsnachweis Osteopathie und Erlaubnis zur Ausübung der Heilkunde (zusammen als eine PDF)', trainer: 'Trainerlizenz oder Zertifikat', pilates: 'Trainerlizenz oder Zertifikat', yoga: 'Trainerlizenz oder Zertifikat',
+    ergo: 'Berufsurkunde (Erlaubnis zum Führen der Berufsbezeichnung)', ernaehrung: 'Ausbildungsnachweis oder Zertifikat Ernährung'
   };
   var START_LEIST = {
     physio: [{ name: 'Krankengymnastik (KG)', min: 30, price: 45, online: false }, { name: 'Manuelle Therapie (MT)', min: 30, price: 55, online: false }, { name: 'Klassische Massage', min: 30, price: 40, online: false }],
     massage: [{ name: 'Klassische Massage', min: 30, price: 40, online: false }, { name: 'Ganzkörpermassage', min: 60, price: 75, online: false }],
     osteo: [{ name: 'Osteopathische Behandlung', min: 50, price: 95, online: false }],
-    trainer: [{ name: 'Personal Training', min: 60, price: 75, online: false }, { name: 'Online-Training', min: 45, price: 50, online: true }]
+    trainer: [{ name: 'Personal Training', min: 60, price: 75, online: false }, { name: 'Online-Training', min: 45, price: 50, online: true }],
+    pilates: [{ name: 'Pilates-Einzelstunde', min: 60, price: 70, online: false }, { name: 'Pilates-Gruppenkurs', min: 60, price: 20, online: false }],
+    yoga: [{ name: 'Yoga-Einzelstunde', min: 60, price: 65, online: false }, { name: 'Yoga-Gruppenkurs', min: 75, price: 18, online: false }],
+    ergo: [{ name: 'Ergotherapeutische Behandlung', min: 45, price: 60, online: false }],
+    ernaehrung: [{ name: 'Ernährungsberatung', min: 60, price: 80, online: false }]
   };
 
   // ── Stil ──
@@ -172,7 +177,7 @@
   }
   function v(id) { var e = document.getElementById(id); return e ? e.value : ''; }
   function collect() {
-    if (step === 0) { W.name = v('w-name').trim(); var alt = beruf(W.title); W.title = v('w-title'); if (!edit && beruf(W.title) !== alt && JSON.stringify(W.services) === JSON.stringify(vorschlag(alt))) { W.services = vorschlag(beruf(W.title)); if (/trainer|osteo/.test(beruf(W.title))) W.gkv = false; } W.phone = v('w-phone').trim(); W.email = v('w-email').trim(); }
+    if (step === 0) { W.name = v('w-name').trim(); var alt = beruf(W.title); W.title = v('w-title'); if (!edit && beruf(W.title) !== alt && JSON.stringify(W.services) === JSON.stringify(vorschlag(alt))) { W.services = vorschlag(beruf(W.title)); if (/trainer|osteo|pilates|yoga|ernaehrung/.test(beruf(W.title))) W.gkv = false; } W.phone = v('w-phone').trim(); W.email = v('w-email').trim(); }
     if (step === 1) { W.street = v('w-street').trim(); W.land = v('w-land') || W.land; W.zip = ppLand.plz(W.land, v('w-zip')); W.city = v('w-city').trim(); W.home_visits = document.getElementById('w-home').checked; W.in_praxis = document.getElementById('w-praxis').checked; var gk = document.getElementById('w-gkv'); W.gkv = !!(gk && gk.checked); W.online = document.getElementById('w-online').checked; }
     if (step === 3) {
       var h = {}; DAYS.forEach(function (d) {
@@ -218,7 +223,7 @@
         '<label class="f" for="w-street">Straße und Hausnummer</label><input type="text" id="w-street" value="' + esc(W.street) + '" autocomplete="street-address">' +
         '<div style="display:grid;grid-template-columns:120px 1fr;gap:10px"><div><label class="f" for="w-zip">PLZ</label><input type="text" id="w-zip" maxlength="12" autocomplete="postal-code" placeholder="' + ppLand.L[W.land][3] + '" value="' + esc(W.zip || '') + '"></div><div><label class="f" for="w-city">Ort</label><input type="text" id="w-city" value="' + esc(W.city) + '"></div></div>' +
         '<label class="ppw-tog" for="w-praxis"><span>Patienten können in meine Praxis kommen</span><input type="checkbox" id="w-praxis"' + (W.in_praxis !== false ? ' checked' : '') + '></label>' +
-        (W.land !== 'DE' || /trainer|osteo/.test(beruf(W.title)) ? '' : '<label class="ppw-tog" for="w-gkv"><span>Ich behandle auch gesetzlich Versicherte (GKV)</span><input type="checkbox" id="w-gkv"' + (W.gkv ? ' checked' : '') + '></label>') +
+        (W.land !== 'DE' || /trainer|osteo|pilates|yoga|ernaehrung/.test(beruf(W.title)) ? '' : '<label class="ppw-tog" for="w-gkv"><span>Ich behandle auch gesetzlich Versicherte (GKV)</span><input type="checkbox" id="w-gkv"' + (W.gkv ? ' checked' : '') + '></label>') +
         '<label class="ppw-tog" for="w-home"><span>Ich mache Hausbesuche</span><input type="checkbox" id="w-home"' + (W.home_visits ? ' checked' : '') + '></label>' +
         '<label class="ppw-tog" for="w-online"><span>Ich biete Online-Therapie per Video an</span><input type="checkbox" id="w-online"' + (W.online ? ' checked' : '') + '></label>';
     } else if (step === 2) {

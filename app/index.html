@@ -346,6 +346,12 @@ html[data-theme=dark] .as-in.g-form{background:#1B2230;color:#E8EAF0}html[data-t
 .d-bin{position:relative;display:flex;align-items:center;gap:12px}.d-bin .cloud{margin:-12px 0 -10px -6px}.d-bin b{display:block;font-size:18px;font-weight:800}.d-bin small{font-size:13px;color:#DCE7FF}
 .d-chips{position:relative;margin-top:16px;display:flex;gap:8px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.16);font-size:13px;font-weight:600;flex-wrap:wrap}
 .d-chips>*{display:flex;align-items:center;gap:6px}.d-chips button{flex:1;border:0;background:none;color:#fff;font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;padding:0;cursor:pointer;text-align:left;min-height:28px}
+.d-kat{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:4px 20px 16px;scroll-snap-type:x proximity;scroll-padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.d-kat::-webkit-scrollbar{display:none}.d-kat button{flex:0 0 96px;scroll-snap-align:start}@media(min-width:700px){.d-kat button{flex-basis:128px}}@media(hover:hover) and (pointer:fine){.d-kat{scrollbar-width:thin}.d-kat::-webkit-scrollbar{display:block;height:8px}.d-kat::-webkit-scrollbar-thumb{background:#C9D6EE;border-radius:8px}}
+.d-vor{background:#fff;border-radius:20px;box-shadow:0 12px 28px rgba(38,82,217,.16);padding:6px;margin-top:-6px;display:flex;flex-direction:column}.d-vor[hidden]{display:none}.d-vor button{display:flex;align-items:center;gap:12px;min-height:52px;border:0;background:none;border-radius:14px;padding:6px 10px;font:700 15px 'Plus Jakarta Sans',system-ui,sans-serif;color:#0F2350;text-align:start;cursor:pointer}.d-vor button:hover,.d-vor button:focus-visible{background:#EEF3FF}html[data-theme=dark] .d-vor{background:#1B2230}html[data-theme=dark] .d-vor button{color:#E8EAF0}
+.d-kat button{border:2px solid #fff;background:linear-gradient(150deg,#fff 25%,#EAF3FD);border-radius:22px;padding:11px 4px 12px;min-height:116px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#0F2350;font:700 12px/1.25 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.025em;cursor:pointer;box-shadow:0 5px 14px rgba(64,104,170,.16);transition:transform .15s}.d-kat button:active{transform:scale(.96)}.d-kat img{width:58px;height:58px;display:block;flex:none}.d-kat span{max-width:100%;overflow-wrap:anywhere;hyphens:auto;text-align:center}
+@media(min-width:700px){.d-kat button{font-size:14px;padding:16px 6px;min-height:140px}.d-kat img{width:72px;height:72px}}
+.d-kat button.on{background:linear-gradient(150deg,#2F7BEA,#2149DB);border-color:#5593F2;color:#fff;box-shadow:0 8px 18px rgba(38,82,217,.35)}.d-kat button:focus-visible{outline:3px solid #9DB9FF;outline-offset:2px}#d-erg{scroll-margin-top:16px}.card.empty .g-ghost{width:auto;padding:0 22px;margin:14px auto 0}
+html[data-theme=dark] .d-kat button{background:linear-gradient(150deg,#1F2738,#1A2130);border-color:#2D3348;color:#E8EAF0;box-shadow:none}html[data-theme=dark] .d-kat button.on{background:linear-gradient(150deg,#2F7BEA,#2149DB);border-color:#5593F2;color:#fff}
 .d-bp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .d-bp button{border:0;background:transparent;font:700 12.5px 'Plus Jakarta Sans',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:8px;color:#22305A;cursor:pointer;padding:4px 0;border-radius:20px}
 .d-bp img{width:72px;height:72px;display:block;transition:transform .15s}.d-bp button.on{background:#E6EEFF;outline:2px solid #2F66F0;color:#2459E6}.d-bp button:active img{transform:scale(.94)}
@@ -500,13 +506,13 @@ button.rlang,button.g-pill{font:inherit;cursor:pointer;display:inline-flex;align
 <script src="/pp-docs.js?v=2"></script>
 <script src="/pp-media.js?v=2"></script>
 <script src="/pp-emoji.js?v=6"></script>
-<script src="/app/cc.js?v=1"></script><script src="/app/i18n.js?v=31"></script><script src="/app/i18n-neu.js?v=1"></script><script src="/app/i18n-plus.js?v=3"></script><script src="/pp-land.js?v=1"></script>
+<script src="/app/cc.js?v=1"></script><script src="/app/i18n.js?v=31"></script><script src="/app/i18n-neu.js?v=1"></script><script src="/app/i18n-plus.js?v=3"></script><script src="/app/kat.js?v=1"></script><script src="/pp-land.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/pp-auth.js?v=3"></script>
 <script src="/app/lmap.js?v=2"></script>
 <script src="/pp-wissen.js?v=13"></script>
-<script src="/app/app.js?v=9976"></script>
-<script src="/pp-video.js?v=4"></script>
+<script src="/app/app.js?v=9978"></script>
+<script src="/pp-video.js?v=5"></script>
 <script src="/pp-lock.js?v=4"></script>
 <script src="/pp-update.js?v=3"></script>
 <script src="/pp-hit.js?v=2"></script>

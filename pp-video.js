@@ -4,9 +4,22 @@
 (function () {
   'use strict';
   var HOST = 'meet.ffmuc.net', api = null, ov = null, loading = null;
-  var de = !/^(es|en|tr|uk|ru|pl)/.test((document.documentElement.lang || navigator.language || 'de').toLowerCase());
-  var L = de ? { back: 'Zurück zur App', end: 'Auflegen', load: 'Videoanruf wird geöffnet …', fail: 'Der Videoanruf konnte in der App nicht geladen werden. Er öffnet sich jetzt im Browser.' }
-    : { back: 'Back to the app', end: 'Hang up', load: 'Opening video call …', fail: 'The call could not load inside the app. It will open in the browser.' };
+  var TX = {
+    de: ['Zurück zur App', 'Auflegen', 'Videoanruf wird geöffnet …', 'Der Videoanruf konnte in der App nicht geladen werden. Er öffnet sich jetzt im Browser.'],
+    en: ['Back to the app', 'Hang up', 'Opening video call …', 'The call could not load inside the app. It will open in the browser.'],
+    es: ['Volver a la app', 'Colgar', 'Abriendo la videollamada …', 'La videollamada no se pudo cargar en la app. Ahora se abre en el navegador.'],
+    fr: ['Retour à l’app', 'Raccrocher', 'Ouverture de l’appel vidéo …', 'L’appel vidéo n’a pas pu se charger dans l’app. Il s’ouvre dans le navigateur.'],
+    it: ['Torna all’app', 'Riaggancia', 'Apertura della videochiamata …', 'La videochiamata non si è caricata nell’app. Ora si apre nel browser.'],
+    tr: ['Uygulamaya dön', 'Kapat', 'Görüntülü arama açılıyor …', 'Görüntülü arama uygulamada açılamadı. Şimdi tarayıcıda açılıyor.'],
+    uk: ['Назад до застосунку', 'Завершити', 'Відеодзвінок відкривається …', 'Відеодзвінок не завантажився в застосунку. Він відкриється в браузері.'],
+    ru: ['Назад в приложение', 'Завершить', 'Видеозвонок открывается …', 'Видеозвонок не загрузился в приложении. Он откроется в браузере.'],
+    pl: ['Wróć do aplikacji', 'Rozłącz', 'Otwieranie rozmowy wideo …', 'Nie udało się wczytać rozmowy w aplikacji. Otworzy się w przeglądarce.'],
+    ka: ['აპში დაბრუნება', 'გათიშვა', 'ვიდეოზარი იხსნება …', 'ვიდეოზარი აპში ვერ ჩაიტვირთა. ახლა ბრაუზერში გაიხსნება.'],
+    ar: ['العودة إلى التطبيق', 'إنهاء المكالمة', 'جارٍ فتح مكالمة الفيديو …', 'تعذّر تحميل مكالمة الفيديو داخل التطبيق. ستُفتح الآن في المتصفح.']
+  };
+  // Sprache erst beim Benutzen lesen: Die Patienten-App setzt sie nach dem Laden
+  var L = { get back() { return tx(0); }, get end() { return tx(1); }, get load() { return tx(2); }, get fail() { return tx(3); } };
+  function tx(i) { var l = (document.documentElement.lang || 'de').toLowerCase().slice(0, 2); return (TX[l] || TX.en)[i]; }
 
   var css = document.createElement('style');
   css.textContent = [

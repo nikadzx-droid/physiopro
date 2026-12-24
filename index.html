@@ -6,7 +6,7 @@ if(/[?&]embed=student(&|$)/.test(location.search)){document.documentElement.clas
 <script id="pp-theme-early">try{var _t=localStorage.getItem("physio_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);var _px=JSON.parse(localStorage.getItem("pp_praxis")||"null");if(_px&&_px.role==="therapeut")document.documentElement.classList.add("pp-ther");}catch(e){}</script>
 <script>/*Erstes Bild ohne Aufblitzen: ohne Anmeldung sofort blauer Hintergrund*/try{if(!document.documentElement.classList.contains("pp-embed")&&!localStorage.getItem("sb-unqodusmfnioetpcexab-auth-token")){document.documentElement.classList.add("pp-pre");if(localStorage.getItem("pp_role"))document.documentElement.classList.add("pp-lt")}setTimeout(function(){document.documentElement.classList.remove("pp-pre")},4000)}catch(e){}</script><style>html.pp-pre,html.pp-pre body{background:#1B4AA8!important}@media(max-width:759px){html.pp-pre.pp-lt,html.pp-pre.pp-lt body{background:#EEF3FF!important}}html.pp-pre body>*:not(#pplg):not(script):not(style){visibility:hidden}</style>
 <script src="/pp-i18n-x.js?v=10"></script>
-<script src="/pp-i18n.js?v=22"></script>
+<script src="/pp-i18n.js?v=23"></script>
 <script src="/pp-geld.js?v=1"></script>
 <script src="/pp-land.js?v=1"></script>
 <script src="/pp-rechn.js?v=2"></script>
@@ -9690,7 +9690,7 @@ function getPraxisData() {
     if (!p.telefon && t.phone) p.telefon = t.phone;
     if (!p.email && t.email) p.email = t.email;
     if (!p.logo && t.logo) p.logo = t.logo;
-    if (/Trainer/.test(t.title || '')) p.beruf = 'Personal Training'; else if (/Osteopath/.test(t.title || '')) p.beruf = 'Osteopathie'; else if (/^Masseur/.test(t.title || '')) p.beruf = 'Massage';
+    if (/Pilates/.test(t.title || '')) p.beruf = 'Pilates'; else if (/Yoga/.test(t.title || '')) p.beruf = 'Yoga'; else if (/Ergo/.test(t.title || '')) p.beruf = 'Ergotherapie'; else if (/Ernährung/.test(t.title || '')) p.beruf = 'Ernährungsberatung'; else if (/Trainer/.test(t.title || '')) p.beruf = 'Personal Training'; else if (/Osteopath/.test(t.title || '')) p.beruf = 'Osteopathie'; else if (/^Masseur/.test(t.title || '')) p.beruf = 'Massage';
   }
   return p;
 }
@@ -12253,7 +12253,7 @@ function pmTerminToggle(){
 
 <script src="/pp-ui.js?v=1"></script>
 <script src="/pp-auth.js?v=3"></script>
-<script src="/pp-login.js?v=7"></script>
+<script src="/pp-login.js?v=8"></script>
 <script src="/pp-gast.js?v=1"></script>
 <script>
 
@@ -12263,7 +12263,7 @@ function pmTerminToggle(){
 
   var SUPABASE_ANON_KEY = 'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8';
 
-  var SYNC_KEYS = ['patienten','termine','abwesenheit','rechnungen','uebungen','protokolle','rezepte_fotos','honorar_liste','praxis','preise_vorlage', 'calhours', 'uilang', 'uebungen_bib', 'uebungen_del', 'gkv_preise', 'foto_ok', 'rechn_einst'];
+  var SYNC_KEYS = ['patienten','termine','abwesenheit','rechnungen','uebungen','protokolle','rezepte_fotos','honorar_liste','praxis','preise_vorlage', 'calhours', 'uebungen_bib', 'uebungen_del', 'gkv_preise', 'foto_ok', 'rechn_einst'];
 
   if (document.documentElement.classList.contains('pp-embed')) return; // eingebettet: keine Cloud, keine Anmeldung
   if (!SUPABASE_URL || SUPABASE_URL.indexOf('__') === 0 || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.indexOf('__') === 0) return;
@@ -12457,6 +12457,14 @@ function pmTerminToggle(){
     rawSet('physio_' + k, JSON.stringify(val)); setMeta(k, rem.updated_at); setDirty(k, false);
   }
 
+  // Sprache: die Wahl auf diesem Gerät zählt (auch die vom Anmelden) und wird im Konto gemerkt; ohne Wahl gilt die aus dem Konto
+  function sprache(rem) {
+    try {
+      var hier = LS.getItem('pp_lang') || JSON.parse(LS.getItem('physio_uilang') || 'null') || LS.getItem('lp_lang'), dort = rem && rem.value;
+      if (hier) { if (hier !== dort && uid) sb.from('kv').upsert({ user_id: uid, key: 'uilang', value: hier, updated_at: new Date().toISOString() }, { onConflict: 'user_id,key' }).then(function () {}, function () {}); }
+      else if (dort && window.ppLang && dort !== ppLang.lang) ppLang.set(dort);
+    } catch (e) {}
+  }
   function pull() {
 
     return sb.from('kv').select('key,value,updated_at').then(function (r) {
@@ -12464,6 +12472,8 @@ function pmTerminToggle(){
       if (r.error) throw r.error;
 
       var remote = {}; r.data.forEach(function (x) { remote[x.key] = x; });
+
+      sprache(remote.uilang);
 
       var changed = false, needPush = [], conflicts = [];
 
@@ -12913,7 +12923,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pt-praxis.js?v=9"></script>
 <script src="pt-dash.js?v=12"></script>
 <script src="/pt-print.js?v=8"></script>
-<script src="pt-pro.js?v=22"></script>
+<script src="pt-pro.js?v=23"></script>
 <script src="/pp-plan.js?v=7"></script>
 <script src="/pp-befund.js?v=5"></script><script src="/pp-scan.js?v=1"></script><script src="/pp-proto.js?v=5"></script><script src="/pp-rezept.js?v=2"></script>
 <script src="/pp-akte.js?v=11"></script>
@@ -12927,8 +12937,8 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="pt-photos.js?v=2"></script>
 <script src="/pp-chips.js?v=7"></script>
 <script src="/pp-fix.js?v=11"></script>
-<script src="/pp-install.js?v=3"></script>
-<script src="/pp-video.js?v=4"></script>
+<script src="/pp-install.js?v=4"></script>
+<script src="/pp-video.js?v=5"></script>
 <script src="/pp-xbtn.js?v=1"></script>
 <script src="/pp-rescue.js?v=4"></script>
 <script src="/pp-blatt.js?v=1"></script>

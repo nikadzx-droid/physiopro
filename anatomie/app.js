@@ -1,5 +1,5 @@
 {
-const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=window.ppLang?ppLang.t(String(x)):x;if(c)e.className=c;return e};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const speicher={lies(k,d){try{return JSON.parse(localStorage.getItem('ppa-'+k))??d}catch{return d}},schreib(k,v){try{localStorage.setItem('ppa-'+k,JSON.stringify(v))}catch{}}};
 const MU=Object.fromEntries(MUSKELN.map(m=>[m.id,m])),NV=Object.fromEntries(NERVEN.map(n=>[n.id,n]));
@@ -228,10 +228,11 @@ function quizBlatt(s){const q=Z.quiz,ende=()=>{tab('quiz')};if(q.i>=q.p.length){
  if(q.done){const w=el('div',null,'akt'),n=akt('Weiter',()=>{q.i++;quizFrage()});n.className='p';w.append(n);const p=el('p',q.done==='ja'?'Richtig.':q.t==='finden'?`Das war ${q.war}. Gesucht ist der markierte Muskel.`:'Leider falsch.','satz');s.children[0].after(p,w);if(q.t!=='steck'||1)s.append(el('h3',`${m.lat} (${m.de})`),dl([['Ursprung',m.urs],['Ansatz',m.ans],['Innervation',m.inn],['Funktion',m.fkt]]))}}
 
 /* ---------- Suche ---------- */
+const UE=s=>s&&window.ppLang?ppLang.t(s):'';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function suche(){const q=norm($('q').value.trim()),t=$('treffer');t.replaceChildren();const h=[];
- if(q.length>1){BILDER.forEach(b=>norm(b.name+' '+BILD_P[b.id]).includes(q)&&h.push([PAT()?BILD_P[b.id]:b.name,PAT()?'Beschwerde':'Befund',()=>{if(!PAT())Z.modus='t';tab('bild');bildZeig(b)}]));if(!PAT())NERVEN.forEach(n=>norm(n.lat).includes(q)&&h.push([n.lat,'Nerv, '+n.seg,()=>{tab('nerv');nervZeig(n.id)}]));const da=new Set();
-  S.forEach(x=>{if(x.fl||x.s>0)return;const k=x.m||x.n;if(da.has(k)||!norm(x.lat+' '+x.de+' '+x.n).includes(q))return;da.add(k);h.push([PAT()?x.de||x.lat:x.lat,PAT()?EB.find(e=>e[0]===x.k)[1]:x.de||EB.find(e=>e[0]===x.k)[1],()=>{tab('atlas');waehle(x,true)}])})}
+ if(q.length>1){BILDER.forEach(b=>norm(b.name+' '+BILD_P[b.id]+' '+UE(b.name)+' '+UE(BILD_P[b.id])).includes(q)&&h.push([PAT()?BILD_P[b.id]:b.name,PAT()?'Beschwerde':'Befund',()=>{if(!PAT())Z.modus='t';tab('bild');bildZeig(b)}]));if(!PAT())NERVEN.forEach(n=>norm(n.lat).includes(q)&&h.push([n.lat,'Nerv, '+n.seg,()=>{tab('nerv');nervZeig(n.id)}]));const da=new Set();
+  S.forEach(x=>{if(x.fl||x.s>0)return;const k=x.m||x.n;if(da.has(k)||!norm(x.lat+' '+x.de+' '+x.n+' '+UE(x.de)).includes(q))return;da.add(k);h.push([PAT()?x.de||x.lat:x.lat,PAT()?EB.find(e=>e[0]===x.k)[1]:x.de||EB.find(e=>e[0]===x.k)[1],()=>{tab('atlas');waehle(x,true)}])})}
  h.slice(0,60).forEach(([a,b,f])=>t.append(zeile(a,b,()=>{$('suche').hidden=true;f()})));if(!h.length)t.append(el('p',q.length>1?'Nichts gefunden. Probiere den lateinischen oder den deutschen Namen.':'Zum Beispiel: supraspinatus, Kniescheibe, Tennisarm.','klein'))}
 $('suchknopf').onclick=()=>{$('suche').hidden=false;$('q').value='';suche();$('q').focus()};$('qzu').onclick=()=>$('suche').hidden=true;$('q').oninput=suche;addEventListener('keydown',e=>{if(e.key==='Escape')$('suche').hidden=true});
 

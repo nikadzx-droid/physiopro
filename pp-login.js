@@ -12,7 +12,7 @@
 
   window.ppLogin = function (o) {
     var lang = 'de', zu = false, mode = 'login', msg = '', ok = false, busy = false, pick = false, last = '', el = null, val = {};
-    try { lang = (window.ppLang && ppLang.lang) || localStorage.getItem('lp_lang') || 'de'; } catch (e) {} if (!T[lang]) lang = 'de';
+    try { lang = (window.ppLang && ppLang.lang) || localStorage.getItem('pp_lang') || localStorage.getItem('lp_lang') || 'de'; } catch (e) {} if (!T[lang]) lang = 'de';
     var P = o.role === 'physio';
     function t(k) { return T[lang][k] != null ? T[lang][k] : T.de[k]; }
     if (!document.getElementById('pplg-css')) { var st = document.createElement('style'); st.id = 'pplg-css'; st.textContent = CSS; document.head.appendChild(st); }
@@ -88,7 +88,7 @@
       if (a === 'eye') { e.preventDefault(); var i = b.parentNode.querySelector('input'), s = i.type === 'password'; i.type = s ? 'text' : 'password'; b.innerHTML = I(s ? 'eye' : 'eyeoff'); return; }
       keepVals();
       if (a === 'lang') { pick = true; draw(); }
-      else if (a === 'setlang') { lang = b.getAttribute('data-k'); pick = false; try { localStorage.setItem('lp_lang', lang); } catch (x) {} msg = ''; if (window.ppLang && ppLang.set && ppLang.lang !== lang) { ppLang.set(lang); return; } draw(); }
+      else if (a === 'setlang') { lang = b.getAttribute('data-k'); pick = false; try { localStorage.setItem('pp_lang', lang); localStorage.setItem('lp_lang', lang); localStorage.setItem('physio_uilang', JSON.stringify(lang)); } catch (x) {} msg = ''; if (window.ppLang && ppLang.set && ppLang.lang !== lang) { ppLang.set(lang); return; } draw(); }
       else if (a === 'login' || a === 'signup') { mode = a; msg = ''; last = ''; draw(); }
       else if (a === 'zu') schliessen();
       else if (a === 'back') { try { localStorage.removeItem('pp_role'); } catch (x) {} location.href = '/app/?rolle=1'; }

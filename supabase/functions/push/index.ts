@@ -32,6 +32,21 @@ const TITLE: Record<string, string> = {
   ka: "ახალი შეტყობინება ფიზიოთერაპევტისგან",
 };
 
+// Für Therapeut:innen: Nachricht von …, Videoanruf von …, Tippen zum Annehmen, Patienten-App (Sprache aus dem Konto, kv „uilang“)
+const TH: Record<string, string[]> = {
+  de: ["Nachricht von {n}", "📞 Videoanruf von {n}", "Tippen zum Annehmen", "Patienten-App"],
+  en: ["Message from {n}", "📞 Video call from {n}", "Tap to answer", "Patient app"],
+  es: ["Mensaje de {n}", "📞 Videollamada de {n}", "Toca para contestar", "App de pacientes"],
+  fr: ["Message de {n}", "📞 Appel vidéo de {n}", "Touche pour répondre", "App patients"],
+  it: ["Messaggio da {n}", "📞 Videochiamata da {n}", "Tocca per rispondere", "App pazienti"],
+  tr: ["{n} mesaj gönderdi", "📞 {n} görüntülü arıyor", "Yanıtlamak için dokun", "Hasta uygulaması"],
+  uk: ["Повідомлення від {n}", "📞 Відеодзвінок від {n}", "Торкнись, щоб відповісти", "Застосунок для пацієнтів"],
+  ru: ["Сообщение от {n}", "📞 Видеозвонок от {n}", "Нажми, чтобы ответить", "Приложение для пациентов"],
+  pl: ["Wiadomość od: {n}", "📞 Rozmowa wideo: {n}", "Dotknij, aby odebrać", "Aplikacja pacjenta"],
+  ka: ["შეტყობინება: {n}", "📞 ვიდეოზარი: {n}", "შეეხე პასუხისთვის", "პაციენტის აპი"],
+  ar: ["رسالة من {n}", "📞 مكالمة فيديو من {n}", "اضغط للرد", "تطبيق المرضى"],
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const pub = Deno.env.get("VAPID_PUBLIC_KEY") || "";
@@ -69,14 +84,17 @@ Deno.serve(async (req) => {
     webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT") || "mailto:info@physiopro.website", pub, Deno.env.get("VAPID_PRIVATE_KEY")!);
     // Bewusst ohne Nachrichtentext (Datenschutz auf dem Sperrbildschirm)
     const vurl = (String(m.body || "").match(/https:\/\/meet\.ffmuc\.net\/[A-Za-z0-9-]+/) || [""])[0];
+    let tl = "de";
+    if (!m.from_physio) { const { data: kv } = await admin.from("kv").select("value").eq("user_id", l.physio_id).eq("key", "uilang").maybeSingle(); tl = String((kv && kv.value) || "de").slice(0, 2); }
+    const P = (TH[tl] || TH.de).map((x) => x.replace("{n}", l.patient_name));
     const isCall = String(m.body || "").startsWith("📹") && !!vurl;
     const payload = isCall
       ? (m.from_physio
         ? { title: CALL[l.lang] || CALL.de, body: "Videoanruf · PhysioPro", url: vurl, call: true }
-        : { title: "📞 Videoanruf von " + l.patient_name, body: "Tippen zum Annehmen", url: vurl, call: true })
+        : { title: P[1], body: P[2], url: vurl, call: true })
       : m.from_physio
         ? { title: TITLE[l.lang] || TITLE.de, body: "PhysioPro", url: "/app/#chat" }
-        : { title: "Nachricht von " + l.patient_name, body: "Patienten-App", url: "/?chat=" + m.link_id };
+        : { title: P[0], body: P[3], url: "/?chat=" + m.link_id };
 
     // Zahl ungelesener Nachrichten → roter Zähler auf dem App-Symbol des Patienten
     if (m.from_physio && !isCall) {

@@ -70,7 +70,16 @@ async function aiTranslate(texts: string[], lang: string, kind: string): Promise
   return arr.map((x: unknown, i: number) => (typeof x === "string" && x.trim() ? x : texts[i]));
 }
 const ARTIKEL_CACHE: Record<string, { at: number; zeilen: Set<string> }> = {};
+// Öffentliche Profiltexte (Beruf, Leistungen, Vorstellung): dürfen auch ohne Konto übersetzt werden
+async function ausProfil(id: string, texts: unknown) {
+  if (!/^[0-9a-f-]{36}$/.test(id) || !Array.isArray(texts) || !texts.length || texts.length > 25) return false;
+  const x = (await rest(`therapists_public?select=title,bio,services&id=eq.${id}`).catch(() => null) || [])[0]; if (!x) return false;
+  const rv = await rest(`public_reviews?select=comment&physio_id=eq.${id}&order=created_at.desc&limit=50`).catch(() => null) || [];
+  const ok = new Set<string>([...rv.map((v: { comment?: string }) => v && v.comment), x.title, x.bio, ...(Array.isArray(x.services) ? x.services : []).map((s: { name?: string }) => s && s.name)].filter(Boolean).map((s) => String(s).trim()));
+  return texts.every((s) => typeof s === "string" && s.length <= 3000 && s.length - s.trimEnd().length <= 8 && ok.has(s.trim()));
+}
 async function ausArtikel(slug: string, texts: unknown) {
+  if (slug.startsWith("profil-")) return await ausProfil(slug.slice(7), texts);
   if (!/^[a-z0-9-]{2,80}$/.test(slug) || !Array.isArray(texts) || !texts.length || texts.length > 25) return false;
   let c = ARTIKEL_CACHE[slug];
   if (!c || Date.now() - c.at > 600000) {

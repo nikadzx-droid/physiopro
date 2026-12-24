@@ -3,13 +3,9 @@
   var bip = null;
   var TX = {
     de: { btn: 'App installieren', one: 'Ein Tipp – PhysioPro landet auf deinem Startbildschirm', ios: 'In 3 Schritten auf den Home-Bildschirm', pc: 'Als eigenes Programm auf diesem Gerät', done: 'PhysioPro ist installiert.', t: 'PhysioPro installieren',
-      i: ['Unten in Safari auf „Teilen“ tippen', '„Zum Home-Bildschirm“ wählen', 'Oben rechts auf „Hinzufügen“ tippen'], a: ['Oben rechts auf ⋮ (Menü) tippen', '„App installieren“ bzw. „Zum Startbildschirm hinzufügen“ wählen', 'Mit „Installieren“ bestätigen'], ok: 'Verstanden', safari: 'Auf dem iPhone geht das nur in Safari. Bitte diese Seite in Safari öffnen.' },
-    es: { btn: 'Instalar la app', one: 'Un toque – PhysioPro aparece en tu pantalla de inicio', ios: 'A la pantalla de inicio en 3 pasos', pc: 'Como programa propio en este dispositivo', done: 'PhysioPro está instalada.', t: 'Instalar PhysioPro',
-      i: ['Toca «Compartir» abajo en Safari', 'Elige «Añadir a pantalla de inicio»', 'Toca «Añadir» arriba a la derecha'], a: ['Toca ⋮ (menú) arriba a la derecha', 'Elige «Instalar app» o «Añadir a pantalla de inicio»', 'Confirma con «Instalar»'], ok: 'Entendido', safari: 'En iPhone solo funciona en Safari. Abre esta página en Safari.' },
-    en: { btn: 'Install app', one: 'One tap – PhysioPro lands on your home screen', ios: 'Add to your home screen in 3 steps', pc: 'As its own program on this device', done: 'PhysioPro is installed.', t: 'Install PhysioPro',
-      i: ['Tap “Share” at the bottom of Safari', 'Choose “Add to Home Screen”', 'Tap “Add” at the top right'], a: ['Tap ⋮ (menu) at the top right', 'Choose “Install app” or “Add to Home screen”', 'Confirm with “Install”'], ok: 'Got it', safari: 'On iPhone this only works in Safari. Please open this page in Safari.' }
+      i: ['Unten in Safari auf „Teilen“ tippen', '„Zum Home-Bildschirm“ wählen', 'Oben rechts auf „Hinzufügen“ tippen'], a: ['Oben rechts auf ⋮ (Menü) tippen', '„App installieren“ bzw. „Zum Startbildschirm hinzufügen“ wählen', 'Mit „Installieren“ bestätigen'], ok: 'Verstanden', safari: 'Auf dem iPhone geht das nur in Safari. Bitte diese Seite in Safari öffnen.' }
   };
-  function T() { var l = 'de'; try { l = localStorage.getItem('physio_lang') || document.documentElement.lang || 'de'; } catch (e) {} return TX[l] || TX.de; }
+  function T() { return TX.de; } // pp-i18n übersetzt in alle Sprachen
   function standalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
   function ios() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
   function mobile() { return ios() || /android|mobile/i.test(navigator.userAgent); }

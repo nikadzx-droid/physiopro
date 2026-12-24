@@ -9,7 +9,7 @@
   var FN = 'https://unqodusmfnioetpcexab.supabase.co/functions/v1/plattform';
   var ANON = 'sb_publishable_RFxVfL9WzzbMAZgmI15FZw_7rrAI1B8';
   function getLang() {
-    try { var l = localStorage.getItem(STUD ? 'lp_lang' : 'physio_uilang') || ''; if (l.charAt(0) === '"') l = JSON.parse(l); return LANGS[l] ? l : 'de'; } catch (e) { return 'de'; }
+    try { var l = localStorage.getItem('pp_lang') || localStorage.getItem(STUD ? 'lp_lang' : 'physio_uilang') || localStorage.getItem(STUD ? 'physio_uilang' : 'lp_lang') || ''; if (l.charAt(0) === '"') l = JSON.parse(l); return LANGS[l] ? l : 'de'; } catch (e) { return 'de'; }
   }
   var lang = getLang();
   try { var ql = new URLSearchParams(location.search).get('lang'); if (ql && LANGS[ql]) lang = ql; } catch (e) {}
@@ -17,7 +17,7 @@
     lang: lang, names: LANGS, locale: LOC[lang],
     set: function (l) {
       if (!LANGS[l]) return;
-      try { if (STUD) localStorage.setItem('lp_lang', l); else localStorage.setItem('physio_uilang', JSON.stringify(l)); } catch (e) {}
+      try { localStorage.setItem('pp_lang', l); localStorage.setItem('lp_lang', l); localStorage.setItem('physio_uilang', JSON.stringify(l)); } catch (e) {}
       if (l === 'de' || l === 'de-CH') { location.reload(); return; }
       fetchBundle(l).then(function () { location.reload(); }, function () { location.reload(); });
     },
@@ -25,7 +25,7 @@
   };
   document.documentElement.lang = lang; if (lang === 'ar') document.documentElement.dir = 'rtl';
 
-  var PAKET = 5; // erhöhen, wenn neue Texte im Paket sind: Geräte holen es dann sofort neu
+  var PAKET = 6; // erhöhen, wenn neue Texte im Paket sind: Geräte holen es dann sofort neu
   function fetchBundle(l) {
     return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + ANON }, body: JSON.stringify({ action: 'ui_bundle', lang: l }) })
       .then(function (r) { return r.json(); })
@@ -209,6 +209,8 @@
       r = PAT[pat];
       if (r != null) { var i = 0; return r.replace(/\{#\}/g, function () { return nums[i++] || ''; }); }
     }
+    // Zusammengesetzte Zeilen „A · B · C“: jedes Stück für sich nachschlagen
+    if (c.indexOf(' · ') > 0) { var ja = false, st = c.split(' · ').map(function (p) { var x = p.trim() ? look(p.trim()) : null; if (x != null) { ja = true; return x; } return p; }); if (ja) return st.join(' · '); }
     var parts = c.split(SEP);
     if (parts.length > 1) {
       var any = false;

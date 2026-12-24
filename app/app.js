@@ -40,12 +40,15 @@
 
   // ── Hilfen ──
   function pickLang() {
-    var saved = null; try { saved = localStorage.getItem('lp_lang'); } catch (e) {}
+    var saved = null; try { saved = localStorage.getItem('pp_lang') || localStorage.getItem('lp_lang'); } catch (e) {}
     if (saved && L[saved]) return saved;
     return 'de';
   }
   var lang = pickLang();
+  // Eine Sprachwahl gilt für alle Teile von PhysioPro (Patienten, Physios, Studierende, 3D Anatomie)
+  function merkLang() { try { localStorage.setItem('pp_lang', lang); localStorage.setItem('lp_lang', lang); localStorage.setItem('physio_uilang', JSON.stringify(lang)); } catch (e) {} }
   var LNAT = { de: 'Deutsch', en: 'English', es: 'Español', tr: 'Türkçe', ru: 'Русский', uk: 'Українська', pl: 'Polski', ka: 'ქართული', ar: 'العربية', fr: 'Français', it: 'Italiano' };
+  function sprachWahl() { try { return !!(localStorage.getItem('pp_lang') || localStorage.getItem('lp_lang')); } catch (e) { return false; } }
   function langName(c) {
     c = String(c || '').toLowerCase();
     try { var n = new Intl.DisplayNames([lang], { type: 'language' }).of(c); if (n && n.toLowerCase() !== c) return n.charAt(0).toLocaleUpperCase(lang) + n.slice(1); } catch (e) {}
@@ -183,6 +186,17 @@
       });
     })).then(function () { trSave(); return true; }).catch(function () { return false; });
   }
+  // Profiltexte sind öffentlich: Übersetzung auch ohne Konto (der Server prüft, dass der Text im Profil steht)
+  var pfAsk = {}, pfZeit = 0;
+  function pf(x, s) {
+    if (!s) return ''; var f = ppKat.fach(s, lang); if (f != null) return f; trLoad(); s = String(s);
+    if (trMap[s] != null) return trMap[s];
+    var id = x && x.id, k = lang + '|' + s; if (!id || !sb || pfAsk[k]) return s; pfAsk[k] = 1;
+    var L0 = lang; sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: L0, wissen: 'profil-' + id, texts: [s] } }).then(function (r) {
+      var y = r.data && r.data.texts && r.data.texts[0]; if (!y || L0 !== lang) return; trMap[s] = y.trim(); trSave(); clearTimeout(pfZeit); pfZeit = setTimeout(function () { if (/^(find|tprof|book)$/.test(view) && !document.activeElement.matches('input,textarea')) render(); }, 250);
+    }, function () {});
+    return s;
+  }
   function trItems() {
     applyTr();
     if (!trOn()) return;
@@ -190,6 +204,7 @@
     itemsOrig.forEach(function (x) { texts.push(x.name, x.desc, x.sets); });
     trFetch(texts).then(function (ch) { if (ch) { applyTr(); render(); } });
   }
+  function minT() { return { ka: 'წთ', ar: 'د', uk: 'хв', ru: 'мин', tr: 'dk' }[lang] || 'min'; }
   function trBody(m) { return trOn() && !msgTr[m.id] && trMap[m.body] != null ? trMap[m.body] : null; }
   var trMsgBusy = false;
   function trMsgsAuto() {
@@ -728,7 +743,7 @@
     if (!bk.arten) return h + '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p></div>';
     h += '<h2>' + esc(t('chooseService')) + '</h2><div style="display:flex;flex-wrap:wrap;gap:8px">' + Object.keys(bk.arten).map(function (k, i) {
       var sv = (bk.services || []).filter(function (x) { return x.name === k; })[0];
-      return '<button data-a="bart" data-n="' + i + '" style="' + chipStyle(bk.art === k) + '">' + esc(k) + ' · ' + bk.arten[k] + ' min' + '</button>';
+      return '<button data-a="bart" data-n="' + i + '" style="' + chipStyle(bk.art === k) + '">' + esc(pf(tinfo[bk.tid || (link && link.physio_id)] || {}, k)) + ' · ' + bk.arten[k] + ' ' + minT() + '</button>';
     }).join('') + '</div>';
     if (bk.art) {
       if (!bk.slots) h += '<p class="mu" style="font-weight:700">' + esc(t('loadingT')) + '</p>';
@@ -837,11 +852,15 @@
     disc.list = disc.all.slice().map(function (x) { var o = Object.assign({}, x); o.dist = (disc.geo && x.lat) ? km(disc.geo, { lat: x.lat, lng: x.lng }) : null; return o; });
     disc.list.sort(function (a, b) { return (a.dist == null ? 1e9 : a.dist) - (b.dist == null ? 1e9 : b.dist); });
   }
+  function katZeigen() { var kr = document.querySelector('.d-kat'), ko = kr && kr.querySelector('.on'); if (ko) ko.scrollIntoView({ inline: 'center', block: 'nearest' }); }
   function doSearch() {
-    var q = (document.getElementById('dq') || {}).value; q = (q || '').trim(); disc.q = q; disc.busy = true; disc.msg = ''; render();
+    var q = (document.getElementById('dq') || {}).value; q = (q || '').trim(); var ks = ppKat.ausText(q); if (ks) { disc.kat = ks.k; q = ks.rest; } else if (q) disc.kat = ''; disc.q = q; disc.busy = true; disc.msg = ''; render();
     loadTherapists().then(function () {
-      if (!q) { sortByGeo(); disc.busy = false; render(); return; }
+      if (!q) { sortByGeo(); disc.busy = false; render(); katZeigen(); return; }
       var ql = q.toLowerCase();
+      // Name oder Leistung aus einem Profil
+      var tr0 = ppKat.klein(q), leist = tr0.length > 2 ? disc.all.filter(function (x) { return ppKat.klein([x.name, x.title].concat((x.services || []).map(function (y) { return y.name + ' ' + pf(x, y.name); }), pf(x, x.title)).join(' ')).indexOf(tr0) >= 0; }) : [];
+      if (leist.length) { sortByGeo(); disc.list = disc.list.filter(function (x) { return leist.some(function (y) { return y.id === x.id; }); }); disc.busy = false; render(); return; }
       var direct = disc.all.filter(function (x) { return (x.city || '').toLowerCase().indexOf(ql) >= 0 || (x.zip || '').indexOf(q) === 0; });
       // Postleitzahl oder Ort: steht schon eine Praxis dort, gilt deren Lage, sonst Suche im Land des Geräts und danach überall
       var da = direct.filter(function (x) { return x.lat && ((x.zip || '').toLowerCase() === ql || (x.city || '').toLowerCase() === ql); })[0], LS = { de: 'DE', 'de-CH': 'CH', fr: 'FR', it: 'IT', es: 'ES', pl: 'PL', tr: 'TR', uk: 'UA', ru: 'RU', ka: 'GE' }[lang];
@@ -854,6 +873,12 @@
         });
     });
   }
+  function vorschlaege() {
+    var i = document.getElementById('dq'), v = document.getElementById('d-vor'); if (!i || !v) return;
+    var L0 = ppKat.vor(i.value, lang); v.hidden = !L0.length;
+    v.innerHTML = L0.map(function (c) { return '<button type="button" data-a="dkat" data-vor="1" data-k="' + c.k + '"><img src="/app/img/kat/' + c.k + '.webp?v=1" alt="" width="36" height="36"><span>' + esc(ppKat.name(c.k, lang)) + '</span></button>'; }).join('');
+  }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'dq') vorschlaege(); });
   function nearMe() {
     if (!navigator.geolocation) { disc.msg = t('locDenied'); render(); return; }
     disc.busy = true; disc.msg = ''; render();
@@ -910,16 +935,16 @@
       '<div style="display:flex;gap:10px;width:100%"><button class="btn ghost" style="flex:1" data-a="tmsg" data-id="' + esc(x.id) + '">' + icon('chat', 20) + esc(t('writeMsg')) + '</button><button class="btn" style="flex:1" data-a="tbook" data-id="' + esc(x.id) + '">' + icon('cal', 20) + esc(t('bookNow')) + '</button></div>' +
       (x.in_praxis !== false && (x.lat || x.city) ? '<a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="' + esc(routeUrl(x)) + '">' + icon('nav', 20) + esc(t('routeT')) + '</a>' : '') +
       '<div class="msg" style="width:100%">' + esc(disc.msg || '') + '</div></div><div class="wrap" style="padding-top:0">';
-    if (x.bio) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('about')) + '</h2><p class="desc">' + esc(x.bio) + '</p></div>';
+    if (x.bio) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('about')) + '</h2><p class="desc">' + esc(pf(x, x.bio)) + '</p></div>';
     if ((x.services || []).length) h += '<div class="card"><h2 style="margin-bottom:8px">' + esc(t('servicesT')) + '</h2>' + x.services.map(function (s) {
-      return '<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)"><span><b>' + esc(s.name) + '</b><br><small class="mu">' + esc(s.min) + ' min' + (s.online ? ' · Video' : '') + '</small></span></div>';
+      return '<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)"><span><b>' + esc(s.name) + '</b><br><small class="mu">' + esc(s.min) + ' ' + minT() + (s.online ? ' · Video' : '') + '</small></span></div>';
     }).join('') + '</div>';
     var hl = hoursList(x); if (hl) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('hoursT')) + '</h2>' + hl + '</div>';
     if (reviews[x.id] === undefined) { reviews[x.id] = null; sb.from('public_reviews').select('*').eq('physio_id', x.id).order('created_at', { ascending: false }).limit(10).then(function (r) { reviews[x.id] = r.data || []; if (view === 'tprof') render(); }); }
     var rv = reviews[x.id] || [];
     if (rv.length) h += '<div class="card"><h2 style="margin-bottom:8px">' + esc(t('reviewsT')) + '</h2>' + rv.map(function (q) {
       return '<div class="rev"><div style="display:flex;justify-content:space-between;align-items:center"><b>' + esc(q.first_name || '') + '</b><span>' + stars(q.stars, 14) + '</span></div>' +
-        ((q.tags || []).length ? '<div class="revtags">' + q.tags.map(function (g) { return '<span>' + esc(t(g) || g) + '</span>'; }).join('') + '</div>' : '') + (q.comment ? '<p class="desc" style="margin:4px 0 0">' + esc(q.comment) + '</p>' : '') + '</div>';
+        ((q.tags || []).length ? '<div class="revtags">' + q.tags.map(function (g) { return '<span>' + esc(t(g) || g) + '</span>'; }).join('') + '</div>' : '') + (q.comment ? '<p class="desc" style="margin:4px 0 0">' + esc(pf(x, q.comment)) + '</p>' : '') + '</div>';
     }).join('') + '</div>';
     return h + '</div>';
   }
@@ -1096,7 +1121,7 @@
       });
       y += 8; page(50);
       doc.setDrawColor(200); doc.line(M, y, W - M, y); y += 7;
-      doc.setFontSize(10); doc.setTextColor(90); doc.text(pdfTxt(t('signedOn')) + ' ' + new Date(x.accepted_at).toLocaleString('de-DE'), M, y); y += 4;
+      doc.setFontSize(10); doc.setTextColor(90); doc.text(pdfTxt(t('signedOn')) + ' ' + new Date(x.accepted_at).toLocaleString(lang), M, y); y += 4;
       if (x.signature && /^data:image\/(png|jpe?g)/.test(x.signature)) { try { doc.addImage(x.signature, /png/.test(x.signature) ? 'PNG' : 'JPEG', M, y, 70, 26); } catch (e) {} y += 28; }
       doc.setDrawColor(60); doc.line(M, y, M + 80, y); y += 5; doc.setTextColor(20); doc.text(pdfTxt(x.signed_name || ''), M, y);
       var fn = (String(x.title || x.kind || 'Dokument').replace(/[^A-Za-z0-9ÄÖÜäöüß _-]+/g, '').trim().replace(/\s+/g, '_') || 'Dokument') + '_' + String(x.accepted_at || '').slice(0, 10) + '.pdf';
@@ -1112,8 +1137,8 @@
     var el = sgEl();
     el.innerHTML = '<div class="sg"><div class="sg-top"><button class="sg-x" data-sg="x" aria-label="' + esc(t('close')) + '">' + icon('x', 22) + '</button><b style="flex:1">' + esc(t('myDocs')) + '</b></div><div class="sg-in">' +
       (signed.length ? signed.map(function (x, i) {
-        return '<details class="sg-sd"><summary><b>' + esc(x.title || x.kind) + '</b><small>' + esc(t('signedOn')) + ' ' + new Date(x.accepted_at).toLocaleDateString('de-DE') + '</small></summary>' +
-          (x.body ? '<div class="sg-doc">' + esc(x.body) + '</div>' : '') + (x.signature ? '<img src="' + esc(x.signature) + '" alt="" class="sg-img">' : '') + '<p class="mu">' + esc(x.signed_name) + ' · ' + new Date(x.accepted_at).toLocaleString('de-DE') + '</p></details>' +
+        return '<details class="sg-sd"><summary><b>' + esc(x.title || x.kind) + '</b><small>' + esc(t('signedOn')) + ' ' + new Date(x.accepted_at).toLocaleDateString(lang) + '</small></summary>' +
+          (x.body ? '<div class="sg-doc">' + esc(x.body) + '</div>' : '') + (x.signature ? '<img src="' + esc(x.signature) + '" alt="" class="sg-img">' : '') + '<p class="mu">' + esc(x.signed_name) + ' · ' + new Date(x.accepted_at).toLocaleString(lang) + '</p></details>' +
           '<button type="button" class="btn ghost sg-dl" data-sg="pdf" data-i="' + i + '">' + icon('dl', 20) + '<span>' + esc(t('docPdf')) + '</span></button>';
       }).join('') : '<p class="mu">—</p>') + '</div></div>';
     sgs = { view: true };
@@ -1430,7 +1455,7 @@
     if (!window.ppMountMap) return;
     var ph = app.querySelector('[data-lmap]'); if (!ph) return;
     var k = ph.getAttribute('data-lmap'), o = { routeUrl: routeUrl, profileLabel: t('profileT') || 'Profil', routeLabel: t('routeS') || 'Route' };
-    if (k === 'find') { o.list = disc.list || []; o.me = disc.geo || null; }
+    if (k === 'find') { o.list = (disc.list || []).filter(function (x) { return !disc.kat || ppKat.passt(x, disc.kat); }); o.me = disc.geo || null; }
     else { var id = k.slice(2), x = tinfo[id] || (disc.list || []).filter(function (d) { return String(d.id) === id; })[0]; o.list = x ? [x] : []; o.single = true; }
     window.ppMountMap(app, o);
   }
@@ -1630,7 +1655,7 @@
   }
   function physioCard(x) {
     var q = ratings[x.id], onlineOnly = x.online && x.in_praxis === false && !x.home_visits, oi = openInfo(x);
-    var tags = (x.services || []).slice(0, 2).map(function (s) { return '<span>' + esc(String(s.name).length > 16 ? String(s.name).slice(0, 15) + '…' : s.name) + '</span>'; }).join('') +
+    var tags = (x.services || []).slice(0, 2).map(function (s) { var nm = pf(x, s.name); return '<span>' + esc(nm.length > 18 ? nm.slice(0, 17) + '…' : nm) + '</span>'; }).join('') +
       (x.home_visits ? '<span class="g">' + esc(t('homeVisit')) + '</span>' : '') + (x.online && !onlineOnly ? '<span>Online</span>' : '') + (x.gkv ? '<span class="g">' + esc(t('gkvOk')) + '</span>' : '');
     return '<button class="d-card" data-a="tprof" data-id="' + esc(x.id) + '"><div class="d-img">' + (onlineOnly ? laptopArt() : roomSvg()) +
       (onlineOnly ? '<span class="d-badge b">' + esc(t('onlineT')) + '</span>' : oi ? '<span class="d-badge' + (oi.open ? '' : ' c') + '"><i></i>' + esc(oi.txt) + '</span>' : '') +
@@ -1640,22 +1665,22 @@
       (tags ? '<div class="d-tags">' + tags + '</div>' : '') + '</div></button>';
   }
   function findView() {
-    var fn = first2(pname()), bp = ''; try { bp = localStorage.getItem('lp_bp') || ''; } catch (e) {}
+    var fn = first2(pname());
     var all = disc.list || [], hv = all.filter(function (x) { return x.home_visits; }).length;
     var h = '<div class="d-wrap"><div class="d-head' + (user ? '' : ' gast') + '">' + meAv(50, false) + '<div class="d-hi"><small>' + esc(t('dHello')) + (fn ? ', ' + esc(fn) : '') + '</small><b>' + esc(t('dHow')) + '</b></div>' +
       (link ? '<button class="d-ib" data-a="nav" data-v="home" aria-label="' + esc(t('back')) + '">' + I('back', 21, 2.2) + '</button>' : (user ? '' : '<button class="d-login" data-a="tologin">' + esc(t('login')) + '</button>') + '<button class="d-ib" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + I('menu', 21, 2.2) + '</button>') + '</div>' +
-      '<div class="d-search">' + I('search', 20) + '<input id="dq" placeholder="' + esc(t('searchPh')) + '" value="' + esc(disc.q) + '" enterkeyhint="search" aria-label="' + esc(t('searchPh')) + '"><button data-a="dsearch" aria-label="' + esc(t('searchPh')) + '">' + I('filter', 18, 2.2) + '</button></div>' +
+      '<div class="d-search">' + I('search', 20) + '<input id="dq" placeholder="' + esc(t('searchPh')) + '" value="' + esc(disc.q) + '" enterkeyhint="search" aria-label="' + esc(t('searchPh')) + '"><button data-a="dsearch" aria-label="' + esc(t('searchPh')) + '">' + I('search', 18, 2.4) + '</button></div><div id="d-vor" class="d-vor" hidden></div>' +
       '<div class="d-blue"><i class="o1"></i><i class="o2"></i><div class="d-bin">' + cloud('hallo', 78) + '<div><b>' + esc(t('findCardT')) + '</b><small>' + esc(disc.list ? t('findCount').replace('{n}', all.length).replace('{h}', hv) : t('searching')) + '</small></div></div>' +
       '<div class="d-chips"><button data-a="dnear">' + I('pin', 15, 2.2) + esc(t('nearMe')) + '</button><span>' + I('check', 15, 2.6) + esc(t('verified')) + '</span></div></div>' +
-      '<div class="d-sec"><h2>' + esc(t('wherePain')) + '</h2></div><div class="d-bp">' + [['ruecken', 'bpR'], ['nacken', 'bpN'], ['knie', 'bpK'], ['sport', 'bpS']].map(function (b) {
-        return '<button data-a="dbp" data-k="' + b[0] + '" class="' + (bp === b[0] ? 'on' : '') + '" aria-pressed="' + (bp === b[0]) + '"><img src="' + IMG + 'bp_' + b[0] + '.webp" alt="">' + esc(t(b[1])) + '</button>';
+      '<div class="d-sec"><h2>' + esc(t('catT')) + '</h2>' + (disc.kat ? '<button class="d-lk" data-a="dkat" data-k="">' + esc(t('catShow')) + '</button>' : '') + '</div><div class="d-kat">' + ppKat.liste.map(function (c) {
+        return '<button data-a="dkat" data-k="' + c.k + '" class="' + (disc.kat === c.k ? 'on' : '') + '" aria-pressed="' + (disc.kat === c.k) + '"><img src="/app/img/kat/' + c.k + (disc.kat === c.k && /^(physio|massage)$/.test(c.k) ? '_an' : '') + '.webp?v=1" alt="" width="58" height="58"><span>' + esc(ppKat.name(c.k, lang)) + '</span></button>';
       }).join('') + '</div>';
-    h += '<div class="d-sec"><h2>' + esc(t('nearT')) + '</h2>' + (disc.list && disc.list.length ? '<button class="d-lk" data-a="dmap">' + esc(disc.map ? t('listT') : t('mapT')) + '</button>' : '') + '</div>';
+    h += '<div class="d-sec" id="d-erg"><h2>' + esc(disc.kat ? ppKat.name(disc.kat, lang) : t('nearT')) + '</h2>' + (disc.list && disc.list.length ? '<button class="d-lk" data-a="dmap">' + esc(disc.map ? t('listT') : t('mapT')) + '</button>' : '') + '</div>';
     if (disc.msg) h += '<p class="msg">' + esc(disc.msg) + '</p>';
     if (disc.busy || !disc.list) return h + '<p class="mu" style="font-weight:700">' + esc(t('searching')) + '</p></div>';
-    var gk = kasse() === 'gkv', shown = gk ? disc.list.filter(function (x) { return x.gkv; }) : disc.list, others = gk ? disc.list.filter(function (x) { return !x.gkv; }) : [];
-    if (!shown.length && !others.length) return h + '<div class="card empty" style="text-align:center">' + cloud('frage', 130) + '<br>' + esc(t('noResults')) + '</div></div>';
-    if (disc.map) h += '<div class="d-map">' + cityMap(disc.list) + '</div>';
+    var gef = disc.kat ? disc.list.filter(function (x) { return ppKat.passt(x, disc.kat); }) : disc.list, gk = kasse() === 'gkv', shown = gk ? gef.filter(function (x) { return x.gkv; }) : gef, others = gk ? gef.filter(function (x) { return !x.gkv; }) : [];
+    if (!gef.length) return h + '<div class="card empty" style="text-align:center">' + cloud('frage', 130) + '<br>' + esc(disc.kat && disc.list.length ? t('catNone').replace('{k}', ppKat.name(disc.kat, lang)) : t('noResults')) + (disc.kat ? '<br><button class="g-ghost" style="margin-top:14px" data-a="dkat" data-k="">' + esc(t('catShow')) + '</button>' : '') + '</div></div>';
+    if (disc.map) h += '<div class="d-map">' + cityMap(gef) + '</div>';
     if (gk && shown.length) h += '<p class="d-sub">' + esc(t('gkvSec')) + '</p>';
     if (shown.length) h += '<div class="d-row">' + shown.map(physioCard).join('') + '</div>';
     if (others.length) h += '<p class="d-sub">' + esc(t('privSec')) + '</p><div class="d-row">' + others.map(physioCard).join('') + '</div>';
@@ -1678,16 +1703,16 @@
     var h = '<div class="p-hero">' + (x.in_praxis === false && x.online ? laptopArt() : roomSvg()) + '<button class="p-ib l" data-a="back2find" aria-label="' + esc(t('back')) + '">' + I('back', 20, 2.2) + '</button>' +
       '<button class="p-ib r' + (fav ? ' on' : '') + '" data-a="pfav" data-id="' + esc(x.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(t('favT')) + '">' + HEART + '</button></div>' +
       '<div class="p-card"><div class="p-row"><span class="p-av">' + (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="">' : esc(initials(x.name))) + '<i>' + I('check', 11, 3.5) + '</i></span>' +
-      '<div class="p-nm"><b>' + esc(x.name) + '</b><small>' + esc(x.title || '') + '</small></div><button class="p-chat" data-a="tmsg" data-id="' + esc(x.id) + '" aria-label="' + esc(t('writeMsg')) + '">' + I('chat', 20) + '</button></div>' +
+      '<div class="p-nm"><b>' + esc(x.name) + '</b><small>' + esc(pf(x, x.title)) + '</small></div><button class="p-chat" data-a="tmsg" data-id="' + esc(x.id) + '" aria-label="' + esc(t('writeMsg')) + '">' + I('chat', 20) + '</button></div>' +
       '<div class="p-st"><div><b>' + (q.n ? String(q.avg).replace('.', ',') : '–') + '</b><small>' + esc(t('ratingT')) + '</small></div><div><b>' + (q.n || 0) + '</b><small>' + esc(t('votesT')) + '</small></div><div><b>' + (x.services || []).length + '</b><small>' + esc(t('servT')) + '</small></div><div><b>' + Math.max(1, (x.languages || []).length) + '</b><small>' + esc(t('langsT')) + '</small></div></div></div>' +
       '<div class="p-wrap wn">';
     if (opts.length > 1) h += '<div><div class="p-lbl">' + esc(t('whereT')) + '</div><div class="p-where">' + opts.map(function (o) { return '<button data-a="pwhere" data-k="' + o[0] + '" class="' + (wantWhere === o[0] ? 'on' : '') + '">' + esc(o[1]) + '</button>'; }).join('') + '</div></div>';
     if (disc.msg) h += '<div class="msg">' + esc(disc.msg) + '</div>';
     var lgs = (x.languages && x.languages.length) ? x.languages : ['de'];
     h += '<div class="card"><h2 style="margin-bottom:8px">' + esc(t('langsT')) + '</h2><div class="p-lgs">' + lgs.map(function (c) { return '<span>' + esc(langName(c)) + '</span>'; }).join('') + '</div></div>';
-    if (x.bio) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('about')) + '</h2><p class="desc">' + esc(x.bio) + '</p></div>';
+    if (x.bio) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('about')) + '</h2><p class="desc">' + esc(pf(x, x.bio)) + '</p></div>';
     if ((x.services || []).length) h += '<div class="card"><h2 style="margin-bottom:4px">' + esc(t('servicesT')) + '</h2>' + x.services.map(function (s) {
-      return '<div class="p-sv"><span><b>' + esc(s.name) + '</b><small>' + esc(s.min) + ' min' + (s.online ? ' · Video' : '') + '</small></span>' + (s.price ? '<em dir="auto">' + esc(preis(s.price, x)) + '</em>' : '') + '</div>';
+      return '<div class="p-sv"><span><b>' + esc(pf(x, s.name)) + '</b><small>' + esc(s.min) + ' ' + minT() + (s.online ? ' · Video' : '') + '</small></span>' + (s.price ? '<em dir="auto">' + esc(preis(s.price, x)) + '</em>' : '') + '</div>';
     }).join('') + '</div>';
     var hl = hoursList(x); if (hl) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('hoursT')) + '</h2>' + hl + '</div>';
     if (x.in_praxis !== false && (x.lat || x.city)) h += mapCard(x);
@@ -1698,7 +1723,7 @@
         ((r.tags || []).length ? '<div class="revtags">' + r.tags.map(function (g) { return '<span>' + esc(t(g) || g) + '</span>'; }).join('') + '</div>' : '') + (r.comment ? '<p class="desc" style="margin:4px 0 0">' + esc(r.comment) + '</p>' : '') + '</div>';
     }).join('') + '</div>';
     var mp = minPrice(x);
-    h += '</div><div class="p-bar wn"><div><small>' + esc(mp ? t('fromPrice').replace(/€?\s*\{p\}\s*€?/, function (m) { return (/^\s/.test(m) ? ' ' : '') + preis(mp, x); }) : (x.city || '')) + '</small><b>' + esc(sv0 ? sv0.name + ' · ' + sv0.min + ' Min.' : x.name) + '</b></div><button data-a="tbook" data-id="' + esc(x.id) + '">' + esc(t('bookNow')) + '</button></div>';
+    h += '</div><div class="p-bar wn"><div><small>' + esc(mp ? t('fromPrice').replace(/€?\s*\{p\}\s*€?/, function (m) { return (/^\s/.test(m) ? ' ' : '') + preis(mp, x); }) : (x.city || '')) + '</small><b>' + esc(sv0 ? pf(x, sv0.name) + ' · ' + sv0.min + ' ' + minT() : x.name) + '</b></div><button data-a="tbook" data-id="' + esc(x.id) + '">' + esc(t('bookNow')) + '</button></div>';
     return h;
   }
 
@@ -1755,7 +1780,7 @@
             h += '<label class="field">' + esc(t('note')) + '<input id="bnote" maxlength="300" value="' + esc(bk.note || '') + '"></label><div class="msg">' + esc(bk.err || '') + '</div>';
             if (!video && !bk.haus && ti.in_praxis !== false && (ti.lat || ti.city)) h += mapCard(ti);
             var dl = new Date(bk.day + 'T12:00:00');
-            bar = '<div class="p-bar wn"><div><small>' + esc(bk.time) + ' · ' + esc(dl.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })) + '</small><b>' + esc(bk.art) + ' · ' + esc(bk.arten[bk.art]) + ' Min.</b></div><button data-a="bconfirm"' + (bk.busy ? ' disabled' : '') + '>' + esc(t('confirmBook')) + '</button></div>';
+            bar = '<div class="p-bar wn"><div><small>' + esc(bk.time) + ' · ' + esc(dl.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })) + '</small><b>' + esc(pf(tinfo[bk.tid || (link && link.physio_id)] || {}, bk.art)) + ' · ' + esc(bk.arten[bk.art]) + ' Min.</b></div><button data-a="bconfirm"' + (bk.busy ? ' disabled' : '') + '>' + esc(t('confirmBook')) + '</button></div>';
           }
         }
       }
@@ -1864,7 +1889,7 @@
       var on = view === v || (v === 'home' && /^(ex|find|tprof)$/.test(view)) || (v === 'appts' && view === 'book');
       return '<button type="button" data-a="nav" data-v="' + v + '" class="' + (on ? 'on' : '') + '" aria-label="' + esc(label) + '"' + (on ? ' aria-current="page"' : '') + '>' + I(ic, on ? 20 : 22) + (on ? '<span>' + esc(label) + '</span>' : '') + (v === 'chat' && u ? '<span class="dot">' + u + '</span>' : '') + '</button>';
     }
-    return '<nav class="nav2" aria-label="Navigation">' + b('home', 'home', t('navToday')) + b('appts', 'cal', t('navAppts')) + b('chat', 'chat', t('navChat')) + b('progress', 'chart', t('navProgress')) + b('wissen', 'book', wisT()) + b('avatar', 'user', t('navAvatar')) +
+    return '<nav class="nav2" aria-label="Navigation">' + (link ? b('home', 'home', t('navToday')) : b('home', 'search', t('findPhysio'))) + b('appts', 'cal', t('navAppts')) + b('chat', 'chat', t('navChat')) + b('progress', 'chart', t('navProgress')) + b('wissen', 'book', wisT()) + b('avatar', 'user', t('navAvatar')) +
       '<button type="button" data-a="sheet" aria-label="' + esc(t('settings')) + '">' + icon('gear', 22) + '</button></nav>';
   }
   function needLinkView() {
@@ -1894,7 +1919,7 @@
     if (e.target && e.target.getAttribute('data-a') === 'kasse') { setKasse(e.target.value); if (sheet) render(); return; }
     if (e.target && e.target.getAttribute('data-a') === 'file') { var f = e.target.files && e.target.files[0]; e.target.value = ''; sendFile(f); return; }
     if (e.target && e.target.getAttribute('data-a') === 'lang') {
-      lang = e.target.value; try { localStorage.setItem('lp_lang', lang); } catch (x) {}
+      lang = e.target.value; merkLang();
       if (link) sb.rpc('pt_set_lang', { l: lang }).then(function () {});
       msgTr = {}; trItems();
       render();
@@ -1983,6 +2008,7 @@
     else if (a === 'tosignup') { sheet = false; authOpen = true; authMode = 'signup'; authMsg = ''; render(); }
     else if (a === 'tologin') { if (sheet || !authOpen) qrInfo = null; sheet = false; authOpen = true; authMode = 'login'; authMsg = ''; render(); }
     else if (a === 'tochoose') { authMode = 'choose'; authMsg = ''; render(); }
+    else if (a === 'dkat') { var nk = el.getAttribute('data-k'); var sl = (document.querySelector('.d-kat') || {}).scrollLeft || 0; if (el.getAttribute('data-vor')) { disc.kat = nk; if (disc.q) { disc.q = ''; sortByGeo(); } } else disc.kat = disc.kat === nk ? '' : nk; render(); var kr = document.querySelector('.d-kat'), ko = kr && kr.querySelector('.on'); if (kr) { kr.scrollLeft = sl; if (ko) ko.scrollIntoView({ inline: 'center', block: 'nearest' }); } var er = document.getElementById('d-erg'); if (er && disc.kat) er.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else if (a === 'dsearch') doSearch();
     else if (a === 'dnear') nearMe();
     else if (a === 'gofind') { sheet = false; view = 'find'; render(); window.scrollTo(0, 0); }
@@ -2104,7 +2130,7 @@
       setRole('patient'); authOpen = false;
       if (!link) { booting = false; if (view === 'chat') loadChats(); if (!/^(find|tprof|avatar|appts|chat|progress)$/.test(view) && !(view === 'book' && bk && bk.pre)) view = 'find'; render(); deepOpen(); return; }
       sb.from('therapists_public').select('*').in('id', links.map(function (l) { return l.physio_id; })).then(function (q) { (q.data || []).forEach(function (x) { tinfo[x.id] = x; }); render(); });
-      if (link.lang !== lang) sb.rpc('pt_set_lang', { l: lang }).then(function () {});
+      if (!sprachWahl() && link.lang && L[link.lang] && link.lang !== lang) { lang = link.lang; merkLang(); trItems(); render(); } else if (link.lang !== lang) sb.rpc('pt_set_lang', { l: lang }).then(function () {});
       return loadAll().then(function () {
         booting = false;
         if (location.hash === '#chat') { view = 'chat'; chatOpen = unread() || links.length === 1 ? link.id : null; if (chatOpen) markRead(); loadChats(); } else if (view === 'chat') loadChats();
