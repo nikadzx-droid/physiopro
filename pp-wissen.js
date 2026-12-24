@@ -2,7 +2,7 @@
 // Ein Renderer für alle: die drei Apps (mount) und die öffentlichen Seiten unter /wissen/ (wissen/build.mjs).
 (function (root) {
   'use strict';
-  var V = '7', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
+  var V = '8', idx = null, arts = {}, loading = null, S = { k: '', a: '', q: '' }, pos = {};
   // Fotos zu Artikeln: liegen öffentlich lesbar im Speicher des Admin-Kontos, nur dieses Konto darf dort schreiben.
   // bilder.json: { "<artikel>": { "titel": "<Adresse>", "<abschnitt>": "<Adresse>" } }
   var OWNER = '738d5b43-3fff-48e7-85ce-c3bc4d6bf710', ORD = OWNER + '/wissen/', PUB = 'https://unqodusmfnioetpcexab.supabase.co/storage/v1/object/public/avatars/' + ORD;
@@ -19,8 +19,8 @@
   var WT = {}, TR = {}, trL = 'de', trBusy = {}, trFehl = {};
   function spr() { var l = 'de'; try { l = opt.lang ? opt.lang() : 'de'; } catch (e) {} return l || 'de'; }
   function T(t) { var d = WT[trL]; return d && d[t] || (t === 'Artikel1' ? 'Artikel' : t); }
-  function trLaden() { var l = spr(); if (l === trL) return; trL = l; trFehl = {}; try { TR = JSON.parse(localStorage.getItem('pp_wtr2_' + l) || '{}') || {}; } catch (e) { TR = {}; } }
-  function trSichern() { try { var k = Object.keys(TR); if (k.length > 900) k.slice(0, k.length - 900).forEach(function (x) { delete TR[x]; }); localStorage.setItem('pp_wtr2_' + trL, JSON.stringify(TR)); } catch (e) {} }
+  function trLaden() { var l = spr(); if (l === trL) return; trL = l; trFehl = {}; try { TR = JSON.parse(localStorage.getItem('pp_wtr3_' + l) || '{}') || {}; } catch (e) { TR = {}; } }
+  function trSichern() { try { var k = Object.keys(TR); if (k.length > 900) k.slice(0, k.length - 900).forEach(function (x) { delete TR[x]; }); localStorage.setItem('pp_wtr3_' + trL, JSON.stringify(TR)); } catch (e) {} }
   // Übersetzt wird Zeile für Zeile, Listenzeichen (- , 1. , ###) bleiben außen vor
   var VOR = /^(- |\d+\. |### )?([\s\S]*)$/;
   function stuecke(t) { return String(t || '').split('\n').map(function (z) { return z.match(VOR)[2].trim(); }).filter(Boolean); }
@@ -31,6 +31,8 @@
   function treu(a, b) {
     var z = zahlen(b), f = function (t, r) { return (t.match(r) || []).length; };
     if (a.trim() === b && DEU.test(a)) return false; // unübersetzt zurückgekommen
+    var de = {}; (b.toLowerCase().match(/(^|[^a-zà-ÿ])(der|das|und|nicht|wenn|oder|wird|einen|auf|mit|bei|dem|ist|eine|ein|zu)(?![a-zà-ÿ])/g) || []).forEach(function (w) { de[w.replace(/[^a-z]/g, '')] = 1; });
+    if (de.und || Object.keys(de).length > 1) return false; // noch (teilweise) Deutsch
     if (/^(uk|ru)$/.test(trL) && f(a, /[A-Za-zÄÖÜäöüß]{4,}/g) > 2 && !/[\u0400-\u04FF]{3}/.test(b)) return false;
     if (trL === 'ka' && f(a, /[A-Za-zÄÖÜäöüß]{4,}/g) > 2 && !/[\u10A0-\u10FF]{3}/.test(b)) return false;
     return zahlen(a).every(function (n) { var i = z.indexOf(n); if (i < 0) return false; z.splice(i, 1); return true; }) && f(a, /\[\d+\]/g) === f(b, /\[\d+\]/g) && b.indexOf('\n') < 0 && f(a, /\*\*/g) === f(b, /\*\*/g);
@@ -56,7 +58,7 @@
     var key = trL + '|' + id; if (!need.length || trFehl[key] || !opt.sb || !opt.sb()) return true;
     if (trBusy[key]) return false;
     var l = trL, fertigN = 0, stand = function () { fertigN++; var e = host && host.querySelector('[data-w-stand="' + id + '"]'); if (e) e.textContent = Math.round(fertigN / need.length * 100) + ' %'; }; trBusy[key] = 1;
-    hole(need, '   ', stand).then(function (r) { return r.length && l === trL ? hole(r, '    ', stand) : r; }).then(function (r) { return r.length && l === trL ? hole(r, '     ', stand) : r; }).then(function (r) { return r.length && l === trL ? hole(r, '      ', stand) : r; }).then(function (r) { delete trBusy[key]; if (l !== trL) return; if (r.length) trFehl[key] = r; trSichern(); fertig(); });
+    hole(need, '   ', stand).then(function (r) { return r.length && l === trL ? hole(r, '    ', stand) : r; }).then(function (r) { return r.length && l === trL ? hole(r, '     ', stand) : r; }).then(function (r) { return r.length && l === trL ? hole(r, '      ', stand) : r; }).then(function (r) { return r.length && l === trL ? hole(r, '       ', stand) : r; }).then(function (r) { delete trBusy[key]; if (l !== trL) return; if (r.length) trFehl[key] = r; trSichern(); fertig(); });
     return false;
   }
   function artikelTexte(a) {
