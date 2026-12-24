@@ -484,6 +484,7 @@
       .concat(libExtra.map(function (u) { var k = 'l:' + nrm(u.name); return Object.assign({ key: k, std: true }, u, S.data.exEdit[k] || {}); })).filter(function (u) { return !u.hidden; });
     return S.data.myEx.map(function (u) { return Object.assign({ key: u.id, own: true }, u); }).concat(base);
   }
+  window.ppStudUeb = { liste: exList, sb: sb }; // Übungstexte für die Übersetzung in pp-i18n.js
   function uebungenView() {
     var L = exList(), cats = [];
     L.forEach(function (u) { if (u.cat && cats.indexOf(u.cat) < 0) cats.push(u.cat); });

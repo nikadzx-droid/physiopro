@@ -16,7 +16,15 @@ const DEF_HOURS: Ranges = {
   "1": [["17:00", "19:00"]], "2": [["17:00", "19:00"]], "3": [["17:00", "19:00"]],
   "4": [["09:00", "10:00"]], "5": [["17:00", "19:00"]], "6": [["09:00", "12:00"]],
 };
-type Service = { name: string; min: number; price?: number; online?: boolean };
+type Service = { name: string; min: number; price?: number; online?: boolean; cur?: string; land?: string; tz?: string };
+// Zeitzone der Praxis steht bei den Leistungen; ohne Angabe Deutschland
+function tzOf(s: Service[]) { const z = s.find((x) => x && x.tz); try { new Intl.DateTimeFormat("en", { timeZone: z!.tz }); return z!.tz!; } catch { return "Europe/Berlin"; } }
+// Ortszeit der Praxis → UTC für die Kalenderdatei
+function utcStamp(d: string, t: string, tz: string, add = 0) {
+  const w = Date.parse(d + "T" + t.slice(0, 5) + ":00Z"); let u = w;
+  for (let i = 0; i < 2; i++) u = w - (Date.parse(new Date(u).toLocaleString("sv-SE", { timeZone: tz }).replace(" ", "T") + "Z") - u);
+  return new Date(u + add * 60000).toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+}
 const DEF_SERVICES: Service[] = [
   { name: "Krankengymnastik (KG)", min: 40 }, { name: "Krankengymnastik am Gerät (KGG)", min: 40 },
   { name: "Klassische Massage", min: 20 }, { name: "Wärmetherapie", min: 20 },
@@ -39,8 +47,8 @@ async function rest(path: string, init: RequestInit = {}) {
   if (!r.ok) throw new Error("DB " + r.status + ": " + t.slice(0, 200));
   return t ? JSON.parse(t) : null;
 }
-const berlinNow = () => {
-  const p = new Date().toLocaleString("sv-SE", { timeZone: "Europe/Berlin" });
+const berlinNow = (tz = "Europe/Berlin") => {
+  const p = new Date().toLocaleString("sv-SE", { timeZone: tz });
   return { date: p.slice(0, 10), min: parseInt(p.slice(11, 13)) * 60 + parseInt(p.slice(14, 16)) };
 };
 const toMin = (t: string) => { const [h, m] = t.split(":"); return parseInt(h) * 60 + (parseInt(m) || 0); };
@@ -58,7 +66,7 @@ async function owner(): Promise<string> {
   if (!r || !r[0]) throw new Error("Kein Praxis-Konto gefunden");
   return (OWNER = r[0].user_id);
 }
-type Cfg = { uid: string; name: string; hours: Ranges; services: Service[]; stripe: string | null; ready: boolean; isOwner: boolean; addr: string };
+type Cfg = { uid: string; name: string; hours: Ranges; services: Service[]; stripe: string | null; ready: boolean; isOwner: boolean; addr: string; tz: string };
 async function config(uid: string): Promise<Cfg> {
   const own = uid === await owner();
   const t = (await rest(`therapists?select=name,status,hours,services,stripe_account,stripe_ready,street,zip,city&id=eq.${uid}`) || [])[0];
@@ -67,7 +75,7 @@ async function config(uid: string): Promise<Cfg> {
   const hours: Ranges = t && t.hours && Object.keys(t.hours).length ? t.hours : DEF_HOURS;
   const services: Service[] = t && Array.isArray(t.services) && t.services.length ? t.services : DEF_SERVICES;
   const addr = t && t.street ? `${t.street}, ${t.zip || ""} ${t.city || ""}`.trim() : "Physiostudio, Theaterplatz 4, 47798 Krefeld";
-  return { uid, name: (t && t.name) || "PhysioNika", hours, services, stripe: t ? t.stripe_account : null, ready: !!(t && t.stripe_ready), isOwner: own, addr };
+  return { uid, name: (t && t.name) || "PhysioNika", hours, services, stripe: t ? t.stripe_account : null, ready: !!(t && t.stripe_ready), isOwner: own, addr, tz: tzOf(services) };
 }
 
 type Busy = Record<string, [number, number][]>;
@@ -95,7 +103,7 @@ async function loadBusy(uid: string, from: string, to: string): Promise<Busy> {
 }
 const free = (busy: Busy, d: string, s: number, dur: number) => !(busy[d] || []).some(([a, b]) => s < b && s + dur > a);
 function slotsFor(cfg: Cfg, busy: Busy, from: string, to: string, dur: number) {
-  const now = berlinNow(), out: Record<string, string[]> = {};
+  const now = berlinNow(cfg.tz), out: Record<string, string[]> = {};
   for (let d = from; d <= to; d = addDays(d, 1)) {
     const ranges = cfg.hours[String(dow(d))] || [];
     if (!ranges.length || d < now.date) continue;
@@ -225,7 +233,7 @@ ${b.room ? `<p style="margin:18px 0 6px"><a href="${VIDEO_BASE + b.room}" style=
 <p style="font-size:14px;color:#3A4663;margin:16px 0 0">${escH(T.att)}</p>
 ${b.link ? `<p style="font-size:14px;margin:12px 0 0">${escH(T.app)} <a href="https://physiopros.de/app/" style="color:#2459E6;font-weight:bold">${escH(T.open)}</a></p>` : ""}
 <p style="margin:16px 0 0">${escH(T.bye)}<br>${escH(cfg.name)}</p></div><p style="font-size:11px;color:#7A86A6;text-align:center;margin:10px 0 0">${escH(T.sent)}</p></div>`;
-  const ics = makeIcs({ id: b.datum + b.zeit, datum: b.datum, zeit: b.zeit, dauer: b.dur, art: b.art, ort: b.room ? VIDEO_BASE + b.room : ort });
+  const ics = makeIcs({ id: b.datum + b.zeit, datum: b.datum, zeit: b.zeit, dauer: b.dur, art: b.art, ort: b.room ? VIDEO_BASE + b.room : ort, tz: cfg.tz });
   await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
@@ -234,13 +242,13 @@ ${b.link ? `<p style="font-size:14px;margin:12px 0 0">${escH(T.app)} <a href="ht
 }
 // ── Kalenderdatei (.ics) ──
 const icsE = (s: string) => String(s || "").replace(/\\/g, "\\\\").replace(/[,;]/g, (c) => "\\" + c).replace(/\r?\n/g, "\\n");
-function makeIcs(a: { id: string; datum: string; zeit: string; dauer: number; art: string; ort: string }) {
+function makeIcs(a: { id: string; datum: string; zeit: string; dauer: number; art: string; ort: string; tz?: string }) {
   const z = (n: number) => String(n).padStart(2, "0"), z0 = String(a.zeit).slice(0, 5), end = toMin(z0) + (a.dauer || 30), d = a.datum.replace(/-/g, ""), d2 = (end >= 1440 ? addDays(a.datum, 1) : a.datum).replace(/-/g, "");
-  const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", fremd = a.tz && a.tz !== "Europe/Berlin";
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//PhysioPro//Termine//DE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VTIMEZONE", "TZID:Europe/Berlin",
     "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "END:DAYLIGHT",
     "BEGIN:STANDARD", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:STANDARD", "END:VTIMEZONE",
-    "BEGIN:VEVENT", "UID:physiopro-" + icsE(a.id) + "@physiopros.de", "DTSTAMP:" + now, "DTSTART;TZID=Europe/Berlin:" + d + "T" + z0.replace(":", "") + "00", "DTEND;TZID=Europe/Berlin:" + d2 + "T" + z(Math.floor(end / 60) % 24) + z(end % 60) + "00",
+    "BEGIN:VEVENT", "UID:physiopro-" + icsE(a.id) + "@physiopros.de", "DTSTAMP:" + now, fremd ? "DTSTART:" + utcStamp(a.datum, z0, a.tz!) : "DTSTART;TZID=Europe/Berlin:" + d + "T" + z0.replace(":", "") + "00", fremd ? "DTEND:" + utcStamp(a.datum, z0, a.tz!, a.dauer || 30) : "DTEND;TZID=Europe/Berlin:" + d2 + "T" + z(Math.floor(end / 60) % 24) + z(end % 60) + "00",
     "SUMMARY:" + icsE("Physiotherapie" + (a.art ? " – " + a.art : "")), "LOCATION:" + icsE(a.ort), "STATUS:CONFIRMED", "BEGIN:VALARM", "TRIGGER:-PT1H", "ACTION:DISPLAY", "DESCRIPTION:Physiotherapie", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
 }
 // GET ?l=<Verbindung>&d=2026-12-22&t=17:00 öffnet sich auf dem iPhone direkt im Kalender.
@@ -253,7 +261,7 @@ async function icsGet(lid: string, d: string, z: string, dl: boolean) {
   const l = (await rest(`pt_links?select=physio_id&id=eq.${a.link_id}`) || [])[0];
   const cfg = l ? await config(l.physio_id).catch(() => null) : null;
   const vid = a.room && /video|online/i.test(a.art || "");
-  const ics = makeIcs({ id: lid.slice(0, 8) + a.datum + String(a.zeit).slice(0, 5), datum: a.datum, zeit: a.zeit, dauer: a.dauer, art: a.art || "", ort: vid ? VIDEO_BASE + a.room : a.hausbesuch ? "Hausbesuch" : cfg ? cfg.addr : "" });
+  const ics = makeIcs({ id: lid.slice(0, 8) + a.datum + String(a.zeit).slice(0, 5), datum: a.datum, zeit: a.zeit, dauer: a.dauer, art: a.art || "", ort: vid ? VIDEO_BASE + a.room : a.hausbesuch ? "Hausbesuch" : cfg ? cfg.addr : "", tz: cfg ? cfg.tz : undefined });
   return new Response(ics, { headers: { ...cors, "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": (dl ? "attachment" : "inline") + '; filename="PhysioPro-Termin.ics"', "Cache-Control": "no-store" } });
 }
 function newRoom() { const a = new Uint8Array(12); crypto.getRandomValues(a); return "PhysioPro-" + Array.from(a, (x) => x.toString(36).padStart(2, "0")).join("").slice(0, 20); }
@@ -374,7 +382,7 @@ Deno.serve(async (req) => {
         if (!c || !c[0]) return json({ error: "consent_required" }, 412);
       }
       const haus = !isVideo && body.hausbesuch === true, adr = clean(body.adresse, 160);
-      if (haus && !/^.{3,},\s*\d{5}\s+.{2,}$/.test(adr)) return json({ error: "Bitte Adresse für den Hausbesuch angeben (Straße Nr., PLZ Ort)" }, 400);
+      if (haus && !(adr.length >= 8 && /\d/.test(adr))) return json({ error: "Bitte Adresse für den Hausbesuch angeben (Straße Nr., PLZ Ort)" }, 400);
       const name = link ? link.patient_name : clean(body.name, 80), tel = clean(body.telefon, 30) || (link && link.phone) || "", mail = link ? link.email : clean(body.email, 120), notiz = clean(body.notiz, 300);
       const datum = clean(body.datum, 10), zeit = clean(body.zeit, 5);
       if (name.length < 3) return json({ error: "Bitte Namen angeben" }, 400);
@@ -391,7 +399,7 @@ Deno.serve(async (req) => {
       if (!slotsFor(cfg, busy, datum, datum, dur)[datum]?.includes(zeit)) return json({ error: "Dieser Termin ist leider nicht mehr frei. Bitte einen anderen wählen." }, 409);
       const room = isVideo ? newRoom() : null;
       const price = typeof s.price === "number" && s.price > 0 ? Math.round(s.price * 100) / 100 : null;
-      const pay = !!(Deno.env.get("PAY_ON_BOOKING") === "1" && price && cfg.ready && cfg.stripe && Deno.env.get("STRIPE_SECRET_KEY") && link);
+      const pay = !!((!s.cur || s.cur === "EUR") && Deno.env.get("PAY_ON_BOOKING") === "1" && price && cfg.ready && cfg.stripe && Deno.env.get("STRIPE_SECRET_KEY") && link);
       let row;
       try {
         row = (await rest("buchungen", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ user_id: uid, datum, zeit, dauer: dur, art: appArt(art), name, telefon: tel || null, email: mail || null, notiz: notiz || null, hausbesuch: haus, adresse: haus ? adr : null, video_room: room, link_id: link ? link.id : null, price, status: pay ? "awaiting_payment" : "confirmed" }) }))[0];

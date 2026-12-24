@@ -25,7 +25,7 @@
   };
   document.documentElement.lang = lang; if (lang === 'ar') document.documentElement.dir = 'rtl';
 
-  var PAKET = 3; // erhöhen, wenn neue Texte im Paket sind: Geräte holen es dann sofort neu
+  var PAKET = 4; // erhöhen, wenn neue Texte im Paket sind: Geräte holen es dann sofort neu
   function fetchBundle(l) {
     return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + ANON }, body: JSON.stringify({ action: 'ui_bundle', lang: l }) })
       .then(function (r) { return r.json(); })
@@ -145,15 +145,20 @@
   // Eigene oder geänderte Übungen: Text einmal übersetzen lassen und auf dem Gerät merken (die Bibliothek steckt schon im Paket)
   var UEB = null, uebBusy = false, uebAsked = {};
   function uebLoad() { if (!UEB) { try { UEB = JSON.parse(localStorage.getItem('pp_ueb_' + lang) || '{}') || {}; } catch (e) { UEB = {}; } } return UEB; }
+  function nochDe(y) { var n = {}; (y.toLowerCase().match(/(^|[^a-zà-ÿ])(der|das|und|nicht|wenn|oder|wird|einen|auf|mit|bei|dem|ist|eine|ein|zu)(?![a-zà-ÿ])/g) || []).forEach(function (w) { n[w.replace(/[^a-z]/g, '')] = 1; }); return !!n.und || Object.keys(n).length > 1; }
   function uebTr() {
-    var sb = window.PhysioSB, L; try { L = uebungen; } catch (e) { return; }
-    if (uebBusy || !HAS || (cache && cache.v !== PAKET) || STUD || lang === 'de-CH' || !sb || !Array.isArray(L)) return;
+    var sb = window.PhysioSB, L; try { if (STUD) { L = window.ppStudUeb && ppStudUeb.liste(); sb = window.ppStudUeb && ppStudUeb.sb; } else L = uebungen; } catch (e) { return; }
+    if (lang === 'de-CH' && Array.isArray(L)) { // Schweiz: nur die Schreibweise anpassen
+      var ch = 0; L.forEach(function (u) { if (u) ['name', 'cat', 'sets', 'desc', 'kontra'].forEach(function (f) { var x = String(u[f] || '').replace(/\s+/g, ' ').trim(); if (/ß/.test(x) && MAP[x] == null) { MAP[x] = x.replace(/ß/g, 'ss'); ch++; } }); });
+      if (ch) { done = new WeakMap(); walk(document.body); } return;
+    }
+    if (uebBusy || !HAS || (cache && cache.v !== PAKET) || !sb || !Array.isArray(L)) return;
     var need = []; L.forEach(function (u) { if (u) ['name', 'cat', 'sets', 'desc', 'kontra'].forEach(function (f) { var x = String(u[f] || '').replace(/\s+/g, ' ').trim(); if (x.length < 2000 && /[A-Za-zÄÖÜäöüß]{3}/.test(x) && MAP[x] == null && !uebAsked[x]) { uebAsked[x] = 1; need.push(x); } }); });
     if (!need.length) return; uebBusy = true; var i = 0, neu = 0;
     function eins() {
       if (i >= need.length) return Promise.resolve(); var x = need[i++], z = 0;
       // Kommt der Text unübersetzt zurück, erzwingt ein Leerzeichen am Ende einen neuen Versuch
-      function hol() { return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: [x + '   '.slice(0, z)] } }).then(function (r) { var y = r.data && r.data.texts && r.data.texts[0]; if (y && y.trim() && y.trim() !== x) { MAP[x] = UEB[x] = y.trim(); neu++; } else if (y && x.length > 25 && z++ < 3) return hol(); }, function () {}); }
+      function hol() { return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: lang, texts: [x + '   '.slice(0, z)] } }).then(function (r) { var y = r.data && r.data.texts && r.data.texts[0]; if (y && y.trim() && y.trim() !== x && !nochDe(y)) { MAP[x] = UEB[x] = y.trim(); neu++; } else if (y && /[äöüß]|\s(der|die|das|und|nicht|mit|bei|im|auf|für|pro)\s/i.test(' ' + x + ' ') && z++ < 3) return hol(); }, function () {}); }
       return hol().then(eins);
     }
     Promise.all([eins(), eins(), eins(), eins()]).then(function () { uebBusy = false; if (!neu) return; try { localStorage.setItem('pp_ueb_' + lang, JSON.stringify(UEB)); } catch (e) {} done = new WeakMap(); walk(document.body); });

@@ -107,7 +107,7 @@
   function editFrom(t, i) { var id = t && t.id, old = patName(patienten[i]); closeQuickModal(); openEditPatient(i); backTo = { id: id, old: old, i: i }; }
   function patName(p) { return ((p && p.vorname || '') + ' ' + (p && p.nachname || '')).trim(); }
   function newFrom(t) {
-    var nm = String(t.patient || '').trim().split(/\s+/), n = String(t.notizen || ''), tel = (n.match(/Tel:\s*([+\d][\d\s\/()-]{5,})/) || [])[1], em = (n.match(/[^\s·]+@[^\s·]+\.[^\s·]+/) || [])[0], adr = window.ppTerminAdresse(t).match(/^(.+?),\s*(\d{5})\s+(.+)$/);
+    var nm = String(t.patient || '').trim().split(/\s+/), n = String(t.notizen || ''), tel = (n.match(/Tel:\s*([+\d][\d\s\/()-]{5,})/) || [])[1], em = (n.match(/[^\s·]+@[^\s·]+\.[^\s·]+/) || [])[0], adr = window.ppTerminAdresse(t).match(/^(.+?),\s*(\d{2}-\d{3}|\d{4,7}(?:-\d{4})?|[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2})\s+(.+)$/i);
     closeQuickModal(); openPatientModal();
     backTo = { id: t.id, old: String(t.patient || '').trim(), i: -1, n: patienten.length };
     setTimeout(function () {

@@ -186,7 +186,7 @@
     h += '<div class="tn-infob">' + IC.info + '<span>Trag eine Handynummer oder E-Mail ein, damit die Patient:in Terminbestätigungen und Erinnerungen bekommt und über die PhysioPro-App mit dir in Kontakt bleiben kann.</span></div>';
     h += inp('tn-mo', 'Mobiltelefon', 'mobil', 'tel', ' inputmode="tel" autocomplete="off"') + inp('tn-fe', 'Festnetz', 'fest', 'tel', ' inputmode="tel" autocomplete="off"') + inp('tn-em', 'E-Mail-Adresse', 'email', 'email', ' autocomplete="off"');
     h += '<div class="tn-sec">Kommunikation</div><div class="tn-box"><label class="tn-ck"><input type="checkbox" id="tn-ben"' + (n.benach ? ' checked' : '') + '> Terminbenachrichtigungen (Bestätigungen, Erinnerungen)</label></div>';
-    h += inp('tn-st', 'Adresse', 'strasse') + '<div class="tn-row2 plz"><div>' + inp('tn-pz', 'PLZ', 'plz', 'text', ' inputmode="numeric" maxlength="5"') + '</div><div>' + inp('tn-or', 'Ort', 'ort') + '</div></div>';
+    h += inp('tn-st', 'Adresse', 'strasse') + '<div class="tn-row2 plz"><div>' + inp('tn-pz', 'PLZ', 'plz', 'text', ' maxlength="12"') + '</div><div>' + inp('tn-or', 'Ort', 'ort') + '</div></div>';
     h += '</div><footer class="tn-foot"><button type="button" class="tn-ghost" data-a="pback">Abbrechen</button><button type="button" class="tn-pri" data-a="psave">Patient:in erstellen</button></footer>';
     return h;
   }

@@ -22,12 +22,13 @@
     EG: ['Ägypten', 'EGP', [['Daftra', 'https://www.daftra.com/']]],
     XX: ['Anderes Land', 'EUR', []]
   };
-  var WAE = ['EUR', 'CHF', 'USD', 'GBP', 'PLN', 'TRY', 'UAH', 'RUB', 'GEL', 'SAR', 'AED', 'EGP'];
+  var WAE = ppLand.waehrungen;
   var VON = { de: 'DE', 'de-CH': 'CH', fr: 'FR', it: 'IT', es: 'ES', en: 'US', pl: 'PL', tr: 'TR', uk: 'UA', ru: 'RU', ka: 'GE', ar: 'SA' };
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function get() { try { var e = JSON.parse(localStorage.getItem(KEY) || 'null'); return e && e.prog && LAND[e.land] ? e : null; } catch (x) { return null; } }
   function sicher(u) { try { var x = new URL(/^https?:\/\//i.test(u) ? u : 'https://' + u); return x.protocol === 'https:' && x.hostname.indexOf('.') > 0 ? x.href : ''; } catch (e) { return ''; } }
-  function land() { var e = get(); return e ? e.land : 'DE'; }
+  function vonProfil() { try { var t = window.ppMyProfile && ppMyProfile(); return t && t.services ? ppLand.von(t) : null; } catch (e) { return null; } }
+  function land() { var e = get(), p = e ? null : vonProfil(); return e ? e.land : p ? p.land : 'DE'; }
   var api = window.ppRechn = {
     app: function () { var e = get(); return !!e && e.prog === 'app'; },
     gewaehlt: function () { return !!get(); },
@@ -35,7 +36,10 @@
     url: function () { var e = get(); return e && e.prog === 'ext' ? sicher(e.url) : ''; },
     land: land,
     deutsch: function () { return /^(DE|AT|CH)$/.test(land()); },
-    waehrung: function () { var e = get(); return e && e.waehrung || 'EUR'; },
+    waehrung: function () { var e = get(), p; if (e && e.waehrung) return e.waehrung; p = vonProfil(); return p ? p.cur : 'EUR'; },
+    // Land oder Währung im Profil geändert → Rechnungen ziehen mit
+    profil: function (l, w) { var e = get(); if (!e || (e.pw === w && e.pl === l)) return; if (e.pw && e.pw !== w) e.waehrung = w; if (e.pl && e.pl !== l && e.prog === 'app') e.land = l; e.pw = w; e.pl = l; localStorage.setItem(KEY, JSON.stringify(e)); },
+    zeichen: function () { return api.geld(0).replace(/[\d.,\s\u00a0]/g, ''); },
     hinweis: function () { var e = get(); return e && e.hinweis || ''; },
     geld: function (n, w) { w = w || api.waehrung(); if (w === 'GEL') return (+n || 0).toFixed(2).replace('.', ',') + ' ₾'; try { return new Intl.NumberFormat(api.deutsch() ? 'de-DE' : (window.ppLang && ppLang.locale) || 'de-DE', { style: 'currency', currency: w || api.waehrung(), currencyDisplay: 'narrowSymbol' }).format(+n || 0); } catch (e) { return (+n || 0).toFixed(2) + ' ' + (w || api.waehrung()); } }
   };
@@ -53,7 +57,7 @@
     '.rwx .b{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}.rwx .b .btn{min-height:46px}.rwx .e{color:#B42318;font-weight:700;font-size:.88rem}.rwx .e:empty,.rwx [hidden]{display:none}#rwx-leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:.9rem}';
   function wahl(danach) {
     var alt = document.querySelector('.rwx'); if (alt) alt.remove();
-    var e = get() || { land: VON[(window.ppLang && ppLang.lang) || 'de'] || 'DE' }, o = document.createElement('div'); o.className = 'rwx';
+    var vp = vonProfil(), e = get() || (vp ? { land: vp.land, waehrung: vp.cur } : null) || { land: ppLand.hier() || VON[(window.ppLang && ppLang.lang) || 'de'] || 'DE' }, o = document.createElement('div'); o.className = 'rwx';
     var W = { land: e.land, wert: e.prog === 'app' ? 'app' : e.prog === 'ext' ? (LAND[e.land][2].some(function (p) { return p[1] === e.url; }) ? e.url : 'eigen') : 'app', waehrung: e.waehrung || LAND[e.land][1] };
     function opt(v, t, s, notr) { return '<label class="o"><input type="radio" name="rwp" value="' + esc(v) + '"' + (W.wert === v ? ' checked' : '') + '><span><b' + (notr ? ' data-notr="1"' : '') + '>' + esc(t) + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span></label>'; }
     function mal() {
@@ -77,7 +81,7 @@
     o.addEventListener('click', function (ev) { if (ev.target === o || ev.target.closest('[data-x]')) o.remove(); });
     o.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') o.remove(); });
     o.addEventListener('submit', function (ev) {
-      ev.preventDefault(); var n = { land: W.land, waehrung: W.waehrung, hinweis: ((o.querySelector('#rwx-h') || {}).value || '').trim() };
+      ev.preventDefault(); var vq = vonProfil(), n = { pl: vq ? vq.land : W.land, pw: vq ? vq.cur : W.waehrung, land: W.land, waehrung: W.waehrung, hinweis: ((o.querySelector('#rwx-h') || {}).value || '').trim() };
       if (W.wert === 'app') n.prog = 'app';
       else if (W.wert === 'eigen') { n.prog = 'ext'; n.name = o.querySelector('#rwx-n').value.trim(); n.url = sicher(o.querySelector('#rwx-u').value.trim()); if (!n.name || !n.url) { o.querySelector('#rwx-x').textContent = 'Bitte Name und eine gültige Internetadresse (https://…) eintragen.'; return; } }
       else { n.prog = 'ext'; n.url = W.wert; n.name = LAND[W.land][2].filter(function (p) { return p[1] === W.wert; })[0][0]; }

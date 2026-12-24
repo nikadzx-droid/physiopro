@@ -131,6 +131,7 @@
     try { localStorage.setItem('pp_ba_ex', JSON.stringify(itemsOrig.map(function (x) { return { name: x.name, cat: x.cat || '' }; }))); } catch (e) {}
     trLoad();
     var use = trOn() && !showOrig;
+    if (lang === 'de-CH') { var ss = function (z) { return typeof z === 'string' ? z.replace(/ß/g, 'ss') : z; }; items = itemsOrig.map(function (x) { return Object.assign({}, x, { name: ss(x.name), desc: ss(x.desc), sets: ss(x.sets) }); }); note = ss(noteOrig); return; }
     items = itemsOrig.map(function (x) {
       if (!use) return x;
       var y = {}; for (var k in x) y[k] = x[k];
@@ -138,6 +139,13 @@
       return y;
     });
     note = use && noteOrig && trMap[noteOrig] != null ? trMap[noteOrig] : noteOrig;
+  }
+  // Ist die Übersetzung noch (teilweise) Deutsch? Kurze Namen und Fremdwörter dürfen gleich bleiben
+  function nochDe(a, b) {
+    if (!b || !String(b).trim()) return true; a = String(a).trim(); b = String(b).trim();
+    if (a === b) return /[äöüß]|(^|[^a-z])(der|die|das|und|nicht|mit|bei|im|auf|für|pro|den|dem)(?![a-zà-ÿ])/i.test(a);
+    var n = {}; (b.toLowerCase().match(/(^|[^a-zà-ÿ])(der|das|und|nicht|wenn|oder|wird|einen|auf|mit|bei|dem|ist|eine|ein|zu)(?![a-zà-ÿ])/g) || []).forEach(function (w) { n[w.replace(/[^a-z]/g, '')] = 1; });
+    return !!n.und || Object.keys(n).length > 1;
   }
   function trFetch(texts) {
     trLoad();
@@ -148,7 +156,13 @@
     return Promise.all(chunks.map(function (c) {
       return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: L, texts: c } }).then(function (r) {
         var out = r.data && r.data.texts; if (!out || L !== lang) return;
-        c.forEach(function (src, k) { trMap[src] = out[k]; });
+        var nochmal = [];
+        c.forEach(function (src, k) { if (nochDe(src, out[k])) nochmal.push(src); else trMap[src] = out[k]; });
+        // Unübersetzt zurückgekommen: einzeln erneut anfragen (Leerzeichen am Ende erzwingen einen neuen Versuch)
+        return Promise.all(nochmal.map(function (src) {
+          var z = 0; function hol() { z++; return sb.functions.invoke('plattform', { body: { action: 'translate', kind: 'content', lang: L, texts: [src + '    '.slice(0, z)] } }).then(function (q) { var y = q.data && q.data.texts && q.data.texts[0]; if (L !== lang) return; if (y && !nochDe(src, y)) trMap[src] = y.trim(); else if (z < 4) return hol(); }, function () {}); }
+          return hol();
+        }));
       });
     })).then(function () { trSave(); return true; }).catch(function () { return false; });
   }
@@ -664,7 +678,7 @@
   }
   function calView() {
     if (!calFor) return ''; var c = calParts(calFor), I2 = function (b) { return '<span class="kp-ic">' + icon(b, 22) + '</span>'; };
-    var g = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(c.title) + '&dates=' + c.s + '/' + c.e + '&ctz=Europe/Berlin&location=' + encodeURIComponent(c.loc) + '&details=' + encodeURIComponent('PhysioPro · https://physiopros.de/app/');
+    var g = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(c.title) + '&dates=' + c.s + '/' + c.e + '&ctz=' + encodeURIComponent(ppLand.von(link && tinfo[link.physio_id]).tz) + '&location=' + encodeURIComponent(c.loc) + '&details=' + encodeURIComponent('PhysioPro · https://physiopros.de/app/');
     var f = SUPABASE_URL + '/functions/v1/buchung?l=' + encodeURIComponent(link.id) + '&d=' + ((calFor.pend && calFor.pend.datum) || calFor.datum) + '&t=' + String((calFor.pend && calFor.pend.zeit) || calFor.zeit).slice(0, 5);
     var row = function (href, ic, lab) { return '<a class="kp-opt" data-a="calgo" target="_blank" rel="noopener" href="' + esc(href) + '" style="text-decoration:none">' + I2(ic) + '<span class="kp-tx"><b>' + esc(lab) + '</b></span><span class="kp-ck">›</span></a>'; };
     var go = row(g, 'cal', t('calG')), ap = row(f, 'phone', t('calA')), ou = row(f + '&dl=1', 'mail', t('calO'));
@@ -717,7 +731,7 @@
             var video = /Video/.test(bk.art);
             var tiH = link && typeof tinfo !== 'undefined' ? tinfo[link.physio_id] : null;
             if (!video && (!tiH || tiH.home_visits !== false)) h += '<label style="display:flex;gap:10px;align-items:center;font-weight:800;min-height:44px"><input type="checkbox" id="bhaus"' + (bk.haus ? ' checked' : '') + ' data-a="bhaus" style="width:22px;height:22px;accent-color:var(--g)">' + esc(t('homeVisit')) + '</label>' +
-              (bk.haus ? '<label class="field">' + esc(t('address')) + '<input id="badr" value="' + esc(bk.adr || '') + '" placeholder="Musterstr. 1, 47798 Krefeld"></label>' : '');
+              (bk.haus ? '<label class="field">' + esc(t('address')) + '<input id="badr" value="' + esc(bk.adr || '') + '" placeholder="' + esc(adrBsp()) + '" autocomplete="street-address"></label>' : '');
             h += apNote();
             h += '<label class="field">' + esc(t('note')) + '<input id="bnote" maxlength="300" value="' + esc(bk.note || '') + '"></label>' +
               '<div class="msg">' + esc(bk.err || '') + '</div><button class="btn" data-a="bconfirm"' + (bk.busy ? ' disabled' : '') + '>' + icon('check', 22) + esc(t('confirmBook')) + '</button>';
@@ -812,9 +826,10 @@
       if (!q) { sortByGeo(); disc.busy = false; render(); return; }
       var ql = q.toLowerCase();
       var direct = disc.all.filter(function (x) { return (x.city || '').toLowerCase().indexOf(ql) >= 0 || (x.zip || '').indexOf(q) === 0; });
-      return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&q=' + encodeURIComponent(q), { headers: { 'Accept-Language': lang } })
-        .then(function (r) { return r.json(); }).catch(function () { return []; }).then(function (j) {
-          if (j && j[0]) disc.geo = { lat: parseFloat(j[0].lat), lng: parseFloat(j[0].lon) };
+      // Postleitzahl oder Ort: steht schon eine Praxis dort, gilt deren Lage, sonst Suche im Land des Geräts und danach überall
+      var da = direct.filter(function (x) { return x.lat && ((x.zip || '').toLowerCase() === ql || (x.city || '').toLowerCase() === ql); })[0], LS = { de: 'DE', 'de-CH': 'CH', fr: 'FR', it: 'IT', es: 'ES', pl: 'PL', tr: 'TR', uk: 'UA', ru: 'RU', ka: 'GE' }[lang];
+      return (da ? Promise.resolve({ lat: da.lat, lng: da.lng }) : ppLand.suche(q, [ppLand.hier(), LS], lang).catch(function () { return null; })).then(function (g) {
+          var j = g ? [g] : []; if (g) disc.geo = g;
           sortByGeo();
           if (!j || !j[0]) disc.list = disc.list.filter(function (x) { return direct.indexOf(disc.all.filter(function (a) { return a.id === x.id; })[0]) >= 0; });
           else disc.list = disc.list.filter(function (x) { return x.dist == null ? direct.some(function (d) { return d.id === x.id; }) : x.dist < 60 || direct.some(function (d) { return d.id === x.id; }); });
@@ -830,6 +845,9 @@
       loadTherapists().then(function () { sortByGeo(); disc.list = disc.list.filter(function (x) { return x.dist == null || x.dist < 80; }); disc.busy = false; render(); });
     }, function () { disc.busy = false; disc.msg = t('locDenied'); render(); }, { timeout: 10000, maximumAge: 600000 });
   }
+  function adrBsp() { var x = bk && bk.tid ? tinfo[bk.tid] : link && tinfo[link.physio_id]; return ppLand.von(x).land === 'DE' ? 'Musterstr. 1, 47798 Krefeld' : t('address'); }
+  // Preis in der Währung, in der behandelt wird
+  function preis(n, x) { return ppLand.geld(n, ppLand.von(x).cur, lang === 'ar' ? 'ar-u-nu-latn' : lang); }
   function minPrice(x) { var p = (x.services || []).map(function (s) { return s.price || 0; }).filter(function (v) { return v > 0; }); return p.length ? Math.min.apply(null, p) : null; }
   function avatar(x, size) { size = size || 64; return '<span class="tav" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 2.6) + 'px">' + (x && x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="">' : esc(((x && x.name) || '?').charAt(0))) + '</span>'; }
   function stars(v, size) { var h = ''; for (var i = 1; i <= 5; i++) h += '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="' + (v >= i - 0.25 ? '#F5A524' : '#DAD5CC') + '" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>'; return h; }
@@ -1621,7 +1639,7 @@
     h += '<div class="card"><h2 style="margin-bottom:8px">' + esc(t('langsT')) + '</h2><div class="p-lgs">' + lgs.map(function (c) { return '<span>' + esc(langName(c)) + '</span>'; }).join('') + '</div></div>';
     if (x.bio) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('about')) + '</h2><p class="desc">' + esc(x.bio) + '</p></div>';
     if ((x.services || []).length) h += '<div class="card"><h2 style="margin-bottom:4px">' + esc(t('servicesT')) + '</h2>' + x.services.map(function (s) {
-      return '<div class="p-sv"><span><b>' + esc(s.name) + '</b><small>' + esc(s.min) + ' min' + (s.online ? ' · Video' : '') + '</small></span>' + (s.price ? '<em>' + esc(s.price) + ' €</em>' : '') + '</div>';
+      return '<div class="p-sv"><span><b>' + esc(s.name) + '</b><small>' + esc(s.min) + ' min' + (s.online ? ' · Video' : '') + '</small></span>' + (s.price ? '<em dir="auto">' + esc(preis(s.price, x)) + '</em>' : '') + '</div>';
     }).join('') + '</div>';
     var hl = hoursList(x); if (hl) h += '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('hoursT')) + '</h2>' + hl + '</div>';
     if (x.in_praxis !== false && (x.lat || x.city)) h += mapCard(x);
@@ -1632,7 +1650,7 @@
         ((r.tags || []).length ? '<div class="revtags">' + r.tags.map(function (g) { return '<span>' + esc(t(g) || g) + '</span>'; }).join('') + '</div>' : '') + (r.comment ? '<p class="desc" style="margin:4px 0 0">' + esc(r.comment) + '</p>' : '') + '</div>';
     }).join('') + '</div>';
     var mp = minPrice(x);
-    h += '</div><div class="p-bar wn"><div><small>' + esc(mp ? t('fromPrice').replace('{p}', mp) : (x.city || '')) + '</small><b>' + esc(sv0 ? sv0.name + ' · ' + sv0.min + ' Min.' : x.name) + '</b></div><button data-a="tbook" data-id="' + esc(x.id) + '">' + esc(t('bookNow')) + '</button></div>';
+    h += '</div><div class="p-bar wn"><div><small>' + esc(mp ? t('fromPrice').replace(/€?\s*\{p\}\s*€?/, function (m) { return (/^\s/.test(m) ? ' ' : '') + preis(mp, x); }) : (x.city || '')) + '</small><b>' + esc(sv0 ? sv0.name + ' · ' + sv0.min + ' Min.' : x.name) + '</b></div><button data-a="tbook" data-id="' + esc(x.id) + '">' + esc(t('bookNow')) + '</button></div>';
     return h;
   }
 
@@ -1685,7 +1703,7 @@
           if (bk.time) {
             var video = /Video/.test(bk.art);
             if (!video && ti.home_visits !== false) h += '<label class="b-chk"><input type="checkbox" id="bhaus"' + (bk.haus ? ' checked' : '') + ' data-a="bhaus">' + esc(t('homeVisit')) + '</label>' +
-              (bk.haus ? '<label class="field">' + esc(t('address')) + '<input id="badr" value="' + esc(bk.adr || '') + '" placeholder="Musterstr. 1, 47798 Krefeld"></label>' : '');
+              (bk.haus ? '<label class="field">' + esc(t('address')) + '<input id="badr" value="' + esc(bk.adr || '') + '" placeholder="' + esc(adrBsp()) + '" autocomplete="street-address"></label>' : '');
             h += '<label class="field">' + esc(t('note')) + '<input id="bnote" maxlength="300" value="' + esc(bk.note || '') + '"></label><div class="msg">' + esc(bk.err || '') + '</div>';
             if (!video && !bk.haus && ti.in_praxis !== false && (ti.lat || ti.city)) h += mapCard(ti);
             var dl = new Date(bk.day + 'T12:00:00');

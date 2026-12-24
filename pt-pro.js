@@ -141,12 +141,15 @@
       photo_url: null, diploma_path: null
     };
   }
+  // Vorschlagspreise gelten nur in Euro; in anderen Währungen trägt jede:r den Preis selbst ein
+  function vorschlag(b) { return START_LEIST[b].map(function (s) { return { name: s.name, min: s.min, price: W.cur === 'EUR' ? s.price : 0, online: s.online }; }); }
   window.ppWizard = function (startStep) {
     var go = function () {
       W = JSON.parse(JSON.stringify(prof || defaults()));
       if (!W.hours || !Object.keys(W.hours).length) W.hours = defaults().hours;
       if (!Array.isArray(W.services) || !W.services.length) W.services = defaults().services;
       if (!Array.isArray(W.languages)) W.languages = ['de'];
+      var ld = prof ? ppLand.von(prof) : { land: ppLand.hier() || 'DE' }; W.land = ld.land; W.cur = ld.cur || ppLand.L[ld.land][1]; if (!prof) W.services = vorschlag(beruf(W.title));
       files = { photo: null, diploma: null, ausweis: null }; W.plan_w = 'start'; edit = !!prof; step = (typeof startStep === 'number' && prof) ? startStep : 0; draw(); if (edit) { collect(); base = JSON.stringify(W); }
     };
     if (!me) loadMe().then(function () { if (me) go(); else alert('Bitte zuerst anmelden.'); }); else go();
@@ -169,8 +172,8 @@
   }
   function v(id) { var e = document.getElementById(id); return e ? e.value : ''; }
   function collect() {
-    if (step === 0) { W.name = v('w-name').trim(); var alt = beruf(W.title); W.title = v('w-title'); if (!edit && beruf(W.title) !== alt && JSON.stringify(W.services) === JSON.stringify(START_LEIST[alt])) { W.services = JSON.parse(JSON.stringify(START_LEIST[beruf(W.title)])); if (/trainer|osteo/.test(beruf(W.title))) W.gkv = false; } W.phone = v('w-phone').trim(); W.email = v('w-email').trim(); }
-    if (step === 1) { W.street = v('w-street').trim(); W.zip = v('w-zip').trim(); W.city = v('w-city').trim(); W.home_visits = document.getElementById('w-home').checked; W.in_praxis = document.getElementById('w-praxis').checked; var gk = document.getElementById('w-gkv'); W.gkv = !!(gk && gk.checked); W.online = document.getElementById('w-online').checked; }
+    if (step === 0) { W.name = v('w-name').trim(); var alt = beruf(W.title); W.title = v('w-title'); if (!edit && beruf(W.title) !== alt && JSON.stringify(W.services) === JSON.stringify(vorschlag(alt))) { W.services = vorschlag(beruf(W.title)); if (/trainer|osteo/.test(beruf(W.title))) W.gkv = false; } W.phone = v('w-phone').trim(); W.email = v('w-email').trim(); }
+    if (step === 1) { W.street = v('w-street').trim(); W.land = v('w-land') || W.land; W.zip = ppLand.plz(W.land, v('w-zip')); W.city = v('w-city').trim(); W.home_visits = document.getElementById('w-home').checked; W.in_praxis = document.getElementById('w-praxis').checked; var gk = document.getElementById('w-gkv'); W.gkv = !!(gk && gk.checked); W.online = document.getElementById('w-online').checked; }
     if (step === 3) {
       var h = {}; DAYS.forEach(function (d) {
         if (!document.getElementById('w-d' + d[0]).checked) return;
@@ -180,6 +183,7 @@
       }); W.hours = h;
     }
     if (step === 4) {
+      W.cur = v('w-cur') || W.cur;
       W.services = [].slice.call(document.querySelectorAll('.ppw-svc')).map(function (row) {
         var g = function (k) { return row.querySelector('[data-k=' + k + ']'); };
         return { name: g('name').value.trim(), min: parseInt(g('min').value, 10) || 30, price: parseFloat(String(g('price').value).replace(',', '.')) || 0, online: g('online').checked };
@@ -189,7 +193,8 @@
   }
   function check() {
     if (step === 0 && (W.name.length < 3 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(W.email) || W.phone.replace(/\D/g, '').length < 6)) return 'Bitte Name, E-Mail und Telefon angeben.';
-    if (step === 1 && (!W.street || !/^\d{5}$/.test(W.zip) || !W.city)) return 'Bitte Straße, PLZ (5 Ziffern) und Ort angeben.';
+    if (step === 1 && (!W.street || !W.city)) return 'Bitte Straße und Ort angeben.';
+    if (step === 1 && !ppLand.plzOk(W.land, W.zip)) return 'Bitte die Postleitzahl prüfen. Beispiel für dieses Land: ' + ppLand.L[W.land][3];
     if (step === 2 && !W.diploma_path && !files.diploma) return 'Bitte deinen Nachweis hochladen (Foto oder PDF).';
     if (step === 2 && needId() && !W.id_path && !files.ausweis) return 'Bitte noch deinen Reisepass oder Personalausweis hochladen (Foto oder PDF).';
     if (step === 3 && !Object.keys(W.hours).length) return 'Bitte mindestens einen Tag mit Sprechzeiten wählen.';
@@ -209,10 +214,11 @@
         '<label class="f">Sprachen, in denen du behandelst</label><div class="ppw-chips">' + LANGS.map(function (l) { return '<button type="button" class="ppw-chip' + (W.languages.indexOf(l[0]) >= 0 ? ' on' : '') + '" onclick="ppWLang(\'' + l[0] + '\',this)">' + esc(l[1]) + '</button>'; }).join('') + '</div>';
     } else if (step === 1) {
       h += '<h2>Wo behandelst du?</h2><p class="sub">Damit Patienten in deiner Nähe dich finden. Die genaue Adresse sehen sie erst nach der Buchung.</p>' +
+        '<label class="f" for="w-land">Land</label><select id="w-land" onchange="ppWLand(this.value)">' + Object.keys(ppLand.L).map(function (k) { return '<option value="' + k + '"' + (k === W.land ? ' selected' : '') + '>' + ppLand.L[k][0] + '</option>'; }).join('') + '</select>' +
         '<label class="f" for="w-street">Straße und Hausnummer</label><input type="text" id="w-street" value="' + esc(W.street) + '" autocomplete="street-address">' +
-        '<div style="display:grid;grid-template-columns:120px 1fr;gap:10px"><div><label class="f" for="w-zip">PLZ</label><input type="text" id="w-zip" inputmode="numeric" maxlength="5" value="' + esc(W.zip) + '"></div><div><label class="f" for="w-city">Ort</label><input type="text" id="w-city" value="' + esc(W.city) + '"></div></div>' +
+        '<div style="display:grid;grid-template-columns:120px 1fr;gap:10px"><div><label class="f" for="w-zip">PLZ</label><input type="text" id="w-zip" maxlength="12" autocomplete="postal-code" placeholder="' + ppLand.L[W.land][3] + '" value="' + esc(W.zip || '') + '"></div><div><label class="f" for="w-city">Ort</label><input type="text" id="w-city" value="' + esc(W.city) + '"></div></div>' +
         '<label class="ppw-tog" for="w-praxis"><span>Patienten können in meine Praxis kommen</span><input type="checkbox" id="w-praxis"' + (W.in_praxis !== false ? ' checked' : '') + '></label>' +
-        (/trainer|osteo/.test(beruf(W.title)) ? '' : '<label class="ppw-tog" for="w-gkv"><span>Ich behandle auch gesetzlich Versicherte (GKV)</span><input type="checkbox" id="w-gkv"' + (W.gkv ? ' checked' : '') + '></label>') +
+        (W.land !== 'DE' || /trainer|osteo/.test(beruf(W.title)) ? '' : '<label class="ppw-tog" for="w-gkv"><span>Ich behandle auch gesetzlich Versicherte (GKV)</span><input type="checkbox" id="w-gkv"' + (W.gkv ? ' checked' : '') + '></label>') +
         '<label class="ppw-tog" for="w-home"><span>Ich mache Hausbesuche</span><input type="checkbox" id="w-home"' + (W.home_visits ? ' checked' : '') + '></label>' +
         '<label class="ppw-tog" for="w-online"><span>Ich biete Online-Therapie per Video an</span><input type="checkbox" id="w-online"' + (W.online ? ' checked' : '') + '></label>';
     } else if (step === 2) {
@@ -232,7 +238,8 @@
       });
     } else if (step === 4) {
       h += '<h2>Leistungen</h2><p class="sub">Was bietest du an, wie lange dauert es und was kostet es? Leistungen mit „Video“ können Patienten online buchen.</p>' +
-        '<div style="display:grid;grid-template-columns:1fr 84px 88px auto auto;gap:6px;font-size:.75rem;font-weight:800;color:var(--muted);padding:0 8px 4px"><span>Leistung</span><span>Minuten</span><span>Preis €</span><span>Video</span><span></span></div>' +
+        '<label class="f" for="w-cur">Währung deiner Preise</label><select id="w-cur" style="margin-bottom:14px">' + (ppLand.waehrungen.indexOf(W.cur) < 0 ? [W.cur] : []).concat(ppLand.waehrungen).map(function (w) { return '<option' + (w === W.cur ? ' selected' : '') + '>' + w + '</option>'; }).join('') + '</select>' +
+        '<div style="display:grid;grid-template-columns:1fr 84px 88px auto auto;gap:6px;font-size:.75rem;font-weight:800;color:var(--muted);padding:0 8px 4px"><span>Leistung</span><span>Minuten</span><span>Preis</span><span>Video</span><span></span></div>' +
         '<div id="w-svcs">' + W.services.map(svcRow).join('') + '</div>' +
         '<button class="btn btn-outline btn-sm" onclick="ppWSvcAdd()">+ Leistung</button><div class="ppw-chips" style="margin-top:12px">' + SUGGEST.map(function (s, i) { return '<button type="button" class="ppw-chip" onclick="ppWSvcAdd(' + i + ')">+ ' + esc(s[0]) + '</button>'; }).join('') + '</div>';
     } else if (step === 5) {
@@ -260,7 +267,7 @@
     if (mins.indexOf(s.min) < 0) mins.push(s.min);
     return '<div class="ppw-svc"><input type="text" data-k="name" value="' + esc(s.name) + '" placeholder="Leistung" aria-label="Leistung">' +
       '<select data-k="min" aria-label="Minuten">' + mins.sort(function (a, b) { return a - b; }).map(function (m) { return '<option value="' + m + '"' + (m === s.min ? ' selected' : '') + '>' + m + ' min</option>'; }).join('') + '</select>' +
-      '<input type="text" data-k="price" inputmode="decimal" value="' + (s.price ? String(s.price).replace('.', ',') : '') + '" placeholder="0,00" aria-label="Preis in Euro">' +
+      '<input type="text" data-k="price" inputmode="decimal" value="' + (s.price ? String(s.price).replace('.', ',') : '') + '" placeholder="0,00" aria-label="Preis">' +
       '<label style="display:flex;align-items:center;gap:4px;font-size:.8rem;font-weight:700"><input type="checkbox" data-k="online"' + (s.online ? ' checked' : '') + ' style="accent-color:var(--primary)">Video</label>' +
       '<button type="button" class="btn btn-outline btn-xs" aria-label="Entfernen" onclick="this.parentNode.remove()">×</button></div>';
   }
@@ -311,18 +318,13 @@
     if (step < STEPS.length - 1) { step++; draw(); return; }
     save();
   };
+  // Anderes Land: Währung und Postleitzahl-Beispiel wechseln mit
+  window.ppWLand = function (l) { collect(); W.land = l; W.cur = ppLand.L[l][1]; if (!edit && W.cur !== 'EUR') W.services.forEach(function (x) { if (START_LEIST[beruf(W.title)].some(function (y) { return y.name === x.name && y.price === x.price; })) x.price = 0; }); draw(); };
   function geocode() {
-    if (prof && prof.lat && prof.street === W.street && prof.zip === W.zip && prof.city === W.city) return Promise.resolve();
-    W.lat = W.lng = null;
-    var q = encodeURIComponent((W.street + ', ' + W.zip + ' ' + W.city + ', Deutschland'));
-    return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&q=' + q, { headers: { 'Accept-Language': 'de' } })
-      .then(function (r) { return r.json(); }).then(function (j) { if (j && j[0]) { W.lat = parseFloat(j[0].lat); W.lng = parseFloat(j[0].lon); } })
-      .catch(function () {})
-      .then(function () {
-        if (W.lat) return;
-        return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&postalcode=' + encodeURIComponent(W.zip)).then(function (r) { return r.json(); })
-          .then(function (j) { if (j && j[0]) { W.lat = parseFloat(j[0].lat); W.lng = parseFloat(j[0].lon); } }).catch(function () {});
-      });
+    if (prof && prof.lat && prof.street === W.street && (prof.zip || '') === W.zip && prof.city === W.city && ppLand.von(prof).land === W.land) return Promise.resolve();
+    W.lat = W.lng = null; var land = W.land === 'XX' ? '' : ', ' + ppLand.L[W.land][0], ort = [W.zip, W.city].filter(Boolean).join(' ');
+    function setz(g) { if (g) { W.lat = g.lat; W.lng = g.lng; } return g; }
+    return ppLand.suche(W.street + ', ' + ort + land, [W.land], 'de').then(setz).then(function (g) { if (!g) return ppLand.suche(ort + land, [W.land], 'de').then(setz); }).catch(function () {});
   }
   function save() {
     var c = sb(), btn = document.getElementById('w-next'), err = document.getElementById('w-err');
@@ -341,7 +343,7 @@
     up.push(geocode());
     Promise.all(up).then(function () {
       var row = { id: me.id, name: W.name, title: W.title, photo_url: W.photo_url || null, bio: W.bio || null, phone: W.phone, email: W.email, street: W.street, zip: W.zip, city: W.city, lat: W.lat || null, lng: W.lng || null,
-        home_visits: !!W.home_visits, in_praxis: W.in_praxis !== false, gkv: !!W.gkv, online: !!W.online, languages: W.languages, services: W.services, hours: W.hours, diploma_path: W.diploma_path, updated_at: new Date().toISOString() };
+        home_visits: !!W.home_visits, in_praxis: W.in_praxis !== false, gkv: !!W.gkv, online: !!W.online, languages: W.languages, services: W.services.map(function (x) { return Object.assign({}, x, { cur: W.cur, land: W.land, tz: W.land === 'DE' ? 'Europe/Berlin' : W.land === ppLand.hier() || !prof ? ppLand.zone() || 'Europe/Berlin' : ppLand.von(prof).tz }); }), hours: W.hours, diploma_path: W.diploma_path, updated_at: new Date().toISOString() };
       if (idOk) row.id_path = W.id_path || null;
       if (prof) delete row.id;
       return (prof ? c.from('therapists').update(row).eq('id', me.id) : c.from('therapists').insert(row)).then(function (r) { if (r.error) throw r.error; });
@@ -350,7 +352,7 @@
       return loadMe();
     }).then(function () {
       if (edit) {
-        if (prof) W = Object.assign(W, JSON.parse(JSON.stringify(prof)));
+        if (prof) { W = Object.assign(W, JSON.parse(JSON.stringify(prof))); if (window.ppRechn) ppRechn.profil(W.land, W.cur); }
         files = { photo: null, diploma: null, ausweis: null }; var y = ov().scrollTop; draw(); ov().scrollTop = y; collect(); base = JSON.stringify(W);
         var b = document.getElementById('w-next'); b.textContent = '✓ Gespeichert'; setTimeout(function () { if (b.isConnected) b.textContent = 'Speichern'; }, 2200);
         try { renderStart(); } catch (e) {}
