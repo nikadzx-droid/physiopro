@@ -73,8 +73,10 @@ const ARTIKEL_CACHE: Record<string, { at: number; zeilen: Set<string> }> = {};
 // Öffentliche Profiltexte (Beruf, Leistungen, Vorstellung): dürfen auch ohne Konto übersetzt werden
 async function ausProfil(id: string, texts: unknown) {
   if (!/^[0-9a-f-]{36}$/.test(id) || !Array.isArray(texts) || !texts.length || texts.length > 25) return false;
-  const x = (await rest(`therapists_public?select=title,bio,services&id=eq.${id}`).catch(() => null) || [])[0]; if (!x) return false;
-  const rv = await rest(`public_reviews?select=comment&physio_id=eq.${id}&order=created_at.desc&limit=50`).catch(() => null) || [];
+  // öffentliche Ansichten: mit dem öffentlichen Schlüssel lesen, den auch die App benutzt
+  const pk = Deno.env.get("SUPABASE_ANON_KEY") || "", oeff = pk ? { headers: { apikey: pk, Authorization: "Bearer " + pk } } : {};
+  const x = (await rest(`therapists_public?select=title,bio,services&id=eq.${id}`, oeff).catch(() => null) || [])[0]; if (!x) return false;
+  const rv = await rest(`public_reviews?select=comment&physio_id=eq.${id}&order=created_at.desc&limit=50`, oeff).catch(() => null) || [];
   const ok = new Set<string>([...rv.map((v: { comment?: string }) => v && v.comment), x.title, x.bio, ...(Array.isArray(x.services) ? x.services : []).map((s: { name?: string }) => s && s.name)].filter(Boolean).map((s) => String(s).trim()));
   return texts.every((s) => typeof s === "string" && s.length <= 3000 && s.length - s.trimEnd().length <= 8 && ok.has(s.trim()));
 }
