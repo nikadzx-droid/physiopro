@@ -41,6 +41,7 @@
     '.ppw-chips{display:flex;flex-wrap:wrap;gap:8px}.ppw-chip{border:1.5px solid var(--border-strong,#C9CFD8);background:var(--white,#fff);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font:inherit;color:inherit}.ppw-chip.on{background:var(--primary);border-color:var(--primary);color:#fff}',
     '.ppw-tog{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--white,#fff);border-radius:16px;padding:14px 16px;margin-top:10px;font-weight:800}',
     '.ppw-tog input{width:22px;height:22px;accent-color:var(--primary)}',
+    '.ppw-lb{display:block;margin:18px 0 10px}.ppw-tage{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.ppw-tage button{min-height:52px;border-radius:14px;border:1.5px solid var(--border-strong,#C9CFD8);background:var(--white,#fff);color:inherit;font:inherit;font-weight:800;cursor:pointer;padding:0}.ppw-tage button.on{background:var(--primary);border-color:var(--primary);color:#fff}.ppw-vb{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.ppw-vb label{font-weight:800;display:flex;flex-direction:column;gap:6px;min-width:0}.ppw-vb input{min-height:52px;font-size:1.05rem;width:100%;box-sizing:border-box}',
     '.ppw-day{display:flex;flex-direction:column;gap:8px;background:var(--white,#fff);border-radius:14px;padding:10px 14px;margin-bottom:8px}',
     '.ppw-day .rg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ppw-day input[type=time]{width:128px;padding:6px 8px}',
     '.ppw-svc{display:grid;grid-template-columns:1fr 84px 88px auto auto;gap:6px;align-items:center;background:var(--white,#fff);border-radius:14px;padding:8px;margin-bottom:8px}',
@@ -104,7 +105,8 @@
     var root = document.getElementById('start-root'); if (!root || !me || !profLoaded) return;
     var old = document.getElementById('pp-start-extra'); if (old) old.remove();
     var h = '';
-    if (!prof) h += '<div class="pp-banner"><div><b>Mach dein Profil fertig</b><span>Damit Patienten dich in der App finden, dir schreiben und Termine buchen.</span></div><button class="btn" onclick="ppWizard()">Profil anlegen</button></div>';
+    if (!prof && window.ppStartSchritte && ppStartSchritte()) h += '';
+    else if (!prof) h += '<div class="pp-banner"><div><b>Mach dein Profil fertig</b><span>Damit Patienten dich in der App finden, dir schreiben und Termine buchen.</span></div><button class="btn" onclick="ppWizard()">Profil anlegen</button></div>';
     else if (prof.status === 'pending') h += '<div class="pp-banner" style="background:linear-gradient(135deg,#8A5A00,#B45309)"><div><b>Dein Profil wird geprüft</b><span>Sobald es freigegeben ist, sehen dich Patienten in der App.</span></div><button class="btn" onclick="ppWizard()">Profil ansehen</button></div>';
     else if (prof.status === 'rejected') h += '<div class="pp-banner" style="background:linear-gradient(135deg,#7A1F16,#B42318)"><div><b>Profil nicht freigegeben</b><span>' + esc(prof.review_note || 'Bitte Urkunde und Angaben prüfen.') + '</span></div><button class="btn" onclick="ppWizard()">Bearbeiten</button></div>';
     if (appPatients.length) {
@@ -141,7 +143,7 @@
     var em = me && me.email || '';
     return {
       name: (me && me.user_metadata && me.user_metadata.name) || '', title: TITLES[0], phone: '', email: em, street: '', zip: '', city: '', home_visits: false, in_praxis: true, gkv: false, online: false, languages: ['de'], bio: '',
-      hours: { '1': [['17:00', '19:00']], '2': [['17:00', '19:00']], '3': [['17:00', '19:00']], '4': [['17:00', '19:00']], '5': [['17:00', '19:00']] },
+      hours: zeitenLokal() || { '1': [['17:00', '19:00']], '2': [['17:00', '19:00']], '3': [['17:00', '19:00']], '4': [['17:00', '19:00']], '5': [['17:00', '19:00']] },
       services: START_LEIST.physio,
       photo_url: null, diploma_path: null
     };
@@ -399,21 +401,50 @@
   };
 
   // ── Sprechzeiten direkt ändern (ohne Profil-Assistent) ──
-  window.ppHours = function (back) {
-    var go = function () {
-      if (!prof) { alert('Bitte zuerst dein Profil anlegen (Mein Profil).'); ppWizard(); return; }
-      var H = prof.hours || {}, o = ov(), h = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppHoursClose()">‹ Zurück' + (back === 'kalender' ? ' zum Kalender' : '') + '</button></div>' +
-        '<h2>Sprechzeiten</h2><p class="sub">In diesen Zeiten können Patienten online buchen. Im Kalender sind sie hell, der Rest grau.</p>';
+  // Sprechzeiten: erst Tage + eine Uhrzeit für alle, auf Wunsch jeder Tag einzeln. Ohne Profil merkt sich das Gerät die Zeiten bis zum Profil.
+  function zeitenLokal() { try { var h = JSON.parse(localStorage.getItem('physio_zeiten_neu') || 'null'); return h && Object.keys(h).length ? h : null; } catch (e) { return null; } }
+  window.ppZeiten = function () { return (prof && prof.hours && Object.keys(prof.hours).length ? prof.hours : null) || zeitenLokal(); };
+  window.ppProfBereit = function () { return profLoaded; };
+  var HM = 'einfach', HT = {}, HZ = ['09:00', '17:00'];
+  function gleich(H) { var k = Object.keys(H || {}), e = k.length && JSON.stringify(H[k[0]]); return k.every(function (d) { return H[d].length === 1 && JSON.stringify(H[d]) === e; }); }
+  function hLesen() { // aktuelle Eingaben als Zeiten
+    var H = {};
+    if (HM === 'einfach') { if (document.getElementById('h-von')) HZ = [v('h-von'), v('h-bis')]; if (HZ[0] && HZ[1] && HZ[0] < HZ[1]) DAYS.forEach(function (d) { if (HT[d[0]]) H[d[0]] = [[HZ[0], HZ[1]]]; }); return H; }
+    DAYS.forEach(function (d) {
+      if (!document.getElementById('h-d' + d[0]).checked) return;
+      var r = [[v('h-a' + d[0]), v('h-b' + d[0])]]; if (v('h-c' + d[0]) && v('h-e' + d[0])) r.push([v('h-c' + d[0]), v('h-e' + d[0])]);
+      r = r.filter(function (x) { return x[0] && x[1] && x[0] < x[1]; }); if (r.length) H[d[0]] = r;
+    });
+    return H;
+  }
+  function hZeichnen(H, back) {
+    var o = ov(), h = '<div class="ppw-in"><div class="ppw-top"><button class="btn btn-outline btn-sm" onclick="ppHoursClose()">‹ Zurück' + (back === 'kalender' ? ' zum Kalender' : '') + '</button></div>' +
+      '<h2>Sprechzeiten</h2><p class="sub">In diesen Zeiten können Patienten online buchen. Im Kalender sind sie hell, der Rest grau.</p>';
+    if (HM === 'einfach') {
+      h += '<b class="ppw-lb">An welchen Tagen arbeitest du?</b><div class="ppw-tage">' + DAYS.map(function (d) { return '<button type="button" class="' + (HT[d[0]] ? 'on' : '') + '" aria-pressed="' + !!HT[d[0]] + '" aria-label="' + d[1] + '" data-d="' + d[0] + '" onclick="ppHoursTag(this)">' + d[1].slice(0, 2) + '</button>'; }).join('') + '</div>' +
+        '<div class="ppw-vb"><label>Von<input type="time" id="h-von" value="' + HZ[0] + '"></label><label>Bis<input type="time" id="h-bis" value="' + HZ[1] + '"></label></div>' +
+        '<button type="button" class="btn btn-outline" style="margin-top:16px" onclick="ppHoursModus(\'einzeln\')">Pausen oder jeden Tag anders</button>';
+    } else {
       DAYS.forEach(function (d) {
-        var r = H[d[0]] || []; var a = r[0] || ['17:00', '19:00'], b = r[1] || ['', ''];
+        var r = H[d[0]] || []; var a = r[0] || HZ, b = r[1] || ['', ''];
         h += '<div class="ppw-day"><label style="display:flex;gap:8px;align-items:center;font-weight:800;min-width:120px"><input type="checkbox" id="h-d' + d[0] + '"' + (r.length ? ' checked' : '') + ' style="width:20px;height:20px;accent-color:var(--primary)">' + d[1] + '</label>' +
           '<div class="rg"><input type="time" id="h-a' + d[0] + '" value="' + a[0] + '" aria-label="' + d[1] + ' von"> – <input type="time" id="h-b' + d[0] + '" value="' + a[1] + '" aria-label="' + d[1] + ' bis">' +
           '<span style="color:var(--muted);font-size:.8rem">und</span><input type="time" id="h-c' + d[0] + '" value="' + b[0] + '" aria-label="' + d[1] + ' zweiter Block von"> – <input type="time" id="h-e' + d[0] + '" value="' + b[1] + '" aria-label="' + d[1] + ' zweiter Block bis"></div></div>';
       });
-      h += '<div class="ppw-err" id="h-err"></div></div><div class="ppw-foot"><button class="btn btn-outline" onclick="ppHoursClose()">Abbrechen</button><button class="btn btn-primary" id="h-save" onclick="ppHoursSave()">Speichern</button></div>';
-      o.innerHTML = h; o.classList.add('show'); o.scrollTop = 0; hoursBack = back;
+    }
+    h += '<div class="ppw-err" id="h-err"></div></div><div class="ppw-foot"><div><button class="btn btn-outline" onclick="ppHoursClose()">Abbrechen</button><button class="btn btn-primary" id="h-save" onclick="ppHoursSave()">Speichern</button></div></div>';
+    o.innerHTML = h; o.classList.add('show'); o.scrollTop = 0; hoursBack = back;
+  }
+  window.ppHoursTag = function (b) { var k = b.getAttribute('data-d'); HT[k] = !HT[k]; b.classList.toggle('on', !!HT[k]); b.setAttribute('aria-pressed', !!HT[k]); };
+  window.ppHoursModus = function (m) { var H = hLesen(); HM = m; hZeichnen(H, hoursBack); };
+  window.ppHours = function (back) {
+    var go = function () {
+      var H = window.ppZeiten() || {}, k = Object.keys(H); HT = {}; k.forEach(function (d) { HT[d] = true; });
+      if (!k.length) ['1', '2', '3', '4', '5'].forEach(function (d) { HT[d] = true; });
+      HM = gleich(H) ? 'einfach' : 'einzeln'; HZ = k.length && H[k[0]][0] ? H[k[0]][0].slice() : ['09:00', '17:00'];
+      hZeichnen(H, back);
     };
-    if (!me) loadMe().then(go); else go();
+    if (!me) loadMe().then(go, go); else go();
   };
   var hoursBack = null;
   window.ppHoursClose = function () {
@@ -421,17 +452,14 @@
     if (hoursBack === 'kalender') { try { showPage('dashboard'); renderDashWeek(); } catch (e) {} }
   };
   window.ppHoursSave = function () {
-    var H = {}, err = document.getElementById('h-err'), b = document.getElementById('h-save');
-    DAYS.forEach(function (d) {
-      if (!document.getElementById('h-d' + d[0]).checked) return;
-      var r = [[v('h-a' + d[0]), v('h-b' + d[0])]]; if (v('h-c' + d[0]) && v('h-e' + d[0])) r.push([v('h-c' + d[0]), v('h-e' + d[0])]);
-      r = r.filter(function (x) { return x[0] && x[1] && x[0] < x[1]; }); if (r.length) H[d[0]] = r;
-    });
+    var H = hLesen(), err = document.getElementById('h-err'), b = document.getElementById('h-save');
     if (!Object.keys(H).length) { err.textContent = 'Bitte mindestens einen Tag mit gültigen Zeiten wählen.'; return; }
+    var fertig = function () { b.textContent = '✓ Gespeichert'; try { renderStart(); } catch (e) {} setTimeout(ppHoursClose, 500); };
     b.disabled = true; b.textContent = 'Speichert …';
+    if (!prof) { try { localStorage.setItem('physio_zeiten_neu', JSON.stringify(H)); } catch (e) {} fertig(); return; }
     sb().from('therapists').update({ hours: H, updated_at: new Date().toISOString() }).eq('id', me.id).then(function (r) {
       if (r.error) { b.disabled = false; b.textContent = 'Speichern'; err.textContent = 'Speichern fehlgeschlagen: ' + r.error.message; return; }
-      prof.hours = H; b.textContent = '✓ Gespeichert'; setTimeout(ppHoursClose, 500);
+      prof.hours = H; fertig();
     });
   };
 

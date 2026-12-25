@@ -5,7 +5,7 @@
 if(/[?&]embed=student(&|$)/.test(location.search)){document.documentElement.classList.add("pp-embed");(function(P){var g=P.getItem,s=P.setItem,r=P.removeItem,x="ste:";P.getItem=function(k){return g.call(this,x+k)};P.setItem=function(k,v){try{s.call(this,x+k,v)}catch(e){}};P.removeItem=function(k){r.call(this,x+k)};try{["patienten","termine","protokolle","rechnungen"].forEach(function(k){r.call(localStorage,x+"physio_"+k)})}catch(e){}})(Storage.prototype);}</script>
 <script id="pp-theme-early">try{var _t=localStorage.getItem("physio_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);var _px=JSON.parse(localStorage.getItem("pp_praxis")||"null");if(_px&&_px.role==="therapeut")document.documentElement.classList.add("pp-ther");}catch(e){}</script>
 <script>/*Erstes Bild ohne Aufblitzen: ohne Anmeldung sofort blauer Hintergrund*/try{if(!document.documentElement.classList.contains("pp-embed")&&!localStorage.getItem("sb-unqodusmfnioetpcexab-auth-token")){document.documentElement.classList.add("pp-pre");if(localStorage.getItem("pp_role"))document.documentElement.classList.add("pp-lt")}setTimeout(function(){document.documentElement.classList.remove("pp-pre")},4000)}catch(e){}</script><style>html.pp-pre,html.pp-pre body{background:#1B4AA8!important}@media(max-width:759px){html.pp-pre.pp-lt,html.pp-pre.pp-lt body{background:#EEF3FF!important}}html.pp-pre body>*:not(#pplg):not(script):not(style){visibility:hidden}</style>
-<script src="/pp-i18n-x.js?v=11"></script>
+<script src="/pp-i18n-x.js?v=12"></script>
 <script src="/pp-i18n.js?v=24"></script>
 <script src="/pp-geld.js?v=1"></script>
 <script src="/pp-land.js?v=1"></script>
@@ -2098,8 +2098,8 @@ tr:hover td{background:#F7F9FC}
   #loop-bnav button.on{color:var(--primary)}
   #loop-bnav button.on svg{background:var(--primary-light);border-radius:12px}
   #loop-bnav svg{width:44px;height:28px;padding:2px 10px;box-sizing:border-box}
-  #loop-bnav.eng button:not(.on){font-size:0!important;flex:1 1 0;justify-content:center}
-  #loop-bnav.eng button.on{flex:0 0 auto;padding:4px 6px;white-space:nowrap;font-size:11px!important}
+  #loop-bnav button{min-width:0;flex:1 1 0;white-space:nowrap}
+  #loop-bnav.eng button{font-size:10.5px!important;letter-spacing:-.02em;flex:1 1 auto;padding-left:1px;padding-right:1px}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   .card{border-radius:18px;padding:14px 16px}
   .btn{padding:8px 12px;font-size:.82rem;white-space:nowrap}
@@ -2182,6 +2182,22 @@ tr:hover td{background:#F7F9FC}
 [data-theme="dark"] .db-kpi,[data-theme="dark"] .db-h h2,[data-theme="dark"] .db-who .nm,[data-theme="dark"] .db-ap,[data-theme="dark"] .db-ev,[data-theme="dark"] .db-todo,[data-theme="dark"] .db-chart small{color:#E8EEF6}
 [data-theme="dark"] .db-note{background:#252d42;color:#C9D3E3}[data-theme="dark"] .db-btns .b2{background:transparent;color:#E8EEF6}
 [data-theme="dark"] .db-ap{border-color:#2c3550}[data-theme="dark"] .db-h button{color:#B7CBB3}
+.pm-hint{margin:10px 0 0;font-size:.86rem;color:var(--muted);line-height:1.45}
+.pm-mehr{margin-top:12px;border:1px solid var(--border);border-radius:12px;padding:0 14px}.pm-mehr>summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer;color:var(--primary)}.pm-mehr>.grid-2{padding-bottom:14px}
+.db-left .db-next{flex:0 0 auto}
+.db-kopf{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+.db-kopf h1{margin:0;font-size:1.75rem;font-weight:900;line-height:1.2;color:var(--text)}.db-kopf p{margin:3px 0 0;color:var(--muted);font-weight:600;font-size:.95rem}
+.db-qa .btn{min-height:48px;padding:0 20px;font-size:.95rem}
+.db-kopf .db-qa{display:flex;gap:8px;margin:0}.db-kopf .db-qa button{border:1px solid var(--border);background:var(--white);color:var(--text);min-height:48px;font-size:.95rem}.db-kopf .db-qa button.pri{background:var(--primary);border-color:var(--primary);color:#fff}
+.db-st{gap:12px}.db-st .db-h h2{font-size:1.15rem}.db-st .fort{height:8px;border-radius:99px;background:var(--primary-light,#E6EEFF);overflow:hidden}.db-st .fort i{display:block;height:100%;border-radius:99px;background:var(--primary)}
+.db-st .s{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 14px;border:0;border-radius:16px;background:var(--bg,#F3F6FD);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.db-st .s .n{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;background:var(--primary-light,#E6EEFF);color:var(--primary)}.db-st .s .n svg{width:18px;height:18px}
+.db-st .s .t{flex:1;min-width:0}.db-st .s b{display:block;font-size:1rem}.db-st .s small{display:block;color:var(--muted);font-size:.86rem;line-height:1.35}
+.db-st .s>svg{flex:none;color:var(--muted)}.db-st .s.ok .n{background:#12805C;color:#fff}.db-st .s.ok b{color:var(--muted);font-weight:700}
+.db-zahl{border:1px solid var(--border);border-radius:18px;background:var(--white);padding:0 18px}.db-zahl>summary{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;cursor:pointer;color:var(--text);list-style:none}.db-zahl>summary::-webkit-details-marker{display:none}.db-zahl>summary svg{transition:transform .2s;color:var(--muted)}.db-zahl[open]>summary svg{transform:rotate(90deg)}
+.db-zahl>.db-kpis{margin-bottom:16px}.db-zahl>.db-load{margin-bottom:18px}
+html[data-theme="dark"] #pph .pph-gt .ic,html[data-theme="dark"] #pph .pph-gt .ic svg,html[data-theme="dark"] .db-st .s:not(.ok) .n{background:#24365F!important;color:#A9C3FF!important}html[data-theme="dark"] #pph .pph-gt .ic svg{background:none!important}[data-theme="dark"] .db-zahl{background:#1e2438;border-color:#2c3550}[data-theme="dark"] .db-st .s{background:#252d42}
+@media (max-width:760px){.db-kopf h1{font-size:1.6rem}.db-kopf .db-qa{width:100%}.db-kopf .db-qa button{flex:1}}
 /* ═══ Startseite (wie im Demo) ═══ */
 .st-wrap{max-width:1120px;margin:0 auto;display:grid;gap:16px}
 @media (min-width:900px){.st-wrap{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.st-col{display:flex;flex-direction:column;gap:16px}}
@@ -2357,7 +2373,7 @@ select{padding-right:30px}
 @media (max-width:760px){#dd-bottom{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
 </style>
 
-<link rel="stylesheet" href="/pp-dark.css?v=3"><link rel="stylesheet" href="/pp-tablet.css?v=3"><link rel="stylesheet" href="/pp-neutral.css?v=5"><link rel="stylesheet" href="/pp-bright.css?v=3"><style id="pa-acts-css">.pa-acts{display:flex;gap:6px;flex-wrap:wrap}.pa-act{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 10px;border:1px solid var(--border);background:var(--white);color:var(--navy);border-radius:10px;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap}.pa-act .ppi{width:16px;height:16px;color:var(--muted)}.pa-act:hover{border-color:var(--primary);background:var(--primary-faint)}.pa-act:hover .ppi{color:var(--primary)}.pa-act:focus-visible{outline:2px solid var(--primary);outline-offset:2px}.pa-del{padding:5px 8px}.pa-del:hover{border-color:#b42318;background:#fef3f2}.pa-del:hover .ppi{color:#b42318}.pa-name{background:none;border:0;padding:4px 0;font:inherit;font-weight:700;color:var(--navy);cursor:pointer;text-align:left}.pa-name:hover{color:var(--primary);text-decoration:underline}@media(pointer:coarse){.pa-act{min-height:40px;padding:6px 12px}}@media(max-width:1100px) and (min-width:761px){.pa-act span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.pa-act{padding:6px 9px}}html[data-theme="dark"] .pa-act{background:var(--pd-card,#1E2438);border-color:var(--pd-line,#2D3348);color:var(--pd-text,#E8EAF0)}html[data-theme="dark"] .pa-act .ppi{color:var(--pd-mute,#9AA5B5)}html[data-theme="dark"] .pa-act:hover{border-color:var(--pd-acc,#3F6FE8);background:#1B2B47}html[data-theme="dark"] .pa-act:hover .ppi{color:var(--pd-acc,#3F6FE8)}html[data-theme="dark"] .pa-del:hover{border-color:#FF8A80;background:#3A1E22}html[data-theme="dark"] .pa-del:hover .ppi{color:#FF8A80}html[data-theme="dark"] .pa-name{color:var(--pd-text,#E8EAF0)}</style><script src="/pp-icons.js?v=2"></script>
+<link rel="stylesheet" href="/pp-dark.css?v=3"><link rel="stylesheet" href="/pp-tablet.css?v=4"><link rel="stylesheet" href="/pp-neutral.css?v=5"><link rel="stylesheet" href="/pp-bright.css?v=3"><style id="pa-acts-css">.pa-acts{display:flex;gap:6px;flex-wrap:wrap}.pa-act{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 10px;border:1px solid var(--border);background:var(--white);color:var(--navy);border-radius:10px;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap}.pa-act .ppi{width:16px;height:16px;color:var(--muted)}.pa-act:hover{border-color:var(--primary);background:var(--primary-faint)}.pa-act:hover .ppi{color:var(--primary)}.pa-act:focus-visible{outline:2px solid var(--primary);outline-offset:2px}.pa-del{padding:5px 8px}.pa-del:hover{border-color:#b42318;background:#fef3f2}.pa-del:hover .ppi{color:#b42318}.pa-name{background:none;border:0;padding:4px 0;font:inherit;font-weight:700;color:var(--navy);cursor:pointer;text-align:left}.pa-name:hover{color:var(--primary);text-decoration:underline}@media(pointer:coarse){.pa-act{min-height:40px;padding:6px 12px}}@media(max-width:1100px) and (min-width:761px){.pa-act span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.pa-act{padding:6px 9px}}html[data-theme="dark"] .pa-act{background:var(--pd-card,#1E2438);border-color:var(--pd-line,#2D3348);color:var(--pd-text,#E8EAF0)}html[data-theme="dark"] .pa-act .ppi{color:var(--pd-mute,#9AA5B5)}html[data-theme="dark"] .pa-act:hover{border-color:var(--pd-acc,#3F6FE8);background:#1B2B47}html[data-theme="dark"] .pa-act:hover .ppi{color:var(--pd-acc,#3F6FE8)}html[data-theme="dark"] .pa-del:hover{border-color:#FF8A80;background:#3A1E22}html[data-theme="dark"] .pa-del:hover .ppi{color:#FF8A80}html[data-theme="dark"] .pa-name{color:var(--pd-text,#E8EAF0)}</style><script src="/pp-icons.js?v=2"></script>
 <link rel="stylesheet" href="/pp-stable.css?v=3">
 </head>
 
@@ -4307,12 +4323,17 @@ select{padding-right:30px}
 
       <div><label>Nachname</label><input type="text" id="pm-nachname"></div>
 
+      <div><label for="pm-telefon">Handynummer</label><input type="tel" id="pm-telefon" inputmode="tel" autocomplete="off" placeholder="+49 …"></div>
+      <div><label for="pm-email">E-Mail</label><input type="email" id="pm-email" autocomplete="off" placeholder="für Terminbestätigungen"></div>
+
+    </div>
+    <p class="pm-hint">Der Name genügt. E-Mail und Handynummer brauchst du für die Patienten-App und für Terminbestätigungen.</p>
+    <details id="pm-mehr" class="pm-mehr"><summary>Weitere Angaben</summary>
+    <div class="grid-2">
+
       <div><label>Geburtsdatum</label><input type="date" id="pm-geb"></div>
 
       <div><label>Geschlecht</label><select id="pm-geschlecht"><option>–</option><option>männlich</option><option>weiblich</option><option>divers</option></select></div>
-
-      <div><label for="pm-telefon">Handy Patient *</label><input type="tel" id="pm-telefon" inputmode="tel" autocomplete="off" required placeholder="+49 …"></div>
-      <div><label for="pm-email">E-Mail Patient *</label><input type="email" id="pm-email" required placeholder="für Terminbestätigungen"></div>
 
       <div><label>Therapeut/in</label><input type="text" id="pm-therapeut"></div>
       <div><label>Behandlungsart</label><input type="hidden" id="pm-art"><div class="art-chips" data-for="pm-art"></div></div>
@@ -4334,6 +4355,7 @@ select{padding-right:30px}
       <div class="full"><label>Notizen / Besonderheiten</label><textarea id="pm-notizen" placeholder="Allergien, Kontraindikationen, Zimmernummer…"></textarea></div>
 
     </div>
+    </details>
 
     <div id="pm-termin-block" style="margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:10px;">
       <label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-weight:700;"><input type="checkbox" id="pm-termin-on" style="width:auto;" onchange="pmTerminToggle()"> Gleich einen Termin vergeben</label>
@@ -9297,6 +9319,7 @@ function openEditPatient(i) {
   document.getElementById('pm-email').value = p.email||'';
   document.getElementById('pm-art').value = p.art || ppArtMatch('Krankengymnastik') || ppArtList()[0];
   document.getElementById('pm-haus').checked = !!p.hausbesuch;
+  document.getElementById('pm-mehr').open = true;
   document.getElementById('pm-termin-block').style.display = 'none';
   document.getElementById('pm-therapeut').value = p.therapeut||'';
 
@@ -9330,12 +9353,11 @@ function savePatient() {
 
   if (!vorname) { alert('Vorname eingeben.'); return; }
   var _tel = document.getElementById('pm-telefon').value.trim(), _em = document.getElementById('pm-email').value.trim();
-  if (_tel.replace(/[^0-9]/g, '').length < 6) { alert('Bitte die Handynummer der Patientin / des Patienten eintragen (Pflichtfeld).'); document.getElementById('pm-telefon').focus(); return; }
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(_em)) { alert('Bitte eine gültige E-Mail-Adresse eintragen (Pflichtfeld – für Terminbestätigungen).'); document.getElementById('pm-email').focus(); return; }
+  if (_tel && _tel.replace(/[^0-9]/g, '').length < 6) { alert('Bitte die Handynummer prüfen.'); document.getElementById('pm-telefon').focus(); return; }
+  if (_em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(_em)) { alert('Bitte die E-Mail-Adresse prüfen.'); document.getElementById('pm-email').focus(); return; }
   var idx = parseInt(document.getElementById('pm-edit-idx').value);
   var _tOn = idx < 0 && document.getElementById('pm-termin-on').checked;
   if (_tOn && !document.getElementById('pm-termin-datum').value) { alert('Datum für den Termin eingeben.'); return; }
-  if (_tOn && document.getElementById('pm-termin-notify').checked && !document.getElementById('pm-email').value.trim()) { alert('Für die Benachrichtigung bitte eine E-Mail-Adresse eintragen.'); return; }
   var existing = idx >= 0 ? patienten[idx] : {};
 
   var p = {
@@ -9387,7 +9409,7 @@ function savePatient() {
     var _t = { patient: (p.vorname + ' ' + p.nachname).trim(), datum: document.getElementById('pm-termin-datum').value, uhrzeit: document.getElementById('pm-termin-zeit').value || '09:00', dauer: document.getElementById('pm-termin-dauer').value || '45', art: p.art || ppArtMatch('Krankengymnastik') || ppArtList()[0], hausbesuch: !!p.hausbesuch, status: 'geplant', notizen: '', id: Date.now() };
     termine.push(_t); DB.set('termine', termine);
     try { renderCalendar(); } catch (e) {}
-    if (document.getElementById('pm-termin-notify').checked && window.ppMailTermin) ppMailTermin('neu', [_t]);
+    if (p.email && document.getElementById('pm-termin-notify').checked && window.ppMailTermin) ppMailTermin('neu', [_t]);
   }
 }
 
@@ -9412,6 +9434,7 @@ function openPatientModal() {
   document.getElementById('pm-geb').value = '';
   document.getElementById('pm-art').value = ppArtMatch('Krankengymnastik') || ppArtList()[0];
   document.getElementById('pm-haus').checked = false;
+  document.getElementById('pm-mehr').open = false;
   document.getElementById('pm-termin-block').style.display = 'block';
   document.getElementById('pm-termin-on').checked = false;
   document.getElementById('pm-termin-fields').style.display = 'none';
@@ -12264,7 +12287,7 @@ function pmTerminToggle(){
 <script src="/pp-ui.js?v=1"></script>
 <script src="/pp-auth.js?v=3"></script>
 <script src="/pp-login.js?v=8"></script>
-<script src="/pp-gast.js?v=2"></script>
+<script src="/pp-gast.js?v=3"></script>
 <script>
 
 (function () {
@@ -12794,8 +12817,6 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
   <button type="button" data-page="dashboard" onclick="showPage('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Kalender</button>
   <button type="button" data-page="patienten" onclick="showPage('patienten')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/></svg>Patienten</button>
   <button type="button" data-page="uebungen" onclick="showPage('uebungen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><path d="M8 12h8"/></svg>Übungen</button>
-  <button type="button" data-page="anatomie" onclick="location.href='/anatomie/?von=physio'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.2" r="2.2"/><path d="M4 8.5l5.5 1h5L20 8.5M9.5 9.5V21M14.5 9.5V21M9.5 15h5"/></svg>Anatomie</button>
-  <button type="button" data-page="wissen" onclick="PPWissen.reset();showPage('wissen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Wissen</button>
   <button type="button" data-page="mehr" onclick="event.stopPropagation();toggleDropdown()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Mehr</button>
 </nav>
 <script>
@@ -12803,7 +12824,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
   // Namen der Bereiche dürfen sich in langen Sprachen nicht überlappen
   function eng(){ var n=document.getElementById('loop-bnav'); if(!n||!n.offsetWidth) return; n.classList.remove('eng'); var B=[].slice.call(n.children), zu=B.some(function(b){ var r=document.createRange(); r.selectNodeContents(b); return Math.max(r.getBoundingClientRect().width, b.scrollWidth) > b.clientWidth + 1; }); B.forEach(function(b){ var t=b.textContent.trim(); if(t) b.setAttribute('aria-label', t); }); n.classList.toggle('eng', zu); }
   [300,1500,4000].forEach(function(t){ setTimeout(eng,t); }); window.addEventListener('resize', eng); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(eng);
-  function mark(id){ try{ document.querySelectorAll('#loop-bnav button').forEach(function(b){ var p=b.getAttribute('data-page'); b.classList.toggle('on', p===id || (id==='kalender' && p==='dashboard')); }); }catch(e){} }
+  function mark(id){ try{ document.querySelectorAll('#loop-bnav button').forEach(function(b){ var p=b.getAttribute('data-page'); b.classList.toggle('on', p===id || (id==='kalender' && p==='dashboard') || (p==='mehr' && !/^(start|dashboard|kalender|patienten|uebungen)$/.test(id))); }); }catch(e){} }
   var sp2 = showPage;
   showPage = function(id){ var r = sp2.apply(this, arguments); mark(id); return r; };
   var a = document.querySelector('.page.active'); mark(a ? a.id.replace('page-','') : 'dashboard');
@@ -12910,7 +12931,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
       document.getElementById('page-subtitle').textContent = 'Dein Tag auf einen Blick';
       var act = document.getElementById('topbar-actions'); if (act) act.innerHTML = '';
       document.querySelectorAll('.topbtn').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-page') === 'start'); });
-      document.querySelectorAll('#loop-bnav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-page') === 'start'); });
+      document.querySelectorAll('#loop-bnav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-page') === 'start'); }); try { if (window.ppHubClose) ppHubClose(); } catch (e) {}
       renderStart(); window.scrollTo(0, 0);
       return;
     }
@@ -12932,18 +12953,18 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pp-emoji.js?v=6"></script>
 <script src="/pt-termin.js?v=6"></script>
 <script src="/pt-tkarte.js?v=9"></script>
-<script src="/pp-tneu.js?v=3"></script>
+<script src="/pp-tneu.js?v=4"></script>
 <script src="/pt-praxis.js?v=9"></script>
-<script src="pt-dash.js?v=12"></script>
+<script src="pt-dash.js?v=13"></script>
 <script src="/pt-print.js?v=8"></script>
-<script src="pt-pro.js?v=23"></script>
+<script src="pt-pro.js?v=24"></script>
 <script src="/pp-plan.js?v=7"></script>
 <script src="/pp-befund.js?v=5"></script><script src="/pp-scan.js?v=1"></script><script src="/pp-proto.js?v=5"></script><script src="/pp-rezept.js?v=2"></script>
 <script src="/pp-akte.js?v=11"></script>
 <script src="pt-chat.js?v=22"></script>
 <script src="pt-stats.js?v=5"></script>
-<script src="pt-cal.js?v=11"></script>
-<script src="pt-hub.js?v=14"></script>
+<script src="pt-cal.js?v=12"></script>
+<script src="pt-hub.js?v=15"></script>
 <script src="/pp-lock.js?v=4"></script>
 <script src="/pp-update.js?v=3"></script>
 <script src="/pp-hit.js?v=2"></script>
@@ -12955,7 +12976,7 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pp-xbtn.js?v=1"></script>
 <script src="/pp-rescue.js?v=4"></script>
 <script src="/pp-blatt.js?v=1"></script>
-<script src="/pp-gkv.js?v=3"></script>
+<script src="/pp-gkv.js?v=4"></script>
 <script src="/pp-extras.js?v=1"></script>
 <script src="/pp-protosnap.js?v=1"></script>
 <style id="ub-bar-css">@media(max-width:760px){.ub-bar .cat-trig{flex:1 1 100%;justify-content:center}.ub-bar>.btn{flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding-left:8px;padding-right:8px}.ub-bar .ub-long{display:none}}.logo-mark,.sylogo{background:#2A6EF2!important;background-image:none!important;overflow:hidden;padding:0!important}

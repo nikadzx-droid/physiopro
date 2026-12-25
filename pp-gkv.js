@@ -218,7 +218,7 @@
     var k = D.createElement('div'); k.id = 'gk-kasse'; k.className = 'gk-kasse';
     k.innerHTML = '<div><label for="gk-k">Krankenkasse</label><input id="gk-k" type="text" placeholder="z. B. AOK Rheinland/Hamburg"></div><div><label for="gk-ik">Kassen-IK (9-stellig)</label><input id="gk-ik" type="text" inputmode="numeric" maxlength="9"></div>' +
       '<div><label for="gk-vnr">Versichertennummer</label><input id="gk-vnr" type="text" maxlength="10" placeholder="A123456789"></div><label class="gk-bf"><input type="checkbox" id="gk-bf"><span class="gk-bi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="gk-bt"><b>Von der Zuzahlung befreit</b><small>Befreiungsausweis liegt vor</small></span><i class="gk-sw" aria-hidden="true"></i></label>';
-    grid.parentNode.insertBefore(k, grid.nextSibling);
+    var mehr = D.getElementById('pm-mehr'); if (mehr) mehr.appendChild(k); else grid.parentNode.insertBefore(k, grid.nextSibling);
     D.getElementById('gk-kbtn').onclick = function () { D.getElementById('gk-kfile').click(); };
     D.getElementById('gk-kfile').onchange = function (e) { scanCard([].slice.call(e.target.files || [], 0, 2)); e.target.value = ''; };
     fill();
@@ -247,6 +247,7 @@
         var x = d.result || {}, set = function (id, v) { var el = D.getElementById(id); if (el && v && !el.value) el.value = v; };
         set('pm-vorname', x.vorname); set('pm-nachname', x.nachname); if (x.geb && /^\d{4}-\d{2}-\d{2}$/.test(x.geb)) set('pm-geb', x.geb);
         set('gk-k', x.kasse); set('gk-ik', String(x.kassen_nr || '').replace(/\D/g, '').slice(0, 9)); set('gk-vnr', String(x.versichertennr || '').toUpperCase().replace(/\s/g, ''));
+        if (D.getElementById('pm-mehr')) D.getElementById('pm-mehr').open = true;
         msg.textContent = 'Daten von der Karte übernommen – bitte kurz prüfen.' + (x.geb ? '' : ' Geburtsdatum steht auf der Rückseite – ggf. auch die Rückseite fotografieren.');
       }).catch(function (e) { msg.textContent = 'Fehler: ' + (e && e.message || e); }).then(function () { var kb = D.getElementById('gk-kbtn'); if (kb) kb.disabled = false; });
   }

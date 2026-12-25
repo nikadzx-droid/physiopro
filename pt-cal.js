@@ -23,7 +23,7 @@
     var last = p.pop(); return '<b>' + esc(last.toUpperCase()) + '</b> ' + esc(p.join(' '));
   }
   function hoursFor(wdi) { // wdi: 0 = Mo … 6 = So → [[startMin, endMin], …]
-    var prof = window.ppMyProfile ? window.ppMyProfile() : null, h = prof && prof.hours;
+    var h = window.ppZeiten ? ppZeiten() : null;
     var jsDay = String((wdi + 1) % 7);
     if (h && Object.keys(h).length) return (h[jsDay] || []).map(function (r) { return [mins(r[0]), mins(r[1])]; });
     return wdi < 5 ? [[8 * 60, 18 * 60]] : [];

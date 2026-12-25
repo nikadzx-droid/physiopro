@@ -73,7 +73,7 @@
     var start = new Date(d + 'T' + S.zeit + ':00');
     if (!isNaN(start) && start < new Date()) w.push('Dieser Termin liegt in der Vergangenheit');
     try {
-      var prof = window.ppMyProfile && window.ppMyProfile(), H = prof && prof.hours;
+      var H = window.ppZeiten && ppZeiten();
       if (H && Object.keys(H).some(function (k) { return (H[k] || []).length; })) {
         var bl = H[String(new Date(d + 'T12:00:00').getDay())] || [];
         var inside = bl.some(function (b) { return b && b[0] && b[1] && mins(b[0]) <= s && e <= mins(b[1]); });

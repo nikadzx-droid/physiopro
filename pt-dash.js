@@ -88,6 +88,37 @@
     var row = el && el.closest('.db-todo'); if (row) { row.style.opacity = '.4'; setTimeout(function () { try { window.renderStart(); } catch (e) {} }, 450); }
   };
 
+  // ── Erste Schritte für neue Konten: Sprechzeiten, ein Patient, eine Übung ──
+  function gastAn() { return !!(window.ppGast && ppGast.an()); }
+  function schritte() {
+    if (gastAn() || document.documentElement.classList.contains('pp-ther')) return null;
+    try { if (localStorage.getItem('physio_start_ok')) return null; } catch (e) {}
+    if (!window.ppSyncReady || !(window.ppProfBereit && ppProfBereit())) return null; // erst wenn die Daten aus dem Konto da sind
+    var P = arr('patienten'), s = [!!(window.ppZeiten && ppZeiten()), P.length > 0, P.some(function (p) { return (p.uebungen || []).length > 0; })];
+    if ((s[0] && s[1] && s[2]) || P.length > 3 || arr('termine').length > 5) { try { localStorage.setItem('physio_start_ok', '1'); } catch (e) {} return null; }
+    return s;
+  }
+  window.ppStartSchritte = schritte;
+  window.ppStartWeg = function () { try { localStorage.setItem('physio_start_ok', '1'); } catch (e) {} window.renderStart(); };
+  window.ppStartUebung = function () {
+    var P = arr('patienten'); if (!P.length) { openPatientModal(); return; }
+    openPatientDetail(P.length - 1); setTimeout(function () { ptPicker(); }, 250);
+  };
+  var HAKEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  var PFEIL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  function zeile(cls, n, t, sub, click) { return '<button type="button" class="s' + cls + '" onclick="' + click + '"><span class="n">' + n + '</span><span class="t"><b>' + t + '</b><small>' + sub + '</small></span>' + (cls ? '' : PFEIL) + '</button>'; }
+  function schritteHtml(s) {
+    var n = s.filter(Boolean).length;
+    return '<section class="db-card db-st"><div class="db-h"><h2>In drei Schritten startklar</h2><button type="button" onclick="ppStartWeg()">Ausblenden</button></div><p class="db-empty" style="margin:0">' + n + ' von 3 erledigt</p><div class="fort"><i style="width:' + Math.round(n / 3 * 100) + '%"></i></div>' +
+      [['Sprechzeiten festlegen', 'Wann können Patienten zu dir kommen?', 'ppHours()'], ['Patient anlegen', 'Der Name genügt', 'openPatientModal()'], ['Übung schicken', 'Der Patient sieht sie in seiner App', 'ppStartUebung()']].map(function (x, i) { return zeile(s[i] ? ' ok' : '', s[i] ? HAKEN : i + 1, x[0], s[i] ? 'Erledigt' : x[1], x[2]); }).join('') + '</section>';
+  }
+  var GI = {
+    blatt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4M9 12h6M9 16h6"/></svg>',
+    koerper: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.2" r="2.2"/><path d="M4 8.5l5.5 1h5L20 8.5M9.5 9.5V21M14.5 9.5V21M9.5 15h5"/></svg>',
+    buch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>'
+  };
+  window.ppZahlen = function (el) { try { localStorage.setItem('pp_zahlen', el.open ? '1' : ''); } catch (e) {} };
+
   window.renderStart = function () {
     var root = document.getElementById('start-root'); if (!root) return;
     root.className = 'db-wrap';
@@ -131,13 +162,16 @@
     if (doneToday) parts.push(doneToday === 1 ? '1 Patient hat alle Übungen geschafft' : 'Alle Übungen geschafft: ' + doneToday + ' Patienten');
     var summary = 'Heute: ' + parts.join(' · ');
 
-    // ── Hero ──
-    var hero = '<section class="db-hero"><div class="db-date">' + esc(now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>' +
-      '<h1>' + hello + (first ? ', ' + esc(first) : '') + '</h1><p>' + esc(summary) + '</p>' +
-      '<div class="db-qa"><button type="button" class="pri" onclick="dwNew(event)">+ Termin</button>' +
-      '<button type="button" onclick="openPatientModal()">+ Patient</button>' +
-      '<button type="button" onclick="ppRechnung(1)">Rechnung schreiben</button>' +
-      '<button type="button" onclick="showPage(\'uebungen\')">Übungsplan</button></div></section>';
+    // ── Begrüßung ──
+    if (gastAn()) {
+      var gh = '<div class="st-hello" style="display:none"></div><section class="db-kopf"><div><h1>' + hello + '</h1><p>Schau dich in Ruhe um.</p></div></section>' +
+        '<section class="db-card db-st"><div class="db-h"><h2>Ohne Konto ausprobieren</h2></div>' + zeile('', GI.blatt, 'Übungsblatt als PDF', 'Übungen auswählen und drucken', "showPage('uebungen');ppBlatt()") +
+        zeile('', GI.koerper, '3D Anatomie', 'Muskeln und Knochen zum Drehen', "location.href='/anatomie/?von=physio'") + zeile('', GI.buch, 'Wissen', 'Artikel mit Quellen', "PPWissen.reset();showPage('wissen')") + '</section>';
+      if (root.__dbHtml === gh) return; root.__dbHtml = gh; root.innerHTML = gh; return;
+    }
+    var hero = '<section class="db-kopf"><div><h1>' + hello + (first ? ', ' + esc(first) : '') + '</h1><p>' + esc(summary) + '</p></div>' +
+      '<div class="db-qa"><button type="button" class="pri" onclick="dwNew(event)">+ Termin</button><button type="button" onclick="openPatientModal()">+ Patient</button></div></section>';
+    var st = schritte();
 
     // ── Nächster Termin ──
     var nextHtml;
@@ -157,7 +191,7 @@
         '<div class="db-btns">' + (pi >= 0 ? '<button type="button" class="b1" onclick="openPatientDetail(' + pi + ')">Akte öffnen</button>' : '') +
         (t.video_room && window.ppIsVideo && ppIsVideo(t) ? '<a class="b2" target="_blank" rel="noopener" href="https://meet.ffmuc.net/' + encodeURIComponent(t.video_room) + '">Video starten</a>' : t.hausbesuch && window.ppTerminAdresse && ppTerminAdresse(t) ? '<button type="button" class="b2" onclick="ppRoute(ppTerminAdresse(termine[' + next.i + ']))">Route starten</button>' : '<button type="button" class="b2" onclick="openEditTermin(' + next.i + ')">Termin bearbeiten</button>') + '</div></section>';
     } else {
-      nextHtml = '<section class="db-card db-next"><span class="db-k">NÄCHSTER TERMIN</span><div class="db-empty">Keine kommenden Termine. Zeit zum Durchatmen!</div><div class="db-btns"><button type="button" class="b1" onclick="dwNew(event)">+ Termin anlegen</button></div></section>';
+      nextHtml = '';
     }
 
     // ── Kennzahlen ──
@@ -215,9 +249,13 @@
     var todoHtml = '<section class="db-card"><div class="db-h"><h2>Zu erledigen</h2>' + (todos.length ? '<span class="db-pill">' + todos.length + '</span>' : '') + '</div>' +
       (todos.length ? todos.slice(0, 8).map(function (x) { return '<label class="db-todo"><input type="checkbox" onchange="ppTodo(\'' + x.id + '\',this)"><span>' + x.t + '</span></label>'; }).join('') : '<div class="db-empty">Alles erledigt. Gut gemacht!</div>') + '</section>';
 
-    var html = '<div class="db-top">' + hero + nextHtml + '</div><div class="st-hello" style="display:none"></div>' + kpi +
-      '<div class="db-main"><div class="db-left">' + todayHtml + load + '</div><div class="db-right">' + feedHtml + todoHtml + '</div></div>';
-    if (root.__dbHtml === html && root.querySelector('.db-top')) return;
+    // Zahlen eingeklappt, leere Bereiche gar nicht zeigen
+    var auf = false; try { auf = !!localStorage.getItem('pp_zahlen'); } catch (e) {}
+    var rechts = (feed.length ? feedHtml : '') + (todos.length ? todoHtml : '');
+    var html = hero + '<div class="st-hello" style="display:none"></div>' + (st ? schritteHtml(st) : '') +
+      '<div class="db-main"><div class="db-left">' + nextHtml + (st && !listDay.length ? '' : todayHtml) + '</div>' + (rechts ? '<div class="db-right">' + rechts + '</div>' : '') + '</div>' +
+      (st ? '' : '<details class="db-zahl"' + (auf ? ' open' : '') + ' ontoggle="ppZahlen(this)"><summary><span>Umsatz und Auslastung</span>' + PFEIL + '</summary>' + kpi + load + '</details>');
+    if (root.__dbHtml === html && root.querySelector('.db-kopf')) return;
     root.__dbHtml = html; root.innerHTML = html;
     saveCache();
   };

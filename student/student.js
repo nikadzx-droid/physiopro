@@ -38,6 +38,7 @@
   // ── Symbole (Linien, keine Emojis) ──
   var P = {
     chart: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     pulse: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/><path d="M4.500 12H9l1.500-3 2.500 5 1.500-2h5"/>',
@@ -208,6 +209,9 @@
       '<div class="f-two"><div class="card"><small class="mute b">Punkte gesammelt</small><div class="f-big">' + sum + ' <span>XP</span></div><div class="f-ch s' + stSpan + '" role="img" aria-label="' + sum + ' XP in ' + stSpan + ' Tagen">' + V.map(function (v, j) { return '<div class="' + (j === V.length - 1 ? 'td' : '') + '"><b>' + (v && stSpan === 7 ? v : '') + '</b><i style="height:' + (v ? Math.max(6, Math.round(v / mx * 100)) : 3) + '%"' + (v ? '' : ' class="z"') + '></i><small>' + (stSpan === 7 || j % 5 === 4 ? L[j] : '') + '</small></div>'; }).join('') + '</div></div>' +
       '<div><div class="s-kpi" style="margin-top:0"><div><img src="/student/img/t_lernen.webp" alt=""><b>' + cards + '</b><small>Karten</small></div><div><img src="' + IMG + 'fire.webp" alt=""><b>' + sn + ' Tag' + (sn === 1 ? '' : 'e') + '</b><small>Serie · Rekord ' + cnt().serie + '</small></div><div><img src="' + IMG + 'lv' + tier + '.webp?v=2" alt=""><b>Level ' + lv + '</b><small>noch ' + (100 - xp() % 100) + ' XP</small></div></div>' +
       '<div style="margin-top:16px">' + say(days >= 5 ? 'stolz' : days ? 'vamos' : 'langweilig', days ? 'An ' + days + ' von ' + stSpan + ' Tagen gelernt' : 'Los geht es!', nx ? 'Noch ' + unit(nx.n - nx.v, nx.g[3]) + ' bis „' + nx.name + '“.' : 'Du hast alle Erfolge geschafft. Wahnsinn!') + '</div></div></div>';
+    var wk = '', mon = new Date(); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    for (i = 0; i < 7; i++) { d = new Date(mon); d.setDate(mon.getDate() + i); k = dkey(d); var don = a[k] || (S.data.streak && S.data.streak.last === k); wk += '<span class="' + (don ? 'on' : '') + (k === today() ? ' td' : '') + '"><i>' + (don ? '<img src="' + IMG + 'fire.webp" alt="">' : '') + '</i>' + ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][i] + '</span>'; }
+    h += '<div class="sec">Deine Woche</div><div class="card"><div class="s-week" style="margin:0">' + wk + '</div></div>';
     h += '<div class="sec">Erfolge<span class="sp"></span><small>' + got.length + ' von ' + A.length + '</small></div>' + ACH.map(function (g) {
       var B = A.filter(function (x) { return x.g === g; }), n = B.filter(function (x) { return !x.ok; })[0];
       return '<div class="card f-ach"><div class="hd"><b>' + g[1] + '</b><small>' + (n ? n.v + ' / ' + n.n : 'Komplett') + '</small></div><div class="bs">' + B.map(function (x) { return '<div class="' + (x.ok ? 'got' : '') + '">' + badge(x, 66) + '<small>' + esc(x.name) + '</small></div>'; }).join('') + '</div><div class="bar"><i style="width:' + (n ? Math.min(100, Math.round(n.v / n.n * 100)) : 100) + '%"></i></div></div>';
@@ -215,7 +219,7 @@
     h = h.replace('<div class="card f-ach">', '<div class="f-grid"><div class="card f-ach">') + '</div>';
     h += '<div class="sec">So sicher bist du</div><div class="card f-top">' + T.map(function (t) { var s = topicStats(t); return '<button data-go="thema/' + t.id + '"><span>' + esc(t.titel) + '</span><div class="bar"><i style="width:' + s.pct + '%"></i></div><b>' + s.pct + ' %</b></button>'; }).join('') + '</div>';
     h += '<div class="sec">Dein Level-Weg</div>' + lvPath(lv, tier);
-    return shell('Fortschritt', h);
+    return shell('Fortschritt', h, { back: 'konto' });
   }
   function lvPath(lv, tier) { return '<div class="lvl">' + LV_T.map(function (x) { return '<div class="' + (x === tier ? 'cur' : lv >= x ? '' : 'off') + '"><span><img src="' + IMG + 'lv' + x + '.webp?v=2" alt="" loading="lazy"></span>Level ' + x + '</div>'; }).join('') + '</div>'; }
 
@@ -284,7 +288,9 @@
     ['start', 'Start', 'home'], ['lernen', 'Lernen', 'book'], ['uebungen', 'Übungen', 'dumbbell'], ['anatomie', '3D Anatomie', 'koerper'], ['wissen', 'Wissen', 'pulse'],
     ['protokolle', 'Protokolle', 'clip'], ['patienten', 'Patienten', 'users'], ['notizen', 'Notizen', 'pen'], ['fortschritt', 'Fortschritt', 'chart']
   ];
-  var MOBNAV = ['start', 'lernen', 'uebungen', 'anatomie', 'wissen', 'protokolle', 'notizen'];
+  // Handy: vier Bereiche mit Namen; Nachschlagen steht unter „Lernen“, der Rest unter „Mehr“
+  var MOBNAV = [['start', 'Heute', 'home'], ['lernen', 'Lernen', 'book'], ['notizen', 'Notizen', 'pen'], ['konto', 'Mehr', 'menu']];
+  function mobKey(k) { return { uebungen: 'lernen', anatomie: 'lernen', wissen: 'lernen', protokolle: 'notizen', patienten: 'notizen', fortschritt: 'konto' }[k] || k; }
   function navKey(v) { return { thema: 'lernen', karten: 'lernen', stapel: 'lernen', ki: 'lernen', quiz: 'lernen', uebung: 'uebungen', patient: 'patienten', protokoll: 'protokolle', notiz: 'notizen', avatar: 'konto' }[v] || v; }
 
   function shell(title, body, opts) {
@@ -295,10 +301,10 @@
       '<button class="it" data-a="doccheck"><img src="/student/img/doccheck.webp" alt="" width="24" height="24" style="border-radius:7px">DocCheck</button>' +
       '<div class="sp"></div>' + cloud('hallo', 96) +
       (S.plus ? '<div class="pill plus" style="align-self:flex-start;margin:0 0 10px 10px">' + ic('crown', 14, 2.2) + 'Student Plus</div>' : '<button class="btn amber sm" data-a="plus" style="margin:0 6px 10px">' + ic('crown', 16, 2.2) + 'Plus holen</button>') +
-      '<button class="it' + (cur === 'konto' ? ' on' : '') + '" data-go="konto">' + ic('user') + 'Konto</button></aside>';
-    var top = opts.noTop ? '' : '<div class="top">' + (opts.back ? '<button class="back" data-back="' + esc(opts.back) + '" aria-label="Zurück">' + ic('back') + '</button>' : '') +
+      '<button class="it' + (cur === 'konto' ? ' on' : '') + '" data-go="konto">' + ic('menu') + 'Mehr</button></aside>';
+    var top = opts.noTop ? '' : '<div class="top">' + (opts.back ? '<button class="back' + (/^(uebungen|wissen|patienten|protokolle|fortschritt)$/.test(r.v) ? ' nurh' : '') + '" data-back="' + esc(opts.back) + '" aria-label="Zurück">' + ic('back') + '</button>' : '') +
       '<h1>' + esc(title) + '</h1>' + (opts.right || '') + (gast() ? '<button class="btn sm" data-a="anmelden">Anmelden</button>' : '') + '<button class="avb" data-go="konto" aria-label="Konto">' + avaHtml(40) + '</button></div>';
-    var nav = '<nav class="nav">' + MOBNAV.map(function (k) { var n = NAV.filter(function (x) { return x[0] === k; })[0]; return '<button class="' + (cur === k || (k === 'protokolle' && cur === 'patienten') ? 'on' : '') + '" data-go="' + k + '" aria-label="' + n[1] + '">' + ic(n[2], 23) + '<span>' + n[1] + '</span></button>'; }).join('') + '</nav>';
+var nav = '<nav class="nav">' + MOBNAV.map(function (n) { var on = mobKey(cur) === n[0]; return '<button class="' + (on ? 'on' : '') + '" data-go="' + n[0] + '"' + (on ? ' aria-current="page"' : '') + '>' + ic(n[2], 23) + '<span>' + n[1] + '</span></button>'; }).join('') + '</nav>';
     return '<div class="shell">' + side + '<main class="mainc">' + top + '<div class="wrap">' + body + '</div></main></div>' + nav;
   }
   function initials() { var n = (S.user && S.user.user_metadata && S.user.user_metadata.name) || (S.user && S.user.email) || '?'; return n.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(function (x) { return x[0].toUpperCase(); }).join(''); }
@@ -330,7 +336,7 @@
       case 'quiz': h = quizView(r.a); break;
       case 'fortschritt': checkAch(); h = fortschrittView(); break;
       case 'uebungen': h = uebungenView(); break;
-      case 'wissen': h = shell('Wissen', '<div id="kbw-host" data-notr="1"></div>'); break;
+      case 'wissen': h = shell('Wissen', '<div id="kbw-host" data-notr="1"></div>', { back: 'lernen' }); break;
       case 'patienten': h = patientenView(); break;
       case 'patient': h = patientView(r.a); break;
       case 'protokolle': h = protokolleView(); break;
@@ -374,22 +380,14 @@
     var lastProt = d.prot.slice().sort(function (a, b) { return (b.upd || 0) - (a.upd || 0); })[0], sn = streakN(), lv = level(), tier = lvTier(lv);
     // Vorschlag: begonnenes Thema mit fälligen Karten, sonst das nächste neue
     var beg = T.filter(function (t) { return topicStats(t).due && Object.keys(d.srs).some(function (k) { return k.indexOf('t:' + t.id + ':') === 0; }); })[0], md0 = mood(pct, n, hr), nx = beg || T.filter(function (t) { return topicStats(t).known < t.karten.length; })[0] || T[0];
-    var doy = Math.floor(Date.now() / 864e5), mon = new Date(), wk = ''; mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
-    for (var i = 0; i < 7; i++) { var x = new Date(mon); x.setDate(mon.getDate() + i); var k = dkey(x), on = act()[k] || (d.streak && d.streak.last === k); wk += '<span class="' + (on ? 'on' : '') + (k === today() ? ' td' : '') + '"><i>' + (on ? '<img src="' + IMG + 'fire.webp" alt="">' : '') + '</i>' + ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][i] + '</span>'; }
-    var h = '<div class="s-top"><span class="s-fire"><img src="' + IMG + 'fire.webp" alt="" width="28" height="33" style="object-fit:contain">' + sn + ' Tag' + (sn === 1 ? '' : 'e') + '</span><button class="top-c back" data-go="konto" aria-label="Konto" style="width:46px;height:46px;border-radius:16px;background:#fff;box-shadow:var(--sh);display:flex;align-items:center;justify-content:center">' + ic('user', 21) + '</button></div>' + (gast() ? '<div class="s-gast"><button data-a="rolle">' + ic('back', 18) + '<span>Rolle wechseln</span></button><button data-a="sprache">' + ic('globe', 18) + '<span data-notr="1">' + esc(ppLang.names[ppLang.lang]) + '</span></button><button class="an" data-a="anmelden">Anmelden</button></div>' : '') +
+    var h = '<div class="s-top"><span class="s-fire"><img src="' + IMG + 'fire.webp" alt="" width="28" height="33" style="object-fit:contain">' + sn + ' Tag' + (sn === 1 ? '' : 'e') + '</span>' + (gast() ? '<button class="btn sm" data-a="anmelden">Anmelden</button>' : '<button class="top-c back" data-go="konto" aria-label="Mehr" style="width:46px;height:46px;border-radius:16px;background:#fff;box-shadow:var(--sh);display:flex;align-items:center;justify-content:center">' + ic('user', 21) + '</button>') + '</div>' + (gast() ? '<div class="s-gast"><button data-a="rolle">' + ic('back', 18) + '<span>Rolle wechseln</span></button><button data-a="sprache">' + ic('globe', 18) + '<span data-notr="1">' + esc(ppLang.names[ppLang.lang]) + '</span></button></div>' : '') +
       '<div class="s-hi"><button class="avb big" data-go="avatar" aria-label="Avatar ändern">' + avaHtml(64) + '</button><div><h1>' + (hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 18 ? 'Hallo' : 'Guten Abend') + (firstName() ? ', ' + esc(firstName()) : '') + '</h1><p>' + (md0[1] ? esc(md0[1]) : due ? due + ' Karte' + (due === 1 ? ' wartet' : 'n warten') + ' auf dich' : 'Bereit für eine Runde Lernen?') + '</p></div></div>' +
       '<div class="s-hero"><div><small>Dein Tagesziel</small><h2>' + (pct >= 100 ? 'Geschafft!' : esc(nx ? nx.titel : 'Los geht es')) + '</h2><div class="bar"><i style="width:' + pct + '%"></i></div><p>' + Math.min(n, GOAL) + ' von ' + GOAL + ' Karten</p><button class="go" data-go="karten/t/' + (nx ? nx.id : '') + (nx && !topicStats(nx).due ? '-alle' : '') + '">' + (pct >= 100 ? 'Weiterlernen' : 'Los geht\'s') + '<i>' + ic('chev', 16, 3) + '</i></button></div>' + cloud(md0[0], 138) + '</div>' +
-      '<div class="s-kpi" data-go="fortschritt" role="button" tabindex="0" style="cursor:pointer"><div><img src="' + IMG + 'xp.webp" alt=""><b>' + xp() + '</b><small>XP</small></div><div><img src="' + IMG + 'fire.webp" alt=""><b>' + sn + ' Tag' + (sn === 1 ? '' : 'e') + '</b><small>Serie</small></div><div><img src="' + IMG + 'lv' + tier + '.webp?v=2" alt=""><b>Level ' + lv + '</b><small>noch ' + (100 - xp() % 100) + ' XP</small></div></div>';
-    h += '<div class="sec">Was machen wir heute?</div><button class="qz" data-go="quiz">' + cloud('front', 84) + '<span><b>Quiz mit der Wolke</b><small>8 Fragen, 3 Antworten, viele XP</small></span>' + ic('chev', 22, 2.6) + '</button><div class="s-go">' +
-      [['lernen', 'Lernen', T.length + ' Themen'], ['uebungen', 'Übungen', exList().length + ' mit Anleitung'], ['protokoll', 'Neues Protokoll', 'Befund & Behandlung'], ['notizen', 'Notizen', 'Wie auf Papier'], ['patienten', 'Patienten', d.patients.length + ' zum Üben']].map(function (x) { return '<button class="g-' + x[0] + '" data-go="' + (x[0] === 'protokoll' ? 'protokoll/neu' : x[0]) + '">' + tile3(x[0], 96, true) + '<b>' + x[1] + '</b><small>' + esc(x[2]) + '</small></button>'; }).join('') +
-      '<button class="g-dc" data-a="doccheck"><img class="i3 dc" src="/student/img/doccheck.webp" alt="" width="72" height="72"><b>DocCheck</b><small>Fachwissen & Login</small></button></div>' +
-      '<button class="row" data-go="ki" style="margin-top:14px">' + '<img src="' + IMG + 'n_front.webp" alt="" width="52" height="40" style="object-fit:contain;flex:none"><span class="tx"><b>KI-Lernhilfe</b><small>Frag mich alles zu Anatomie und Befund</small></span>' + (S.plus ? '' : '<span class="pill lock">' + ic('lock', 12, 2.4) + 'Plus</span>') + '<span class="chev">' + ic('chev') + '</span></button>';
-    var A = achAll(), got = A.filter(function (x) { return x.ok; }).sort(function (x, y) { return ((d.ach || {})[y.id] || '').localeCompare((d.ach || {})[x.id] || ''); }), an = achNext(), show = got.slice(0, 3).concat(A.filter(function (x) { return !x.ok; }).sort(function (x, y) { return y.v / y.n - x.v / x.n; })).slice(0, 4);
-    h += '<div class="sec">Deine Erfolge<span class="sp"></span><button class="lnk" data-go="fortschritt" style="font-size:.88rem">Alle ' + A.length + '</button></div><button class="card s-ach" data-go="fortschritt"><span class="bs">' + show.map(function (x) { return '<span class="' + (x.ok ? 'got' : '') + '">' + badge(x, 62) + '<small>' + esc(x.name) + '</small></span>'; }).join('') + '</span>' + (an ? '<span class="nx"><span>Nächster Erfolg: <b>' + esc(an.name) + '</b></span><span>' + an.v + ' / ' + an.n + '</span></span><span class="bar" style="display:block"><i style="width:' + Math.round(an.v / an.n * 100) + '%"></i></span>' : '') + '</button>';
-    h += '<div class="sec">Deine Woche</div><div class="card"><div class="s-week" style="margin:0">' + wk + '</div></div>';
-    h += '<div style="margin-top:20px">' + say('idee', '', FACTS[doy % FACTS.length], 'Tipp des Tages') + '</div>';
-    if (lastProt) h += '<div class="sec">Zuletzt bearbeitet</div><div class="list">' + protRow(lastProt) + '</div>';
-    if (!S.plus) h += '<div style="height:20px"></div>' + plusTeaser();
+'';
+    // Eine Aufgabe groß, darunter nur zwei kurze Wege
+    h += '<div class="list" style="margin-top:16px"><button class="row" data-go="quiz' + (nx ? '/' + nx.id : '') + '"><span class="ic" style="width:52px;height:52px">' + ic('brain', 24) + '</span><span class="tx"><b>Kurzes Quiz</b><small>' + esc(nx ? nx.titel : 'Gemischte Fragen aus allen Themen') + '</small></span><span class="chev">' + ic('chev') + '</span></button>' +
+      (xp() ? '<button class="row" data-go="fortschritt"><img class="i3" src="' + IMG + 'lv' + tier + '.webp?v=2" alt="" width="52" height="52"><span class="tx"><b>Fortschritt und Erfolge</b><small>Level ' + lv + ' · ' + xp() + ' XP</small></span><span class="chev">' + ic('chev') + '</span></button>' : '') +
+      (lastProt ? protRow(lastProt) : '') + '</div>';
     return shell('Start', h, { noTop: true });
   }
   function plusTeaser() { return '<div class="plusbox" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><div class="pill plus">' + ic('crown', 14, 2.2) + 'Student Plus</div><p class="b" style="margin-top:8px">KI-Lernhilfe, KI im Protokoll und Lernkarten von der KI</p><p class="mute small" style="margin-top:4px">' + ppGeldHtml(EUR) + ' im Monat, monatlich kündbar.</p></div><button class="btn amber" data-a="plus">Mehr erfahren</button></div>'; }
@@ -397,7 +395,8 @@
   // ── Lernen ──
   function lernenView() {
     var T = window.ST_LERNEN || [];
-    var h = '<button class="qz" data-go="quiz">' + cloud('tipp', 84) + '<span><b>Quiz mit der Wolke</b><small>Gemischte Fragen aus allen Themen</small></span>' + ic('chev', 22, 2.6) + '</button><button class="row" data-go="ki" style="background:linear-gradient(135deg,#F1F5FF,#FFF7E8)"><span class="ic" style="background:#fff">' + ic('spark') + '</span><span class="tx"><b>KI-Lernhilfe fragen</b><small>Erklärungen zu jedem Thema, in deinen Worten</small></span>' + (S.plus ? '' : '<span class="pill lock">' + ic('lock', 12, 2.4) + 'Plus</span>') + '<span class="chev">' + ic('chev') + '</span></button>';
+    var h = '<button class="qz" data-go="quiz">' + cloud('tipp', 84) + '<span><b>Quiz mit der Wolke</b><small>Gemischte Fragen aus allen Themen</small></span>' + ic('chev', 22, 2.6) + '</button><button class="row" data-go="ki" style="background:linear-gradient(135deg,#F1F5FF,#FFF7E8)"><span class="ic" style="background:#fff">' + ic('spark') + '</span><span class="tx"><b>KI-Lernhilfe</b><small>Erklärungen zu jedem Thema, in deinen Worten</small></span>' + (S.plus ? '' : '<span class="pill lock">' + ic('lock', 12, 2.4) + 'Plus</span>') + '<span class="chev">' + ic('chev') + '</span></button>';
+    h += '<div class="sec">Nachschlagen</div><div class="nach">' + [['anatomie', '3D Anatomie', 'koerper'], ['uebungen', 'Übungen', 'dumbbell'], ['wissen', 'Wissen', 'pulse']].map(function (x) { return '<button data-go="' + x[0] + '"><i>' + ic(x[2], 24) + '</i>' + x[1] + '</button>'; }).join('') + '</div>';
     ['Anatomie', 'Physiologie'].forEach(function (b) {
       h += '<div class="sec">' + b + '</div><div class="grid">' + T.filter(function (t) { return t.bereich === b; }).map(function (t, ti) {
         var s = topicStats(t);
@@ -507,7 +506,7 @@
     var h = '<div class="srch">' + ic('search', 20) + '<input id="exq" placeholder="Übung suchen …" value="' + esc(exF.q) + '"></div>' +
       '<div class="chips"><button class="chip' + (!exF.cat ? ' on' : '') + '" data-cat="">Alle</button>' + (S.data.myEx.length ? '<button class="chip' + (exF.cat === '_own' ? ' on' : '') + '" data-cat="_own">Meine</button>' : '') + cats.map(function (c) { return '<button class="chip' + (exF.cat === c ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
       '<div id="exlist" class="list">' + exRows(F) + '</div>';
-    return shell('Übungen', h, { right: '<button class="btn sm" data-a="newex">' + ic('plus', 16, 2.4) + '<span class="hideS">Eigene Übung</span>' + '</button>' });
+    return shell('Übungen', h, { back: 'lernen', right: '<button class="btn sm" data-a="newex">' + ic('plus', 16, 2.4) + '<span class="hideS">Eigene Übung</span>' + '</button>' });
   }
   function exRows(F) {
     if (!F.length) return empty('frage', 'Keine Übung gefunden. Versuch ein anderes Wort.');
@@ -566,7 +565,7 @@
       var n = S.data.prot.filter(function (x) { return x.pid === p.id; }).length;
       return '<button class="row" data-go="patient/' + p.id + '"><span class="ic">' + esc((p.name || '?').slice(0, 2).toUpperCase()) + '</span><span class="tx"><b>' + esc(p.name) + (p.alter ? ', ' + esc(p.alter) + ' J.' : '') + '</b><small>' + esc(p.diagnose || 'Keine Diagnose') + ' · ' + n + ' Protokoll' + (n === 1 ? '' : 'e') + '</small></span><span class="chev">' + ic('chev') + '</span></button>';
     }).join('') + '</div>' : '<div class="card empty">' + cloud('hallo', 132) + 'Lege Übungspatienten aus deinem Praktikum oder Unterricht an und schreibe Protokolle dazu.<div class="btns" style="justify-content:center"><button class="btn" data-a="newpat">' + ic('plus', 18) + 'Patient/in anlegen</button></div></div>';
-    return shell('Patienten', segPP('patienten') + h, { right: P.length ? '<button class="btn sm" data-a="newpat">' + ic('plus', 16, 2.4) + '<span class="hideS">Neu</span></button>' : '' });
+    return shell('Patienten', segPP('patienten') + h, { back: 'notizen', right: P.length ? '<button class="btn sm" data-a="newpat">' + ic('plus', 16, 2.4) + '<span class="hideS">Neu</span></button>' : '' });
   }
   function patForm(id) {
     var p = id ? S.data.patients.filter(function (x) { return x.id === id; })[0] : {}; p = p || {};
@@ -606,7 +605,7 @@
   function protokolleView() {
     var L = S.data.prot.slice().sort(function (a, b) { return (b.datum || '').localeCompare(a.datum || '') || (b.upd || 0) - (a.upd || 0); });
     var h = L.length ? '<div class="list">' + L.map(protRow).join('') + '</div>' : '<div class="card empty">' + cloud('tipp', 132) + 'Schreibe Befund- und Behandlungsprotokolle Schritt für Schritt. Mit Student Plus hilft dir die KI beim Ausformulieren und Prüfen.<div class="btns" style="justify-content:center"><button class="btn" data-go="protokoll/neu">' + ic('plus', 18) + 'Neues Protokoll</button></div></div>';
-    return shell('Protokolle', segPP('protokolle') + h, { right: L.length ? '<button class="btn sm" data-go="protokoll/neu">' + ic('plus', 16, 2.4) + '<span class="hideS">Neu</span></button>' : '' });
+    return shell('Protokolle', segPP('protokolle') + h, { back: 'notizen', right: L.length ? '<button class="btn sm" data-go="protokoll/neu">' + ic('plus', 16, 2.4) + '<span class="hideS">Neu</span></button>' : '' });
   }
   var kiRes = null;
   // Das Protokoll ist dieselbe Seite wie in der Physio-App (eingebettet) – Änderungen dort gelten automatisch auch hier
@@ -687,6 +686,7 @@
     var h = '<div class="g2" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))"><button class="nb new" data-a="newnb">' + ic('plus', 30, 2) + '<b>Neues Notizbuch</b></button>' +
       N.map(function (n) { return '<button class="nb" data-a="opennb" data-id="' + n.id + '" style="background:linear-gradient(160deg,' + (n.cover || COVERS[0]) + ',' + shade(n.cover || COVERS[0]) + ')"><b>' + esc(n.title) + '</b><small>' + (n.pages || []).length + ' Seite' + ((n.pages || []).length === 1 ? '' : 'n') + ' · ' + fmtD(n.updated_at) + '</small></button>'; }).join('') + '</div>';
     if (!N.length) h += '<div style="margin-top:20px">' + say('hallo', 'Dein erstes Notizbuch?', 'Schreibe mit Stift oder Finger wie auf Papier, markiere, radiere und importiere Skripte als PDF.') + '</div>';
+    h += '<div class="sec">Protokolle</div><div class="list"><button class="row" data-go="protokolle">' + tile3('protokolle', 52) + '<span class="tx"><b>Protokoll üben</b><small>' + S.data.prot.length + ' gespeichert</small></span><span class="chev">' + ic('chev') + '</span></button></div>';
     return shell('Notizen', h);
   }
   function shade(hex) { var n = parseInt(hex.slice(1), 16), r = Math.round((n >> 16) * .72), g = Math.round((n >> 8 & 255) * .72), b = Math.round((n & 255) * .72); return 'rgb(' + r + ',' + g + ',' + b + ')'; }
@@ -1005,17 +1005,17 @@
 
   // ── Konto ──
   function kontoView() {
-    if (gast()) return shell('Konto', say('hallo', 'Du siehst dich ohne Konto um.', 'Mit einem kostenlosen Konto schreibst du Notizen und Protokolle, legst eigene Karten an und öffnest die 3D Anatomie. Nur die KI kostet extra.') +
-      '<div class="btns" style="margin-top:16px"><button class="btn" data-a="konto">Konto erstellen</button><button class="btn ghost" data-a="anmelden">Anmelden</button></div><div class="sec">Mehr</div><div class="list">' +
+    if (gast()) return shell('Mehr', say('hallo', 'Du siehst dich ohne Konto um.', 'Mit einem kostenlosen Konto schreibst du Notizen und Protokolle, legst eigene Karten an und öffnest die 3D Anatomie. Nur die KI kostet extra.') +
+      '<div class="btns" style="margin-top:16px"><button class="btn" data-a="konto">Konto erstellen</button><button class="btn ghost" data-a="anmelden">Anmelden</button></div><div class="sec">Einstellungen</div><div class="list">' +
       '<button class="row" data-a="sprache"><span class="ic" style="width:52px;height:52px">' + ic('globe', 24) + '</span><span class="tx"><b>Sprache</b><small data-notr="1">' + esc(ppLang.names[ppLang.lang]) + '</small></span><span class="chev">' + ic('chev') + '</span></button>' +
       '<a class="row" href="/datenschutz/#student" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">' + tile3('datenschutz', 52) + '<span class="tx"><b>Datenschutz</b><small>Gespeichert in der EU, nur für dich sichtbar, kein Verkauf</small></span><span class="chev">' + ic('chev') + '</span></a>' +
       '<button class="row" data-a="rolle">' + tile3('rolle', 52) + '<span class="tx"><b>Rolle wechseln</b><small>Zur Auswahl Patient/in, Physio, Student/in</small></span><span class="chev">' + ic('chev') + '</span></button></div>');
     var u = S.user, pi = S.plusInfo || {};
     var h = '<div class="card" style="display:flex;gap:16px;align-items:center"><button class="avb big" data-go="avatar" aria-label="Avatar ändern">' + avaHtml(66) + '</button><div style="flex:1;min-width:0"><b style="font-size:1.1rem">' + esc((u.user_metadata && u.user_metadata.name) || 'Student/in') + '</b><p class="mute b small" style="overflow:hidden;text-overflow:ellipsis">' + esc(u.email) + '</p>' + (u.user_metadata && u.user_metadata.schule ? '<p class="mute small">' + esc(u.user_metadata.schule) + '</p>' : '') + '</div></div>';
-    h += '<div class="list" style="margin-top:14px"><button class="row" data-go="fortschritt"><img class="i3" src="' + IMG + 'lv' + lvTier(level()) + '.webp?v=2" alt="" width="52" height="52"><span class="tx"><b>Fortschritt und Erfolge</b><small>Level ' + level() + ' · ' + achAll().filter(function (x) { return x.ok; }).length + ' Erfolge</small></span><span class="chev">' + ic('chev') + '</span></button></div><div class="sec">Mitgliedschaft</div>';
+    h += '<div class="list" style="margin-top:14px"><button class="row" data-go="fortschritt"><img class="i3" src="' + IMG + 'lv' + lvTier(level()) + '.webp?v=2" alt="" width="52" height="52"><span class="tx"><b>Fortschritt und Erfolge</b><small>Level ' + level() + ' · ' + achAll().filter(function (x) { return x.ok; }).length + ' Erfolge</small></span><span class="chev">' + ic('chev') + '</span></button></div><div class="list" style="margin-top:10px"><button class="row" data-go="ki"><span class="ic" style="width:52px;height:52px">' + ic('spark', 24) + '</span><span class="tx"><b>KI-Lernhilfe</b><small>Frag mich alles zu Anatomie und Befund</small></span><span class="chev">' + ic('chev') + '</span></button></div><div class="sec">Mitgliedschaft</div>';
     if (S.plus) h += '<div class="plusbox"><div class="pill plus">' + ic('crown', 14, 2.2) + 'Student Plus aktiv</div><p class="b" style="margin-top:10px">' + (pi.source === 'paid' ? (pi.cancel_at_end ? 'Gekündigt – aktiv bis ' : 'Verlängert sich am ') + fmtD(pi.until) : 'Freigeschaltet') + '</p>' + (pi.source === 'paid' ? '<div class="btns"><button class="btn ghost" data-a="portal">Abo verwalten</button></div>' : '') + '</div>';
     else h += plusTeaser() + (pi.had_sub ? '<div class="btns"><button class="btn ghost sm" data-a="portal">Rechnungen und früheres Abo</button></div>' : '');
-    h += '<div class="sec">Mehr</div><div class="list">' +
+    h += '<div class="sec">Einstellungen</div><div class="list">' +
       '<button class="row" data-a="sprache"><span class="ic" style="width:52px;height:52px">' + ic('globe', 24) + '</span><span class="tx"><b>Sprache</b><small data-notr="1">' + esc(ppLang.names[ppLang.lang]) + '</small></span><span class="chev">' + ic('chev') + '</span></button>' +
       '<button class="row" data-go="avatar">' + tile3('avatar', 52) + '<span class="tx"><b>Avatar</b><small>Bild und Rahmenfarbe wählen</small></span><span class="chev">' + ic('chev') + '</span></button>' +
       '<a class="row" href="/datenschutz/#student" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">' + tile3('datenschutz', 52) + '<span class="tx"><b>Datenschutz</b><small>Gespeichert in der EU, nur für dich sichtbar, kein Verkauf</small></span><span class="chev">' + ic('chev') + '</span></a>' +
@@ -1025,7 +1025,7 @@
       '<button class="row" data-a="logout">' + tile3('abmelden', 52) + '<span class="tx"><b>Abmelden</b></span></button>' +
       '<button class="row" data-a="delacc">' + tile3('loeschen', 52) + '<span class="tx"><b>Konto löschen</b><small>Alle Lerndaten endgültig entfernen</small></span></button></div>' +
       '<p class="mute small" style="margin-top:18px;line-height:1.5">Deine Lerndaten liegen verschlüsselt in einem Rechenzentrum in der EU (Irland). Nur du siehst sie, sie werden nicht verkauft und nicht für Werbung genutzt. Lerninhalte ersetzen nicht den Unterricht; Normwerte sind Richtwerte. <a href="/impressum/" target="_blank" rel="noopener">Impressum</a></p>';
-    return shell('Konto', h);
+    return shell('Mehr', h);
   }
 
   // ── Plus ──
