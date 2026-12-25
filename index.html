@@ -5,7 +5,7 @@
 if(/[?&]embed=student(&|$)/.test(location.search)){document.documentElement.classList.add("pp-embed");(function(P){var g=P.getItem,s=P.setItem,r=P.removeItem,x="ste:";P.getItem=function(k){return g.call(this,x+k)};P.setItem=function(k,v){try{s.call(this,x+k,v)}catch(e){}};P.removeItem=function(k){r.call(this,x+k)};try{["patienten","termine","protokolle","rechnungen"].forEach(function(k){r.call(localStorage,x+"physio_"+k)})}catch(e){}})(Storage.prototype);}</script>
 <script id="pp-theme-early">try{var _t=localStorage.getItem("physio_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);var _px=JSON.parse(localStorage.getItem("pp_praxis")||"null");if(_px&&_px.role==="therapeut")document.documentElement.classList.add("pp-ther");}catch(e){}</script>
 <script>/*Erstes Bild ohne Aufblitzen: ohne Anmeldung sofort blauer Hintergrund*/try{if(!document.documentElement.classList.contains("pp-embed")&&!localStorage.getItem("sb-unqodusmfnioetpcexab-auth-token")){document.documentElement.classList.add("pp-pre");if(localStorage.getItem("pp_role"))document.documentElement.classList.add("pp-lt")}setTimeout(function(){document.documentElement.classList.remove("pp-pre")},4000)}catch(e){}</script><style>html.pp-pre,html.pp-pre body{background:#1B4AA8!important}@media(max-width:759px){html.pp-pre.pp-lt,html.pp-pre.pp-lt body{background:#EEF3FF!important}}html.pp-pre body>*:not(#pplg):not(script):not(style){visibility:hidden}</style>
-<script src="/pp-i18n-x.js?v=12"></script>
+<script src="/pp-i18n-x.js?v=13"></script>
 <script src="/pp-i18n.js?v=24"></script>
 <script src="/pp-geld.js?v=1"></script>
 <script src="/pp-land.js?v=1"></script>
@@ -12957,8 +12957,8 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 <script src="/pt-praxis.js?v=9"></script>
 <script src="pt-dash.js?v=13"></script>
 <script src="/pt-print.js?v=8"></script>
-<script src="pt-pro.js?v=24"></script>
-<script src="/pp-plan.js?v=7"></script>
+<script src="pt-pro.js?v=25"></script>
+<script src="/pp-plan.js?v=8"></script>
 <script src="/pp-befund.js?v=5"></script><script src="/pp-scan.js?v=1"></script><script src="/pp-proto.js?v=5"></script><script src="/pp-rezept.js?v=2"></script>
 <script src="/pp-akte.js?v=11"></script>
 <script src="pt-chat.js?v=22"></script>

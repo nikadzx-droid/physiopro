@@ -68,7 +68,7 @@
     var set = document.getElementById('dd-settings');
     if (!set || document.getElementById('ppl-menu')) return;
     var box = document.createElement('div'); box.id = 'ppl-menu';
-    box.innerHTML = '<button class="dropdown-item" onclick="ppPlans();closeDropdown()">' + ic('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>') + 'Mitgliedschaft <span class="ppl-badge" style="margin-left:auto">' + esc(NAMES[PLAN.plan] || 'Start') + '</span></button>' +
+    box.innerHTML = '<button class="dropdown-item" onclick="ppPlans();closeDropdown()">' + ic('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>') + 'Mitgliedschaft <span data-notr="1" class="ppl-badge" style="margin-left:auto">' + esc(NAMES[PLAN.plan] || 'Start') + '</span></button>' +
       (isAdmin ? '<button class="dropdown-item" onclick="ppGrants();closeDropdown()">' + ic('<path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/>') + 'Gratis-Zugänge vergeben</button>' : '');
     set.insertBefore(box, set.firstChild);
   }
@@ -77,7 +77,7 @@
   function card(key, o) {
     var cur = PLAN && PLAN.plan === key;
     return '<div class="ppl-card' + (o.rec ? ' rec' : '') + '">' + (o.rec ? '<span class="tag">Empfohlen</span>' : '') +
-      '<div class="hd"><div class="nm"><span class="ico" style="background:' + o.bg + ';color:' + o.fg + '">' + o.icon + '</span>' + NAMES[key] + '</div>' + (cur ? '<span class="cur">Dein Plan</span>' : '') + '</div>' +
+      '<div class="hd"><div class="nm"><span class="ico" style="background:' + o.bg + ';color:' + o.fg + '">' + o.icon + '</span><span data-notr="1">' + NAMES[key] + '</span>' + '</div>' + (cur ? '<span class="cur">Dein Plan</span>' : '') + '</div>' +
       '<div class="pr">' + o.price + '<small>' + o.per + '</small></div>' +
       '<ul>' + o.items.map(function (x) { return '<li>' + CHECK + '<span>' + x + '</span></li>'; }).join('') + '</ul>' + (o.btn || '') + '</div>';
   }
@@ -96,7 +96,7 @@
     };
     var h = '<div class="ppl-in">' + TOP + '<h2>Wähle deinen Plan</h2><p class="ppl-sub">Patient:innen finden dich in jedem Plan. Mehr Werkzeuge für die Behandlung gibt es mit Pro und Praxis.</p>';
     if (p.source === 'beta') h += '<div class="ppl-beta"><div class="i">' + ic('<path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/>') + '</div><div><b>Beta: Pro ist gerade gratis</b><span>Du zahlst erst, wenn die Beta endet. Wir sagen dir vorher Bescheid.</span></div></div>';
-    else if (src) h += '<div class="ppl-beta"><div class="i">' + ic('<path d="M5 12l5 5L20 7"/>') + '</div><div><b>' + esc(NAMES[p.plan]) + ' ist aktiv</b><span>' + esc(src) + '</span></div></div>';
+    else if (src) h += '<div class="ppl-beta"><div class="i">' + ic('<path d="M5 12l5 5L20 7"/>') + '</div><div><b><span data-notr="1">' + esc(NAMES[p.plan]) + '</span> ist aktiv</b><span>' + esc(src) + '</span></div></div>';
     h += '<div class="ppl-note">' + ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>') + '<span><b>In allen Plänen:</b> dein Profil in der Physio-Suche – Patient:innen in der Nähe finden dich und buchen direkt.</span></div>';
     h += '<div class="ppl-tog" role="group" aria-label="Abrechnung"><button class="' + (y ? '' : 'on') + '" onclick="ppPlanYear(false)">Monatlich</button><button class="' + (y ? 'on' : '') + '" onclick="ppPlanYear(true)">Jährlich · 2 Monate gratis</button></div>';
     h += card('start', { bg: '#E6EEFF', fg: '#2F66F0', icon: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'), price: ppGeldHtml(0), per: 'für immer',
@@ -187,7 +187,7 @@
         '<input type="text" id="ppl-g-note" placeholder="Notiz (z. B. Kollegin)" style="grid-column:1/-1"><label style="grid-column:1/-1;font-size:.85rem;color:var(--muted);font-weight:700">Gültig bis (leer = unbefristet)<input type="date" id="ppl-g-until" style="margin-top:6px"></label></div>' +
         '<button class="btn btn-primary" onclick="ppGrantAdd()">Zugang schenken</button><div id="ppl-g-err" style="color:#B42318;font-weight:700;min-height:18px"></div></div>';
       h += list.length ? list.map(function (g) {
-        return '<div class="ppl-row"><div style="flex:1;min-width:180px"><b>' + esc(g.email) + '</b> <span class="ppl-badge">' + esc(NAMES[g.plan]) + '</span><div style="color:var(--muted);font-size:.85rem">' + esc(g.note || '') + (g.until ? (g.note ? ' · ' : '') + 'bis ' + new Date(g.until).toLocaleDateString('de-DE') : '') + '</div></div>' +
+        return '<div class="ppl-row"><div style="flex:1;min-width:180px"><b>' + esc(g.email) + '</b> <span data-notr="1" class="ppl-badge">' + esc(NAMES[g.plan]) + '</span><div style="color:var(--muted);font-size:.85rem">' + esc(g.note || '') + (g.until ? (g.note ? ' · ' : '') + 'bis ' + new Date(g.until).toLocaleDateString('de-DE') : '') + '</div></div>' +
           '<button class="btn btn-outline btn-sm" data-m="' + esc(g.email) + '" onclick="ppGrantDel(this.getAttribute(\'data-m\'))">Entfernen</button></div>';
       }).join('') : '<p class="ppl-sub">Noch keine Gratis-Zugänge.</p>';
       h += '<h2 style="font-size:1.3rem;margin-top:10px">Bezahlte Abos (Stripe)</h2><p class="ppl-sub">Einmal einrichten: legt in Stripe die Preise (19 € / 49 € pro Monat, 190 € / 490 € pro Jahr), das Kundenportal und die Benachrichtigung an PhysioPro an.</p>' +
@@ -196,7 +196,7 @@
       c.from('plan_subs').select('*').order('updated_at', { ascending: false }).then(function (sr) {
         var el = document.getElementById('ppl-subs'); if (!el || sr.error) return;
         el.innerHTML = (sr.data || []).length ? sr.data.map(function (x) {
-          return '<div class="ppl-row"><div style="flex:1;min-width:180px"><b>' + esc(x.email || x.user_id) + '</b> <span class="ppl-badge">' + esc(NAMES[x.plan]) + '</span><div style="color:var(--muted);font-size:.85rem">' + esc(x.status) + (x.billing ? ' · ' + (x.billing === 'year' ? 'jährlich' : 'monatlich') : '') + (x.until ? ' · bis ' + new Date(x.until).toLocaleDateString('de-DE') : '') + (x.cancel_at_end ? ' · gekündigt' : '') + '</div></div></div>';
+          return '<div class="ppl-row"><div style="flex:1;min-width:180px"><b>' + esc(x.email || x.user_id) + '</b> <span data-notr="1" class="ppl-badge">' + esc(NAMES[x.plan]) + '</span><div style="color:var(--muted);font-size:.85rem">' + esc(x.status) + (x.billing ? ' · ' + (x.billing === 'year' ? 'jährlich' : 'monatlich') : '') + (x.until ? ' · bis ' + new Date(x.until).toLocaleDateString('de-DE') : '') + (x.cancel_at_end ? ' · gekündigt' : '') + '</div></div></div>';
         }).join('') : '<p class="ppl-sub">Noch keine Abos.</p>';
       });
     });

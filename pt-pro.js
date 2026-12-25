@@ -259,7 +259,7 @@
       var pc = function (k, nm, pr, per, tx, tag) { return '<button type="button" class="ppw-pl' + (W.plan_w === k ? ' on' : '') + '" onclick="ppWPlan(\'' + k + '\')" aria-pressed="' + (W.plan_w === k) + '"><i></i><span><b>' + nm + (tag ? '<em>' + tag + '</em>' : '') + '</b><small>' + tx + '</small></span><strong>' + pr + '<small>' + per + '</small></strong></button>'; };
       h += '<h2>Wähle deinen Plan</h2><p class="sub">Patienten finden dich in jedem Plan. Du kannst jederzeit wechseln.</p>' +
         (own ? '<div class="ppw-tr"><div><b>Dein Plan ist schon aktiv</b>Du musst hier nichts auswählen.</div></div>' :
-        pc('start', 'Start', ppGeldHtml(0), 'für immer', 'Profil in der Suche, Kalender, Online-Buchung, Akte für bis zu ' + ((pl && pl.limit) || 15) + ' Patienten') +
+        pc('start', '<span data-notr="1">Start</span>', ppGeldHtml(0), 'für immer', 'Profil in der Suche, Kalender, Online-Buchung, Akte für bis zu ' + ((pl && pl.limit) || 15) + ' Patienten') +
         pc('pro', 'Pro', ppGeldHtml(beta ? 0 : 19), beta ? '<span>in der Beta, danach pro Monat:</span> ' + ppGeldHtml(19) : 'pro Monat', 'Unbegrenzt Patienten, Patienten-App, Chat, digitale Unterschriften, Video, KI', beta ? 'Gerade gratis' : 'Empfohlen') +
         pc('praxis', 'Praxis', ppGeldHtml(49), 'pro Monat', 'Alles aus Pro für mehrere Therapeut:innen mit eigenen Zugängen') +
         (ppGeldNote('x') ? '<p style="color:var(--muted);font-size:.85rem;margin-top:12px">' + ppGeldNote('19 € (Pro), 49 € (Praxis)') + '</p>' : '') +
