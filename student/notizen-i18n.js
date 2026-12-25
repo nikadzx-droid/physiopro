@@ -441,5 +441,6 @@
 ["Spur verfolgen","Trail","Estela","İz","Слід","След","Ślad","კვალი","Trace","Scia","أثر"],
 ["Scan","Scan","Escaneo","Tarama","Скан","Скан","Skan","სკანი","Numérisation","Scansione","مسح ضوئي"],
 ["Notiz","Note","Apunte","Not","Нотатка","Заметка","Notatka","ჩანაწერი","Note","Appunto","ملاحظة"],
-["Mitte","Centre","Centro","Orta","Центр","Центр","Środek","ცენტრი","Centre","Centro","وسط"]
+["Mitte","Centre","Centro","Orta","Центр","Центр","Środek","ცენტრი","Centre","Centro","وسط"],
+["Handschrift und Bilder kann die KI noch nicht lesen. Mit getipptem Text klappt es schon.", "The AI cannot read handwriting and images yet. It already works with typed text.", "La IA aún no puede leer letra a mano ni imágenes. Con texto escrito ya funciona.", "Yapay zekâ henüz el yazısı ve resim okuyamıyor. Yazılmış metinle çalışıyor.", "ШІ ще не вміє читати рукопис і зображення. З набраним текстом уже працює.", "ИИ пока не умеет читать рукопись и изображения. С набранным текстом уже работает.", "AI nie czyta jeszcze pisma i obrazów. Z wpisanym tekstem już działa.", "AI ჯერ ვერ კითხულობს ხელნაწერსა და სურათებს. აკრეფილ ტექსტზე უკვე მუშაობს.", "L’IA ne lit pas encore l’écriture ni les images. Avec du texte saisi, ça marche déjà.", "L’IA non legge ancora scrittura a mano e immagini. Con il testo digitato funziona già.", "لا يستطيع الذكاء الاصطناعي قراءة خط اليد والصور بعد. يعمل بالفعل مع النص المكتوب."]
 ]);
