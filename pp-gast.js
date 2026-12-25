@@ -5,7 +5,7 @@
   var an = false, auf = null, D = document;
   // Diese Seiten darf man ansehen (leer, ohne Funktion), alle übrigen brauchen ein Konto
   var SEITEN = 'start|dashboard|kalender|patienten|uebungen|wissen';
-  var FREI = new RegExp("^\\s*(?:event\\.stopPropagation\\(\\);?)?\\s*(?:PPWissen\\.reset\\(\\);)?\\s*(?:showPage\\(['\"](?:" + SEITEN + ")['\"]\\)|toggleDropdown\\(|closeDropdown\\(|toggleTheme\\(|ddGroup\\(|gMenuToggle\\(|ppBlatt\\(|openUebungDetail\\(|closeUebungDetail\\(|ppUebSearchClear\\(|ppLangPick\\(|try\\{closeDropdown\\(\\)\\}catch\\(e\\)\\{\\}ppLangPick\\(|location\\.href='/anatomie/|window\\.open\\(['\"]https://(?:www\\.doccheck|www\\.kenhub|www\\.elster|www\\.google|calendar\\.google|mail\\.google|drive\\.google))");
+  var FREI = new RegExp("^\\s*(?:event\\.stopPropagation\\(\\);?)?\\s*(?:PPWissen\\.reset\\(\\);)?\\s*(?:showPage\\(['\"](?:" + SEITEN + ")['\"]\\)|toggleDropdown\\(|closeDropdown\\(|toggleTheme\\(|ddGroup\\(|gMenuToggle\\(|ppBlatt\\(|openUebungDetail\\(|closeUebungDetail\\(|ppUebSearchClear\\(|ppLangPick\\(|try\\{closeDropdown\\(\\)\\}catch\\(e\\)\\{\\}ppLangPick\\(|window\\.open\\(['\"]https://(?:www\\.doccheck|www\\.kenhub|www\\.elster|www\\.google|calendar\\.google|mail\\.google|drive\\.google))");
   var BEREICH = '#pplg,#pp-langpick,#page-wissen,#pbl-ov,#gast-leiste,#ccov,.ppu-ov,#pp-inst';
   var AKTIV = 'a,button,input,select,textarea,label,summary,[onclick],[role=button],[role=tab],[contenteditable=true],[draggable=true]';
   function frei(t) {

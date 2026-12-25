@@ -166,7 +166,7 @@
     if (gastAn()) {
       var gh = '<div class="st-hello" style="display:none"></div><section class="db-kopf"><div><h1>' + hello + '</h1><p>Schau dich in Ruhe um.</p></div></section>' +
         '<section class="db-card db-st"><div class="db-h"><h2>Ohne Konto ausprobieren</h2></div>' + zeile('', GI.blatt, 'Übungsblatt als PDF', 'Übungen auswählen und drucken', "showPage('uebungen');ppBlatt()") +
-        zeile('', GI.koerper, '3D Anatomie', 'Muskeln und Knochen zum Drehen', "location.href='/anatomie/?von=physio'") + zeile('', GI.buch, 'Wissen', 'Artikel mit Quellen', "PPWissen.reset();showPage('wissen')") + '</section>';
+        zeile('', GI.buch, 'Wissen', 'Artikel mit Quellen', "PPWissen.reset();showPage('wissen')") + '</section>';
       if (root.__dbHtml === gh) return; root.__dbHtml = gh; root.innerHTML = gh; return;
     }
     var hero = '<section class="db-kopf"><div><h1>' + hello + (first ? ', ' + esc(first) : '') + '</h1><p>' + esc(summary) + '</p></div>' +
