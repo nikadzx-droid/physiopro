@@ -38,6 +38,7 @@
     '.ppw label.f{display:block;font-weight:800;font-size:.85rem;margin:12px 0 6px;color:var(--muted)}',
     '.ppw input[type=text],.ppw input[type=email],.ppw input[type=tel],.ppw input[type=number],.ppw select,.ppw textarea{width:100%;box-sizing:border-box}',
     '.ppw-photo{display:flex;align-items:center;gap:16px}.ppw-photo .ph{width:96px;height:96px;border-radius:50%;background:var(--primary-light,#E6EEFF);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:2rem;font-weight:900;flex-shrink:0}.ppw-photo img{width:100%;height:100%;object-fit:cover}',
+    '.ppw-ban{width:100%;max-width:520px;aspect-ratio:13/6;border-radius:18px;overflow:hidden;background:var(--primary-light,#E6EEFF)}.ppw-ban img{width:100%;height:100%;object-fit:cover;display:block}.ppw-banb{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}',
     '.ppw-chips{display:flex;flex-wrap:wrap;gap:8px}.ppw-chip{border:1.5px solid var(--border-strong,#C9CFD8);background:var(--white,#fff);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font:inherit;color:inherit}.ppw-chip.on{background:var(--primary);border-color:var(--primary);color:#fff}',
     '.ppw-tog{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--white,#fff);border-radius:16px;padding:14px 16px;margin-top:10px;font-weight:800}',
     '.ppw-tog input{width:22px;height:22px;accent-color:var(--primary)}',
@@ -138,7 +139,7 @@
   };
 
   // ── Registrierung / Profil-Assistent ──
-  var W = null, step = 0, edit = false, base = '', files = { photo: null, diploma: null, ausweis: null };
+  var W = null, step = 0, edit = false, base = '', files = { photo: null, banner: null, diploma: null, ausweis: null };
   function defaults() {
     var em = me && me.email || '';
     return {
@@ -157,7 +158,7 @@
       if (!Array.isArray(W.services) || !W.services.length) W.services = defaults().services;
       if (!Array.isArray(W.languages)) W.languages = ['de'];
       var ld = prof ? ppLand.von(prof) : { land: ppLand.hier() || 'DE' }; W.land = ld.land; W.cur = ld.cur || ppLand.L[ld.land][1]; if (!prof) W.services = vorschlag(beruf(W.title));
-      files = { photo: null, diploma: null, ausweis: null }; W.plan_w = 'start'; edit = !!prof; step = (typeof startStep === 'number' && prof) ? startStep : 0; draw(); if (edit) { collect(); base = JSON.stringify(W); }
+      files = { photo: null, banner: null, diploma: null, ausweis: null }; W.plan_w = 'start'; edit = !!prof; step = (typeof startStep === 'number' && prof) ? startStep : 0; draw(); if (edit) { collect(); base = JSON.stringify(W); }
     };
     if (!me) loadMe().then(function () { if (me) go(); else alert('Bitte zuerst anmelden.'); }); else go();
   };
@@ -171,7 +172,7 @@
     }).join('') + '</nav>';
   }
   window.ppWTab = function (n) { if (n === step) return; collect(); step = n; draw(); };
-  function changed() { return !!(files.photo || files.diploma || files.ausweis) || JSON.stringify(W) !== base; }
+  function changed() { return !!(files.photo || files.banner || files.diploma || files.ausweis) || JSON.stringify(W) !== base; }
   function needId() { return idOk && (!prof || prof.status !== 'approved'); }
   function ov() {
     var o = document.getElementById('ppw'); if (!o) { o = document.createElement('div'); o.id = 'ppw'; o.className = 'ppw'; document.body.appendChild(o); }
@@ -214,6 +215,8 @@
       h += '<h2>Über dich</h2><p class="sub">So sehen dich Patienten in der PhysioPro-App.</p>' +
         '<div class="ppw-photo"><div class="ph" id="w-ph">' + (files.photo ? '<img src="' + esc(files.photo.url) + '" alt="">' : W.photo_url ? '<img src="' + esc(W.photo_url) + '" alt="">' : esc((W.name || '?').charAt(0))) + '</div>' +
         '<div><label class="btn btn-outline" style="cursor:pointer">Profilfoto wählen<input type="file" accept="image/*" style="display:none" onchange="ppWPhoto(this)"></label><div style="color:var(--muted);font-size:.8rem;margin-top:6px">Freundliches Foto, gut beleuchtet</div></div></div>' +
+        '<label class="f">Titelbild</label><div class="ppw-ban" id="w-ban">' + (files.banner ? (files.banner.url ? '<img src="' + esc(files.banner.url) + '" alt="">' : '') : '<img src="' + 'https://unqodusmfnioetpcexab.supabase.co/storage/v1/object/public/avatars/' + me.id + '/banner?v=' + Date.now() + '" alt="" onload="if(this.naturalWidth<50)this.remove()" onerror="this.remove()">') + '</div>' +
+        '<div class="ppw-banb"><label class="btn btn-outline" style="cursor:pointer">Titelbild wählen<input type="file" accept="image/*" style="display:none" onchange="ppWBanner(this)"></label><button type="button" class="btn btn-outline" onclick="ppWBannerX()">Titelbild entfernen</button></div><div style="color:var(--muted);font-size:.8rem;margin-top:6px">Querformat. Das Wichtige in die Mitte, unten liegt deine Karte darüber.</div>' +
         '<label class="f" for="w-name">Vor- und Nachname</label><input type="text" id="w-name" value="' + esc(W.name) + '" autocomplete="name">' +
         '<label class="f" for="w-title">Berufsbezeichnung</label><select id="w-title">' + TITLES.map(function (t) { return '<option' + (t === W.title ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>' +
         '<label class="f" for="w-phone">Telefon</label><input type="tel" id="w-phone" value="' + esc(W.phone) + '" autocomplete="tel">' +
@@ -306,6 +309,15 @@
     var f = inp.files && inp.files[0]; if (!f) return;
     shrink(f, 640).then(function (b) { files.photo = { blob: b, url: URL.createObjectURL(b) }; collect(); draw(); });
   };
+  // Titelbild im Patienten-Profil: fester Speicherort, 1×1-Bild = entfernt (dann zeigt die App ihre Zeichnung)
+  window.ppWBanner = function (inp) {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    shrink(f, 1600).then(function (b) { files.banner = { blob: b, url: URL.createObjectURL(b) }; collect(); var o = ov(), y = o.scrollTop; draw(); o.scrollTop = y; });
+  };
+  window.ppWBannerX = function () {
+    var c = document.createElement('canvas'); c.width = c.height = 1;
+    c.toBlob(function (b) { files.banner = { blob: b, url: '' }; collect(); var o = ov(), y = o.scrollTop; draw(); o.scrollTop = y; }, 'image/jpeg');
+  };
   window.ppWPlan = function (k) { W.plan_w = k; var o = ov(), y = o.scrollTop; draw(); o.scrollTop = y; };
   window.ppWDip = function (inp, id) {
     var f = inp.files && inp.files[0]; if (!f) return;
@@ -341,6 +353,7 @@
     if (files.photo) up.push(c.storage.from('avatars').upload(me.id + '/foto-' + ts + '.jpg', files.photo.blob, { contentType: 'image/jpeg', upsert: true }).then(function (r) {
       if (r.error) throw r.error; W.photo_url = c.storage.from('avatars').getPublicUrl(me.id + '/foto-' + ts + '.jpg').data.publicUrl;
     }));
+    if (files.banner) up.push(c.storage.from('avatars').upload(me.id + '/banner', files.banner.blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '60' }).then(function (r) { if (r.error) throw r.error; }));
     if (files.diploma) up.push(c.storage.from('diplomas').upload(me.id + '/urkunde-' + ts + '.' + files.diploma.ext, files.diploma.blob, { contentType: files.diploma.ext === 'pdf' ? 'application/pdf' : 'image/jpeg', upsert: true }).then(function (r) {
       if (r.error) throw r.error; W.diploma_path = me.id + '/urkunde-' + ts + '.' + files.diploma.ext;
     }));
@@ -360,7 +373,7 @@
     }).then(function () {
       if (edit) {
         if (prof) { W = Object.assign(W, JSON.parse(JSON.stringify(prof))); if (window.ppRechn) ppRechn.profil(W.land, W.cur); }
-        files = { photo: null, diploma: null, ausweis: null }; var y = ov().scrollTop; draw(); ov().scrollTop = y; collect(); base = JSON.stringify(W);
+        files = { photo: null, banner: null, diploma: null, ausweis: null }; var y = ov().scrollTop; draw(); ov().scrollTop = y; collect(); base = JSON.stringify(W);
         var b = document.getElementById('w-next'); b.textContent = '✓ Gespeichert'; setTimeout(function () { if (b.isConnected) b.textContent = 'Speichern'; }, 2200);
         try { renderStart(); } catch (e) {}
         return;

@@ -1795,7 +1795,7 @@
     var q = ratings[x.id] || {}, sv0 = (x.services || [])[0], fav = isFav(x.id);
     var opts = []; if (x.in_praxis !== false) opts.push(['praxis', t('inPraxis')]); if (x.home_visits) opts.push(['haus', t('homeVisit')]); if (x.online) opts.push(['online', 'Online']);
     if (!opts.some(function (o) { return o[0] === wantWhere; }) && opts[0]) wantWhere = opts[0][0];
-    var h = '<div class="p-hero">' + (x.in_praxis === false && x.online ? laptopArt() : roomSvg()) + '<button class="p-ib l" data-a="back2find" aria-label="' + esc(t('back')) + '">' + I('back', 20, 2.2) + '</button>' +
+    var h = '<div class="p-hero">' + (x.in_praxis === false && x.online ? laptopArt() : roomSvg()) + '<img class="p-ban" src="' + SUPABASE_URL + '/storage/v1/object/public/avatars/' + esc(x.id) + '/banner?v=' + Math.floor(Date.now() / 3e5) + '" alt="" onload="this.naturalWidth<50?this.remove():this.classList.add(\'da\')" onerror="this.remove()"><button class="p-ib l" data-a="back2find" aria-label="' + esc(t('back')) + '">' + I('back', 20, 2.2) + '</button>' +
       '<button class="p-ib r' + (fav ? ' on' : '') + '" data-a="pfav" data-id="' + esc(x.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(t('favT')) + '">' + HEART + '</button></div>' +
       '<div class="p-card"><div class="p-row"><span class="p-av">' + (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="">' : esc(initials(x.name))) + '<i>' + I('check', 11, 3.5) + '</i></span>' +
       '<div class="p-nm"><b>' + esc(x.name) + '</b><small>' + esc(pf(x, x.title)) + '</small></div><button class="p-chat" data-a="tmsg" data-id="' + esc(x.id) + '" aria-label="' + esc(t('writeMsg')) + '">' + I('chat', 20) + '</button></div>' +
