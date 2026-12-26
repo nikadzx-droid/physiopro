@@ -1870,7 +1870,7 @@
           }
           if (bk.time) {
             var video = /Video/.test(bk.art);
-            if (!video && ti.home_visits !== false) h += '<label class="b-chk"><input type="checkbox" id="bhaus"' + (bk.haus ? ' checked' : '') + ' data-a="bhaus">' + esc(t('homeVisit')) + '</label>' +
+            if (!video && ti.home_visits !== false) h += (ti.in_praxis === false ? '<div class="b-chk b-nurh">' + I('home', 22) + esc(t('homeVisit')) + '</div>' : '<label class="b-chk"><input type="checkbox" id="bhaus"' + (bk.haus ? ' checked' : '') + ' data-a="bhaus">' + esc(t('homeVisit')) + '</label>') +
               (bk.haus ? '<label class="field">' + esc(t('address')) + '<input id="badr" value="' + esc(bk.adr || '') + '" placeholder="' + esc(adrBsp()) + '" autocomplete="street-address"></label>' : '');
             h += '<label class="field">' + esc(t('note')) + '<input id="bnote" maxlength="300" value="' + esc(bk.note || '') + '"></label>' + (user ? '<div class="msg">' + esc(bk.err || '') + '</div>' : '');
             if (!video && !bk.haus && ti.in_praxis !== false && (ti.lat || ti.city)) h += mapCard(ti);
@@ -2073,7 +2073,7 @@
     else if (a === 'book') openBooking();
     else if (a === 'signdocs') openSign(function () { render(); });
     else if (a === 'mydocs') { sheet = false; render(); sgShowSigned(); }
-    else if (a === 'bart') { bk.art = Object.keys(bk.arten)[parseInt(el.getAttribute('data-n'), 10)]; bk.haus = false; loadSlots(); }
+    else if (a === 'bart') { bk.art = Object.keys(bk.arten)[parseInt(el.getAttribute('data-n'), 10)]; var tw = tinfo[bk.tid || (link && link.physio_id)] || {}; bk.haus = !/Video/.test(bk.art) && tw.home_visits !== false && (tw.in_praxis === false || wantWhere === 'haus'); loadSlots(); }
     else if (a === 'bday') { bk.day = el.getAttribute('data-d'); bk.time = null; render(); }
     else if (a === 'btime') { var ez = !bk.time; bk.time = el.getAttribute('data-z'); bk.err = ''; render(); if (ez && !user) { var kh = app.querySelector('.b-times + *'); if (kh) kh.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }
     else if (a === 'bhaus') { var ad = document.getElementById('badr'); if (ad) bk.adr = ad.value; bk.haus = el.checked; render(); }
