@@ -267,6 +267,28 @@ async function icsGet(lid: string, d: string, z: string, dl: boolean) {
 function newRoom() { const a = new Uint8Array(12); crypto.getRandomValues(a); return "PhysioPro-" + Array.from(a, (x) => x.toString(36).padStart(2, "0")).join("").slice(0, 20); }
 
 // Termin ist fest (direkt oder nach Zahlung): App, Benachrichtigungen, E-Mail
+// ── Neue Patient:innen aus der App: Konto gerade angelegt, E-Mail noch nicht bestätigt ──
+// Der Termin wird sofort gebucht. Die Verbindung bleibt ohne patient_uid; erst pt_claim() ordnet sie nach bestätigter E-Mail zu.
+// So kann niemand mit einer fremden E-Mail-Adresse Daten sehen.
+type NeuLink = { id: string; patient_name: string; email: string; physio_id: string; phone: string | null; lang?: string };
+async function neuPerson(uid: string, body: Record<string, unknown>): Promise<NeuLink | null> {
+  const id = String(body.neu || ""); if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const r = await fetch(SB + "/auth/v1/admin/users/" + id, { headers: H }); if (!r.ok) return null;
+  const u = await r.json(), em = String(u.email || "").toLowerCase();
+  const sent = Date.parse(u.confirmation_sent_at || "");
+  if (!em || em !== String(body.email || "").trim().toLowerCase() || u.email_confirmed_at || !(Date.now() - sent < 2 * 36e5)) return null;
+  return { id: "", patient_name: clean(body.name, 80), email: em, physio_id: uid, phone: clean(body.telefon, 30) || null, lang: clean(body.lang, 5) || "de" };
+}
+async function neuVerbinden(l: NeuLink): Promise<{ id: string; created: boolean }> {
+  const q = "physio_id=eq." + l.physio_id;
+  const old = (await rest(`pt_links?select=id,active&${q}&email=eq.${encodeURIComponent(l.email)}&order=active.desc&limit=1`) || [])[0];
+  if (old) { if (!old.active) await rest(`pt_links?id=eq.${old.id}`, { method: "PATCH", body: JSON.stringify({ active: true }) }); return { id: old.id, created: false }; }
+  const same = await rest(`pt_links?select=id&${q}&patient_key=eq.${encodeURIComponent(l.patient_name)}&limit=1`);
+  const key = same && same[0] ? `${l.patient_name} (${l.email.split("@")[0]})` : l.patient_name;
+  const row = (await rest("pt_links", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ physio_id: l.physio_id, patient_key: key, patient_name: l.patient_name, email: l.email, patient_uid: null, self_signup: true, phone: l.phone, lang: l.lang, anfrage: false }) }))[0];
+  return { id: row.id, created: true };
+}
+
 async function finalize(cfg: Cfg, b: Final) {
   if (b.link) await rest("pt_appts", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ link_id: b.link, datum: b.datum, zeit: b.zeit, dauer: b.dur, art: appArt(b.art), hausbesuch: b.haus, video: !!b.room, room: b.room, source: "app", paid: b.paid, price: b.price }) }).catch(() => {});
   if (cfg.isOwner) {
@@ -373,37 +395,45 @@ Deno.serve(async (req) => {
 
     if (body.action === "book") {
       if (body.website) return json({ ok: true }); // Honeypot
+      const neu = !link && !!body.neu;
+      if (neu) { link = await neuPerson(uid, body); if (!link) return json({ error: "Konto nicht gefunden. Bitte noch einmal versuchen.", code: "konto" }, 401); }
       if (!link && body.versicherung !== "privat") return json({ error: "Online-Termine sind nur für Privatversicherte und Selbstzahler möglich. Bitte rufen Sie uns an." }, 400);
       const art = clean(body.art, 80), s = svc(art); if (!s) return json({ error: "Behandlung ungültig" }, 400);
       const dur = s.min, isVideo = !!s.online && /video|online/i.test(s.name); // Video nur bei der Leistung „Video“, nicht bei KG, Massage usw.
       if (isVideo && !link) return json({ error: "Online-Therapie bitte über die PhysioPro-App buchen." }, 400);
-      if (isVideo) {
+      if (isVideo && neu) { if (body.vertrag !== true) return json({ error: "consent_required" }, 412); }
+      else if (isVideo) {
         const c = await rest(`pt_consents?select=id&link_id=eq.${link!.id}&kind=eq.vertrag_online&limit=1`);
         if (!c || !c[0]) return json({ error: "consent_required" }, 412);
       }
       const haus = !isVideo && body.hausbesuch === true, adr = clean(body.adresse, 160);
-      if (haus && !(adr.length >= 8 && /\d/.test(adr))) return json({ error: "Bitte Adresse für den Hausbesuch angeben (Straße Nr., PLZ Ort)" }, 400);
+      if (haus && !(adr.length >= 8 && /\d/.test(adr))) return json({ error: "Bitte Adresse für den Hausbesuch angeben (Straße Nr., PLZ Ort)", code: "adresse" }, 400);
       const name = link ? link.patient_name : clean(body.name, 80), tel = clean(body.telefon, 30) || (link && link.phone) || "", mail = link ? link.email : clean(body.email, 120), notiz = clean(body.notiz, 300);
       const datum = clean(body.datum, 10), zeit = clean(body.zeit, 5);
       if (name.length < 3) return json({ error: "Bitte Namen angeben" }, 400);
-      if (!link && tel.replace(/\D/g, "").length < 8) return json({ error: "Bitte gültige Telefonnummer angeben" }, 400);
+      if ((!link || neu) && tel.replace(/\D/g, "").length < 8) return json({ error: "Bitte gültige Telefonnummer angeben" }, 400);
       if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return json({ error: "E-Mail ungültig" }, 400);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || !/^\d{2}:\d{2}$/.test(zeit) || datum > to) return json({ error: "Termin ungültig" }, 400);
       // Abgebrochene Zahlungen nach 30 Minuten freigeben
       await rest(`buchungen?user_id=eq.${uid}&status=eq.awaiting_payment&created_at=lt.${new Date(Date.now() - 30 * 60000).toISOString()}`, { method: "DELETE" }).catch(() => {});
       // Missbrauchsschutz
-      const day = await rest(`buchungen?select=telefon,link_id&user_id=eq.${uid}&created_at=gte.${new Date(Date.now() - 864e5).toISOString()}`);
-      if ((day || []).length >= 30 || (!link && tel && (day || []).filter((x: { telefon: string }) => x.telefon === tel).length >= 3) || (link && (day || []).filter((x: { link_id: string }) => x.link_id === link!.id).length >= 3))
+      const day = await rest(`buchungen?select=telefon,link_id,email&user_id=eq.${uid}&created_at=gte.${new Date(Date.now() - 864e5).toISOString()}`);
+      if ((day || []).length >= 30 || (!link && tel && (day || []).filter((x: { telefon: string }) => x.telefon === tel).length >= 3) || (neu && (day || []).filter((x: { telefon: string; email: string }) => x.telefon === tel || String(x.email || "").toLowerCase() === mail).length >= 3) || (link && !neu && (day || []).filter((x: { link_id: string }) => x.link_id === link!.id).length >= 3))
         return json({ error: "Zu viele Anfragen. Bitte melden Sie sich direkt." }, 429);
       const busy = await loadBusy(uid, datum, datum);
-      if (!slotsFor(cfg, busy, datum, datum, dur)[datum]?.includes(zeit)) return json({ error: "Dieser Termin ist leider nicht mehr frei. Bitte einen anderen wählen." }, 409);
+      if (!slotsFor(cfg, busy, datum, datum, dur)[datum]?.includes(zeit)) return json({ error: "Dieser Termin ist leider nicht mehr frei. Bitte einen anderen wählen.", code: "slot" }, 409);
       const room = isVideo ? newRoom() : null;
       const price = typeof s.price === "number" && s.price > 0 ? Math.round(s.price * 100) / 100 : null;
       const pay = !!((!s.cur || s.cur === "EUR") && Deno.env.get("PAY_ON_BOOKING") === "1" && price && cfg.ready && cfg.stripe && Deno.env.get("STRIPE_SECRET_KEY") && link);
-      let row;
+      let row, frisch = false;
+      if (neu) { const v = await neuVerbinden(link!); link!.id = v.id; frisch = v.created; }
       try {
         row = (await rest("buchungen", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ user_id: uid, datum, zeit, dauer: dur, art: appArt(art), name, telefon: tel || null, email: mail || null, notiz: notiz || null, hausbesuch: haus, adresse: haus ? adr : null, video_room: room, link_id: link ? link.id : null, price, status: pay ? "awaiting_payment" : "confirmed" }) }))[0];
-      } catch { return json({ error: "Dieser Termin ist leider nicht mehr frei." }, 409); }
+      } catch {
+        if (frisch) await rest(`pt_links?id=eq.${link!.id}`, { method: "DELETE" }).catch(() => {});
+        return json({ error: "Dieser Termin ist leider nicht mehr frei.", code: "slot" }, 409);
+      }
+      if (neu && isVideo) await rest("pt_consents", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ link_id: link!.id, kind: "vertrag_online", version: "2026-12", signed_name: name, user_agent: clean(req.headers.get("user-agent"), 200) }) });
       const fin: Final = { name, mail, tel, notiz, datum, zeit, dur, art, haus, adr, room, link: link ? link.id : null, price, paid: false, lang: mlang(body.lang || (link && link.lang)) };
       if (pay) {
         const fee = Math.round(price! * 100 * (parseFloat(Deno.env.get("PLATFORM_FEE_PERCENT") || "0") / 100));
