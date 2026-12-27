@@ -117,14 +117,11 @@
   // ── Daten ──
   function streak() {
     var days = {}; logs.forEach(function (l) { days[l.day] = true; });
-    var n = 0, start = days[today()] ? 0 : -1;
-    for (var i = start; i > -400; i--) { if (days[addDays(i)]) n++; else break; }
-    return n;
+    return PPWoche.streak(days, itemsAll);
   }
   function bestStreak() {
-    var ds = {}; logs.forEach(function (l) { ds[l.day] = 1; }); var k = Object.keys(ds).sort(), best = 0, run = 0, prev = null;
-    k.forEach(function (d) { var x = new Date(d + 'T12:00:00'); run = prev && Math.round((x - prev) / 864e5) === 1 ? run + 1 : 1; prev = x; if (run > best) best = run; });
-    return Math.max(best, streak());
+    var ds = {}; logs.forEach(function (l) { ds[l.day] = 1; });
+    return Math.max(PPWoche.best(ds, itemsAll), streak());
   }
   function loadAll() {
     return Promise.all([
@@ -154,13 +151,15 @@
     try { localStorage.setItem('pp_ba_ex', JSON.stringify(itemsOrig.map(function (x) { return { name: x.name, cat: x.cat || '' }; }))); } catch (e) {}
     trLoad();
     var use = trOn() && !showOrig;
-    if (lang === 'de-CH') { var ss = function (z) { return typeof z === 'string' ? z.replace(/ß/g, 'ss') : z; }; items = itemsOrig.map(function (x) { return Object.assign({}, x, { name: ss(x.name), desc: ss(x.desc), sets: ss(x.sets) }); }); note = ss(noteOrig); return; }
-    items = itemsOrig.map(function (x) {
+    if (lang === 'de-CH') { var ss = function (z) { return typeof z === 'string' ? z.replace(/ß/g, 'ss') : z; }; itemsAll = itemsOrig.map(function (x) { return Object.assign({}, x, { name: ss(x.name), desc: ss(x.desc), sets: ss(x.sets) }); }); dayItems(); note = ss(noteOrig); return; }
+    itemsAll = itemsOrig.map(function (x) {
       if (!use) return x;
       var y = {}; for (var k in x) y[k] = x[k];
       ['name', 'desc', 'sets'].forEach(function (f) { if (y[f] && trMap[y[f]] != null) y[f] = trMap[y[f]]; });
+      if (x.wd) { y.wd = {}; Object.keys(x.wd).forEach(function (d) { var v = x.wd[d]; y.wd[d] = v && trMap[v] != null ? trMap[v] : v; }); }
       return y;
     });
+    dayItems();
     note = use && noteOrig && trMap[noteOrig] != null ? trMap[noteOrig] : noteOrig;
   }
   // Ist die Übersetzung noch (teilweise) Deutsch? Kurze Namen und Fremdwörter dürfen gleich bleiben
@@ -212,7 +211,7 @@
     applyTr();
     if (!trOn()) return;
     var texts = [noteOrig];
-    itemsOrig.forEach(function (x) { texts.push(x.name, x.desc, x.sets); });
+    itemsOrig.forEach(function (x) { texts.push(x.name, x.desc, x.sets); if (x.wd) Object.keys(x.wd).forEach(function (d) { if (texts.indexOf(x.wd[d]) < 0) texts.push(x.wd[d]); }); });
     trFetch(texts).then(function (ch) { if (ch) { applyTr(); render(); } });
   }
   function minT() { return { ka: 'წთ', ar: 'د', uk: 'хв', ru: 'мин', tr: 'dk' }[lang] || 'min'; }
@@ -1053,7 +1052,7 @@
   }
   function useLink(l) {
     link = l; try { localStorage.setItem('lp_link', l.id); } catch (e) {}
-    items = []; logs = []; msgs = []; appts = []; note = ''; planSig = ''; apptSig = '';
+    items = []; itemsAll = []; itemsOrig = []; logs = []; msgs = []; appts = []; note = ''; planSig = ''; apptSig = '';
     return loadAll().then(function () { live(); refreshAll(); if (!tinfo[l.physio_id]) return sb.from('therapists_public').select('*').eq('id', l.physio_id).maybeSingle().then(function (q) { if (q.data) tinfo[l.physio_id] = q.data; }); });
   }
 
@@ -1383,15 +1382,19 @@
     return h + '</div>';
   }
   function exView() {
-    var x = items.filter(function (i) { return i.id === exId; })[0];
+    var heute = items.filter(function (i) { return i.id === exId; })[0], x = heute;
+    if (openDay != null && openDay !== PPWoche.idx()) x = PPWoche.forDay(itemsAll, openDay).filter(function (i) { return i.id === exId; })[0] || heute;
+    if (!x) x = itemsAll.filter(function (i) { return i.id === exId; })[0];
     if (!x) { view = 'home'; return homeView(); }
-    var on = doneToday(x.id);
+    var on = doneToday(x.id), vor = !heute || x !== heute;
     var h = '<div class="wrap"><div class="top"><button class="icon-btn" data-a="nav" data-v="home" aria-label="' + esc(t('back')) + '">' + icon('back', 22) + '</button><h1 style="font-size:1.3rem;flex:1">' + esc(x.name) + '</h1></div>' +
       '<div class="photo">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="' + esc(x.name) + '">' : icon('dumb', 48)) + '</div>' +
       (x.sets ? '<div class="chips"><span>' + esc(x.sets) + '</span></div>' : '') +
-      '<div class="card mcard">' + cloud(on ? 'jubel' : 'dehnen', 72) + '<div class="bubble">' + esc(on ? t('mDone1') : t('mEx')) + '</div></div>' +
+      (vor ? '' : '<div class="card mcard">' + cloud(on ? 'jubel' : 'dehnen', 72) + '<div class="bubble">' + esc(on ? t('mDone1') : t('mEx')) + '</div></div>') +
       (x.desc ? '<div class="card"><h2 style="margin-bottom:6px">' + esc(t('how')) + '</h2><p class="desc">' + esc(x.desc) + '</p>' + (trOn() ? '<button type="button" class="trl" data-a="trorig">🌐 ' + esc(showOrig ? t('trShow') : t('trAuto') + ' · ' + t('trOrig')) + '</button>' : '') + '</div>' : '') +
-      '<div style="display:flex;flex-direction:column;gap:8px"><h2>' + esc(t('painQ')) + ' <span class="mu">(0–10)</span></h2><div class="pain">';
+      '';
+    if (vor) return h + '<div class="card"><b>' + esc(t('onDays')) + '</b><p class="desc" style="text-transform:capitalize">' + esc(PPWoche.daysOf(itemsAll, x).map(dayName).join(', ')) + '</p></div></div>';
+    h += '<div style="display:flex;flex-direction:column;gap:8px"><h2>' + esc(t('painQ')) + ' <span class="mu">(0–10)</span></h2><div class="pain">';
     for (var i = 0; i <= 10; i++) {
       var sel = pain === i, base = i <= 3 ? '#E8EEF6' : i <= 6 ? '#FFF1D1' : '#FBE0DD', strong = i <= 3 ? '#1E3A5F' : i <= 6 ? '#B45309' : '#B42318';
       h += '<button data-a="pain" data-n="' + i + '" aria-pressed="' + sel + '" style="background:' + (sel ? strong : base) + ';color:' + (sel ? '#fff' : '#1B2230') + '">' + i + '</button>';
@@ -1567,7 +1570,10 @@
     if (bk) { bkSetz(); var fe = af && /^(nm|em|ph|pw|badr|bnote)$/.test(af) && document.getElementById(af); if (fe) { fe.focus({ preventScroll: true }); try { fe.setSelectionRange(fe.value.length, fe.value.length); } catch (e) {} } }
     return true;
   }
-  function render() { seite(); blatt(); }
+  // Nur die Übungen, die heute dran sind (wechselt um Mitternacht von selbst)
+  var itemsAll = [], openDay = null, dayWas = '';
+  function dayItems() { items = PPWoche.forDay(itemsAll, PPWoche.idx()); if (dayWas !== today()) { dayWas = today(); openDay = null; } }
+  function render() { dayItems(); seite(); blatt(); }
   // Anmelden/Registrieren als Blatt über der Seite. Eingaben bleiben beim Neuzeichnen erhalten.
   var authEl = document.createElement('div'), authHtml = ''; authEl.id = 'authsh'; authEl.hidden = true; document.body.appendChild(authEl);
   authEl.addEventListener('keydown', function (e) { if (e.key === 'Escape') authZu(); });
@@ -1889,14 +1895,36 @@
     return '<div class="h-stats"><div><img src="' + IMG + 'xp.webp" alt=""><b>' + xp + '</b><small>' + esc(t('xpT')) + '</small></div><div><img src="' + IMG + 'fire.webp" alt=""><b>' + s + ' ' + esc(s === 1 ? t('dayS') : t('daysS')) + '</b><small>' + esc(t('seriesT')) + '</small></div>' +
       '<div><img src="' + IMG + 'lv' + lvTier(lv) + '.webp?v=2" alt=""><b>' + esc(t('levelT')) + ' ' + lv + '</b><small>' + esc(t('xpLeft').replace('{n}', 100 - xp % 100)) + '</small></div></div>';
   }
+  // ── Wochenplan: Tage antippen, Ruhetage ──
+  var MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  function moon(n) { return '<svg width="' + n + '" height="' + n + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + MOON + '</svg>'; }
+  function dayName(i) { return new Date(2027, 0, 4 + i, 12).toLocaleDateString(lang, { weekday: 'long' }); }
+  function restTxt() { var a = PPWoche.idx(); for (var k = 1; k < 8; k++) if (PPWoche.forDay(itemsAll, (a + k) % 7).length) return t('restS').replace('{d}', dayName((a + k) % 7)); return ''; }
+  function weekStrip() {
+    var td = PPWoche.idx(), wd = t('days');
+    return '<div class="d-sec"><h2>' + esc(t('weekT')) + '</h2></div><div class="wk7">' + wd.map(function (x, i) {
+      var n = PPWoche.forDay(itemsAll, i).length;
+      return '<button type="button" data-a="wday" data-i="' + i + '" class="' + (i === td ? 'td' : '') + '" aria-pressed="' + (i === openDay) + '" aria-label="' + esc(dayName(i)) + ': ' + (n || esc(t('restT'))) + '"><b>' + esc(x) + '</b><span>' + (n || moon(15)) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function restCard(sub) { return '<div class="h-card wkrest"><span class="h-date">' + moon(24) + '</span><div style="flex:1;text-align:left"><b>' + esc(t('restT')) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></div>'; }
+  function dayPreview() {
+    var L = PPWoche.forDay(itemsAll, openDay), h = '<div class="d-sec"><h2 style="text-transform:capitalize">' + esc(dayName(openDay)) + '</h2>' + (L.length ? '<span class="d-cnt">' + L.length + '</span>' : '') + '</div>';
+    if (!L.length) return h + restCard('');
+    return h + '<div class="h-list">' + L.map(function (x, i) {
+      return '<button class="h-ex" data-a="open" data-id="' + esc(x.id) + '"><span class="h-t ' + ['b', 'y', 'v', 'p'][i % 4] + '">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="">' : I('dumb', 24)) + '</span><span class="h-tx"><b>' + esc(x.name) + '</b><small>' + esc(x.sets || '') + '</small></span><span class="h-ch">' + I('chev', 20, 2.4) + '</span></button>';
+    }).join('') + '</div>';
+  }
   function homeView() {
     var n = items.filter(function (x) { return doneToday(x.id); }).length, s = streak(), xp = xpTotal(), lv = levelOf(xp);
     var left = items.length - n, pct = items.length ? Math.round(n / items.length * 100) : 0, ti = tinfo[link.physio_id] || {}, hr = new Date().getHours();
     var doy = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 864e5);
+    var weekly = PPWoche.weekly(itemsAll), frei = weekly && !items.length;
+    if (openDay == null) openDay = PPWoche.idx();
     var nextIdx = -1; items.forEach(function (x, i) { if (nextIdx < 0 && !doneToday(x.id)) nextIdx = i; });
     var h = '<div class="h-wrap"><div class="h-top"><span class="h-fire"><img src="' + IMG + 'fire.webp" alt="">' + s + ' ' + esc(s === 1 ? t('dayS') : t('daysS')) + '</span>' +
       '<div class="h-tr"><button class="d-ib sm" data-a="refresh" aria-label="' + esc(t('refresh')) + '">' + I('refresh', 18, 2.2) + '</button></div></div>' +
-      '<div class="h-hi">' + meAv(60, true) + '<div><h1>' + esc(t('dHello')) + ', ' + esc(first()) + '</h1><p>' + esc(t('readyQ')) + '</p></div></div>';
+      '<div class="h-hi">' + meAv(60, true) + '<div><h1>' + esc(t('dHello')) + ', ' + esc(first()) + '</h1><p>' + esc(t(frei ? 'restT' : 'readyQ')) + '</p></div></div>';
     var nx2 = (appts || []).filter(function (a) { return a.datum >= today(); })[0];
     if (nx2) {
       var nd = new Date(nx2.datum + 'T12:00:00');
@@ -1905,13 +1933,15 @@
     var av = myAv();
     h += '<div class="h-hero"><i class="o"></i>' + (n > 0 ? '<span class="h-super">' + esc(t('superT')) + '</span>' : '') +
       (av ? '<img class="h-av" src="' + avHead(av) + '" alt="">' : '<button class="h-av h-avc" data-a="avatar" aria-label="' + esc(t('avPickT')) + '"><img src="' + IMG + 'n_front.webp" alt=""></button>') +
-      '<div class="h-hin"><small>' + esc(!items.length ? t('dHow') : left === 0 ? t('goalDone') : n > 0 ? t('contT') : t('todayPlan')) + '</small><b>' + esc(t('progOf').replace('{name}', first2(ti.name) || 'PhysioPro')) + '</b>' +
-      (items.length ? '<div class="h-bar"><i style="width:' + pct + '%"></i></div><small>' + esc(t('exOf').replace('{n}', n).replace('{m}', items.length).replace('{p}', pct)) + '</small>' : '<small>' + esc(t('emptyPlan')) + '</small>') +
+      '<div class="h-hin"><small>' + esc(frei ? t('restT') : !items.length ? t('dHow') : left === 0 ? t('goalDone') : n > 0 ? t('contT') : t('todayPlan')) + '</small><b>' + esc(t('progOf').replace('{name}', first2(ti.name) || 'PhysioPro')) + '</b>' +
+      (items.length ? '<div class="h-bar"><i style="width:' + pct + '%"></i></div><small>' + esc(t('exOf').replace('{n}', n).replace('{m}', items.length).replace('{p}', pct)) + '</small>' : '<small>' + esc(frei ? restTxt() : t('emptyPlan')) + '</small>') +
       (left > 0 ? '<button class="h-go" data-a="open" data-id="' + esc(items[nextIdx].id) + '">' + esc(n > 0 ? t('keepGo') : t('start')) + '<span>' + I('chev', 12, 3.4) + '</span></button>' : '') + '</div></div>';
     h += pushCard();
     var pd = pendingDocs();
     if (pd.length) h += '<button class="card sgcard" data-a="signdocs"><span class="sgic">' + icon('pen', 26) + '</span><span style="flex:1;text-align:left"><b>' + esc(t('docsT').replace('{n}', pd.length)) + '</b><small>' + esc(t('docsSub')) + '</small></span><span class="sgbtn">' + esc(t('docGo')) + '</span></button>';
-    if (items.length) {
+    if (weekly) h += weekStrip();
+    if (weekly && openDay !== PPWoche.idx()) h += dayPreview();
+    if (items.length && !(weekly && openDay !== PPWoche.idx())) {
       h += '<div class="d-sec"><h2>' + esc(t('yourEx')) + '</h2><span class="d-cnt">' + n + '/' + items.length + '</span></div><div class="h-list">' + items.map(function (x, i) {
         var on = doneToday(x.id), nx = i === nextIdx, tc = ['b', 'y', 'v', 'p'][i % 4];
         return '<button class="h-ex' + (on ? ' done' : nx ? ' next' : '') + '" data-a="open" data-id="' + esc(x.id) + '"><span class="h-t ' + (on ? 'ok' : nx ? 'b' : tc) + '">' + (on ? I('check', 24, 2.6) : x.foto ? '<img src="' + esc(x.foto) + '" alt="">' : I('dumb', 24)) + '</span>' +
@@ -2045,7 +2075,8 @@
     else if (a === 'delacc') { prOpen = false; delOpen = true; render(); }
     else if (a === 'delx') { delOpen = false; render(); }
     else if (a === 'delgo') delGo(el);
-    else if (a === 'open') { exId = id; pain = null; view = 'ex'; render(); window.scrollTo(0, 0); }
+    else if (a === 'wday') { openDay = +el.getAttribute('data-i'); render(); }
+    else if (a === 'open') { if (el.classList.contains('h-go')) openDay = PPWoche.idx(); exId = id; pain = null; view = 'ex'; render(); window.scrollTo(0, 0); }
     else if (a === 'avatar') { avPick = null; view = 'avatar'; render(); window.scrollTo(0, 0); }
     else if (a === 'avclose') { if (el.classList.contains('ov') && e.target.closest('[data-stop]') && !e.target.closest('.icon-btn')) return; avPick = null; render(); }
     else if (a === 'avsel') { avPick.a = el.getAttribute('data-k'); var ys = window.scrollY; render(); window.scrollTo(0, ys); }

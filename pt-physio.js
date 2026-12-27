@@ -33,7 +33,9 @@
     return Promise.all(list.map(function (u) {
       var l = lib.filter(function (x) { return x.name === u.name; })[0] || {};
       return shrink(l.foto).then(function (foto) {
-        return { id: String(l.id || u.name), name: u.name, sets: u.sets || l.sets || '', desc: l.desc || '', foto: foto };
+        var it = { id: String(l.id || u.name), name: u.name, sets: u.sets || l.sets || '', desc: l.desc || '', foto: foto };
+        if (u.wd) it.wd = u.wd; if (u.rd && u.rd.length) it.rd = u.rd;
+        return it;
       });
     }));
   }
@@ -105,7 +107,7 @@
         (rows.length ? '<div class="pta-note ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><div><b>Unterschrieben</b><span>' + rows.map(function (x) { return esc(x.title || x.kind); }).join(', ') + '</span></div><button type="button" onclick="ptDocPrint(\'all\')">Drucken</button></div>' : '');
     });
     c.from('pt_plans').select('items, note, updated_at').eq('link_id', l.id).maybeSingle().then(function (r) {
-      var n = document.getElementById('pta-note'); if (n && r.data && r.data.note) n.value = r.data.note;
+      var n = document.getElementById('pta-note'); if (n) { if (r.data && r.data.note) n.value = r.data.note; if (!r.error) n.setAttribute('data-ok', '1'); }
       var cnt = r.data && r.data.items ? r.data.items.length : 0;
       var items = (r.data && Array.isArray(r.data.items)) ? r.data.items : [];
       var since = new Date(); since.setDate(since.getDate() - 6);
@@ -182,17 +184,29 @@
       draw(); window.ptSend(true); loadChat();
     });
   };
-  window.ptSend = function (quiet) {
-    var p = patienten[cur.idx], l = cur.link, c = sb(); if (!l) return;
+  // Plan genau dieses Patienten senden – auch wenn inzwischen eine andere Akte offen ist
+  function sendPlan(p, l, quiet) {
+    var c = sb(); if (!l || !p || !c) return;
+    function here() { return cur.link && cur.link.id === l.id; }
     if (!quiet) say('Wird gesendet …');
-    var n = document.getElementById('pta-note');
-    buildItems(p).then(function (items) {
-      return c.from('pt_plans').upsert({ link_id: l.id, items: items, note: n ? n.value.trim() : '', updated_at: new Date().toISOString() }, { onConflict: 'link_id' }).then(function (r) {
-        if (r.error) { say('Fehler: ' + r.error.message); return; }
-        say(items.length ? items.length + ' Übungen gesendet ✓' : 'Noch keine Übungen zugewiesen.'); draw();
+    return buildItems(p).then(function (items) {
+      var row = { link_id: l.id, items: items, updated_at: new Date().toISOString() };
+      // Hinweis nur mitschicken, wenn er geladen ist – sonst würde er gelöscht
+      var n = here() && document.getElementById('pta-note'); if (n && (n.getAttribute('data-ok') || n.value.trim())) row.note = n.value.trim();
+      return c.from('pt_plans').upsert(row, { onConflict: 'link_id' }).then(function (r) {
+        if (r.error) { if (here()) say('Fehler: ' + r.error.message); if (quiet) alert('Der Übungsplan konnte nicht gesendet werden: ' + r.error.message); return; }
+        if (!here()) return;
+        var tx = items.length ? items.length + ' Übungen gesendet ✓' : 'Noch keine Übungen zugewiesen.';
+        if (quiet) say(tx); else { draw(); say(tx); }
       });
     });
-  };
+  }
+  window.ptSend = function (quiet) { return sendPlan(patienten[cur.idx], cur.link, quiet); };
+  var sendT = {};
+  function sendSoon() {
+    var p = patienten[cur.idx], l = cur.link; if (!l || !p) return;
+    clearTimeout(sendT[l.id]); sendT[l.id] = setTimeout(function () { delete sendT[l.id]; sendPlan(p, l, true); }, 900);
+  }
   window.ptMsg = function () {
     var ta = document.getElementById('pta-in'), l = cur.link, c = sb(); if (!ta || !l) return;
     var body = ta.value.trim(); if (!body) return; ta.value = '';
@@ -217,10 +231,11 @@
   window.ptPicker = function () {
     var p = patienten[cur.idx]; if (!p) return;
     var lib = []; try { lib = DB.get('uebungen') || []; } catch (e) {}
-    pick = {}; (p.uebungen || []).forEach(function (u) { pick[(u && u.name) || u] = 1; });
+    var w = plan(p); pick = {};
+    ulist(p).forEach(function (u) { if (!w.on || !u.wd || u.wd[w.day] != null) pick[u.name] = 1; });
     var ov = document.getElementById('pta-pick');
     if (!ov) { ov = document.createElement('div'); ov.id = 'pta-pick'; ov.className = 'pta-ov'; document.body.appendChild(ov); }
-    ov.innerHTML = '<div class="pta-pk"><div class="pta-pk-h"><b>Übungen für ' + esc(p.vorname || '') + '</b><button class="modal-close" onclick="ptPickClose()">×</button></div>' +
+    ov.innerHTML = '<div class="pta-pk"><div class="pta-pk-h"><b><span>Übungen für</span> ' + (w.on ? dn(w.day) : esc(p.vorname || '')) + '</b><button class="modal-close" onclick="ptPickClose()">×</button></div>' +
       catChips(lib) +
       '<div class="pta-grid" id="pta-grid">' + (lib.length ? lib.map(function (u, i) {
         return '<button type="button" class="pta-it' + (pick[u.name] ? ' on' : '') + '" data-c="' + esc(u.cat || '') + '" onclick="ptPickToggle(' + i + ',this)">' +
@@ -285,14 +300,25 @@
   window.ptPickClose = function () { var ov = document.getElementById('pta-pick'); if (ov) ov.classList.remove('show'); };
   window.ptPickSave = function () {
     var p = patienten[cur.idx]; if (!p) return;
-    var lib = DB.get('uebungen') || [], old = {};
-    (p.uebungen || []).forEach(function (u) { if (u && u.name) old[u.name] = u; });
+    var lib = DB.get('uebungen') || [], w = plan(p), have = {}, inLib = {};
     var today = new Date().toISOString().split('T')[0];
-    p.uebungen = lib.filter(function (u) { return pick[u.name]; }).map(function (u) { return old[u.name] || { name: u.name, sets: u.sets, datum: today }; });
-    DB.set('patienten', patienten);
-    ptPickClose();
-    try { ptRenderUeb(cur.idx); } catch (e) {}
-    if (cur.link) setTimeout(function () { window.ptSend(); }, 400);
+    lib.forEach(function (u) { inLib[u.name] = u; });
+    if (w.on) allDays(p);
+    var list = ulist(p).filter(function (u) {
+      have[u.name] = 1;
+      if (!inLib[u.name]) return true; // nicht mehr in der Bibliothek: bleibt, bis sie von Hand entfernt wird
+      if (!w.on) return !!pick[u.name];
+      if (pick[u.name]) { if (u.wd[w.day] == null) u.wd[w.day] = u.sets || inLib[u.name].sets || ''; } else delete u.wd[w.day];
+      return Object.keys(u.wd).length > 0;
+    });
+    lib.forEach(function (u) {
+      if (!pick[u.name] || have[u.name]) return; have[u.name] = 1;
+      var n = { name: u.name, sets: u.sets, datum: today }; if (w.on) { n.wd = {}; n.wd[w.day] = u.sets || ''; }
+      list.push(n);
+    });
+    p.uebungen = list;
+    if (w.on && Object.keys(pick).length) w.ruhe = w.ruhe.filter(function (d) { return d !== w.day; });
+    ptPickClose(); savePlan(p, w);
   };
 
 
@@ -301,7 +327,7 @@
   window.ptRenderUeb = function (i) {
     var el = document.getElementById('pd-uebungen'), p = patienten[i]; if (!el || !p) return;
     var lib = []; try { lib = DB.get('uebungen') || []; } catch (e) {}
-    var list = (p.uebungen || []).map(function (u) { return typeof u === 'string' ? { name: u } : u; });
+    var w = plan(p), list = ulist(p);
     if (!document.getElementById('pta-ueb-css')) { var st = document.createElement('style'); st.id = 'pta-ueb-css'; st.textContent =
       '.pta-ul{display:grid;gap:8px}.pta-ur{display:flex;align-items:center;gap:10px;background:var(--card,#fff);border:1px solid var(--border,#E3E8F0);border-radius:14px;padding:8px 10px}' +
       '.pta-ur img{width:64px;height:48px;border-radius:10px;object-fit:contain;background:#fff;flex-shrink:0}.pta-un{flex:1;min-width:0;font-weight:700;font-size:.9rem;line-height:1.25;overflow-wrap:anywhere}' +
@@ -309,33 +335,117 @@
       '.pta-sw input{width:48px;height:34px;border:1.5px solid var(--border,#E3E8F0);border-radius:9px;text-align:center;font:700 .95rem inherit;background:var(--bg,#F7F8FA);color:inherit;padding:0}' +
       '.pta-sw .pta-x{font-weight:800;color:var(--muted,#6B7486);margin-top:12px}' +
       '.pta-ur .pta-del{width:32px;height:32px;border:0;border-radius:9px;background:#FDECEC;color:#C0392B;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;padding:0}' +
+      WCSS +
       '@media(max-width:420px){.pta-ur{flex-wrap:wrap}.pta-un{flex-basis:calc(100% - 100px)}.pta-sw{margin-left:52px}}';
       document.head.appendChild(st); }
-    el.innerHTML = (list.length ? '<div class="pta-ul">' + list.map(function (u, k) {
-      var l = lib.filter(function (x) { return x.name === u.name; })[0] || {}, v = sw(u.sets || l.sets);
+    function row(u, k) {
+      var l = lib.filter(function (x) { return x.name === u.name; })[0] || {}, v = sw((w.on && u.wd && u.wd[w.day]) || u.sets || l.sets);
       return '<div class="pta-ur">' + (l.foto ? '<img src="' + esc(l.foto) + '" alt="">' : '') + '<span class="pta-un">' + esc(u.name) + '</span>' +
         '<span class="pta-sw"><label>Sätze<input type="number" inputmode="numeric" min="1" max="20" value="' + esc(v[0]) + '" onchange="ptSetSW(' + k + ',this,0)"></label><span class="pta-x">×</span>' +
         '<label>Wdh.<input type="number" inputmode="numeric" min="1" max="200" value="' + esc(v[1]) + '" onchange="ptSetSW(' + k + ',this,1)"></label></span>' +
         '<button type="button" class="pta-del" aria-label="Entfernen" title="Entfernen" onclick="ptRemoveUeb(' + k + ')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
-    }).join('') + '</div>' : '<p class="pta-mu">Noch keine Übungen zugewiesen.</p>') +
-      '<button type="button" class="btn btn-primary btn-sm" style="margin-top:8px" onclick="ptPicker()">+ Übungen hinzufügen / ändern</button>';
+    }
+    function rows(d) { return list.map(function (u, k) { return d == null || !u.wd || u.wd[d] != null ? row(u, k) : ''; }).join(''); }
+    var h = '<div class="ptw-seg" role="group"><button type="button" aria-pressed="' + !w.on + '" onclick="ptWMode(0)">Jeden Tag gleich</button><button type="button" aria-pressed="' + !!w.on + '" onclick="ptWMode(1)">Nach Wochentagen</button></div>';
+    if (!w.on) {
+      el.innerHTML = h + (list.length ? '<div class="pta-ul">' + rows(null) + '</div>' : '<p class="pta-mu">Noch keine Übungen zugewiesen.</p>') +
+        '<button type="button" class="btn btn-primary btn-sm" style="margin-top:8px" onclick="ptPicker()">+ Übungen hinzufügen / ändern</button>';
+      return;
+    }
+    var cnt7 = [0, 1, 2, 3, 4, 5, 6].map(function (d) { return list.filter(function (u) { return !u.wd || u.wd[d] != null; }).length; });
+    var rest = function (d) { return w.ruhe.indexOf(d) >= 0; }, day = w.day, others = [0, 1, 2, 3, 4, 5, 6].filter(function (d) { return d !== day; });
+    h += '<div class="ptw-days">' + cnt7.map(function (n, d) {
+      return '<button type="button" class="' + (rest(d) ? 'r' : n ? 'f' : '') + '" aria-pressed="' + (d === day) + '" aria-label="' + dn(d) + '" onclick="ptWDay(' + d + ')"><b data-notr="1">' + dn(d, 1) + '</b><span>' + (rest(d) ? moon(15) : n || '–') + '</span></button>';
+    }).join('') + '</div><div class="ptw-h"><b data-notr="1">' + dn(day) + '</b><button type="button" class="ptw-rest" aria-pressed="' + rest(day) + '" onclick="ptWRest()">' + moon(16) + '<span>Ruhetag</span></button></div>';
+    if (rest(day)) {
+      h += '<div class="ptw-free">' + moon(26) + '<div><b>Ruhetag</b><small>An diesem Tag sieht der Patient keine Übungen.</small>' + (cnt7[day] ? '<small>Die Übungen dieses Tages bleiben gespeichert.</small>' : '') + '</div></div>';
+    } else if (cnt7[day]) {
+      h += '<div class="pta-ul">' + rows(day) + '</div><div class="ptw-act"><button type="button" class="btn btn-primary btn-sm" onclick="ptPicker()">+ Übungen hinzufügen / ändern</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" aria-expanded="' + !!w.copy + '" onclick="ptWCopy()">Auf andere Tage kopieren</button></div>';
+      if (w.copy) h += '<div class="ptw-copy"><b>An welchen Tagen wiederholen?</b><div class="ptw-chips">' + others.map(function (d) {
+        return '<button type="button" data-notr="1" aria-pressed="' + !!w.sel[d] + '" onclick="ptWSel(' + d + ')">' + dn(d) + '</button>';
+      }).join('') + '</div><small>Die Übungen der gewählten Tage werden ersetzt.</small><button type="button" class="btn btn-primary btn-sm" ' + (others.some(function (d) { return w.sel[d]; }) ? '' : 'disabled ') + 'onclick="ptWCopyGo()">Kopieren</button></div>';
+    } else {
+      var src = others.filter(function (d) { return cnt7[d] && !rest(d); });
+      h += '<p class="pta-mu">Noch keine Übungen für diesen Tag.</p><div class="ptw-act"><button type="button" class="btn btn-primary btn-sm" onclick="ptPicker()">+ Übungen hinzufügen / ändern</button></div>' +
+        (src.length ? '<div class="ptw-copy"><b>Übungen eines anderen Tages wiederholen:</b><div class="ptw-chips">' + src.map(function (d) { return '<button type="button" data-notr="1" onclick="ptWFrom(' + d + ')">' + dn(d) + '</button>'; }).join('') + '</div></div>' : '');
+    }
+    el.innerHTML = h;
   };
-  var swT = null;
+
+  // ── Wochenplan: Tage, Ruhetage, Tag kopieren (Datenform: siehe pp-woche.js) ──
+  var WP = { p: null };
+  var WCSS = '.ptw-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--silver,#EEF1F6);border-radius:14px;padding:4px;margin-bottom:12px}' +
+    '.ptw-seg button{border:0;background:none;color:var(--muted,#6B7486);font:inherit;font-size:.88rem;font-weight:700;border-radius:11px;min-height:44px;padding:4px 8px;cursor:pointer}.ptw-seg button[aria-pressed=true]{background:var(--white,#fff);color:var(--text,#1B2230);box-shadow:0 1px 4px rgba(11,37,69,.16)}' +
+    '.ptw-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:14px}.ptw-days button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:4px 0;border:1.5px solid var(--border,#E3E8F0);border-radius:13px;background:var(--white,#fff);color:var(--muted,#6B7486);font:inherit;cursor:pointer}' +
+    '.ptw-days b{font-size:.84rem;color:var(--text,#1B2230)}.ptw-days span{font-size:.82rem;font-weight:700;height:18px;display:flex;align-items:center}.ptw-days .f span{color:var(--primary)}.ptw-days button[aria-pressed=true]{background:var(--primary);border-color:var(--primary)}.ptw-days button[aria-pressed=true] b,.ptw-days button[aria-pressed=true] span{color:#fff}' +
+    '.ptw-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.ptw-h>b{font-size:1.1rem}.ptw-rest{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--border,#E3E8F0);background:var(--white,#fff);color:var(--text,#1B2230);font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}.ptw-rest[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:#fff}' +
+    '.ptw-free{display:flex;align-items:center;gap:14px;background:var(--silver,#EEF1F6);border-radius:14px;padding:16px}.ptw-free svg{flex:none;color:var(--primary)}.ptw-free small{display:block;color:var(--muted,#6B7486);font-size:.85rem;line-height:1.4}' +
+    '.ptw-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ptw-copy{display:grid;gap:10px;justify-items:start;border:1.5px solid var(--border,#E3E8F0);border-radius:14px;padding:14px;margin-top:10px}.ptw-copy>b{font-size:.92rem}.ptw-copy small{color:var(--muted,#6B7486);font-size:.82rem}.ptw-copy .btn[disabled]{opacity:.45;cursor:default}' +
+    '.ptw-chips{display:flex;flex-wrap:wrap;gap:7px}.ptw-chips button{min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid var(--border,#E3E8F0);background:var(--white,#fff);color:var(--text,#1B2230);font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}.ptw-chips button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:#fff}' +
+    '.ptw-seg button:focus-visible,.ptw-days button:focus-visible,.ptw-rest:focus-visible,.ptw-chips button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}';
+  function moon(n) { return '<svg width="' + n + '" height="' + n + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'; }
+  // Name des Wochentags in der Sprache der App (4.1.2027 = Montag)
+  function dn(d, short) { var s = new Date(2027, 0, 4 + d, 12).toLocaleDateString((window.ppLang && ppLang.locale) || 'de-DE', { weekday: !short ? 'long' : window.ppLang && ppLang.lang === 'ar' ? 'narrow' : 'short' }).replace('.', ''); return esc(s.charAt(0).toUpperCase() + s.slice(1)); }
+  function ulist(p) { return (p.uebungen || []).map(function (u) { return typeof u === 'string' ? { name: u } : u; }).filter(function (u) { return u && u.name; }); }
+  function plan(p) {
+    var it = ulist(p), sv = p.uebPlan || {};
+    if (WP.p !== (p.id || pname(p))) WP = { p: p.id || pname(p), day: 0, copy: false, sel: {} };
+    // Mit Übungen steht der Plan in den Übungen selbst (wird auch im Team geteilt), ohne Übungen in p.uebPlan
+    WP.on = it.length ? PPWoche.weekly(it) : !!sv.on;
+    WP.ruhe = it.length ? PPWoche.ruhe(it) : (sv.ruhe || []);
+    return WP;
+  }
+  // Übungen ohne feste Tage gelten jeden Tag: vor dem Ändern auf alle sieben Tage schreiben
+  function allDays(p) {
+    var lib = []; try { lib = DB.get('uebungen') || []; } catch (e) {}
+    p.uebungen = ulist(p); p.uebungen.forEach(function (u) {
+      if (u.wd) return; var l = lib.filter(function (x) { return x.name === u.name; })[0] || {};
+      u.wd = {}; for (var d = 0; d < 7; d++) u.wd[d] = u.sets || l.sets || '';
+    });
+  }
+  function savePlan(p, w) {
+    p.uebungen = ulist(p); p.uebungen.forEach(function (u) { if (w.on && w.ruhe.length) u.rd = w.ruhe.slice(); else delete u.rd; if (!w.on) delete u.wd; });
+    p.uebPlan = { on: !!w.on, ruhe: w.on ? w.ruhe.slice() : [] };
+    DB.set('patienten', patienten); ptRenderUeb(cur.idx); sendSoon();
+  }
+  function dropEmpty(p) { p.uebungen = ulist(p).filter(function (u) { return !u.wd || Object.keys(u.wd).length; }); }
+  function copyDay(p, from, to) { ulist(p).forEach(function (u) { if (u.wd[from] != null) u.wd[to] = u.wd[from]; else delete u.wd[to]; }); }
+  window.ptWMode = async function (on) {
+    var i = cur.idx, p = patienten[i]; if (!p) return; var w = plan(p); if (!!on === !!w.on) return;
+    if (!on && ulist(p).length && !await ppAsk('Wochenplan auflösen?\n\nAlle Übungen gelten dann jeden Tag. Die Einteilung nach Tagen und die Ruhetage gehen verloren.', { ok: 'Auflösen', del: 1 })) return;
+    if (cur.idx !== i) return; w = plan(p);
+    if (on) allDays(p);
+    w.on = !!on; w.ruhe = []; w.copy = false; savePlan(p, w);
+  };
+  window.ptWDay = function (d) { var p = patienten[cur.idx]; if (!p) return; var w = plan(p); w.day = d; w.copy = false; w.sel = {}; ptRenderUeb(cur.idx); };
+  window.ptWRest = function () {
+    var p = patienten[cur.idx]; if (!p) return; var w = plan(p), k = w.ruhe.indexOf(w.day); allDays(p);
+    if (k >= 0) w.ruhe.splice(k, 1); else w.ruhe.push(w.day); w.copy = false; savePlan(p, w);
+  };
+  window.ptWCopy = function () { var p = patienten[cur.idx]; if (!p) return; var w = plan(p); w.copy = !w.copy; w.sel = {}; ptRenderUeb(cur.idx); };
+  window.ptWSel = function (d) { var p = patienten[cur.idx]; if (!p) return; var w = plan(p); w.sel[d] = !w.sel[d]; ptRenderUeb(cur.idx); };
+  window.ptWCopyGo = function () {
+    var p = patienten[cur.idx]; if (!p) return; var w = plan(p); allDays(p);
+    for (var d = 0; d < 7; d++) if (d !== w.day && w.sel[d]) { copyDay(p, w.day, d); w.ruhe = w.ruhe.filter(function (x) { return x !== d; }); }
+    dropEmpty(p); w.copy = false; w.sel = {}; savePlan(p, w);
+  };
+  window.ptWFrom = function (d) { var p = patienten[cur.idx]; if (!p) return; var w = plan(p); allDays(p); copyDay(p, d, w.day); dropEmpty(p); savePlan(p, w); };
+
   window.ptSetSW = function (k, inp, which) {
-    var p = patienten[cur.idx]; if (!p || !p.uebungen || !p.uebungen[k]) return;
-    if (typeof p.uebungen[k] === 'string') p.uebungen[k] = { name: p.uebungen[k] };
+    var p = patienten[cur.idx]; if (!p || !p.uebungen || !p.uebungen[k]) return; var w = plan(p);
+    if (w.on) allDays(p); else p.uebungen = ulist(p);
     var u = p.uebungen[k], lib = []; try { lib = DB.get('uebungen') || []; } catch (e) {}
-    var l = lib.filter(function (x) { return x.name === u.name; })[0] || {}, v = sw(u.sets || l.sets);
-    var n = String(parseInt(inp.value, 10) || ''); v[which] = n;
-    u.sets = (v[0] || '?') + ' × ' + (v[1] || '?');
-    DB.set('patienten', patienten);
-    clearTimeout(swT); if (cur.link) swT = setTimeout(function () { window.ptSend(true); }, 900);
+    var l = lib.filter(function (x) { return x.name === u.name; })[0] || {}, v = sw((w.on && u.wd[w.day]) || u.sets || l.sets);
+    v[which] = String(parseInt(inp.value, 10) || '');
+    var tx = (v[0] || '?') + ' × ' + (v[1] || '?');
+    if (w.on) u.wd[w.day] = tx; else u.sets = tx; // im Wochenplan nur dieser Tag
+    DB.set('patienten', patienten); sendSoon();
   };
   window.ptRemoveUeb = function (k) {
-    var p = patienten[cur.idx]; if (!p || !p.uebungen) return;
-    p.uebungen.splice(k, 1); DB.set('patienten', patienten);
-    ptRenderUeb(cur.idx);
-    if (cur.link) window.ptSend(true);
+    var p = patienten[cur.idx]; if (!p || !p.uebungen) return; var w = plan(p);
+    if (w.on) { allDays(p); if (p.uebungen[k]) delete p.uebungen[k].wd[w.day]; dropEmpty(p); } else { p.uebungen = ulist(p); p.uebungen.splice(k, 1); }
+    savePlan(p, w);
   };
 
 

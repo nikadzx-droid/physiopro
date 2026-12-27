@@ -120,18 +120,19 @@
     return d.links.map(function (l) {
       var items = d.plans[l.id] || [], lg = d.logs.filter(function (x) { return x.link_id === l.id; });
       var byDay = {}; lg.forEach(function (x) { (byDay[x.day] = byDay[x.day] || {})[x.item_id] = 1; });
-      var doneToday = items.filter(function (it) { return byDay[td] && byDay[td][String(it.id)]; }).length;
-      var act14 = 0; for (var i = 0; i < 14; i++) if (byDay[ago(i)]) act14++;
+      var day = window.PPWoche ? PPWoche.forDay(items, PPWoche.idx()) : items;
+      var doneToday = day.filter(function (it) { return byDay[td] && byDay[td][String(it.id)]; }).length;
+      var act14 = 0, frei = 0; for (var i = 0; i < 14; i++) { if (byDay[ago(i)]) act14++; else if (window.PPWoche && PPWoche.free(items, PPWoche.idx(new Date(ago(i) + 'T12:00')))) frei++; }
       var pains = lg.filter(function (x) { return x.pain != null; });
       var last = lg.length ? lg[lg.length - 1] : null;
-      return { l: l, items: items, byDay: byDay, today: doneToday, act14: act14, pain: pains.length ? pains[pains.length - 1].pain : null, pain0: pains.length ? pains[0].pain : null, last: last, unread: d.unread[l.id] || 0, connected: !!l.patient_uid };
+      return { l: l, items: items, day: day, soll: Math.max(1, 14 - frei), byDay: byDay, today: doneToday, act14: act14, pain: pains.length ? pains[pains.length - 1].pain : null, pain0: pains.length ? pains[0].pain : null, last: last, unread: d.unread[l.id] || 0, connected: !!l.patient_uid };
     });
   }
 
   function uebView(d) {
     var R = rows(d), withPlan = R.filter(function (r) { return r.items.length && r.connected; });
-    var doneAll = withPlan.filter(function (r) { return r.today >= r.items.length; }).length, some = withPlan.filter(function (r) { return r.today > 0; }).length;
-    var avg = withPlan.length ? Math.round(withPlan.reduce(function (a, r) { return a + r.act14; }, 0) / withPlan.length / 14 * 100) : 0;
+    var doneAll = withPlan.filter(function (r) { return r.day.length && r.today >= r.day.length; }).length, some = withPlan.filter(function (r) { return r.today > 0; }).length;
+    var avg = withPlan.length ? Math.round(withPlan.reduce(function (a, r) { return a + r.act14 / r.soll; }, 0) / withPlan.length * 100) : 0;
     var unread = R.reduce(function (a, r) { return a + r.unread; }, 0);
     var conn = R.filter(function (r) { return r.connected; }).length;
     var h = '<div class="hero">' + ring(avg) + '<div class="tx"><b>Übungstreue ' + avg + ' %</b><small>' +
@@ -146,13 +147,13 @@
     h += '<h3>Erledigte Übungen pro Tag · 4 Wochen</h3><div class="box">' + bars(v, lb, 'Übungen', 7) + '</div>';
     h += '<h3>Wer hat seine Übungen gemacht?</h3>';
     if (!R.length) return h + '<div class="box mu">Noch keine Patient:innen in der App. Lade sie in der Patientenakte unter „App &amp; Chat“ ein.</div>';
-    R.sort(function (a, b) { return (b.connected - a.connected) || (a.today / (a.items.length || 1)) - (b.today / (b.items.length || 1)); });
+    R.sort(function (a, b) { return (b.connected - a.connected) || (a.day.length ? a.today / a.day.length : 1) - (b.day.length ? b.today / b.day.length : 1); });
     h += '<div class="plist">' + R.map(function (r) {
-      var n = r.items.length, name = r.l.patient_name || r.l.patient_key || 'Patient:in';
+      var n = r.day.length, name = r.l.patient_name || r.l.patient_key || 'Patient:in';
       var ini = name.split(/\s+/).map(function (w) { return w.charAt(0); }).slice(0, 2).join('').toUpperCase();
-      var st = !r.connected ? '<span class="st no">wartet auf Anmeldung</span>' : !n ? '<span class="st no">keine Übungen</span>' : r.today >= n ? '<span class="st ok">' + ic('check', 13) + ' ' + r.today + '/' + n + ' heute</span>' : r.today ? '<span class="st half">' + r.today + '/' + n + ' heute</span>' : '<span class="st no">0/' + n + ' heute</span>';
-      var wk = ''; for (var k = 6; k >= 0; k--) { var day = ago(k), c = r.byDay[day] ? Object.keys(r.byDay[day]).length : 0, dd = new Date(day + 'T12:00'); wk += '<span><i class="' + (c && n && c >= n ? 'f' : c ? 'p' : '') + '" title="' + esc(dd.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) + ': ' + c + (n ? '/' + n : '') + ' Übungen') + '"></i>' + WD[dd.getDay()] + '</span>'; }
-      var tr = r.connected && n ? Math.round(r.act14 / 14 * 100) : null;
+      var st = !r.connected ? '<span class="st no">wartet auf Anmeldung</span>' : !r.items.length ? '<span class="st no">keine Übungen</span>' : !n ? '<span class="st ok">heute Ruhetag</span>' : r.today >= n ? '<span class="st ok">' + ic('check', 13) + ' ' + r.today + '/' + n + ' heute</span>' : r.today ? '<span class="st half">' + r.today + '/' + n + ' heute</span>' : '<span class="st no">0/' + n + ' heute</span>';
+      var wk = ''; for (var k = 6; k >= 0; k--) { var day = ago(k), c = r.byDay[day] ? Object.keys(r.byDay[day]).length : 0, dd = new Date(day + 'T12:00'), m = window.PPWoche ? PPWoche.forDay(r.items, PPWoche.idx(dd)).length : n; wk += '<span><i class="' + (c && c >= m ? 'f' : c ? 'p' : '') + '" title="' + esc(dd.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) + ': ' + c + (m ? '/' + m : '') + ' Übungen') + '"></i>' + WD[dd.getDay()] + '</span>'; }
+      var tr = r.connected && r.items.length ? Math.min(100, Math.round(r.act14 / r.soll * 100)) : null;
       var pain = r.pain == null ? '' : 'Schmerz ' + (r.pain0 != null && r.pain0 !== r.pain ? r.pain0 + ' → ' : '') + r.pain + '/10';
       var last = r.last ? 'zuletzt ' + new Date(r.last.created_at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : 'noch nicht geübt';
       return '<div class="pc"><div class="r1"><span class="av">' + esc(ini) + '</span><div class="nm"><b>' + esc(name) + '</b><small>' + esc(last) + (r.unread ? ' · ' + r.unread + ' neue Nachricht' + (r.unread > 1 ? 'en' : '') : '') + '</small></div>' + st + '</div>' +

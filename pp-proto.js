@@ -171,18 +171,16 @@
     function done(logs, items, inApp) {
       var el = document.getElementById('ppf'); if (!el || currentPatientDetailIdx !== idx) return;
       var days = {}; logs.forEach(function (l) { days[l.day] = 1; });
-      var s = 0; for (var k = 0; k < 400; k++) { if (days[addD(-k)]) s++; else if (k > 0) break; }
-      var ks = Object.keys(days).sort(), best = 0, run = 0, prev = null;
-      ks.forEach(function (d) { var x = new Date(d + 'T12:00:00'); run = prev && Math.round((x - prev) / 864e5) === 1 ? run + 1 : 1; prev = x; if (run > best) best = run; });
+      var s = PPWoche.streak(days, items), best = PPWoche.best(days, items);
       var xp = logs.length * 10, lv = Math.floor(xp / 100) + 1;
       var h = '';
       if (!inApp) h += '<div class="ppf-c" style="background:#FFF2D9;color:#8A5A00;font-weight:600">' + esc(name) + ' nutzt die Patienten-App noch nicht – Übungsfortschritt erscheint hier, sobald sie oder er die App nutzt.</div>';
       h += '<div class="ppf-st"><div><img src="' + IMG + 'xp.webp" alt=""><b>' + xp + '</b><small>XP</small></div><div><img src="' + IMG + 'fire.webp" alt=""><b>' + s + ' ' + (s === 1 ? 'Tag' : 'Tage') + '</b><small>Serie (beste: ' + best + ')</small></div><div><img src="' + IMG + 'lv' + tier(lv) + '.webp" alt=""><b>Level ' + lv + '</b><small>noch ' + (100 - xp % 100) + ' XP</small></div></div>';
-      var per = [], mx = Math.max(1, items.length);
+      var per = [];
       for (var i = 13; i >= 0; i--) { var dk = addD(-i); per.push([dk, logs.filter(function (l) { return l.day === dk; }).length]); }
       var a14 = per.filter(function (x) { return x[1]; }).length;
       h += '<div class="ppf-c"><h4>Übungen der letzten 14 Tage <span>' + a14 + '/14 aktiv</span></h4><div class="ppf-bars">' + per.map(function (x) {
-        var d = new Date(x[0] + 'T12:00:00'), hgt = Math.round(Math.min(1, x[1] / mx) * 100);
+        var d = new Date(x[0] + 'T12:00:00'), mx = Math.max(1, PPWoche.forDay(items, PPWoche.idx(d)).length), hgt = Math.round(Math.min(1, x[1] / mx) * 100);
         return '<div title="' + x[1] + ' Übungen"><i style="height:' + Math.max(4, hgt) + '%;background:' + (x[1] >= mx ? '#16A06A' : x[1] ? '#4A86FF' : '#E3E7ED') + '"></i>' + ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()] + '</div>';
       }).join('') + '</div></div>';
       var weeks = [];
