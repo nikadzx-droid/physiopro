@@ -2,9 +2,9 @@
 
 Öffentlich unter `/wissen/`, in der Physio-App, Studierenden-App und Patienten-App über `/pp-wissen.js`.
 
-## Neue Artikel (4 pro Tag)
+## Neue Artikel (10 pro Tag)
 
-1. Themen: die nächsten 4 aus `themen.json`, die noch nicht in `daten/` liegen.
+1. Themen: die nächsten 10 aus `themen.json`, die noch nicht in `daten/` liegen.
 2. Quellen suchen und lesen: gelenk-klinik.de, flexikon.doccheck.com, kenhub.com, aok.de, ergänzend gesundheitsinformation.de und große deutsche Patientenorganisationen. In eigenen Worten schreiben, keine Sätze übernehmen. Zahlen und Fristen nur mit Quelle `[n]`. Widersprechen sich Quellen, vorsichtig formulieren.
 3. Datei `daten/<slug>.json` nach dem Muster der vorhandenen Artikel (Aufbau von `hueft-tep.json` lesen). Deutsch, du-Form, kurze Sätze, keine Emojis. `geprueft` bleibt leer, bis Nika den Artikel ausdrücklich fachlich freigibt.
 4. 3–4 Übungen mit exaktem Namen aus der Bibliothek, bevorzugt mit Foto (`fotos.json`). Dosis, Phase und Vorsicht passend zur Erkrankung, sichere Varianten wählen.
