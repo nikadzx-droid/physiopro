@@ -1,0 +1,113 @@
+{
+ "slug": "schulter-impingement",
+ "titel": "Schulter-Impingement: Schmerzen beim Armheben",
+ "kat": "ortho",
+ "datum": "2026-12-28",
+ "geprueft": "",
+ "kurz": "Warum die Schulter beim Anheben schmerzt, welche Übungen helfen und warum eine Operation selten nötig ist.",
+ "stichworte": [
+  "Impingement-Syndrom",
+  "Engpasssyndrom",
+  "subakromiales Schmerzsyndrom",
+  "SAPS",
+  "Schulterschmerzen",
+  "Painful Arc",
+  "Schleimbeutel",
+  "Supraspinatussehne"
+ ],
+ "intro": "Beim Impingement schmerzt die Schulter vor allem, wenn du den Arm hebst. Früher sprach man vom Engpasssyndrom. Heute sagen Fachleute oft **subakromiales Schmerzsyndrom**, denn eine Enge allein erklärt die Schmerzen meist nicht [1]. Übungen gehören zu den wichtigsten Behandlungen.",
+ "abschnitte": [
+  {
+   "titel": "Was passiert in der Schulter?",
+   "text": "Über dem Oberarmkopf liegt das knöcherne Schulterdach. Dazwischen verlaufen die Supraspinatussehne und ein Schleimbeutel [2]. Sind diese Gewebe gereizt, schmerzt das Anheben des Arms.\n\nBeteiligt sein können überlastete oder altersbedingt veränderte Sehnen, ein gereizter Schleimbeutel oder Kalk in der Sehne [3]. Oft lässt sich die genaue Ursache nicht sicher feststellen. Auch Bilder vom MRT oder Ultraschall passen häufig nicht genau zu den Beschwerden [3]."
+  },
+  {
+   "titel": "Welche Beschwerden sind typisch?",
+   "bild": 2,
+   "text": "- **Schmerzhafter Bogen:** Beim seitlichen Heben tut es vor allem zwischen etwa 60 und 120 Grad weh [1].\n- **Ort des Schmerzes:** Meist sitzt er außen an der Schulter [3].\n- **Alltag:** Haare waschen, Jacke anziehen oder etwas aus dem Regal holen fällt schwer.\n- **Nachts:** Das Liegen auf der betroffenen Seite ist oft unangenehm.\n\nBei typischen Beschwerden reicht oft die körperliche Untersuchung. Bilder sind dann nicht immer nötig [1]."
+  },
+  {
+   "titel": "Was hilft?",
+   "text": "- **Belastung anpassen:** Verringere für eine Weile Überkopfarbeit und schweres Heben. Stell die Schulter aber nicht ruhig [3].\n- **Übungen:** Sie können Schmerzen lindern und die Schulter beweglicher machen. Sinnvoll ist eine Behandlung über 8 bis 16 Wochen [3].\n- **Zu Hause üben:** Richtig ausgeführt helfen selbstständige Übungen ähnlich gut wie begleitete [3].\n- **Schmerzmittel:** Sie können kurzfristig helfen. Ibuprofen solltest du ohne ärztlichen Rat nicht länger einnehmen, als die Packungsbeilage erlaubt.\n- **Kortisonspritze:** Sie kann starke Schmerzen kurzfristig lindern. Häufige Spritzen können Sehnen und Knorpel schwächen [3].\n\nHab Geduld: Eine Schulter braucht oft Wochen bis Monate."
+  },
+  {
+   "titel": "Brauche ich eine Operation?",
+   "text": "Meistens nicht. Beim üblichen Eingriff wird etwas Knochen vom Schulterdach abgetragen. Studien zeigen: Das hilft im Durchschnitt nicht besser als eine Scheinoperation [3]. Auch nach 10 Jahren fand sich kein bedeutsamer Vorteil [1].\n\nAnders kann es sein, wenn eine behandelbare Verletzung vorliegt, zum Beispiel bestimmte Risse der Rotatorenmanschette [1]. Lass dir vor einer Operation erklären, was genau repariert werden soll."
+  },
+  {
+   "titel": "Tipps für den Alltag",
+   "bild": 3,
+   "text": "- **Arbeitshöhe:** Hol häufig gebrauchte Dinge auf Brusthöhe. Nutze einen Tritt, statt dich zu strecken.\n- **Tragen:** Halte Lasten nah am Körper.\n- **Pausen:** Unterbrich Arbeiten über dem Kopf häufig.\n- **Schlafen:** Leg dich auf den Rücken oder die gesunde Seite. Ein Kissen vor dem Bauch stützt den Arm.\n- **Sport:** Bleib aktiv mit allem, was die Schulter gut verträgt, zum Beispiel Gehen oder Radfahren."
+  }
+ ],
+ "uebungIntro": "Ein leichter, gut auszuhaltender Schmerz beim Üben ist in Ordnung. Er sollte bis zum nächsten Tag wieder abklingen. Bleib anfangs unter Schulterhöhe.",
+ "uebungen": [
+  {
+   "name": "Pendel Codman",
+   "titel": "Arm auspendeln",
+   "dosis": "2–3-mal täglich 1–2 Min.",
+   "phase": "Von Anfang an",
+   "text": "Stütze dich mit dem gesunden Arm auf einen Tisch und beuge den Oberkörper leicht vor. Lass den anderen Arm locker hängen und klein pendeln oder kreisen.",
+   "vorsicht": "Nicht mit Schwung arbeiten. Der Arm bleibt ganz locker."
+  },
+  {
+   "name": "Schultergürtel Retraktion",
+   "titel": "Schulterblätter zusammenziehen",
+   "dosis": "2–3 x 10–15 Wdh.",
+   "phase": "Täglich",
+   "text": "Setz dich aufrecht hin. Zieh die Schulterblätter sanft nach hinten und unten, halte kurz und lass wieder locker.",
+   "vorsicht": "Zieh die Schultern nicht zu den Ohren hoch."
+  },
+  {
+   "name": "Außenrotation mit Band",
+   "titel": "Unterarm nach außen drehen",
+   "dosis": "2–3 x 10–15 Wdh.",
+   "phase": "Wenn der Ruheschmerz nachlässt",
+   "text": "Halte den Ellenbogen gebeugt am Körper. Zieh das Band langsam nach außen und geh kontrolliert zurück.",
+   "vorsicht": "Nimm ein leichtes Band. Der Ellenbogen bleibt am Körper."
+  },
+  {
+   "name": "Rudern mit Theraband",
+   "dosis": "2–3 x 10–15 Wdh.",
+   "phase": "Aufbau",
+   "text": "Befestige das Band auf Bauchhöhe. Zieh beide Ellenbogen am Körper entlang nach hinten und führe die Schulterblätter zusammen. Geh langsam zurück.",
+   "vorsicht": "Bleib unter Schulterhöhe und prüfe, ob das Band fest sitzt."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei Schulter- oder Armschmerzen zusammen mit Druck in der Brust, Atemnot, kaltem Schweiß oder Übelkeit. Es kann ein Herzinfarkt sein.\n\nZeitnah ärztlich melden bei [3]:\n\n- Unfall oder Sturz auf die Schulter\n- Arm, der plötzlich sehr schwach ist oder sich kaum heben lässt\n- Rötung, Wärme oder starker Schwellung, besonders mit Fieber\n- Taubheit oder Lähmung im Arm\n- Schulter, die sich ausgekugelt oder instabil anfühlt",
+ "fach": "### Einordnung\n\n- Subakromiales Impingement ist die häufigste Form. Daneben gibt es subkorakoidale und innere Formen [2].\n- Ein Zusammenhang zwischen akromiohumeralem Abstand und Schmerz ist nicht durchgehend belegt [1].\n- An andere Ursachen denken: Halswirbelsäule, AC-Gelenk, Tumor im Bereich der Lungenspitze, ausstrahlender Herzschmerz [1]\n\n### Tests\n\n- **Neer:** passive Elevation des innenrotierten Arms bei fixierter Skapula [1]\n- **Hawkins-Kennedy:** passive Innenrotation bei 90 Grad Schulter- und Ellenbogenflexion [1]\n- **Jobe:** Elevation gegen Widerstand bei 90 Grad, etwa 30 Grad vor der Frontalebene, innenrotiert [1]\n- **Verdacht auf Ruptur:** Drop-Arm-Test und Lag-Zeichen [1]\n\nKein einzelner Test sichert die Diagnose oder schließt sie aus [1]. Befunde kombinieren und Funktion messen, zum Beispiel mit DASH oder SPADI.\n\n### Schwerpunkte der Therapie\n\n- **Reizphase:** Aufklärung, Belastung anpassen, Bewegungen im schmerzarmen Bereich\n- **Aufbau:** Rotatorenmanschette und Schulterblattmuskeln, Last schrittweise steigern\n- **Spät:** Überkopfbelastung, berufs- und sporttypische Bewegungen\n- Manuelle Therapie kann kurzfristig ergänzen, ersetzt das Üben aber nicht [1]\n\n### Gut zu wissen\n\nLängere Ruhigstellung vermeiden [1]. Nach einer Kortisonspritze 2 Tage lang keine belastenden Tätigkeiten [3]. Für Taping, Ultraschall, Laser und Magnetfeld fehlt ein Wirksamkeitsnachweis [3].",
+ "bilder": [
+  {
+   "alt": "Schultergelenk mit Schulterdach, Sehne und Schleimbeutel",
+   "text": "Unter dem Schulterdach liegen die Supraspinatussehne und ein Schleimbeutel.",
+   "prompt": "Vista frontal comparativa de dos hombros humanos en corte anatómico. Izquierda: hombro sano, con acromion, tendón supraespinoso liso y bolsa subacromial fina en azul claro. Derecha: mismo hombro con el tendón y la bolsa inflamados y engrosados, marcados en rojo anaranjado. Se ven húmero, escápula y clavícula. Sin texto."
+  },
+  {
+   "alt": "Mann hebt den Arm seitlich, schmerzhafter Bereich ist markiert",
+   "text": "Typisch sind Schmerzen im mittleren Bereich beim Heben.",
+   "prompt": "Un hombre de unos 50 años, de frente, con camiseta deportiva sin mangas, levanta un brazo hacia un lado hasta la altura del hombro. Un arco semitransparente en rojo anaranjado muestra el tramo doloroso en la zona media del movimiento; el tramo inferior y el superior del arco en azul claro. Hombro con brillo suave. Fondo claro, sin texto ni números."
+  },
+  {
+   "alt": "Frau nimmt mit einem stabilen Tritt etwas aus dem Regal",
+   "text": "Ein Tritt entlastet die Schulter beim Greifen.",
+   "prompt": "Una mujer de unos 45 años está de pie sobre un taburete de peldaños estable en una cocina luminosa y coloca un plato en un estante que queda a la altura de su pecho, con los codos cerca del cuerpo y la espalda relajada. Vista lateral, luz natural, estilo realista."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Schulterimpingement",
+   "url": "https://flexikon.doccheck.com/de/Schulterimpingement"
+  },
+  {
+   "von": "Kenhub",
+   "titel": "Impingement-Syndrom der Schulter",
+   "url": "https://www.kenhub.com/de/library/pathologie/das-impingementsyndrom"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Was hilft bei Schulterschmerzen?",
+   "url": "https://www.gesundheitsinformation.de/was-hilft-bei-schulterschmerzen.html"
+  }
+ ]
+}

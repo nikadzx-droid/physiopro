@@ -1,0 +1,122 @@
+{
+ "slug": "bandscheibenvorfall-lws",
+ "titel": "Bandscheibenvorfall der LWS: in Bewegung bleiben",
+ "kat": "ortho",
+ "datum": "2026-12-28",
+ "geprueft": "",
+ "kurz": "Warum sich die meisten Vorfälle ohne Operation bessern, wann es ein Notfall ist und wie du wieder in Bewegung kommst.",
+ "stichworte": [
+  "Diskusprolaps",
+  "Lendenwirbelsäule",
+  "Ischias",
+  "Ischialgie",
+  "Rückenschmerzen",
+  "Protrusion",
+  "Cauda-equina-Syndrom",
+  "Kauda-Syndrom"
+ ],
+ "intro": "Bei einem Bandscheibenvorfall tritt weiches Gewebe aus dem Inneren einer Bandscheibe aus und kann auf einen Nerv drücken. Am häufigsten passiert das in der Lendenwirbelsäule, kurz **LWS** [1]. Die gute Nachricht: Bei den meisten Menschen lassen die Beschwerden innerhalb von 6 Wochen von allein nach [2].",
+ "notfall": {
+  "titel": "Taubheit im Schritt oder Probleme mit Blase und Darm: sofort 112",
+  "text": "Selten drückt ein großer Vorfall auf viele Nerven gleichzeitig. Fachleute sprechen vom **Kauda-Syndrom**. Dann muss sofort operiert werden [2][3]. Rufe 112 oder fahre sofort in die Notaufnahme bei:\n\n- Problemen, Wasser zu lassen oder Urin und Stuhl zu halten\n- Taubheit zwischen den Oberschenkeln, am After oder an den Genitalien\n- neuer Lähmung im Bein oder Fuß"
+ },
+ "abschnitte": [
+  {
+   "titel": "Was passiert in der Bandscheibe?",
+   "text": "Der Mensch hat 23 Bandscheiben [3]. Sie liegen zwischen den Wirbelkörpern und federn Druck ab. Innen sitzt ein weicher Gallertkern, außen ein fester Faserring.\n\nMit dem Alter bekommt der Faserring feine Risse. Wölbt sich die Bandscheibe nur vor, heißt das **Protrusion**. Reißt der Ring ganz, tritt Gewebe aus dem Kern aus. Das ist der eigentliche **Vorfall** [1].\n\nVeranlagung, starke körperliche Belastung und starkes Übergewicht erhöhen das Risiko. Auch Rauchen schadet den Bandscheiben [1]. Eine falsche Bewegung ist meist nur der Auslöser, nicht die Ursache [1]."
+  },
+  {
+   "titel": "Woran merkt man einen Bandscheibenvorfall?",
+   "bild": 2,
+   "text": "Typisch ist ein Schmerz, der vom Rücken über das Gesäß ins Bein zieht, oft bis in den Fuß [2]. Dazu können kommen:\n\n- Kribbeln oder Taubheit bis in die Zehen [3]\n- stärkere Schmerzen beim Husten oder Niesen [4]\n- Schwäche im Fuß, zum Beispiel häufiges Stolpern oder kein Stand auf den Zehenspitzen [1]\n\nEin Vorfall kann auch ganz unbemerkt bleiben [2]. Die meisten Rückenschmerzen haben eine andere, harmlosere Ursache [1].\n\nEin MRT ist nicht immer nötig. Es wird vor allem gemacht, wenn ein folgenschwerer Vorfall vermutet wird [1]."
+  },
+  {
+   "titel": "Wie wird behandelt?",
+   "text": "Bei etwa 4 von 5 Menschen verschwinden die Schmerzen ohne Operation [3].\n\n- **Aktiv bleiben:** Lange Bettruhe hilft nicht [1]. Kurzes Hinlegen bei starken Schmerzen ist in Ordnung [2].\n- **Stufenlagerung:** Lege dich auf den Rücken und die Unterschenkel auf eine Erhöhung. Hüfte und Knie sind dabei etwa 90 Grad gebeugt [2].\n- **Schmerzmittel:** Sie können helfen, wieder in Bewegung zu kommen. Lass dich ärztlich oder in der Apotheke beraten, denn sie können Nebenwirkungen haben, zum Beispiel am Magen [2].\n- **Physiotherapie:** Im Mittelpunkt stehen aktive Übungen. Massage, Wärme oder Ultraschall allein beschleunigen die Genesung nicht nachweislich [2].\n- **Spritzen an die Nervenwurzel:** Sie können Schmerzen für einige Wochen lindern, haben aber Risiken [2]."
+  },
+  {
+   "titel": "Wann ist eine Operation sinnvoll?",
+   "text": "Sofort operiert wird beim Kauda-Syndrom und bei schweren Lähmungen [3].\n\nIn allen anderen Fällen ist Zeit zum Überlegen. Eine Operation kann infrage kommen, wenn starke Schmerzen trotz Behandlung länger als 6 bis 8 Wochen bleiben [1] und den Alltag erheblich einschränken [2]. Hol dir vor einer geplanten Operation am besten eine zweite Meinung ein [2]."
+  },
+  {
+   "titel": "So kommst du zurück in den Alltag",
+   "bild": 3,
+   "text": "- **Gehen:** Mehrere kurze Spaziergänge am Tag sind ein guter Anfang.\n- **Sitzen:** Steh häufig auf und wechsle die Haltung.\n- **Heben:** Geh nah an den Gegenstand heran, beuge die Knie und verteile schwere Lasten auf mehrere Gänge.\n- **Training:** Nach etwa 3 bis 4 Wochen kannst du beginnen, die Rückenmuskeln gezielt zu trainieren, zum Beispiel 10 bis 15 Minuten am Tag [1].\n- **Sport:** Radfahren, Nordic Walking, Yoga und Schwimmen sind gut geeignet [1].\n\nEin leichtes Ziehen beim Bewegen bedeutet nicht, dass etwas kaputtgeht. Bei etwa 10 % kommt es später zu einem weiteren Vorfall [1]. Regelmäßige Bewegung lohnt sich deshalb auch, wenn es dir wieder gut geht."
+  }
+ ],
+ "uebungIntro": "Ein leichtes Ziehen im Rücken ist in Ordnung. Wandert der Schmerz weiter ins Bein hinunter oder wird das Kribbeln stärker, hör mit der Übung auf und besprich sie mit deiner Physiotherapie.",
+ "uebungen": [
+  {
+   "name": "Gehtraining",
+   "titel": "Kurze Spaziergänge",
+   "dosis": "Mehrmals täglich 5–10 Min.",
+   "phase": "Von Anfang an",
+   "text": "Gehe in ruhigem Tempo auf ebener Strecke und lass die Arme locker schwingen. Gehe lieber öfter und kurz als einmal lang. Steigere die Zeit alle paar Tage ein wenig.",
+   "vorsicht": "Mach eine Pause, wenn der Schmerz im Bein deutlich stärker wird."
+  },
+  {
+   "name": "Beckenkippen",
+   "dosis": "2–3 x 10 Wdh.",
+   "phase": "Sobald es gut geht",
+   "text": "Lege dich auf den Rücken und stelle die Füße auf. Kippe das Becken sanft, bis der untere Rücken den Boden berührt. Lass langsam wieder los.",
+   "vorsicht": "Bewege dich nur so weit, wie es angenehm ist, und halte nicht die Luft an."
+  },
+  {
+   "name": "Brücke (Gluteus Bridge)",
+   "titel": "Brücke",
+   "dosis": "2–3 x 8–10 Wdh.",
+   "phase": "Wenn der Beinschmerz nachlässt",
+   "text": "Lege dich auf den Rücken und stelle beide Füße auf. Spanne Bauch und Gesäß an und hebe das Becken langsam. Senke es kontrolliert wieder ab.",
+   "vorsicht": "Nur so hoch heben, dass der untere Rücken nicht ins Hohlkreuz geht."
+  },
+  {
+   "name": "Vogelhund (Bird Dog)",
+   "titel": "Arm und Bein strecken im Vierfüßlerstand",
+   "dosis": "2–3 x 6–8 Wdh. je Seite",
+   "phase": "Aufbau, nach Rücksprache",
+   "text": "Geh auf Hände und Knie. Strecke langsam ein Bein nach hinten und, wenn das sicher klappt, den gegenüberliegenden Arm nach vorne. Halte kurz und wechsle die Seite.",
+   "vorsicht": "Der Rücken bleibt ruhig und gerade. Beginne nur mit dem Bein, wenn es wackelt."
+  }
+ ],
+ "warnzeichen": "**Sofort 112 oder Notaufnahme** bei Taubheit zwischen den Oberschenkeln, Problemen mit Blase oder Darm oder einer neuen Lähmung im Bein.\n\nAm selben Tag ärztlich melden bei:\n\n- Fuß oder Zehen, die du plötzlich schlechter heben kannst\n- Kraft im Bein, die von Tag zu Tag weniger wird\n- Rückenschmerzen mit Fieber, Schüttelfrost oder nach einem Sturz\n\nLass dich zeitnah untersuchen, wenn die Schmerzen ins Bein ziehen und nach etwa 5 Tagen nicht besser sind [4].",
+ "fach": "### Zuerst Warnzeichen ausschließen\n\n- Miktion, Defäkation, Sensibilität im Reithosenbereich und neue Paresen bei jedem Termin erfragen\n- Bei Verdacht auf Kauda-Syndrom oder höhergradige Parese: keine Behandlung, sofort in die Klinik\n- Bei höhergradigen Lähmungen wird am besten innerhalb von 48 Stunden operiert, bei Blasen- oder Mastdarmstörung noch am gleichen Tag [1]\n\n### Befund\n\n- Schmerz in Rücken und Bein getrennt erfassen (NRS), Zentralisation oder Peripheralisation bei wiederholten Bewegungen\n- Straight-Leg-Raise und Slump-Test, Femoralis-Dehntest bei Verdacht auf obere Segmente\n- Kennmuskeln, Reflexe und Sensibilität im Seitenvergleich, Verlauf dokumentieren\n- L4: Kniestreckung, Patellarsehnenreflex\n- L5: Großzehenhebung, Fußhebung\n- S1: Zehenstand, Achillessehnenreflex\n- Alltag: Sitzdauer, Gehstrecke, Schlafposition, Angst vor Bewegung\n\n### Schwerpunkte der Therapie\n\n- **Akut:** Aufklärung über den meist günstigen Verlauf, Entlastungslagen, Gehen in kurzen Einheiten, schmerzlindernde Bewegungsrichtung suchen\n- **Aufbau:** Rumpf- und Hüftkraft, Hebetechnik, allgemeine Ausdauer\n- **Spät:** Belastung für Beruf und Sport steigern, Eigenprogramm sichern\n\n### Gut zu wissen\n\nPhysiotherapie sollte spätestens nach 14 Tagen beginnen, wenn die Beschwerden bleiben [1]. Der MRT-Befund und die Stärke der Beschwerden passen nicht immer zusammen. Wähle die Belastung deshalb nach Symptomen und Funktion.",
+ "bilder": [
+  {
+   "alt": "Seitlicher Schnitt durch die Lendenwirbelsäule: gesunde Bandscheibe und Bandscheibenvorfall",
+   "text": "Links eine gesunde Bandscheibe, rechts ein Vorfall, der auf den Nerv drückt.",
+   "prompt": "Comparación médica en dos mitades de la columna lumbar en corte lateral. Izquierda: disco intervertebral sano, con anillo firme y núcleo gelatinoso azul claro centrado, y nervio libre. Derecha: hernia discal, con el núcleo saliendo por una grieta del anillo y presionando la raíz nerviosa, zona afectada en rojo anaranjado. Vértebras de color hueso natural. Sin texto."
+  },
+  {
+   "alt": "Verlauf des Schmerzes vom unteren Rücken über das Gesäß ins Bein",
+   "text": "Der Schmerz zieht oft vom Rücken über das Gesäß bis in den Fuß.",
+   "prompt": "Vista posterior de una persona adulta de pie con ropa deportiva corta, con el cuerpo semitransparente en la zona lumbar y en una pierna. Se ve el nervio ciático desde la columna lumbar, por el glúteo y la parte posterior del muslo hasta el pie, marcado con un brillo suave rojo anaranjado. La otra pierna sin marcar. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Frau geht im Park spazieren",
+   "text": "Kurze Spaziergänge sind ein guter Anfang.",
+   "prompt": "Una mujer de unos 45 años camina con paso tranquilo por un parque, con espalda relajada, brazos sueltos y calzado cómodo. Expresión serena. Luz natural de mañana, camino llano, árboles al fondo. Vista de tres cuartos, estilo realista."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "AOK Magazin",
+   "titel": "Bandscheibenvorfall: Ursachen, Symptome, Behandlung",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/muskel-skelett-system/bandscheibenvorfall-ursachen-und-symptome/"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Bandscheibenvorfall: nicht operative Behandlungsmöglichkeiten",
+   "url": "https://www.gesundheitsinformation.de/bandscheibenvorfall-nicht-operative-behandlungsmoeglichkeiten.html"
+  },
+  {
+   "von": "AOK",
+   "titel": "Bandscheibenvorfall",
+   "url": "https://www.aok.de/pk/rueckenkrankheiten/bandscheibenvorfall/"
+  },
+  {
+   "von": "Gelenk-Klinik Gundelfingen",
+   "titel": "Bandscheibenvorfall der Lendenwirbelsäule",
+   "url": "https://gelenk-klinik.de/wirbelsaeule/bandscheibenvorfall-lendenwirbelsaeule-lws.html"
+  }
+ ]
+}

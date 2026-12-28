@@ -1,0 +1,118 @@
+{
+ "slug": "morbus-bechterew",
+ "titel": "Morbus Bechterew: beweglich und aufrecht bleiben",
+ "kat": "rheuma",
+ "datum": "2026-12-28",
+ "geprueft": "",
+ "kurz": "Woran man entzündlichen Rückenschmerz erkennt und warum tägliche Bewegung hier zur Behandlung gehört.",
+ "stichworte": [
+  "axiale Spondyloarthritis",
+  "Spondylitis ankylosans",
+  "entzündlicher Rückenschmerz",
+  "HLA-B27",
+  "Iliosakralgelenk",
+  "Morgensteifigkeit",
+  "Uveitis"
+ ],
+ "intro": "Morbus Bechterew ist eine entzündlich-rheumatische Erkrankung, die vor allem die Wirbelsäule und die Kreuz-Darmbein-Gelenke betrifft [1]. Heute sprechen Fachleute oft von **axialer Spondyloarthritis** [2]. Heilbar ist sie nicht, aber Medikamente und regelmäßige Bewegung können den Verlauf günstig beeinflussen.",
+ "abschnitte": [
+  {
+   "titel": "Was passiert in der Wirbelsäule?",
+   "text": "Das Immunsystem löst Entzündungen aus, meist zuerst an den Gelenken zwischen Kreuzbein und Becken [2]. Später können Wirbelgelenke und Bänder betroffen sein. Dort kann sich mit der Zeit neuer Knochen bilden, und Teile der Wirbelsäule werden steif. Das passiert nicht bei allen.\n\nDie ersten Beschwerden beginnen meist zwischen dem 15. und 35. Lebensjahr [3]. Mehr als 90 % der Betroffenen haben das Merkmal **HLA-B27** [3]. Es ist aber kein Beweis: Auch etwa 8 von 100 Menschen insgesamt haben es, und die meisten von ihnen bleiben gesund [3]."
+  },
+  {
+   "titel": "Woran erkennt man entzündlichen Rückenschmerz?",
+   "bild": 2,
+   "text": "Er verhält sich anders als gewöhnlicher Rückenschmerz:\n\n- **Zeit:** Er weckt dich oft in der 2. Nachthälfte oder am frühen Morgen [3].\n- **Morgens:** Der Rücken ist steif, oft für etwa 30 Minuten [1].\n- **Bewegung:** Sie macht es besser, Ruhe macht es schlechter [3].\n- **Dauer:** Die Schmerzen bestehen länger als 3 Monate [3].\n- **Ort:** Sie sitzen tief im Rücken, im Becken oder im Gesäß [3].\n\nPasst das zu dir? Dann lass dich untersuchen. Bis zur Diagnose vergehen oft mehrere Jahre [3]."
+  },
+  {
+   "titel": "Kann auch anderes betroffen sein?",
+   "text": "- **Augen:** Bei etwa 1 von 4 Betroffenen entzündet sich irgendwann die Regenbogenhaut [1]. Das Auge ist dann rot, schmerzt und ist lichtempfindlich [2].\n- **Darm:** Bei etwa 1 von 10 kommt eine Darmentzündung dazu [1].\n- **Sehnen und Gelenke:** Zum Beispiel können Achillessehne, Hüfte oder Knie schmerzen [1].\n- **Knochen:** Die Knochendichte kann abnehmen, das Risiko für Brüche steigt [3].\n- **Müdigkeit:** Viele fühlen sich erschöpft [3]."
+  },
+  {
+   "titel": "Wie wird behandelt?",
+   "text": "- **Entzündungshemmende Schmerzmittel:** Sie stehen meist am Anfang [4]. Sie können den Magen angreifen, deshalb wird manchmal ein Magenschutz verordnet [2].\n- **Biologika:** Sie kommen infrage, wenn mindestens 2 entzündungshemmende Mittel nicht ausreichend helfen [4].\n- **Kortison:** Eine Spritze in ein Gelenk ist möglich, eine Dauerbehandlung mit Kortison ist nicht geeignet [2].\n- **Physiotherapie und eigene Übungen:** Sie sind ein Grundpfeiler der Behandlung [4].\n- **Nicht rauchen:** Tabak verschlimmert rheumatische Erkrankungen [3]."
+  },
+  {
+   "titel": "Bewegung für jeden Tag",
+   "bild": 3,
+   "text": "- **Zeitpunkt:** Gymnastik tut oft direkt nach dem Aufstehen gut, wenn die Steifigkeit am größten ist [3].\n- **Haltung:** Richte dich mehrmals am Tag bewusst auf und wechsle oft die Position.\n- **Ausdauer:** Schwimmen, Nordic Walking und Spazierengehen sind gut geeignet [3].\n- **Atmung:** Tiefe Atemzüge halten den Brustkorb beweglich.\n- **Gruppe:** Funktionstraining mit anderen hilft vielen, dranzubleiben.\n\nBei Tennis sind sich die Quellen nicht einig: Eine Klinik nennt es als geeignet [1], die AOK rät ab [3]. Meide Sport mit Sturzgefahr oder hartem Körperkontakt, besonders wenn deine Wirbelsäule schon steifer ist."
+  }
+ ],
+ "uebungIntro": "Wärme dich mit ein paar Schritten auf und bewege dich ruhig. Im Schub übst du kleiner und sanfter, aber hör nicht ganz auf. Sind Teile deiner Wirbelsäule schon versteift, stelle das Programm mit deiner Physiotherapie zusammen.",
+ "uebungen": [
+  {
+   "name": "BWS Rotation im Sitz",
+   "titel": "Oberkörper drehen im Sitzen",
+   "dosis": "2–3 x 8–10 Wdh. je Seite",
+   "phase": "Täglich, gern morgens",
+   "text": "Setz dich aufrecht auf einen Stuhl und verschränke die Arme vor der Brust. Drehe den Oberkörper langsam zu einer Seite und zurück. Wechsle dann die Seite.",
+   "vorsicht": "Nicht mit Schwung oder Druck über das Ende hinaus drehen."
+  },
+  {
+   "name": "Brustmuskeldehnung (Türrahmen)",
+   "titel": "Brust dehnen im Türrahmen",
+   "dosis": "2–3 x 30 Sek. je Seite",
+   "phase": "Täglich",
+   "text": "Lege einen Unterarm an den Türrahmen, der Ellenbogen ist etwa auf Schulterhöhe. Drehe den Körper sanft weg, bis du eine Dehnung vorn an der Brust spürst.",
+   "vorsicht": "Nicht ins Hohlkreuz ausweichen. Senke den Arm, wenn die Schulter schmerzt."
+  },
+  {
+   "name": "Kostales Atmen (Brustkorb)",
+   "titel": "In die Seiten atmen",
+   "dosis": "3 x 5–8 Atemzüge",
+   "phase": "Täglich",
+   "text": "Leg die Hände seitlich an den Brustkorb. Atme langsam durch die Nase ein und schiebe die Hände dabei nach außen. Atme ruhig aus.",
+   "vorsicht": "Mach eine Pause, wenn dir schwindelig wird."
+  },
+  {
+   "name": "Vogelhund (Bird Dog)",
+   "titel": "Arm und Bein strecken im Vierfüßlerstand",
+   "dosis": "2–3 x 8 Wdh. je Seite",
+   "phase": "3-mal pro Woche",
+   "text": "Geh auf Hände und Knie. Strecke einen Arm nach vorn und das gegenüberliegende Bein nach hinten. Mach dich lang, halte kurz und wechsle.",
+   "vorsicht": "Schau zum Boden, der Nacken bleibt lang. Beginne nur mit dem Bein, wenn es wackelt."
+  }
+ ],
+ "warnzeichen": "**Nach einem Sturz oder Unfall:** Bei neuen Schmerzen in Rücken oder Nacken sofort untersuchen lassen, auch wenn der Sturz leicht war. Eine versteifte Wirbelsäule kann schon bei kleinen Unfällen brechen [4]. Bei Taubheit, Lähmung oder starken Nackenschmerzen nicht bewegen und 112 rufen.\n\n**Am selben Tag in die Augenarztpraxis oder Augenklinik** bei einem roten, schmerzenden und lichtempfindlichen Auge [2].\n\nZeitnah ärztlich melden bei:\n\n- Fieber oder Infekten, wenn du Biologika bekommst\n- anhaltendem Durchfall oder Blut im Stuhl\n- Atemnot, Herzstolpern oder Ohnmacht\n- neuer Schwäche oder Taubheit in Armen oder Beinen",
+ "fach": "### Zahlen einordnen\n\nDie Angaben zur Häufigkeit in Deutschland schwanken stark: von 350.000 bis 500.000 [1] bis rund 970.000 [2]. Ein Grund können unterschiedliche Definitionen sein. Mit MRT-Kriterien ist das Verhältnis von Männern und Frauen annähernd ausgeglichen [4].\n\n### Befund\n\n- **Schober:** Zunahme normal etwa 5 cm, auffällig unter 4 cm [1]\n- **Ott:** normal 3 bis 4 cm, auffällig unter 3 cm [1]\n- **Atembreite:** bei Betroffenen meist unter 2 cm [4]\n- **Hinterkopf-Wand-Abstand:** im Verlauf messen\n- **BASDAI und BASFI:** Aktivität und Funktion, jeweils von 0 bis 10\n- Hüftbeweglichkeit, Enthesen, Gleichgewicht und Sturzrisiko\n\n### Kontraindikationen und Vorsicht\n\n- Verknöcherte Abschnitte nicht mobilisieren [1]\n- Keine Impulstechniken an der versteiften Wirbelsäule: Schon leichte Traumata können zu Querfrakturen führen, oft mit Beteiligung des Rückenmarks [4]\n- Neuer Schmerz nach leichtem Trauma: Frakturverdacht, bis zur Klärung keine Behandlung. Methode der Wahl ist das CT [4].\n- Bei HWS-Beteiligung an eine atlantoaxiale Instabilität denken [4]\n\n### Schwerpunkte der Therapie\n\n- **Früh:** Beweglichkeit, Extension und Rotation, Kraft der Rückenstrecker, Ausdauer, Eigenprogramm\n- **Im Schub:** schmerzarme Lagen, Atemübungen, kleine Bewegungen, Dosis senken\n- **Spät:** Haltung, Gleichgewicht, Atemmuskulatur, Hilfsmittel, Sturzprophylaxe\n\n### Gut zu wissen\n\nBei Betroffenen mit künstlicher Hüfte zusätzlich die Regeln der Klinik beachten. Bei Entzündungszeichen am Auge die Behandlung verschieben und sofort augenärztlich vorstellen.",
+ "bilder": [
+  {
+   "alt": "Wirbelsäule: gesund und mit Verknöcherungen bei Morbus Bechterew",
+   "text": "Links eine bewegliche Wirbelsäule, rechts verknöcherte Verbindungen zwischen den Wirbeln.",
+   "prompt": "Comparación médica en dos mitades de una columna vertebral con la pelvis, vista lateral oblicua. Izquierda: columna sana con discos azul claro y espacios libres entre las vértebras. Derecha: columna con espondiloartritis avanzada, puentes óseos entre las vértebras y articulaciones sacroilíacas inflamadas en rojo anaranjado, postura algo encorvada. Sin texto."
+  },
+  {
+   "alt": "Mann sitzt nachts mit Rückenschmerzen auf der Bettkante",
+   "text": "Der Schmerz weckt viele in der 2. Nachthälfte.",
+   "prompt": "Un hombre de unos 30 años está sentado al borde de la cama de madrugada, con una mano en la zona lumbar baja. La zona sacroilíaca brilla suavemente en rojo anaranjado. Luz azulada muy tenue de la ventana y una lámpara pequeña cálida. Expresión cansada, escena realista y respetuosa."
+  },
+  {
+   "alt": "Gruppe bei der Gymnastik richtet sich mit weiten Armen auf",
+   "text": "Regelmäßige Gymnastik hält Wirbelsäule und Brustkorb beweglich.",
+   "prompt": "Un grupo pequeño de cuatro adultos de entre 30 y 60 años hace gimnasia en una sala luminosa: de pie, espalda erguida, brazos abiertos hacia los lados y pecho abierto. Un fisioterapeuta con polo azul marino muestra el movimiento delante. Colchonetas en el suelo, luz natural, ambiente animado."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Gelenk-Klinik Gundelfingen",
+   "titel": "Morbus Bechterew: Symptome, Ursachen, Therapie",
+   "url": "https://gelenk-klinik.de/wirbelsaeule/morbus-bechterew.html"
+  },
+  {
+   "von": "Deutsche Rheuma-Liga",
+   "titel": "Morbus Bechterew/axiale Spondyloarthritis",
+   "url": "https://www.rheuma-liga.de/rheuma/krankheitsbilder/morbus-bechterew"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Morbus Bechterew: Symptome, Diagnose, Therapie",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/muskel-skelett-system/morbus-bechterew-symptome-diagnose-therapie/"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Spondylitis ankylosans",
+   "url": "https://flexikon.doccheck.com/de/Spondylitis_ankylosans"
+  }
+ ]
+}

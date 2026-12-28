@@ -7,5 +7,11 @@
 ["schulter-impingement","Impingement der Schulter","ortho"],["pneumonie","Pneumonie","innere"],["lagerungsschwindel","Lagerungsschwindel (BPLS)","neuro"],["morbus-bechterew","Morbus Bechterew","rheuma"],
 ["rotatorenmanschettenruptur","Riss der Rotatorenmanschette","ortho"],["herzinfarkt-reha","Reha nach Herzinfarkt","kardio"],["sturzpraevention","Stürze im Alter vorbeugen","geri"],["rueckbildung","Rückbildung nach der Geburt","gyn"],
 ["hueftarthrose","Hüftarthrose (Coxarthrose)","ortho"],["mukoviszidose","Mukoviszidose","innere"],["fazialisparese","Fazialisparese","neuro"],["kopfschmerz-spannungstyp","Spannungskopfschmerz","schmerz"],
-["meniskusriss","Meniskusriss","sport"],["lymphoedem","Lymphödem","innere"],["querschnittlaehmung","Querschnittlähmung","neuro"],["skoliose","Skoliose","paed"]
+["meniskusriss","Meniskusriss","sport"],["lymphoedem","Lymphödem","innere"],["querschnittlaehmung","Querschnittlähmung","neuro"],["skoliose","Skoliose","paed"],
+["schulter-tep","Schulterprothese","ortho"],["diabetes-typ-2","Typ-2-Diabetes und Bewegung","innere"],["polyneuropathie","Polyneuropathie","neuro"],["bluthochdruck","Bluthochdruck","kardio"],["gicht","Gicht","rheuma"],
+["achillessehnenruptur","Achillessehnenriss","sport"],["sarkopenie","Sarkopenie (Muskelschwund im Alter)","geri"],["klumpfuss","Klumpfuß","paed"],["endometriose","Endometriose","gyn"],["migraene","Migräne","schmerz"],
+["spinalkanalstenose","Spinalkanalstenose der LWS","ortho"],["long-covid","Long COVID","innere"],["guillain-barre-syndrom","Guillain-Barré-Syndrom","neuro"],["thrombose","Tiefe Beinvenenthrombose","kardio"],["psoriasis-arthritis","Psoriasis-Arthritis","rheuma"],
+["tennisellenbogen","Tennisellenbogen","sport"],["demenz","Demenz und Bewegung","geri"],["hueftdysplasie-kinder","Hüftdysplasie bei Babys und Kindern","paed"],["beckenguertelschmerz-schwangerschaft","Beckengürtelschmerz in der Schwangerschaft","gyn"],["crps","CRPS (komplexes regionales Schmerzsyndrom)","schmerz"],
+["hallux-valgus","Hallux valgus","ortho"],["karpaltunnelsyndrom","Karpaltunnelsyndrom","neuro"],["fersensporn-plantarfasziitis","Plantarfasziitis (Fersenschmerz)","ortho"],["patellaspitzensyndrom","Patellaspitzensyndrom","sport"],["oberschenkelhalsbruch","Oberschenkelhalsbruch","geri"],
+["vorhofflimmern","Vorhofflimmern und Bewegung","kardio"],["torticollis-baby","Schiefhals beim Baby","paed"],["rektusdiastase","Rektusdiastase","gyn"],["kiefergelenk-cmd","Kiefergelenkschmerzen (CMD)","schmerz"],["polymyalgia-rheumatica","Polymyalgia rheumatica","rheuma"]
 ]}

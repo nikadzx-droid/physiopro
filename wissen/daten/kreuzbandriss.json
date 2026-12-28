@@ -1,0 +1,113 @@
+{
+ "slug": "kreuzbandriss",
+ "titel": "Kreuzbandriss: zurück zu einem stabilen Knie",
+ "kat": "sport",
+ "datum": "2026-12-28",
+ "geprueft": "",
+ "kurz": "Mit oder ohne Operation: was nach einem Riss des vorderen Kreuzbands wichtig ist und wann Sport wieder geht.",
+ "stichworte": [
+  "VKB",
+  "vorderes Kreuzband",
+  "Kreuzbandplastik",
+  "ACL",
+  "Knieinstabilität",
+  "Return to Sport",
+  "Sportverletzung"
+ ],
+ "intro": "Das vordere Kreuzband, kurz **VKB**, ist eines der 4 großen Bänder, die das Knie stabil halten. Es verhindert, dass sich das Schienbein nach vorne wegbewegt [1]. Reißt es, kann sich das Knie unsicher anfühlen. Ob mit oder ohne Operation: Eine gute Reha ist in beiden Fällen wichtig [2].",
+ "abschnitte": [
+  {
+   "titel": "Wie kommt es zum Riss?",
+   "text": "Meist wird das Knie mit Wucht verdreht. Typisch sind [1]:\n\n- Abbremsen mit schnellem Richtungswechsel\n- Landung nach einem Sprung mit gestrecktem Bein\n\nHäufig passiert das beim Fußball, Handball, Volleyball, Basketball oder Skifahren. Betroffen sind vor allem Sportler zwischen 15 und 45 Jahren [1].\n\nEin Kreuzband reißt selten allein: Bei 50 bis 75 % ist auch ein Meniskus verletzt, bei etwa 50 % der Knorpel [1]."
+  },
+  {
+   "titel": "Woran merkt man einen Kreuzbandriss?",
+   "bild": 2,
+   "text": "Viele hören oder spüren im Moment der Verletzung ein Knacken oder einen Knall. Danach schwillt das Knie meist schnell an und schmerzt. Später fühlt es sich oft instabil an, besonders beim Treppensteigen [1].\n\nIn der Praxis wird geprüft, wie weit sich der Unterschenkel gegen den Oberschenkel verschieben lässt. Ein Röntgenbild zeigt Knochenbrüche, aber keinen Bandriss. Bei Bedarf folgt ein MRT [1]."
+  },
+  {
+   "titel": "Operation oder nicht?",
+   "text": "Beides ist möglich. Besprich in Ruhe, was zu deinem Knie und deinem Leben passt.\n\n- **Ohne Operation:** Kräftige Muskeln übernehmen einen Teil der Arbeit des Bandes. Das Knie ist oft nach 2 bis 3 Monaten wieder normal belastbar. Das Risiko für weitere Verletzungen, zum Beispiel am Meniskus, ist etwas höher [1].\n- **Mit Operation:** Das Band wird durch ein Stück einer eigenen Sehne ersetzt, meist aus dem Oberschenkel. Der Eingriff findet üblicherweise 2 bis 4 Wochen nach dem Unfall statt [1].\n\nFür eine Operation sprechen zum Beispiel [1]:\n\n- Sport mit vielen Drehungen oder ein körperlich sehr belastender Beruf\n- eine größere Meniskusverletzung, die das Knie blockiert\n- ein zusätzlicher Riss am Innen- oder Außenband"
+  },
+  {
+   "titel": "Die Zeit nach der Operation",
+   "bild": 3,
+   "text": "Deine Klinik gibt dir einen Plan mit. Er zählt mehr als jede allgemeine Angabe. Frag nach, ob wegen einer Meniskusverletzung andere Grenzen für Beugen und Belasten gelten. Als grobe Orientierung [2]:\n\n- **Woche 1 bis 2:** Schwellung senken, Oberschenkel anspannen, das Knie möglichst ganz strecken lernen\n- **Woche 2 bis 4:** Gehhilfen nach und nach weglassen\n- **Etwa 4 bis 6 Wochen:** Viele können wieder arbeiten, in körperlich schweren Berufen dauert es länger\n- **Etwa 6 bis 8 Wochen:** Ergometer, wenn das Knie schmerzfrei ist und sich genug beugen lässt\n- **Etwa 4 Monate:** leichtes Lauftraining\n- **Etwa 6 Monate:** langsamer Einstieg in den Sport\n- **9 bis 12 Monate:** frühestens jetzt wieder intensiver Ball- oder Kampfsport"
+  },
+  {
+   "titel": "Wann bist du bereit für deinen Sport?",
+   "text": "Die Zeit allein reicht nicht. Die neue Sehne baut sich oft über 1 Jahr und länger um [2]. Bereit bist du erst, wenn alle Punkte erfüllt sind [2]:\n\n- Du hast im Training keine Schmerzen im Knie.\n- Dein Knie fühlt sich immer stabil an.\n- Du beherrschst die Bewegungen deiner Sportart sauber.\n- Der Kraftunterschied zwischen beiden Beinen ist kleiner als 10 %.\n\nDanach helfen Vorbeugeprogramme wie **FIFA 11+** oder **Stop-X**, weitere Verletzungen zu vermeiden [1]."
+  }
+ ],
+ "uebungIntro": "Nach einer Operation gilt der Plan deiner Klinik. Beginne jede Übung erst nach Freigabe. Wird das Knie nach dem Üben heiß, dick oder schmerzhaft, war es zu viel: Mach weniger und frag nach, wenn es nicht besser wird.",
+ "uebungen": [
+  {
+   "name": "Quadrizeps anspannen (Quad Set)",
+   "titel": "Oberschenkel anspannen",
+   "dosis": "3–5-mal täglich 10 x 5–10 Sek.",
+   "phase": "Von Anfang an, wenn schmerzfrei",
+   "text": "Setz dich mit gestrecktem Bein hin oder lege dich auf den Rücken. Drücke die Kniekehle sanft nach unten und spanne den Oberschenkel an. Halte kurz und lass wieder locker.",
+   "vorsicht": "Atme ruhig weiter. Das Knie darf ziehen, aber nicht stechen."
+  },
+  {
+   "name": "Mini-Squat (Halbkniebeuge)",
+   "titel": "Kleine Kniebeuge mit Halt",
+   "dosis": "2–3 x 8–12 Wdh.",
+   "phase": "Nach Freigabe der Belastung",
+   "text": "Halte dich an einer Arbeitsplatte fest. Beuge beide Knie nur leicht und richte dich wieder auf. Die Knie zeigen in Richtung der Fußspitzen.",
+   "vorsicht": "Belaste beide Beine gleich und lass das Knie nicht nach innen fallen."
+  },
+  {
+   "name": "Einbeinstand (Balance)",
+   "titel": "Stehen auf einem Bein",
+   "dosis": "3 x 20–30 Sek. je Seite",
+   "phase": "Wenn du ohne Gehhilfen sicher gehst",
+   "text": "Stelle dich neben eine Arbeitsplatte und verlagere das Gewicht auf ein Bein. Das Knie bleibt leicht gebeugt. Halte die Position ruhig.",
+   "vorsicht": "Bleib in Reichweite der Arbeitsplatte. Hör auf, wenn das Knie wegknickt."
+  },
+  {
+   "name": "Step Up (Treppensteigen)",
+   "titel": "Stufe hochsteigen",
+   "dosis": "2–3 x 8–10 Wdh. je Seite",
+   "phase": "Aufbau, nach Rücksprache",
+   "text": "Stelle einen Fuß ganz auf eine niedrige Stufe. Drücke dich langsam hoch und steige kontrolliert wieder ab. Halte dich am Geländer fest, wenn du unsicher bist.",
+   "vorsicht": "Beginne mit einer niedrigen Stufe. Keine Sprünge ohne Freigabe."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an**, wenn du nach der Verletzung oder Operation plötzlich schlecht Luft bekommst oder Schmerzen in der Brust hast. Es kann eine Lungenembolie sein.\n\nAm selben Tag ärztlich melden bei:\n\n- geschwollener, warmer oder schmerzender Wade\n- Fieber, zunehmender Rötung oder nässender Wunde\n- Knie, das plötzlich blockiert und sich nicht mehr strecken oder beugen lässt\n- kaltem, blassem oder taubem Fuß\n- neuem Wegknicken oder starker Schwellung nach einem Sturz",
+ "fach": "### Vor der ersten Behandlung klären\n\n- Konservativ oder operiert, Transplantat und Entnahmestelle, Nachbehandlungsschema\n- Begleitverletzungen an Meniskus, Knorpel und Seitenbändern: Sie können Belastung und Bewegungsumfang begrenzen\n\n### Befund\n\n- Erguss, Temperatur, aktive und passive Streckung im Seitenvergleich\n- Quadrizeps-Ansteuerung, Beinheben ohne Streckdefizit\n- Kniescheibenbeweglichkeit, Narbe, Gangbild\n- Stabilitätstests (Lachman, vordere Schublade, Pivot-Shift) nicht am frisch operierten Knie\n\n### Phasen der Reha nach IQWiG\n\n- **Phase 1, etwa 2 Monate:** Schwellung senken, volle Streckung nach 1 bis 2 Wochen anstreben, Patella mobil halten, isometrisch kräftigen, neuromuskulär trainieren. Übungen mit Widerstand nach etwa 4 Wochen [2].\n- **Phase 2, etwa 3. bis 6. Monat:** Ausfallschritte, einbeinige Kniebeugen, höherer Widerstand, am Ende Sprung- und Laufübungen [2]\n- **Phase 3, nach dem 6. Monat:** Kraft, Funktion, Ausdauer und sportartspezifisches Training [2]\n\n### Transplantate\n\nAm häufigsten werden Semitendinosus- oder Gracilissehne verwendet, zunehmend auch die Quadrizepssehne. Die Patellarsehne ist ebenfalls möglich [3]. Belastung der Entnahmestelle langsam steigern: Sie kann noch länger schmerzen [2].\n\n### Gut zu wissen\n\n- Elektrostimulation verkürzt die Heilung nicht nachweislich [2].\n- Studien zeigen mit und ohne Knieschiene keine Unterschiede im Ergebnis [2].\n- Nach einem Kreuzbandriss zeigen etwa 20 % der Knie später im Röntgenbild eine Arthrose, ohne Riss etwa 5 %. Das gilt unabhängig von der Behandlung [1].\n- Angst vor einer neuen Verletzung ansprechen: 20 bis 30 % wechseln deshalb die Sportart oder reduzieren den Sport [1].",
+ "bilder": [
+  {
+   "alt": "Kniegelenk von vorne: gesundes und gerissenes vorderes Kreuzband",
+   "text": "Links ein gesundes vorderes Kreuzband, rechts ein Riss.",
+   "prompt": "Vista frontal comparativa de dos rodillas humanas con la rótula retirada para ver el interior. Izquierda: ligamento cruzado anterior íntegro, firme y de color claro. Derecha: ligamento cruzado anterior roto con fibras deshilachadas, marcado en rojo anaranjado. Se ven meniscos, cartílago azul claro, ligamentos laterales, fémur y tibia. Sin texto."
+  },
+  {
+   "alt": "Physiotherapeutin untersucht ein geschwollenes Knie",
+   "text": "Untersuchung des Knies nach einer Sportverletzung.",
+   "prompt": "Una fisioterapeuta con polo azul marino examina la rodilla ligeramente hinchada de un hombre joven con ropa deportiva, sentado en una camilla de una consulta luminosa. Ella sostiene la pierna con ambas manos con cuidado. La rodilla se marca con un suave brillo rojo anaranjado. Ambiente tranquilo, luz natural."
+  },
+  {
+   "alt": "Frau macht mit Halt eine kleine Kniebeuge, Physiotherapeut schaut zu",
+   "text": "Kraft und Kontrolle werden Schritt für Schritt aufgebaut.",
+   "prompt": "Una mujer deportista de unos 28 años hace una pequeña sentadilla con apoyo en una barra, con las rodillas alineadas con los pies, en una sala de fisioterapia. En una rodilla se ven cicatrices pequeñas ya curadas. Un fisioterapeuta con polo azul marino observa a su lado la posición de la rodilla. Vista de tres cuartos, luz clara."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Kreuzbandriss (Riss des vorderen Kreuzbands)",
+   "url": "https://www.gesundheitsinformation.de/kreuzbandriss-riss-des-vorderen-kreuzbands.html"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Rehabilitation nach einem Kreuzbandriss",
+   "url": "https://www.gesundheitsinformation.de/rehabilitation-nach-einem-kreuzbandriss.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Kreuzbandplastik",
+   "url": "https://flexikon.doccheck.com/de/Kreuzbandplastik"
+  }
+ ]
+}

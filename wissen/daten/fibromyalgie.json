@@ -1,0 +1,118 @@
+{
+ "slug": "fibromyalgie",
+ "titel": "Fibromyalgie: mit dem richtigen Maß aktiv sein",
+ "kat": "schmerz",
+ "datum": "2026-12-28",
+ "geprueft": "",
+ "kurz": "Warum der ganze Körper schmerzen kann, obwohl nichts kaputt ist, und wie Bewegung in kleinen Schritten hilft.",
+ "stichworte": [
+  "Fibromyalgiesyndrom",
+  "FMS",
+  "chronische Schmerzen",
+  "Erschöpfung",
+  "Fibro-Fog",
+  "Schlafstörung",
+  "Pacing"
+ ],
+ "intro": "Fibromyalgie ist eine chronische Schmerzerkrankung. Typisch sind Schmerzen in mehreren Körperbereichen, schlechter Schlaf und starke Erschöpfung [1]. Etwa 2 % der Erwachsenen in Deutschland haben sie, Frauen häufiger als Männer [1]. Die Schmerzen sind echt. Die Krankheit ist aber nicht gefährlich und verkürzt das Leben nicht [1].",
+ "abschnitte": [
+  {
+   "titel": "Was passiert im Körper?",
+   "text": "Vermutlich verarbeitet das Gehirn Schmerzreize anders. Die Schmerzschwelle ist niedriger, und schon normale Reize können wehtun [1]. Man kann es sich wie eine Alarmanlage vorstellen, die zu empfindlich eingestellt ist.\n\nMuskeln und Gelenke werden dabei nicht zerstört. Der Name „Weichteilrheuma“ führt deshalb in die Irre [1].\n\nWahrscheinlich kommen mehrere Dinge zusammen: Veranlagung sowie körperliche oder seelische Belastungen [1]."
+  },
+  {
+   "titel": "Welche Beschwerden sind typisch?",
+   "bild": 2,
+   "text": "- **Schmerzen:** Sie bestehen seit mindestens 3 Monaten in mehreren Körperbereichen und fühlen sich oft wie starker Muskelkater an [2].\n- **Schlaf:** Er ist nicht erholsam, viele wachen müde auf [2].\n- **Konzentration:** Vieles fällt schwerer. Das wird auch **Fibro-Fog** genannt [1].\n- **Kälte:** Etwa 90 % reagieren empfindlich darauf [2].\n- **Weitere Beschwerden:** Kopfschmerzen, Probleme mit Magen und Darm oder Kribbeln an Händen und Füßen können dazukommen [3].\n\nDie Stärke wechselt. Gute und schlechte Tage gehören dazu."
+  },
+  {
+   "titel": "Wie wird die Diagnose gestellt?",
+   "text": "Es gibt keinen Bluttest, der eine Fibromyalgie beweist. Blutwerte helfen aber, andere Krankheiten auszuschließen, zum Beispiel eine rheumatoide Arthritis oder eine Unterfunktion der Schilddrüse [1].\n\nWichtig sind das Gespräch, eine gründliche Untersuchung und oft ein Fragebogen, auf dem du deine Schmerzbereiche ankreuzt [1]. Früher wurden bestimmte Druckpunkte getestet. Heute sind sie kein Kriterium für die Diagnose mehr [4]."
+  },
+  {
+   "titel": "Was hilft bei Fibromyalgie?",
+   "text": "Heilen lässt sich Fibromyalgie bisher nicht. Meist hilft eine Kombination am besten:\n\n- **Bewegung:** leichter Ausdauersport, moderates Krafttraining und Dehnen [2]\n- **Ruhige Bewegungsformen:** Tai-Chi, Qigong oder Yoga [4]\n- **Wärme:** Ein warmes Bad oder Bewegung in warmem Wasser tut vielen gut [3].\n- **Entspannung und Psychotherapie:** Sie helfen, mit Schmerz und Stress umzugehen.\n- **Medikamente:** Manche Mittel, zum Beispiel Amitriptylin, können bei einem Teil der Betroffenen lindern [2]. Von üblichen Schmerzmitteln wie Ibuprofen, Diclofenac oder Paracetamol wird in der Regel abgeraten [1]. Setze verordnete Medikamente aber nie ohne Rücksprache ab."
+  },
+  {
+   "titel": "Kräfte einteilen statt durchhalten",
+   "bild": 3,
+   "text": "Viele machen an guten Tagen zu viel und liegen danach flach. Besser ist ein gleichmäßiges Maß, auch **Pacing** genannt:\n\n- **Klein anfangen:** Wähle eine Menge, die du auch an einem mittleren Tag schaffst.\n- **Langsam steigern:** Erhöhe erst, wenn es sich eine Weile gut anfühlt, und dann nur ein wenig.\n- **Pausen planen:** Mach sie, bevor du erschöpft bist.\n- **An schlechten Tagen:** Mach weniger, aber hör nicht ganz auf.\n\nAls Fernziel gelten 30 bis 40 Minuten Ausdauertraining, 2- bis 3-mal pro Woche [4]. Dafür darfst du dir Monate Zeit lassen."
+  }
+ ],
+ "uebungIntro": "Fang sehr klein an. Etwas mehr Muskelkater ist erlaubt und nicht gefährlich. Bist du am nächsten Tag deutlich schlechter dran, halbiere die Menge, statt aufzuhören.",
+ "uebungen": [
+  {
+   "name": "Gehtraining",
+   "titel": "Lockeres Gehen",
+   "dosis": "5–10 Min., 2–3-mal pro Woche, langsam steigern",
+   "phase": "Von Anfang an",
+   "text": "Gehe in einem Tempo, bei dem du dich gut unterhalten kannst. Verlängere die Zeit erst, wenn du dich am Tag danach gut fühlst.",
+   "vorsicht": "Zieh dich warm an, wenn Kälte deine Schmerzen verstärkt."
+  },
+  {
+   "name": "Katzenbuckel / Hohlkreuz",
+   "titel": "Katzenbuckel",
+   "dosis": "2 x 8 Wdh.",
+   "phase": "Täglich",
+   "text": "Geh auf Hände und Knie. Mach den Rücken langsam rund und lass ihn dann sanft durchsinken. Atme dabei ruhig.",
+   "vorsicht": "Bewege dich klein und weich. Leg eine Decke unter die Knie."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kleine Kniebeuge mit Halt",
+   "dosis": "1–2 x 6–8 Wdh.",
+   "phase": "2-mal pro Woche",
+   "text": "Halte dich an einer stabilen Stuhllehne fest. Beuge die Knie nur leicht und richte dich langsam wieder auf.",
+   "vorsicht": "Beginne mit 1 Durchgang. Mehr ist erst sinnvoll, wenn dein Körper gut darauf reagiert."
+  },
+  {
+   "name": "Savasana (Entspannungsposition)",
+   "titel": "Entspannen im Liegen",
+   "dosis": "5–10 Min.",
+   "phase": "Täglich, zum Beispiel abends",
+   "text": "Lege dich bequem auf den Rücken und leg ein Kissen unter die Knie. Spüre nacheinander Füße, Beine, Rücken, Arme und Gesicht und lass sie schwer werden.",
+   "vorsicht": "Leg dich auf die Seite, wenn die Rückenlage unangenehm ist."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei plötzlichen starken Schmerzen in der Brust, Atemnot oder Lähmungen. Schieb neue, starke Beschwerden nicht einfach auf die Fibromyalgie.\n\nHast du Gedanken, dir etwas anzutun oder nicht mehr leben zu wollen? Sprich sofort mit jemandem und hol dir Hilfe. In einer akuten Krise gilt 112.\n\nZeitnah ärztlich melden bei:\n\n- geschwollenen, roten oder überwärmten Gelenken\n- Fieber, Nachtschweiß oder ungewolltem Gewichtsverlust\n- neuer Muskelschwäche oder Taubheit\n- Niedergeschlagenheit, die nicht wieder weggeht",
+ "fach": "### Diagnosekriterien (ACR, Revision 2016)\n\n- Schmerz in mindestens 4 von 5 Körperregionen [4]\n- Symptome seit mindestens 3 Monaten auf ähnlichem Niveau [4]\n- WPI ab 7 und SSS ab 5, oder WPI 4 bis 6 und SSS ab 9 [4]\n- Tender Points sind kein Diagnosekriterium mehr [4]\n\n### Befund\n\n- Schmerzzeichnung, Schlaf, Fatigue und Belastbarkeit an guten und schlechten Tagen\n- Fibromyalgia Impact Questionnaire (FIQ), 6-Minuten-Gehtest, Aufstehtest\n- Entzündungszeichen, Kraftverlust und neurologische Ausfälle suchen: Sie passen nicht zur Fibromyalgie allein\n- Stimmung und Angst ansprechen, bei Hinweisen auf Suizidalität sofort ärztlich weiterleiten\n\n### Trainingssteuerung\n\n- **Ausdauer:** 2- bis 3-mal pro Woche, 30 bis 40 Minuten als Ziel [4]\n- **Kraft:** niedrig dosiert beginnen, kombiniert mit Dehnen [4]\n- **Weitere Bausteine:** Funktionstraining, Wasser- oder Trockengymnastik [4]\n- Startdosis unterhalb der Belastungsgrenze wählen und nach Zeitplan steigern, nicht nach Tagesform\n\n### Kommunikation\n\nSchmerz ernst nehmen und erklären, dass Belastung dem Gewebe nicht schadet. Passive Maßnahmen nur als Ergänzung einsetzen. Druck bei manuellen Techniken gering halten und nachfragen.\n\n### Gut zu wissen\n\nBetäubungsmittel und Kortison sind laut Rheuma-Liga nicht geeignet [3]. Bei etwa 20 bis 30 % liegt eine weitere Erkrankung zugrunde, zum Beispiel eine rheumatoide Arthritis [2].",
+ "bilder": [
+  {
+   "alt": "Körperumriss mit mehreren schmerzhaften Bereichen",
+   "text": "Die Schmerzen treten in mehreren Körperbereichen auf.",
+   "prompt": "Figura humana femenina adulta semitransparente, de frente y de espaldas, en estilo médico limpio. Varias zonas musculares repartidas por cuello, hombros, espalda, caderas, brazos y piernas brillan en rojo anaranjado suave. El cerebro se ve en azul claro con una red luminosa fina que conecta con esas zonas. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Frau sitzt morgens müde auf der Bettkante",
+   "text": "Nicht erholsamer Schlaf gehört zu den typischen Beschwerden.",
+   "prompt": "Una mujer de unos 50 años está sentada al borde de la cama por la mañana, con una mano en el hombro y expresión cansada pero tranquila. Dormitorio sencillo y ordenado, luz suave de la ventana. Zonas del cuello y los hombros con un brillo rojo anaranjado muy suave. Escena respetuosa y realista."
+  },
+  {
+   "alt": "Kleine Gruppe bei Tai-Chi im Park",
+   "text": "Ruhige Bewegungsformen wie Tai-Chi können guttun.",
+   "prompt": "Un grupo de cuatro personas adultas de entre 40 y 65 años practica taichí en un parque, con movimientos lentos y brazos suaves, ropa cómoda de abrigo ligero. Expresión relajada. Luz cálida de la mañana, hierba y árboles al fondo. Vista de tres cuartos."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Fibromyalgie",
+   "url": "https://www.gesundheitsinformation.de/fibromyalgie.html"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Fibromyalgie verstehen: Diagnose, Anzeichen, Behandlung",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/muskel-skelett-system/fibromyalgie-verstehen-diagnose-anzeichen-behandlung/"
+  },
+  {
+   "von": "Deutsche Rheuma-Liga",
+   "titel": "Fibromyalgie: Ursachen, Symptome, Therapie",
+   "url": "https://www.rheuma-liga.de/rheuma/krankheitsbilder/fibromyalgie"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Fibromyalgie",
+   "url": "https://flexikon.doccheck.com/de/Fibromyalgie"
+  }
+ ]
+}

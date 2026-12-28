@@ -1,0 +1,126 @@
+{
+ "slug": "infantile-zerebralparese",
+ "titel": "Infantile Zerebralparese: Kinder in Bewegung begleiten",
+ "kat": "paed",
+ "datum": "2026-12-28",
+ "geprueft": "",
+ "kurz": "Was die Bewegungsstörung bedeutet, welche Hilfen es gibt und wie Üben im Familienalltag gelingt.",
+ "stichworte": [
+  "ICP",
+  "Cerebralparese",
+  "CP",
+  "Spastik",
+  "Hemiparese",
+  "Diparese",
+  "GMFCS",
+  "Bobath",
+  "Vojta",
+  "Spitzfuß"
+ ],
+ "intro": "Bei einer infantilen Zerebralparese, kurz **CP**, ist die Steuerung von Bewegung und Haltung gestört. Ursache ist eine frühe Schädigung des Gehirns, meist vor, während oder kurz nach der Geburt [1]. Die Schädigung selbst schreitet nicht fort und ist nicht heilbar [1]. Mit guter Unterstützung können Kinder aber viel lernen. Dieser Artikel richtet sich vor allem an Eltern.",
+ "abschnitte": [
+  {
+   "titel": "Was ist die Ursache?",
+   "text": "Etwa 2 bis 3 von 1.000 lebend geborenen Kindern haben eine CP [2]. Je nach Quelle schwanken die Zahlen etwas.\n\nMögliche Ursachen sind [1]:\n\n- zu wenig Sauerstoff oder Blut für das Gehirn\n- Infektionen in der Schwangerschaft\n- ein Schlaganfall im Mutterleib oder rund um die Geburt\n- Veränderungen im Erbgut\n\nEin hohes Risiko haben Babys, die in der 32. Schwangerschaftswoche oder früher geboren werden [1]. Oft lässt sich im Einzelfall nicht klären, warum es passiert ist. Eltern trifft daran keine Schuld."
+  },
+  {
+   "titel": "Welche Formen gibt es?",
+   "bild": 2,
+   "text": "- **Spastische Form:** Die Muskelspannung ist zu hoch, Bewegungen wirken steif. Das ist die häufigste Form [3].\n- **Dyskinetische Form:** Es kommt zu unwillkürlichen Bewegungen.\n- **Ataktische Form:** Gleichgewicht und Koordination sind gestört.\n- **Gemischte Form:** Zeichen mehrerer Formen kommen zusammen [1].\n\nBetroffen sein können eine Körperseite, vor allem die Beine oder der ganze Körper. Sind Arm und Bein einer Seite betroffen, gehen die meisten Kinder frei: Etwa 94 % brauchen keine Gehhilfe [4]."
+  },
+  {
+   "titel": "Welche Zeichen fallen früh auf?",
+   "text": "Sprich eure Kinderarztpraxis an, wenn dein Kind:\n\n- mit 8 Monaten noch nicht sitzen kann [1]\n- mit 18 Monaten noch nicht läuft [1]\n- schon vor dem 12. Lebensmonat eine Hand deutlich bevorzugt [4]\n- sich sehr steif oder sehr schlaff anfühlt [1]\n- immer auf den Zehenspitzen geht [1]\n\nSolche Zeichen können auch harmlose Gründe haben. Eine frühe Untersuchung ist trotzdem sinnvoll, denn Förderung kann schon im 1. Lebensjahr beginnen [4]."
+  },
+  {
+   "titel": "Welche Behandlung hilft?",
+   "text": "Ein Team begleitet das Kind, zum Beispiel aus Kinderarztpraxis, Physiotherapie, Ergotherapie, Logopädie und Orthopädie.\n\n- **Physiotherapie:** Sie unterstützt das Lernen von Bewegungen, stärkt die Muskeln und soll verkürzten Muskeln vorbeugen. Wichtig sind kleine, erreichbare Ziele und das Mitmachen der Eltern [5].\n- **Training der Hände:** Bei einer betroffenen Seite wird der schwächere Arm gezielt geübt, allein oder mit beiden Händen zusammen [4].\n- **Orthesen und Hilfsmittel:** Schienen, Gehhilfen oder ein Rollstuhl machen selbstständiger [1].\n- **Medikamente:** Botulinumtoxin oder Baclofen können eine starke Spastik senken [3].\n- **Operation:** Sie kommt infrage, wenn Muskeln verkürzt sind und andere Mittel nicht reichen [2].\n\nViele Kinder haben weitere Themen, zum Beispiel Epilepsie, Probleme beim Sehen, Hören, Sprechen oder Schlucken [1]."
+  },
+  {
+   "titel": "Üben mitten im Alltag",
+   "bild": 3,
+   "text": "Kinder lernen am besten, was sie selbst wollen und oft brauchen.\n\n- **Ziel:** Wählt gemeinsam ein kleines Ziel, zum Beispiel allein aufs Sofa klettern.\n- **Spiel:** Baut die Bewegung in ein Spiel ein, statt nur zu trainieren.\n- **Zeit:** Lass dein Kind ausprobieren und hilf nur so viel wie nötig.\n- **Pausen:** Freie Zeit ist genauso wichtig. Zu viele Therapien können ein Kind auch überfordern [5].\n\n**Hüfte kontrollieren lassen:** Bei CP kann sich der Hüftkopf langsam aus der Pfanne schieben, manchmal lange ohne Schmerzen. Frag deshalb nach regelmäßigen Kontrollen der Hüfte."
+  }
+ ],
+ "uebungIntro": "Diese Übungen passen für Kinder, die sicher sitzen und mit wenig Hilfe stehen können. Such sie zusammen mit eurer Physiotherapie aus. Bleib immer direkt neben deinem Kind und mach ein Spiel daraus.",
+ "uebungen": [
+  {
+   "name": "Sit-to-Stand (Aufstehübung)",
+   "titel": "Aufstehen vom Hocker",
+   "dosis": "2–3 x 5–8 Wdh.",
+   "phase": "Mehrmals pro Woche",
+   "text": "Dein Kind sitzt auf einem stabilen Hocker, beide Füße stehen flach am Boden. Es steht auf, um zum Beispiel einen Sticker an die Wand zu kleben, und setzt sich langsam wieder hin.",
+   "vorsicht": "Stelle den Hocker an die Wand. Hilf am Becken und zieh nicht an den Armen."
+  },
+  {
+   "name": "Ballwurf und Fangen (sitzend)",
+   "titel": "Ball werfen und fangen im Sitzen",
+   "dosis": "3 x 2 Min.",
+   "phase": "Täglich möglich",
+   "text": "Dein Kind sitzt sicher und wirft dir einen weichen, großen Ball zu. Fangt mit beiden Händen und vergrößert langsam den Abstand.",
+   "vorsicht": "Setz dein Kind auf den Boden oder einen Stuhl mit Lehne, wenn es leicht umkippt."
+  },
+  {
+   "name": "Step Up (Treppensteigen)",
+   "titel": "Auf eine Stufe steigen",
+   "dosis": "2 x 5–8 Wdh. je Seite",
+   "phase": "Wenn dein Kind mit Halt steht",
+   "text": "Dein Kind hält sich am Geländer oder an deiner Hand fest. Es steigt mit einem Fuß auf eine niedrige Stufe und wieder herunter. Wechselt danach das Bein.",
+   "vorsicht": "Steh hinter oder unter deinem Kind, um es zu sichern. Orthesen und feste Schuhe anlassen, wenn sie verordnet sind."
+  },
+  {
+   "name": "Seitwärtsgehen (Crabwalk)",
+   "titel": "Wie eine Krabbe seitwärts gehen",
+   "dosis": "3–5 x 2–3 Meter je Richtung",
+   "phase": "Wenn dein Kind mit Halt geht",
+   "text": "Dein Kind hält sich an einer Bank oder am Sofa fest und geht mit kleinen Schritten zur Seite. Legt am Ende ein Spielzeug als Ziel hin.",
+   "vorsicht": "Räume Stolperfallen weg. Mach Pause, wenn die Schritte unsauber werden."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei einem ersten Krampfanfall, einem Anfall, der nicht nach kurzer Zeit von selbst aufhört, oder Atemnot nach dem Verschlucken. Hat dein Kind einen Notfallplan für Anfälle, gilt dieser Plan.\n\nHat dein Kind eine **Baclofen-Pumpe**: Geht es deinem Kind plötzlich deutlich anders oder schlechter, fahr sofort in die Klinik oder rufe 112. Entzug und Überdosierung sind Notfälle [2]. Lass dir die genauen Warnzeichen vom Pumpenzentrum schriftlich geben.\n\nZeitnah ärztlich melden bei:\n\n- neuen Schmerzen in Hüfte, Leiste oder Knie\n- Problemen beim Spreizen der Beine, etwa beim Wickeln oder Anziehen\n- Fähigkeiten, die dein Kind wieder verliert\n- häufigem Verschlucken oder Lungenentzündungen\n- Druckstellen unter der Orthese",
+ "fach": "### Einordnung\n\n- Klassifikation der Grobmotorik mit GMFCS E&R: 5 Stufen, anwendbar bis 18 Jahre [4]. Je höher die Stufe, desto mehr Unterstützung braucht das Kind.\n- Handfunktion mit MACS: 4 bis 18 Jahre [4]\n- Verlust von Fähigkeiten passt nicht zu einer CP und muss neuropädiatrisch abgeklärt werden\n\n### Befund\n\n- Ziele von Kind und Familie zuerst, dann Teilhabe, Aktivität und Körperfunktion (ICF)\n- GMFM und AHA für den Verlauf, passives Bewegungsausmaß im Seitenvergleich [4]\n- Spastik mit modifizierter Ashworth- oder Tardieu-Skala [2]\n- Kraft funktionell, Gangbild mit und ohne Orthese, Schmerz mit kindgerechter Skala\n\n### Hüfte im Blick behalten\n\n- Laut Fachbeitrag des bvkm ist die Hüftluxation ab GMFCS-Level II deutlich häufiger. Empfohlen werden dort ab Level II halbjährliche klinische Kontrollen in den ersten 6 Lebensjahren und ab Level III jährliche Röntgenkontrollen bis zum 8. Lebensjahr [5].\n- Bei unilateraler spastischer CP wird eine Beckenübersicht vor der Einschulung empfohlen [4].\n- Abnehmende Abduktion, Schmerz oder Asymmetrie: nicht dehnen, sondern orthopädisch vorstellen\n\n### Schwerpunkte der Therapie\n\n- Aktives, zielbezogenes Üben im Alltagskontext, Kraft, Gleichgewicht und Ausdauer\n- Bei unilateraler CP modifizierte CIMT oder bimanuelles Training schon ab dem 1. Lebensjahr [4]\n- Bobath und Vojta werden in Deutschland häufig verordnet [3]. Fortschritte sollten an konkreten Alltagszielen gemessen werden.\n- Nach Botulinumtoxin oder Operation ist eine intensive Therapiephase angezeigt [2]\n\n### Gut zu wissen\n\nEine Epilepsie tritt bei fast der Hälfte der Menschen mit CP auf [5], bei der unilateralen spastischen Form bei etwa 25 % [4]. Notfallplan und Notfallmedikament vor Therapiebeginn erfragen.",
+ "bilder": [
+  {
+   "alt": "Gehirn und Nervenbahnen zu den Muskeln eines Kindes",
+   "text": "Bei einer CP kommen Signale vom Gehirn verändert bei den Muskeln an.",
+   "prompt": "Ilustración médica suave y respetuosa: silueta semitransparente de un niño de unos 6 años de pie, de frente, con ropa deportiva. Se ven el cerebro y las vías nerviosas que bajan por la médula hacia los músculos. Una pequeña zona del cerebro y la vía hacia un lado del cuerpo están marcadas en rojo anaranjado suave, el resto en azul claro. Sin texto."
+  },
+  {
+   "alt": "Drei Figuren zeigen, welche Körperbereiche betroffen sein können",
+   "text": "Betroffen sein können eine Seite, vor allem die Beine oder der ganze Körper.",
+   "prompt": "Tres siluetas infantiles neutras e iguales, una al lado de la otra, de frente y sobre fondo claro. Primera: brazo y pierna de un mismo lado marcados en rojo anaranjado suave. Segunda: ambas piernas muy marcadas y los brazos solo ligeramente. Tercera: brazos, piernas y tronco marcados. Estilo médico claro y amable, sin texto."
+  },
+  {
+   "alt": "Kind mit Unterschenkelorthesen klebt Sticker an die Wand, Physiotherapeutin sichert es",
+   "text": "Üben klappt am besten im Spiel.",
+   "prompt": "Una niña de unos 6 años, con ropa deportiva y órtesis cortas en ambas piernas, está de pie frente a una pared y pega una pegatina de estrella, sonriendo. Detrás tiene un taburete estable. Una fisioterapeuta con polo azul marino está agachada a su lado y la asegura por la cadera, con respeto. Sala infantil luminosa."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "AOK Magazin",
+   "titel": "Zerebralparese: Symptome, Diagnose und Behandlungsoptionen",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/gehirn-nerven/zerebralparese-symptome-diagnose-und-behandlungsoptionen/"
+  },
+  {
+   "von": "Deutsche Gesellschaft für Sozialpädiatrie und Jugendmedizin",
+   "titel": "Behandlung infantiler Cerebralparesen (Qualitätspapier 2007)",
+   "url": "https://www.dgspj.de/wp-content/uploads/qualitaetssicherung-papiere-cerebralparese-2007.pdf"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Infantile Zerebralparese",
+   "url": "https://flexikon.doccheck.com/de/Infantile_Zerebralparese"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Unilaterale spastische Zerebralparese",
+   "url": "https://flexikon.doccheck.com/de/Unilaterale_spastische_Zerebralparese"
+  },
+  {
+   "von": "Bundesverband für körper- und mehrfachbehinderte Menschen (bvkm)",
+   "titel": "Cerebralparesen: ein Überblick",
+   "url": "https://bvkm.de/wp-content/uploads/2026/02/Kapitel-1.pdf"
+  }
+ ]
+}

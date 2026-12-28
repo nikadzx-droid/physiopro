@@ -1,0 +1,133 @@
+{
+ "slug": "pneumonie",
+ "titel": "Lungenentzündung: gut wieder zu Kräften kommen",
+ "kat": "innere",
+ "datum": "2026-12-28",
+ "geprueft": "",
+ "kurz": "Woran du eine Lungenentzündung erkennst, warum Schonung zuerst zählt und wie du danach langsam wieder aktiv wirst.",
+ "stichworte": [
+  "Pneumonie",
+  "Pneumokokken",
+  "Atemnot",
+  "Husten",
+  "Fieber",
+  "Atemtherapie",
+  "Aspirationspneumonie",
+  "nosokomiale Pneumonie"
+ ],
+ "intro": "Bei einer Lungenentzündung, medizinisch **Pneumonie**, sind die Lungenbläschen und das Gewebe darum entzündet [1]. In Deutschland erkranken jedes Jahr mehr als 500.000 Menschen [1]. Die Krankheit kann ernst werden und gehört immer in ärztliche Behandlung. Bewegung spielt vor allem in der Zeit danach eine Rolle.",
+ "notfall": {
+  "titel": "Schwere Atemnot oder Verwirrtheit: sofort 112",
+  "text": "Rufe 112, wenn die erkrankte Person:\n\n- in Ruhe schlecht Luft bekommt oder sehr schnell atmet\n- blaue Lippen oder Fingernägel hat\n- plötzlich verwirrt, teilnahmslos oder kaum ansprechbar ist\n- kaltschweißig ist oder ohnmächtig wird\n\nBei älteren Menschen können Fieber und Husten fehlen. Verwirrtheit kann dann ein wichtiges Zeichen sein [2]."
+ },
+ "abschnitte": [
+  {
+   "titel": "Was passiert in der Lunge?",
+   "text": "In den Lungenbläschen gelangt Sauerstoff ins Blut. Sind sie entzündet, klappt das schlechter. Du fühlst dich schwach und kommst schneller außer Atem.\n\nMeist sind Bakterien die Ursache, besonders oft Pneumokokken. Auch Viren und seltener Pilze kommen infrage [1].\n\nEin höheres Risiko haben [1]:\n\n- Säuglinge und Menschen über 65 Jahre\n- Menschen mit Asthma, COPD, Herzkrankheiten oder Diabetes\n- Menschen, die rauchen\n- Menschen, die sich oft verschlucken, zum Beispiel nach einem Schlaganfall"
+  },
+  {
+   "titel": "Welche Zeichen sind typisch?",
+   "bild": 2,
+   "text": "- **Fieber:** oft hoch, mit Schüttelfrost [1]\n- **Husten:** häufig mit Auswurf [1]\n- **Atmung:** Atemnot und schnelles Atmen [1]\n- **Schmerzen:** Stechen in der Brust beim Einatmen [3]\n- **Allgemein:** starkes Krankheitsgefühl und schneller Puls [1]\n\nBei Verdacht solltest du dich umgehend untersuchen lassen [3]. In der Praxis wird die Lunge abgehört und meist geröntgt [1]."
+  },
+  {
+   "titel": "Wie wird behandelt?",
+   "text": "- **Antibiotika:** Sie wirken gegen Bakterien. Die Behandlung dauert etwa 5 bis 7 Tage [1]. Nimm sie genau so ein, wie es verordnet ist.\n- **Schonung:** Bei Fieber gehört Ruhe dazu [4].\n- **Trinken:** Ausreichend Flüssigkeit hilft, Schleim abzuhusten [3]. Bei Herz- oder Nierenschwäche frag vorher nach deiner Trinkmenge.\n- **Krankenhaus:** Manche brauchen Infusionen oder zusätzlichen Sauerstoff [1].\n- **Hustenmittel:** Das IQWiG empfiehlt Mittel aus der Apotheke nicht [1]. Schleimlöser und Hustenstiller darfst du nie zusammen nehmen [4].\n\n**Und Atemübungen?** Hier sind sich die Quellen nicht einig. Das IQWiG empfiehlt Atemgymnastik und Physiotherapie bei einer Lungenentzündung nicht [1]. Lungenärzte nennen sie als Hilfe gegen Beschwerden [4]. Besprich deshalb mit deiner Praxis, ob sie für dich sinnvoll sind."
+  },
+  {
+   "titel": "Wie lange dauert die Erholung?",
+   "bild": 3,
+   "text": "Das Fieber ist oft schneller weg als die Schwäche. Bis du wieder voll belastbar bist, kann es 1 Monat oder sogar mehrere Monate dauern [1]. Müdigkeit in dieser Zeit ist häufig.\n\n- **Mit Fieber:** kein Training. Steh nur auf, wenn es gut geht.\n- **Fieberfrei:** kurze Wege in der Wohnung, dazwischen Pausen\n- **Danach:** jeden Tag ein wenig weiter gehen\n- **Sport:** erst nach ärztlicher Freigabe und langsam steigern\n\nBelaste dich nicht zu früh, sonst kann es einen Rückfall geben [1]. Wirst du beim Üben wieder schwächer, geh einen Schritt zurück."
+  },
+  {
+   "titel": "Wie kann man vorbeugen?",
+   "text": "- **Impfungen:** Ab 60 Jahren werden die Pneumokokken-Impfung und jedes Jahr die Grippe-Impfung empfohlen [2].\n- **Rauchen:** Aufhören schützt die Lunge.\n- **Hände waschen:** Das verringert Infektionen [1].\n- **Im Krankenhaus:** So früh wie möglich wieder aktiv werden, soweit es das Behandlungsteam erlaubt [5].\n- **Bei häufigem Verschlucken:** ärztlich und logopädisch abklären lassen"
+  }
+ ],
+ "uebungIntro": "Diese Übungen sind für die Zeit nach dem Fieber gedacht und erst nach Rücksprache mit deiner Praxis. Du solltest dabei noch sprechen können. Hör sofort auf bei Schwindel, Brustschmerz oder stärkerer Atemnot.",
+ "uebungen": [
+  {
+   "name": "Gehtraining",
+   "titel": "Kurze Wege gehen",
+   "dosis": "3–5-mal täglich 2–5 Min.",
+   "phase": "Wenn du fieberfrei bist",
+   "text": "Gehe zuerst in der Wohnung und später draußen. Mach Pausen, bevor du außer Atem kommst. Verlängere die Zeit alle paar Tage ein wenig.",
+   "vorsicht": "Geh anfangs nicht allein, wenn du wackelig auf den Beinen bist."
+  },
+  {
+   "name": "Sit-to-Stand (Aufstehübung)",
+   "titel": "Aufstehen und hinsetzen",
+   "dosis": "2 x 5–8 Wdh.",
+   "phase": "Wenn das Gehen gut klappt",
+   "text": "Setz dich vorn auf einen festen Stuhl. Steh auf und atme dabei aus. Setz dich langsam wieder hin.",
+   "vorsicht": "Nicht die Luft anhalten. Mach nach jedem Durchgang eine Pause."
+  },
+  {
+   "name": "Kostales Atmen (Brustkorb)",
+   "titel": "In die Seiten atmen",
+   "dosis": "2–3 x 5 Atemzüge",
+   "phase": "Nach Rücksprache",
+   "text": "Setz dich aufrecht hin und leg die Hände seitlich auf den Brustkorb. Atme ruhig durch die Nase ein, sodass sich die Hände nach außen bewegen. Atme langsam aus.",
+   "vorsicht": "Mach eine Pause, wenn dir schwindelig wird oder das Atmen sticht."
+  },
+  {
+   "name": "Huffing (Forciertes Ausatmen)",
+   "titel": "Schleim sanft lösen",
+   "dosis": "2–3 Wdh., dann Pause",
+   "phase": "Nur bei festsitzendem Schleim, nach Anleitung",
+   "text": "Atme normal ein. Atme dann mit offenem Mund zügig aus, als würdest du eine Scheibe anhauchen. Huste danach den Schleim ab.",
+   "vorsicht": "Nicht üben bei blutigem Auswurf oder starken Schmerzen in der Brust."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei schwerer Atemnot, blauen Lippen, plötzlicher Verwirrtheit oder Ohnmacht.\n\nAm selben Tag ärztlich melden bei:\n\n- Fieber, das trotz Antibiotikum bleibt oder wiederkommt\n- Atemnot, die wieder zunimmt\n- neuen oder stärkeren Schmerzen in der Brust\n- blutigem Auswurf\n- einer geschwollenen, schmerzenden Wade\n- einer älteren Person, die plötzlich teilnahmslos ist oder kaum noch trinkt",
+ "fach": "### Einteilung\n\n- **Ambulant erworben (CAP):** Ansteckung außerhalb der Klinik [6]\n- **Nosokomial:** Beginn frühestens 48 Stunden nach der Aufnahme [5]\n- Bei betagten Menschen verläuft eine Pneumonie häufig atypisch, zum Beispiel mit Orientierungsstörung [6]\n\n### Mögliche Anzeichen bei älteren Menschen (IQWiG)\n\n- Atemfrequenz über 30 pro Minute oder Atemnot [2]\n- Puls über 120 pro Minute [2]\n- Blutdruck systolisch unter 90 mmHg oder diastolisch unter 60 mmHg [2]\n- Temperatur ab 40 °C oder bis 35 °C [2]\n\n### Vor jeder Behandlung\n\n- Temperatur, Puls, Blutdruck, Atemfrequenz, Sauerstoffsättigung und Bewusstseinslage\n- Ärztlich festgelegte Zielwerte und Sauerstoffgabe\n- Sturzgefahr, Schluckstörung, Begleiterkrankungen\n\n### Nicht belasten\n\n- Fieber, instabiler Kreislauf oder zunehmende Atemnot\n- neuer Thoraxschmerz, Verdacht auf Lungenembolie oder Pleuraempyem\n\n### Schwerpunkte der Therapie\n\n- **Akut in der Klinik:** Frühmobilisation nach ärztlicher Freigabe, Oberkörper erhöht lagern\n- **Bei zähem Sekret:** Techniken zur Sekretmobilisation, wenn das Abhusten erschwert ist [6]. Das IQWiG empfiehlt spezielle Atemgymnastik und Physiotherapie bei Lungenentzündung dagegen nicht [1]. Einsatz deshalb ärztlich absprechen und begründen.\n- **Erholung:** Gehstrecke, Beinkraft und Alltag mit Borg-Skala steuern und langsam steigern\n\n### Gut zu wissen\n\nEine Rippenfellentzündung, ein Erguss oder ein Lungenabszess sind mögliche Komplikationen [1]. Bleibt die Belastbarkeit über Wochen schlecht oder kommt Fieber zurück, ärztlich abklären lassen.",
+ "bilder": [
+  {
+   "alt": "Lunge mit gesundem und entzündetem Bereich",
+   "text": "Links gesunde Lungenbläschen, rechts entzündete Bläschen mit Flüssigkeit.",
+   "prompt": "Ilustración médica de los pulmones humanos de frente. Un lóbulo inferior está inflamado y marcado en rojo anaranjado, el resto sano en tonos rosados claros. Al lado, dos ampliaciones circulares de los alvéolos: una con alvéolos sanos llenos de aire en azul claro, otra con alvéolos inflamados y con líquido. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Ärztin hört die Lunge eines älteren Mannes ab",
+   "text": "Die Lunge wird abgehört und meist geröntgt.",
+   "prompt": "Una médica con bata blanca ausculta la espalda de un hombre de unos 70 años sentado en una camilla de consulta. Él respira con calma, con una manta ligera sobre las piernas y aspecto cansado. En su espalda, una zona pulmonar inferior con brillo suave rojo anaranjado. Luz natural, ambiente tranquilo y realista."
+  },
+  {
+   "alt": "Ältere Frau geht mit Begleitung langsam durch die Wohnung",
+   "text": "Nach dem Fieber helfen kurze Wege und viele Pausen.",
+   "prompt": "Una mujer de unos 70 años camina despacio por un pasillo luminoso de su casa, con ropa cómoda y zapatillas cerradas. Un hombre joven de su familia camina a su lado, atento, sin sujetarla. Al fondo se ve una silla preparada para descansar. Luz cálida, estilo realista."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Lungenentzündung",
+   "url": "https://www.gesundheitsinformation.de/lungenentzuendung.html"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Lungenentzündung: Was ist bei älteren Menschen zu beachten?",
+   "url": "https://www.gesundheitsinformation.de/lungenentzuendung-was-ist-bei-aelteren-menschen-zu-beachten.html"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Pneumonie: Ursachen und Symptome einer Lungenentzündung",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/organe/pneumonie-ursachen-und-symptome-einer-lungenentzuendung/"
+  },
+  {
+   "von": "Lungenärzte im Netz",
+   "titel": "Lungenentzündung: Therapie",
+   "url": "https://www.lungenaerzte-im-netz.de/krankheiten/lungenentzuendung/therapie/"
+  },
+  {
+   "von": "Lungeninformationsdienst",
+   "titel": "Lungenentzündungen im Krankenhaus vermeiden",
+   "url": "https://www.lungeninformationsdienst.de/aktuelles/news/artikel/lungenentzuendungen-im-krankenhaus-vermeiden"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Pneumonie",
+   "url": "https://flexikon.doccheck.com/de/Pneumonie"
+  }
+ ]
+}

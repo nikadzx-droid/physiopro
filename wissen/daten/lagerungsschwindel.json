@@ -1,0 +1,138 @@
+{
+ "slug": "lagerungsschwindel",
+ "titel": "Lagerungsschwindel: wenn sich beim Umdrehen alles dreht",
+ "kat": "neuro",
+ "datum": "2026-12-28",
+ "geprueft": "",
+ "kurz": "Warum kleine Kristalle im Ohr Schwindel auslösen und wie Lagerungsmanöver schnell helfen können.",
+ "stichworte": [
+  "BPLS",
+  "BPPV",
+  "Drehschwindel",
+  "Epley-Manöver",
+  "Semont-Manöver",
+  "Dix-Hallpike",
+  "Otolithen",
+  "Gleichgewichtsorgan"
+ ],
+ "intro": "Du drehst dich im Bett um, und plötzlich dreht sich alles. Dahinter steckt oft ein gutartiger Lagerungsschwindel, kurz **BPLS**. Er ist unangenehm, aber meist gut behandelbar. Ursache sind lose Steinchen im Gleichgewichtsorgan im Ohr [1].",
+ "notfall": {
+  "titel": "Schwindel mit diesen Zeichen: sofort 112",
+  "text": "Schwindel kann auch von einem **Schlaganfall** kommen [2][3]. Rufe sofort 112, wenn Schwindel plötzlich beginnt und eines davon dazukommt:\n\n- Doppelbilder oder ein Teil des Sichtfelds fehlt\n- Sprache ist verwaschen oder Wörter fehlen\n- Schwäche, Taubheit oder ein hängender Mundwinkel\n- sehr unsicherer Gang oder Stehen ist nicht möglich\n- plötzliche, ungewohnt heftige Kopfschmerzen\n\nWarte nicht ab, auch wenn die Zeichen wieder verschwinden."
+ },
+ "abschnitte": [
+  {
+   "titel": "Was passiert im Ohr?",
+   "text": "Im Innenohr liegen 3 Bogengänge. Sie sind mit Flüssigkeit gefüllt und melden dem Gehirn Drehungen des Kopfes. In der Nähe sitzen winzige Kristalle, die **Otolithen**. Lösen sie sich, können sie in einen Bogengang geraten. Bei bestimmten Kopfbewegungen rutschen sie dort weiter und täuschen eine Drehung vor [4].\n\nIn 80 bis 90 % der Fälle ist der hintere Bogengang betroffen [4]. Meist findet man keine Ursache. Häufiger tritt der Schwindel zum Beispiel nach einer Kopfverletzung oder langer Bettruhe auf [4]. Frauen sind etwa doppelt so oft betroffen wie Männer [4]."
+  },
+  {
+   "titel": "Woran erkennt man Lagerungsschwindel?",
+   "bild": 2,
+   "text": "- **Auslöser:** Umdrehen im Bett, Hinlegen, Aufstehen oder Blick nach oben\n- **Beginn:** Der Schwindel startet oft erst nach einigen Sekunden [4].\n- **Dauer:** Eine Attacke dauert meist weniger als 1 Minute [4].\n- **Begleitung:** Übelkeit oder Erbrechen sind möglich [4].\n- **Hören:** Das Gehör bleibt normal, ein Ohrgeräusch gehört nicht dazu [4].\n\nDauerschwindel über Stunden, eine Hörminderung oder Ohrgeräusche passen nicht dazu und müssen anders abgeklärt werden."
+  },
+  {
+   "titel": "Wie hilft das Epley-Manöver?",
+   "bild": 3,
+   "text": "Beim **Epley-Manöver** wird der Kopf Schritt für Schritt gedreht, damit die Steinchen aus dem hinteren Bogengang herausrutschen. Lass es dir beim ersten Mal von Fachleuten zeigen. So läuft es ab [1][5]:\n\n1. Du sitzt auf der Liege und drehst den Kopf etwa 45 Grad zur betroffenen Seite.\n2. Du legst dich zügig auf den Rücken, der Kopf ist leicht überstreckt.\n3. Der Kopf wird um 90 Grad zur anderen Seite gedreht.\n4. Du rollst auf diese Seite, das Gesicht zeigt schräg zum Boden.\n5. Du setzt dich langsam wieder auf.\n\nIn den Positionen 2 bis 4 bleibst du jeweils mindestens 30 Sekunden, bis der Schwindel nachlässt [5]. Dabei kann kurz Schwindel auftreten. Das ist unangenehm, aber normal.\n\nIn Studien waren nach bis zu 4 Wochen 52 von 100 Personen beschwerdefrei, ohne Behandlung nur 20 von 100 [6]. Das Semont-Manöver wirkt ähnlich gut [6]. Oft sind mehrere Durchgänge nötig."
+  },
+  {
+   "titel": "Wann ist Vorsicht nötig?",
+   "text": "Sag vor dem Manöver Bescheid, wenn du:\n\n- Probleme mit der Halswirbelsäule hast oder den Kopf nur wenig bewegen kannst [1]\n- verengte Halsgefäße oder eine Durchblutungsstörung im Hinterkopf hast [5]\n- eine instabile Herz-Kreislauf-Erkrankung hast [5]\n\nDann muss erst ärztlich geprüft werden, ob das Manöver für dich passt.\n\nMedikamente gegen Schwindel helfen höchstens kurz und sind nichts für lange Zeit [1]."
+  },
+  {
+   "titel": "Wie geht es weiter?",
+   "text": "Bei etwa der Hälfte verschwinden die Beschwerden auch von allein nach 1 bis 3 Monaten [1]. Nach einem erfolgreichen Manöver kann noch einige Tage ein leichtes Schwanken bleiben [4].\n\nBei etwa 50 % kommt der Schwindel irgendwann wieder [4]. Dann hilft das Manöver meist erneut.\n\n**Bis er weg ist:**\n\n- Steh langsam auf und bleib kurz auf der Bettkante sitzen.\n- Lass nachts ein kleines Licht an.\n- Steig nicht auf Leitern und fahr nicht Auto, solange plötzlich Schwindel kommen kann."
+  }
+ ],
+ "uebungIntro": "Die wichtigste Behandlung ist das Lagerungsmanöver. Diese Übungen ersetzen es nicht. Sie helfen dir, dich danach wieder sicher zu bewegen. Übe nur mit festem Halt in Reichweite.",
+ "uebungen": [
+  {
+   "name": "Gehtraining",
+   "titel": "Gehen auf sicherem Weg",
+   "dosis": "2–3-mal täglich 5–10 Min.",
+   "phase": "Ab dem Tag der Behandlung",
+   "text": "Gehe auf ebener Strecke und schau geradeaus. Bleib im Alltag aktiv, statt den Kopf steif zu halten.",
+   "vorsicht": "Geh in Begleitung, solange du dich unsicher fühlst."
+  },
+  {
+   "name": "HWS Rotation aktiv",
+   "titel": "Kopf langsam drehen im Sitzen",
+   "dosis": "2 x 8–10 Wdh. je Seite",
+   "phase": "Wenn die Attacken nachlassen",
+   "text": "Setz dich auf einen Stuhl mit Lehne. Drehe den Kopf langsam nach rechts und links und halte dabei die Augen offen.",
+   "vorsicht": "Ein leichtes Schwanken ist möglich. Hör auf bei starkem Schwindel, Doppelbildern oder Nackenschmerz."
+  },
+  {
+   "name": "Sit-to-Stand (Aufstehübung)",
+   "titel": "Aufstehen und hinsetzen",
+   "dosis": "2 x 8 Wdh.",
+   "phase": "Wenn du sicher sitzt",
+   "text": "Setz dich vorn auf einen festen Stuhl. Steh langsam auf, bleib kurz stehen und setz dich wieder hin.",
+   "vorsicht": "Stelle den Stuhl an eine Wand und einen Tisch vor dich."
+  },
+  {
+   "name": "Tandemstand (Seiltänzergang)",
+   "titel": "Fuß vor Fuß stehen mit Halt",
+   "dosis": "3 x 20–30 Sek. je Seite",
+   "phase": "Später, ohne akuten Schwindel",
+   "text": "Stelle dich an die Arbeitsplatte und setz einen Fuß direkt vor den anderen. Halte dich leicht fest und löse die Hand erst, wenn du ruhig stehst.",
+   "vorsicht": "Nicht üben, solange du starken Schwindel hast."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an**, wenn Schwindel plötzlich zusammen mit Doppelbildern, Sprachstörung, Schwäche, Taubheit, sehr unsicherem Gang oder heftigen Kopfschmerzen auftritt.\n\nZeitnah ärztlich melden bei:\n\n- Schwindel, der ohne Kopfbewegung kommt oder über Stunden anhält\n- neuer Hörminderung oder neuem Ohrgeräusch\n- Schwindel nach einem Sturz oder Schlag auf den Kopf: am selben Tag, bei Bewusstlosigkeit 112\n- Ohnmacht oder Herzrasen\n- Beschwerden, die nach mehreren Manövern bleiben",
+ "fach": "### Dix-Hallpike-Test\n\n- Kopf 45 Grad zur Testseite drehen, zügig in Rückenlage, Kopf leicht rekliniert\n- **Typisch bei hinterem Bogengang:** rotatorischer Nystagmus zum unten liegenden Ohr mit vertikaler Komponente nach oben, Umkehr beim Aufrichten [4]\n- **Zeitverlauf bei Canalolithiasis:** Latenz etwa 10 bis 20 Sekunden, Dauer unter 1 Minute [4]\n- **Horizontaler Bogengang:** in 5 bis 15 % der Fälle, Test mit Supine-Head-Roll [4]\n\n### Hinweise auf eine zentrale Ursache\n\n- oft fehlende Latenz, meist rein vertikaler, rein torsioneller oder rein horizontaler Nystagmus [4]\n- zusätzlich mögliche Zeichen: Ataxie, Dysarthrie, gestörte Blickfolge [4]\n- In diesen Fällen kein Manöver, sondern sofort ärztlich abklären\n\n### Manöver\n\n- **Hinterer Bogengang:** Epley oder Semont, beide gleichwertig [4]\n- **Horizontaler Bogengang:** Gufoni oder Barbecue-Rolle [4]\n- Danach sind keine besonderen Haltungsregeln nötig. Aufrechtes Schlafen für 24 bis 48 Stunden ist nicht erforderlich [5].\n- Selten wandern Otolithen in einen anderen Bogengang, dann weiteres Manöver anpassen [5]\n\n### Vor dem Manöver klären\n\n- HWS-Erkrankung, vertebrobasiläre Insuffizienz, Karotisstenose, instabile kardiovaskuläre Lage [5]\n- Spuckbeutel bereitlegen und nach dem Aufsetzen sichern: Schwindel, Übelkeit und Kreislaufreaktionen bis zur Ohnmacht sind möglich [5]\n\n### Vestibuläre Rehabilitation\n\nSie ersetzt das Repositionsmanöver nicht. Sinnvoll ist sie ergänzend, wenn Gleichgewichtsdefizite bleiben [7]. Sturzangst und Vermeidung aktiv ansprechen.",
+ "bilder": [
+  {
+   "alt": "Innenohr mit Bogengängen und gelösten Kristallen",
+   "text": "Gelöste Kristalle geraten in einen Bogengang und lösen Schwindel aus.",
+   "prompt": "Ilustración médica detallada del oído interno humano: caracol, vestíbulo y los tres canales semicirculares en azul claro semitransparente. En el canal posterior se ven pequeños cristales sueltos marcados en rojo anaranjado. Al fondo, silueta suave de la cabeza de perfil para mostrar la ubicación. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Frau dreht sich im Bett um und spürt Schwindel",
+   "text": "Oft beginnt der Schwindel beim Umdrehen im Bett.",
+   "prompt": "Una mujer de unos 60 años tumbada en la cama gira la cabeza hacia un lado y se lleva una mano a la frente, con expresión de mareo leve. Alrededor de la cabeza, líneas circulares suaves y semitransparentes en azul claro que sugieren giro. Dormitorio con luz cálida, estilo realista y tranquilo."
+  },
+  {
+   "alt": "Physiotherapeut führt bei einer Patientin ein Lagerungsmanöver durch",
+   "text": "Beim Epley-Manöver wird der Kopf Schritt für Schritt gelagert.",
+   "prompt": "Un fisioterapeuta con polo azul marino realiza una maniobra de recolocación en una mujer de unos 60 años tumbada boca arriba en una camilla. La cabeza sobresale ligeramente del borde y está girada 45 grados hacia un lado, sostenida con seguridad por ambas manos del terapeuta. Consulta luminosa, vista lateral, ambiente tranquilo."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Was tun bei gutartigem Lagerungsschwindel?",
+   "url": "https://www.gesundheitsinformation.de/was-tun-bei-gutartigem-lagerungsschwindel.html"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Zeichen eines Schlaganfalls",
+   "url": "https://www.gesundheitsinformation.de/zeichen-eines-schlaganfalls.html"
+  },
+  {
+   "von": "Stiftung Deutsche Schlaganfall-Hilfe",
+   "titel": "Schlaganfall-Symptome: Die Anzeichen erkennen und richtig handeln",
+   "url": "https://www.schlaganfall-hilfe.de/de/verstehen-vermeiden/schlaganfall-erkennen/symptome"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Benigner paroxysmaler Lagerungsschwindel",
+   "url": "https://flexikon.doccheck.com/de/Benigner_paroxysmaler_Lagerungsschwindel"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Epley-Manöver",
+   "url": "https://flexikon.doccheck.com/de/Epley-Man%C3%B6ver"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Helfen Lagerungsmanöver bei gutartigem Lagerungsschwindel?",
+   "url": "https://www.gesundheitsinformation.de/helfen-lagerungsmanoever-bei-gutartigem-lagerungsschwindel.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Vestibuläre Rehabilitation",
+   "url": "https://flexikon.doccheck.com/de/Vestibul%C3%A4re_Rehabilitation"
+  }
+ ]
+}
