@@ -1,0 +1,133 @@
+{
+ "slug": "lymphoedem",
+ "titel": "Lymphödem: Schwellung gut behandeln",
+ "kat": "innere",
+ "datum": "2026-12-29",
+ "geprueft": "",
+ "kurz": "Warum sich Lymphe staut, wie Kompression, Bewegung und Lymphdrainage helfen und wann du schnell Hilfe brauchst.",
+ "stichworte": [
+  "Lymphdrainage",
+  "MLD",
+  "KPE",
+  "Kompression",
+  "Armlymphödem",
+  "Stemmer-Zeichen",
+  "Erysipel",
+  "Wundrose"
+ ],
+ "intro": "Bei einem **Lymphödem** fließt die Lymphe nicht richtig ab und staut sich im Gewebe. Meist sind Arme oder Beine geschwollen [1]. Die Erkrankung bleibt in der Regel bestehen, lässt sich aber mit konsequenter Behandlung gut im Griff behalten [2].",
+ "abschnitte": [
+  {
+   "titel": "Wie entsteht ein Lymphödem?",
+   "text": "- **Angeboren (primär):** Das Lymphsystem ist von Geburt an anders angelegt. Beschwerden können auch erst später beginnen [2].\n- **Erworben (sekundär):** Lymphbahnen oder Lymphknoten wurden geschädigt. Häufige Gründe sind Krebs und seine Behandlung, eine Venenschwäche, starkes Übergewicht oder Verletzungen [2].\n\nNach einer Brustkrebs-Operation oder Bestrahlung entwickeln etwa 6 bis 20 von 100 Frauen ein Lymphödem, meist im ersten oder zweiten Jahr [3]."
+  },
+  {
+   "titel": "Woran erkennst du es?",
+   "text": "Frühe Zeichen sind [3]:\n\n- ein schwerer oder gespannter Arm\n- Ringe, Uhr oder Kleidung sitzen plötzlich eng\n- Hand und Arm lassen sich schlechter bewegen\n\nEin Hinweis bei der Untersuchung ist das **Stemmer-Zeichen**: Die Haut an der Zehenbasis lässt sich nicht mehr abheben [2]. Lass neue Schwellungen immer ärztlich abklären, denn auch eine Thrombose oder eine Herzschwäche kann dahinterstecken."
+  },
+  {
+   "titel": "Die 4 Stadien",
+   "bild": 2,
+   "text": "- **Stadium 0:** Der Lymphfluss ist gestört, aber es ist noch keine Schwellung sichtbar [2].\n- **Stadium 1:** Die Schwellung ist weich und geht beim Hochlagern zurück [2].\n- **Stadium 2:** Das Gewebe verändert sich. Hochlagern allein reicht nicht mehr [2].\n- **Stadium 3:** Die Schwellung ist hart und stark, die Haut ist verändert [2].\n\nJe früher die Behandlung beginnt, desto besser."
+  },
+  {
+   "titel": "Die Behandlung: alles zusammen wirkt am besten",
+   "bild": 3,
+   "text": "Die **komplexe physikalische Entstauungstherapie**, kurz KPE, verbindet mehrere Bausteine [2]:\n\n- Kompression mit Binden oder Strümpfen\n- manuelle Lymphdrainage\n- Bewegung\n- Hautpflege\n- Schulung für die Selbstbehandlung\n- Gewichtsmanagement\n\nZuerst wird die Schwellung mit Bandagen und Lymphdrainage verkleinert. Danach halten Kompressionsstrümpfe und Bewegung das Ergebnis [4]. Nach einer Lymphdrainage am Bein gehört immer eine Kompression dazu [1]."
+  },
+  {
+   "titel": "Bewegung ist erlaubt und erwünscht",
+   "text": "Früher wurde zu Schonung geraten. Heute weiß man: Angepasste Bewegung erhöht das Risiko nicht [3]. Trag dabei möglichst deine Kompression, denn sie verstärkt die Wirkung [4].\n\n- **Günstig:** ruhige, gleichmäßige Bewegungen, Gehen und angepasstes Krafttraining\n- **Am Bein eher ungünstig:** Sport mit ruckartigen Bewegungen wie Tennis, Fußball oder Skifahren [1]\n\nNimmt die Schwellung nach dem Sport zu, mach weniger und sprich mit deiner Therapeutin oder deinem Therapeuten."
+  },
+  {
+   "titel": "Haut schützen im Alltag",
+   "text": "Gestaute Haut entzündet sich leichter. Das hilft [1][4]:\n\n- Haut täglich anschauen und eincremen\n- kleine Wunden sofort versorgen\n- draußen nicht barfuß gehen\n- Sauna, heiße Bäder und starke Sonne meiden\n- enge Gürtel und einschneidende Kleidung vermeiden\n- keine Spritzen und keine Akupunktur am betroffenen Bein"
+  }
+ ],
+ "uebungIntro": "Übe mit deiner Kompression, wenn sie dir verordnet wurde. Bewege dich langsam und gleichmäßig und mach Pausen. Übe nicht bei Fieber, frischer Hautentzündung oder Verdacht auf eine Thrombose.",
+ "uebungen": [
+  {
+   "name": "Atemübung (Zwerchfell)",
+   "titel": "Tiefe Bauchatmung",
+   "dosis": "2-mal täglich 5–10 Atemzüge",
+   "phase": "Zum Start jeder Übungseinheit",
+   "text": "Setz dich bequem hin oder lege dich auf den Rücken. Lege die Hände auf den Bauch und atme tief durch die Nase ein. Atme langsam aus.",
+   "vorsicht": "Bei Schwindel eine Pause machen."
+  },
+  {
+   "name": "OSG Kreisen",
+   "titel": "Füße kreisen",
+   "dosis": "2–3-mal täglich 15–20 Wdh. je Richtung",
+   "phase": "Beim Beinlymphödem",
+   "text": "Setz dich hin und lagere das Bein hoch. Kreise den Fuß langsam in beide Richtungen und zieh ihn danach mehrmals zu dir heran.",
+   "vorsicht": "Die Kompression darf dabei nicht einschneiden oder Falten werfen."
+  },
+  {
+   "name": "Fingerübungen (Greifkraft)",
+   "titel": "Hand öffnen und schließen",
+   "dosis": "2–3-mal täglich 15 Wdh.",
+   "phase": "Beim Armlymphödem",
+   "text": "Lagere den Arm auf einem Kissen etwa auf Höhe des Herzens. Drücke einen weichen Ball sanft und öffne die Hand wieder ganz.",
+   "vorsicht": "Drücke nur leicht. Wird die Hand taub oder blau, Kompression prüfen lassen."
+  },
+  {
+   "name": "Gehtraining",
+   "titel": "Gehen mit Kompression",
+   "dosis": "Täglich 10–30 Min.",
+   "phase": "Jederzeit",
+   "text": "Geh in ruhigem Tempo mit gut passenden, flachen Schuhen. Rolle den Fuß bewusst ab, damit die Wade arbeitet.",
+   "vorsicht": "Bei plötzlich stärkerer Schwellung oder Schmerzen nicht weitergehen, sondern ärztlich abklären."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- plötzlicher Atemnot oder Schmerzen in der Brust\n- Hautentzündung mit starken Schmerzen, kaltem Schweiß, Herzrasen, schneller Atmung oder Verwirrtheit [5]\n\nAm selben Tag ärztlich melden bei:\n\n- schmerzhafter, warmer und scharf begrenzter Rötung, oft mit Fieber: Es kann eine Wundrose sein [5]\n- plötzlicher, schmerzhafter Schwellung an nur einem Bein oder Arm: Es kann eine Thrombose sein\n- Taubheit, blauen Fingern oder Zehen unter der Kompression: Kompression ablegen und melden\n- nässender Haut oder Wunden, die nicht heilen",
+ "fach": "### Befund\n\n- Umfang an festen Messpunkten, immer gleiche Uhrzeit und Seite\n- Stemmer-Zeichen, Dellbarkeit, Fibrose, Haut, Beweglichkeit, Kraft\n- Ein negatives Stemmer-Zeichen schließt ein Lymphödem nicht aus [2].\n- Abgrenzen: Thrombose, Venenschwäche, Lipödem (Füße ausgespart) [2], Ödeme durch Herz oder Nieren\n\n### KPE nur nach ärztlicher Abwägung oder gar nicht\n\n- Entzündung oder Infektion der Haut, zum Beispiel Erysipel [4]\n- Thrombose oder Venenentzündung [4]\n- Herzinsuffizienz [4]\n- pAVK, besonders wegen der Kompression [4]\n\n### Vorher ärztlich klären\n\n- laufende Tumortherapie oder unklare Hautveränderungen [6]\n- Schwangerschaft bei Behandlung an Bauch und Becken [6]\n- Lymphangiosis carcinomatosa: hier keine manuelle Lymphdrainage [2]\n- Diabetes mit Schäden an Nerven oder Gefäßen: Therapie anpassen [4]\n\n### Phasen\n\n- **Phase 1, Entstauung:** manuelle Lymphdrainage meist 1- bis 2-mal täglich über etwa 1 bis 4 Wochen, dazu Bandagen [4]\n- **Phase 2, Erhaltung:** Kompressionsstrümpfe, Bewegung, Hautpflege, Lymphdrainage nach Bedarf [4]\n\n### Gut zu wissen\n\n- Kompression ist der Kern der Behandlung. Der zusätzliche Effekt der manuellen Lymphdrainage auf das Volumen ist nicht eindeutig belegt [2].\n- Elastisches Tape ersetzt keine Kompression [2].\n- Eine Operation wird erst nach mindestens 6 Monaten leitliniengerechter KPE erwogen [2].\n- Manuelle Lymphdrainage darf nur mit entsprechender Weiterbildung durchgeführt werden [6].",
+ "bilder": [
+  {
+   "alt": "Therapeutin behandelt den Arm einer Frau mit sanfter Lymphdrainage",
+   "text": "Manuelle Lymphdrainage ist ein Baustein der Behandlung.",
+   "prompt": "Una mujer de unos 58 años está tumbada cómoda en una camilla con el brazo derecho apoyado sobre un cojín, ligeramente hinchado. Una fisioterapeuta con polo azul marino aplica con las palmas un drenaje linfático muy suave. Los vasos linfáticos del brazo se ven en transparencia en verde claro. Consulta luminosa, ambiente relajado."
+  },
+  {
+   "alt": "Vier Beine zeigen die Stadien 0 bis 3 des Lymphödems",
+   "text": "Von links nach rechts: Stadium 0 bis Stadium 3.",
+   "prompt": "Cuatro piernas humanas iguales en fila, vistas de frente, de menos a más hinchazón: primera de aspecto normal, segunda con hinchazón blanda leve, tercera con hinchazón marcada y tejido más firme, cuarta muy hinchada con piel engrosada. Vasos linfáticos en verde claro en transparencia. Representación médica respetuosa, fondo claro, sin texto."
+  },
+  {
+   "alt": "Frau trägt Kompressionsstrumpf und geht spazieren",
+   "text": "Bewegung mit Kompression hält das Ergebnis.",
+   "prompt": "Una mujer de unos 50 años con pantalón corto camina por un parque con una media de compresión color piel en una pierna y calzado plano cómodo. Expresión alegre y segura. A su lado, un fisioterapeuta con polo azul marino camina y conversa con ella. Luz suave de mañana, cuerpo entero."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "AOK Magazin",
+   "titel": "Lymphödem: Ursachen, Symptome, therapeutische Maßnahmen",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/organe/lymphoedem-ursachen-symptome-therapeutische-massnahmen/"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Lymphödem",
+   "url": "https://flexikon.doccheck.com/de/Lymph%C3%B6dem"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Brustkrebs: Behandlung von Lymphödemen",
+   "url": "https://www.gesundheitsinformation.de/brustkrebs-behandlung-von-lymphoedemen.html"
+  },
+  {
+   "von": "Krebsinformationsdienst, DKFZ",
+   "titel": "Lymphödem bei Krebs: Therapie",
+   "url": "https://www.krebsinformationsdienst.de/nebenwirkungen-bei-krebs/lymphoedem/behandlung"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Wundrose und Phlegmone",
+   "url": "https://www.gesundheitsinformation.de/wundrose-und-phlegmone.html"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Lymphdrainage: Wirkung, Kostenübernahme, richtige Umsetzung",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/stoffwechsel/lymphdrainage-wirkung-kostenuebernahme-richtige-umsetzung/"
+  }
+ ]
+}

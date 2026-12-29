@@ -1,0 +1,114 @@
+{
+ "slug": "fazialisparese",
+ "titel": "Fazialisparese: Lähmung im Gesicht",
+ "kat": "neuro",
+ "datum": "2026-12-29",
+ "geprueft": "",
+ "kurz": "Was hinter einer plötzlichen Gesichtslähmung steckt, warum schnelle Hilfe zählt und wie das Auge geschützt wird.",
+ "stichworte": [
+  "Gesichtslähmung",
+  "Bell-Lähmung",
+  "Nervus facialis",
+  "Mimik",
+  "Lidschluss",
+  "Synkinesien",
+  "Gesichtsnerv"
+ ],
+ "intro": "Bei einer **Fazialisparese** sind die Muskeln im Gesicht gelähmt, meist nur auf einer Seite. Oft findet sich keine Ursache, und die Lähmung bildet sich gut zurück [1]. Es kann aber auch ein Schlaganfall sein. Deshalb gilt: **Eine plötzliche Gesichtslähmung ist immer ein Notfall.**",
+ "abschnitte": [
+  {
+   "titel": "Peripher oder zentral?",
+   "bild": 2,
+   "text": "Der Gesichtsnerv, der **Nervus facialis**, steuert die Mimik. Es gibt 2 Formen [1]:\n\n- **Periphere Lähmung:** Der Nerv ist auf dem Weg vom Hirnstamm zum Gesicht gestört. Die ganze Gesichtshälfte ist betroffen, auch die Stirn.\n- **Zentrale Lähmung:** Die Störung sitzt im Gehirn, häufig durch einen Schlaganfall. Die Stirn lässt sich meist noch runzeln.\n\nVerlass dich nicht auf diesen Unterschied. Ob es ein Schlaganfall ist, muss sofort in der Klinik geklärt werden."
+  },
+  {
+   "titel": "Woher kommt die Lähmung?",
+   "text": "Meist findet sich keine Ursache. Dann heißt sie idiopathische Fazialisparese oder **Bell-Lähmung**. Das betrifft etwa 60 bis 75 % der peripheren Lähmungen [2]. Mögliche Auslöser sind auch [1]:\n\n- Infektionen, zum Beispiel Gürtelrose oder Mittelohrentzündung\n- Verletzungen und Knochenbrüche\n- Tumoren\n- Stoffwechsel- und Autoimmunerkrankungen\n\nAuch eine Borreliose nach einem Zeckenstich kommt infrage [3]."
+  },
+  {
+   "titel": "Welche Beschwerden sind typisch?",
+   "text": "Die Lähmung entwickelt sich oft innerhalb weniger Stunden [1]. Möglich sind:\n\n- ein hängender Mundwinkel\n- ein Auge, das sich nicht ganz schließt\n- Schmerzen am Ohr [1]\n- veränderter Geschmack [1]\n- trockener Mund und trockenes Auge [1]\n- empfindliches Hören [1]\n\nEssen, Trinken und Sprechen können schwerfallen. Auch die Seele leidet oft mit, weil sich Gefühle schlechter zeigen lassen."
+  },
+  {
+   "titel": "Behandlung: früh und mit Augenschutz",
+   "bild": 3,
+   "text": "- **Kortison:** Bei der Bell-Lähmung sollte es möglichst innerhalb von 72 Stunden beginnen [3]. Ob es für dich passt, entscheidet die Ärztin oder der Arzt.\n- **Andere Ursachen:** Bei Gürtelrose oder Borreliose sind andere Medikamente nötig.\n- **Augenschutz am Tag:** Schließt das Lid nicht, helfen künstliche Tränen [3].\n- **Augenschutz in der Nacht:** Eine Augensalbe und ein Uhrglasverband halten das Auge feucht [3].\n\nOhne Schutz kann die Hornhaut austrocknen und Schaden nehmen. Lass das Auge augenärztlich kontrollieren."
+  },
+  {
+   "titel": "Wie geht es weiter?",
+   "text": "Die Aussichten sind gut. Die meisten Bell-Lähmungen bilden sich weitgehend zurück, oft beginnt die Besserung nach 2 bis 3 Wochen [3]. Etwa 1 von 5 Betroffenen behält Beschwerden [1].\n\nManchmal bewegen sich später Muskeln ungewollt mit, zum Beispiel schließt sich das Auge beim Lächeln. Das nennt man **Synkinesien**. Bleibt nach einem halben Jahr noch eine Lähmung, ist ein spezialisiertes Zentrum sinnvoll [1]."
+  },
+  {
+   "titel": "Übungen für die Mimik",
+   "text": "Physiotherapie und Logopädie können beim Üben von Mimik, Sprechen, Essen und Trinken helfen [1][3]. Die Belege für den Nutzen sind bisher begrenzt [2].\n\nMimikübungen lernst du am besten persönlich, denn sie müssen zu deinem Stadium passen. Übe vor dem Spiegel, langsam und mit wenig Kraft. Mach nur, was dir gezeigt wurde."
+  }
+ ],
+ "uebungIntro": "Diese Übungen ersetzen kein Mimiktraining. Sie lockern Nacken und Atmung und schulen den Lippenschluss. Beginne erst, wenn die Ursache ärztlich geklärt ist und dein Auge geschützt ist.",
+ "uebungen": [
+  {
+   "name": "Atemübung (Zwerchfell)",
+   "titel": "Ruhige Bauchatmung",
+   "dosis": "2-mal täglich 5 Min.",
+   "phase": "Von Anfang an",
+   "text": "Setz dich bequem hin oder lege dich auf den Rücken. Lege eine Hand auf den Bauch, atme ruhig durch die Nase ein und langsam aus. Lass dabei Stirn, Kiefer und Schultern locker.",
+   "vorsicht": "Denk vorher an deine Augentropfen, wenn sich das Lid nicht schließt."
+  },
+  {
+   "name": "Lippenbremse (Pursed Lip Breathing)",
+   "titel": "Ausatmen durch lockere Lippen",
+   "dosis": "2-mal täglich 5–8 Atemzüge",
+   "phase": "Wenn sich der Mund wieder etwas bewegt",
+   "text": "Setz dich vor einen Spiegel. Atme durch die Nase ein und langsam durch die locker geschlossenen Lippen aus. Stütze den schwachen Mundwinkel leicht mit einem Finger.",
+   "vorsicht": "Nicht pressen und die Wangen nicht mit Kraft aufblasen."
+  },
+  {
+   "name": "HWS Seitneigung Dehnung",
+   "titel": "Nacken sanft dehnen",
+   "dosis": "2 x 20–30 Sek. je Seite",
+   "phase": "Bei verspanntem Nacken",
+   "text": "Setz dich aufrecht hin. Neige den Kopf langsam zur Seite, bis du ein leichtes Ziehen spürst. Die Gegenschulter bleibt unten.",
+   "vorsicht": "Nicht am Kopf ziehen. Bei Schwindel aufhören."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an, wenn ein Mundwinkel plötzlich hängt oder eine Gesichtshälfte gelähmt ist.** Warte nicht ab, ob es von selbst besser wird. Besonders dringend ist es bei [4]:\n\n- Schwäche oder Taubheit in Arm oder Bein\n- Problemen beim Sprechen oder Verstehen\n- Sehstörungen oder Doppelbildern\n- Schwindel oder unsicherem Gang\n- plötzlichen, sehr starken Kopfschmerzen\n\nIst die Ursache schon geklärt, am selben Tag ärztlich melden bei:\n\n- rotem, schmerzendem Auge oder schlechterem Sehen\n- Bläschen am Ohr, starkem Ohrschmerz oder Hörverlust\n- Fieber oder steifem Nacken\n- einer Lähmung, die weiter zunimmt oder die andere Seite betrifft",
+ "fach": "### Einordnung\n\n- **Peripher:** gesamte mimische Muskulatur einer Seite betroffen, Stirnrunzeln vermindert oder aufgehoben [3]\n- **Zentral:** Stirn und Lidschluss meist erhalten, weil der obere Kernanteil von beiden Hirnhälften versorgt wird [3]\n- **Warnzeichen:** weitere neurologische Ausfälle, zunehmender Verlauf, Bewusstseinsstörung [3]\n\n### Schweregrad nach House-Brackmann\n\n- **Grad I:** normale Funktion [2]\n- **Grad II:** leichte Parese [2]\n- **Grad III:** mäßige Parese, Lidschluss vollständig [2]\n- **Grad IV:** mäßig starke Parese, Lidschluss inkomplett [2]\n- **Grad V:** starke Parese, Asymmetrie schon in Ruhe [2]\n- **Grad VI:** keine Bewegung [2]\n\n### Befund\n\n- Symmetrie in Ruhe, Stirn, Lidschluss, Nase, Mund\n- Synkinesien, Kontrakturen, Tonus\n- Essen, Trinken, Artikulation, psychische Belastung\n- Fotos oder Video nur mit Einwilligung, immer mit gleichem Licht und Abstand\n\n### Schwerpunkte der Therapie\n\n- **Aufklärung:** Augenschutz prüfen, Verlauf erklären\n- **Mimiktraining:** vor dem Spiegel, langsam, symmetrisch, in kurzen Einheiten\n- **Synkinesien:** Bewegungen getrennt üben, Entspannung und Wahrnehmung. Botulinumtoxin ist im Einzelfall eine ärztliche Option [2].\n- **Interdisziplinär:** Logopädie, HNO, Augenheilkunde, Neurologie\n\n### Gut zu wissen\n\n- Die Datenlage zu Elektrotherapie und Übungen ist gering und uneinheitlich [2]. Die AOK nennt eine Nervenstimulation als Möglichkeit bei schweren Lähmungen, die nicht abklingen [1]. Nur nach ärztlicher Rücksprache einsetzen.\n- Ungünstig für die Erholung sind eine komplette Lähmung, höheres Alter und ein später Therapiebeginn [3].",
+ "bilder": [
+  {
+   "alt": "Frau übt vor dem Spiegel Mimik, Therapeutin sitzt daneben",
+   "text": "Mimiktraining: langsam, vor dem Spiegel und mit Anleitung.",
+   "prompt": "Una mujer de unos 45 años sentada frente a un espejo de mesa en una consulta luminosa practica una sonrisa suave; el lado izquierdo de su cara está ligeramente caído, representado con respeto y sin exagerar. Una fisioterapeuta con polo azul marino, sentada a su lado, la anima. Ambiente tranquilo, luz natural."
+  },
+  {
+   "alt": "Verlauf des Gesichtsnervs vom Ohr zu Stirn, Auge und Mund",
+   "text": "Der Gesichtsnerv verzweigt sich zu Stirn, Auge, Wange und Mund.",
+   "prompt": "Vista lateral de una cabeza humana semitransparente con el nervio facial saliendo cerca de la oreja y ramificándose hacia frente, ojo, mejilla, boca y cuello, resaltado en amarillo. La zona del nervio irritado junto a la oreja se marca en rojo anaranjado. Músculos de la mímica visibles en tono suave. Sin texto."
+  },
+  {
+   "alt": "Mann mit durchsichtigem Uhrglasverband am Auge",
+   "text": "Schließt das Lid nicht, muss das Auge feucht gehalten werden.",
+   "prompt": "Un hombre de unos 50 años con un apósito ocular transparente en forma de cúpula (cámara húmeda) sobre un ojo, sentado relajado en casa por la noche. En la mesita, un frasco de lágrimas artificiales y un tubo de pomada ocular sin marcas. Luz cálida, expresión tranquila, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "AOK Magazin",
+   "titel": "Fazialisparese: Ursache und Therapie",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/muskel-skelett-system/fazialisparese-ursache-und-therapie/"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Bell-Lähmung",
+   "url": "https://flexikon.doccheck.com/de/Bell-L%C3%A4hmung"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Fazialisparese",
+   "url": "https://flexikon.doccheck.com/de/Fazialisparese"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Was sind die Anzeichen eines Schlaganfalls?",
+   "url": "https://www.gesundheitsinformation.de/anzeichen-eines-schlaganfalls.html"
+  }
+ ]
+}

@@ -1,0 +1,138 @@
+{
+ "slug": "querschnittlaehmung",
+ "titel": "Querschnittlähmung: Alltag, Therapie, Notfälle",
+ "kat": "neuro",
+ "datum": "2026-12-29",
+ "geprueft": "",
+ "kurz": "Was die Lähmungshöhe bedeutet, wie die Reha abläuft und welchen Notfall alle Beteiligten kennen müssen.",
+ "stichworte": [
+  "Paraplegie",
+  "Tetraplegie",
+  "Rückenmark",
+  "autonome Dysreflexie",
+  "Dekubitus",
+  "Rollstuhl",
+  "Spastik"
+ ],
+ "intro": "Bei einer **Querschnittlähmung** ist das Rückenmark ganz oder teilweise geschädigt [1]. Signale zwischen Gehirn und Körper kommen unterhalb dieser Stelle nicht mehr richtig an. Das betrifft nicht nur Muskeln und Gefühl, sondern oft auch Blase, Darm, Kreislauf und Atmung [2].",
+ "abschnitte": [
+  {
+   "titel": "Was bedeutet die Lähmungshöhe?",
+   "bild": 2,
+   "text": "- **Tetraplegie:** Das Halsmark ist verletzt, Segment C1 bis C8. Arme, Rumpf und Beine sind betroffen [3].\n- **Paraplegie:** Die Verletzung liegt ab dem Brustsegment Th1. Die Arme sind nicht betroffen [3].\n- **Komplett oder inkomplett:** Bei einer inkompletten Lähmung sind Teile von Bewegung oder Gefühl erhalten. Vorhersagen allein nach der Höhe sind dann nicht möglich [3].\n\nHäufig ist ein Unfall die Ursache. Auch Tumoren, eine Enge im Wirbelkanal oder Durchblutungsstörungen können das Rückenmark schädigen [1]."
+  },
+  {
+   "titel": "Was verändert sich im Körper?",
+   "text": "Nicht jede Folge tritt bei allen auf. Häufig sind [2]:\n\n- Störungen von Blase und Darm\n- weniger Gefühl für Druck, Hitze und Schmerz\n- Spastik, also unwillkürliche Muskelanspannung\n- Schmerzen durch die Nervenschädigung\n- Probleme mit Blutdruck und Körpertemperatur\n- veränderte Sexualität\n- erschwertes Atmen und Husten, vor allem bei hoher Lähmung"
+  },
+  {
+   "titel": "Wie läuft die Reha ab?",
+   "bild": 3,
+   "text": "Die erste Behandlung findet möglichst in einem Querschnittzentrum statt. Die stationäre Erstreha dauert im Durchschnitt etwa 150 Tage bei Paraplegie und 200 Tage bei Tetraplegie [4].\n\nGeübt werden zum Beispiel [4]:\n\n- Sitzen und Rumpfstabilität\n- Umsetzen zwischen Bett, Rollstuhl und Toilette\n- der sichere Umgang mit dem Rollstuhl\n- Anziehen, Essen und Körperpflege\n- Stehtraining und Krafttraining\n\nZiel ist so viel Selbstständigkeit wie möglich."
+  },
+  {
+   "titel": "Haut schützen: Druckstellen vermeiden",
+   "text": "Weil das Gefühl fehlt, wird Druck nicht bemerkt. Druckstellen können im schlimmsten Fall zu abgestorbenem Gewebe und einer Blutvergiftung führen [2]. Deshalb:\n\n- Gewicht im Sitzen regelmäßig verlagern\n- Haut jeden Tag kontrollieren, mit Spiegel oder Hilfe\n- Sitzkissen und Rollstuhl fachgerecht anpassen lassen\n- Falten, harte Nähte und Gegenstände in den Hosentaschen vermeiden\n- vor Hitze schützen, zum Beispiel vor Wärmflasche und heißem Wasser"
+  },
+  {
+   "titel": "Notfall autonome Dysreflexie",
+   "text": "Bei einer Lähmung ab etwa Th6 und höher kann der Blutdruck plötzlich gefährlich steigen. Auslöser ist ein Reiz unterhalb der Lähmung, den man nicht spürt. Meist ist es eine **volle Blase**, danach am häufigsten ein **voller Darm** [5]. Auch Druckstellen, enge Kleidung oder ein eingewachsener Nagel können es auslösen [5].\n\n**Anzeichen** sind hämmernde Kopfschmerzen, Schwitzen, ein rotes Gesicht, Sehstörungen, eine verstopfte Nase und ein langsamer Puls [5].\n\n**Das ist sofort zu tun** [5]:\n\n1. Aufrecht hinsetzen und die Beine nach unten nehmen.\n2. Enge Kleidung öffnen.\n3. Auslöser suchen: zuerst Blase und Katheter, dann den Darm.\n4. Blutdruck immer wieder messen.\n5. 112 rufen, wenn der Blutdruck nicht sinkt oder die Ursache unklar bleibt. Im Zweifel sofort anrufen.\n\nWer betroffen sein kann, sollte einen Notfallausweis bei sich tragen."
+  }
+ ],
+ "uebungIntro": "Diese Übungen sind Beispiele für Menschen, die sicher im Rollstuhl sitzen. Was passt, hängt von deiner Lähmungshöhe ab. Lass dir jede Übung zuerst in der Therapie zeigen und sichere dich mit Bremsen und Gurt.",
+ "uebungen": [
+  {
+   "name": "Dekubitusprophylaxe: Gewicht verlagern im Sitzen",
+   "titel": "Gewicht im Sitzen verlagern",
+   "dosis": "Regelmäßig über den Tag, nach Plan",
+   "phase": "Täglich",
+   "text": "Verlagere das Gewicht nacheinander auf die rechte und linke Gesäßhälfte und nach vorne. Halte jede Position eine Weile, damit die Haut entlastet wird.",
+   "vorsicht": "Nur mit angezogenen Bremsen. Bei unsicherem Sitz mit Begleitperson üben."
+  },
+  {
+   "name": "Rudern mit Theraband",
+   "titel": "Rudern mit dem Band",
+   "dosis": "2–3 x 10–12 Wdh.",
+   "phase": "Bei Kraft in Armen und Schultern",
+   "text": "Befestige das Band sicher vor dir. Zieh die Ellenbogen nach hinten und führe die Schulterblätter zusammen. Lass langsam wieder nach.",
+   "vorsicht": "Bei Schulterschmerzen aufhören und den Widerstand prüfen lassen."
+  },
+  {
+   "name": "Kostales Atmen (Brustkorb)",
+   "titel": "Tief in die Rippen atmen",
+   "dosis": "2–3-mal täglich 5–8 Atemzüge",
+   "phase": "Täglich",
+   "text": "Lege die Hände seitlich auf die Rippen oder lass dir dabei helfen. Atme tief durch die Nase ein, sodass sich die Rippen weiten. Atme langsam aus.",
+   "vorsicht": "Bei Schwindel eine Pause machen. Bei Beatmung oder schwachem Husten nur nach Anleitung."
+  },
+  {
+   "name": "Kontrakturprophylaxe: Hüfte und Knie durchbewegen",
+   "titel": "Beine durchbewegen lassen",
+   "dosis": "Nach Plan, etwa 5–10 Wdh. je Bein",
+   "phase": "Mit geschulter Hilfsperson",
+   "text": "Die Hilfsperson hält das Bein an Ferse und Kniekehle. Sie beugt Hüfte und Knie langsam und streckt sie wieder ganz.",
+   "vorsicht": "Sehr langsam und ohne Kraft bewegen: Die Knochen können geschwächt sein. Bei neuer Schwellung oder Wärme am Bein nicht bewegen."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- Zeichen einer autonomen Dysreflexie, wenn der Blutdruck nach den ersten Maßnahmen nicht sinkt oder die Ursache unklar bleibt [5]\n- plötzlicher Atemnot oder Schmerzen in der Brust\n- Hitzschlag, denn unterhalb der Lähmung kann der Körper nicht schwitzen [6]\n- neuer oder rasch zunehmender Lähmung oder Gefühlsstörung\n\nAm selben Tag ärztlich melden bei:\n\n- Bein, das neu geschwollen, warm oder verformt ist: Es kann eine Thrombose oder ein Bruch sein, auch ohne Schmerz\n- offener oder dunkler Hautstelle oder einer Rötung, die trotz Entlastung bleibt\n- Fieber, trübem Urin oder plötzlich stärkerer Spastik\n- Verbrennung, die so groß wie deine Handfläche ist oder größer [6]",
+ "fach": "### Vor jeder Behandlung\n\n- Lähmungshöhe, komplett oder inkomplett, ASIA-Befund\n- Risiko für autonome Dysreflexie, üblicher Blutdruck, Notfallplan\n- Haut, Blasen- und Darmmanagement, Spastik, Osteoporose, Schulterschmerz\n- Belastungs- und Bewegungsgrenzen nach Wirbelsäulenoperation\n\n### Spinaler Schock\n\n- Unterhalb der Läsion fallen Motorik, Sensibilität, Reflexe und vegetative Funktionen aus [7].\n- Er kann wenige Tage dauern, aber auch Wochen bis Monate [7]. Das Ausmaß der Lähmung lässt sich in dieser Zeit nicht bestimmen [7].\n- Danach zeigt sich oft eine Hyperreflexie [7]. Die Dysreflexie tritt meist erst auf, wenn die Reflexe zurückkehren [7].\n\n### Schwerpunkte der Therapie\n\n- **Früh:** Pneumonie, Thrombose, Kontrakturen und Druckstellen vorbeugen, Atmung, Lagerung, Kreislauf [4]\n- **Aufbau:** Rumpfstabilität, Transfers, Rollstuhltraining, Alltag, Funktionshand [4]\n- **Hoch betroffen:** Sekretmanagement und Atemtherapie. Über C6 ist die Atmung oft erheblich gestört [2].\n- **Langfristig:** Schultern kräftigen und schonen, Ausdauer, Haut, Hilfsmittel\n\n### Stehtraining\n\n- In einem Schweizer Zentrum meist täglich etwa 30 Minuten [8]\n- Gesicherte Effekte sind Vorbeugung von Kontrakturen und Druckstellen, Tonusregulation und Kreislauftraining [8].\n- Vorsicht bei Osteoporose: Es kann zu Knochenbrüchen kommen. Vorher ärztlich klären [8].\n- Auf niedrigen Blutdruck, Schwindel und Kopfschmerzen achten [8]\n\n### Kreislauf bei Lagewechsel\n\nBei plötzlichem Blutdruckabfall die Person möglichst flach lagern [6]. Bei autonomer Dysreflexie gilt das Gegenteil: aufrecht hinsetzen [5].",
+ "bilder": [
+  {
+   "alt": "Mann im Rollstuhl trainiert mit dem Band, Physiotherapeutin begleitet",
+   "text": "Kraft in Armen und Schultern schafft Selbstständigkeit.",
+   "prompt": "Un hombre de unos 35 años en silla de ruedas activa, con los frenos puestos, hace remo con una banda elástica fijada a la pared en una sala de rehabilitación luminosa. Expresión decidida. Una fisioterapeuta con polo azul marino, agachada a su lado, observa la posición de sus hombros. Vista de tres cuartos."
+  },
+  {
+   "alt": "Wirbelsäule mit Rückenmark, Hals-, Brust-, Lenden- und Kreuzbereich farbig",
+   "text": "Je höher die Verletzung, desto mehr Körperbereiche sind betroffen.",
+   "prompt": "Dos siluetas humanas de pie en transparencia con la columna y la médula espinal visibles. Izquierda: lesión en la zona cervical, con brazos, tronco y piernas sombreados en rojo anaranjado suave. Derecha: lesión en la zona torácica, con solo tronco inferior y piernas sombreados. Segmentos de la médula en colores distintos y claros. Sin texto."
+  },
+  {
+   "alt": "Frau übt das Umsetzen vom Rollstuhl auf die Liege",
+   "text": "Umsetzen üben ist ein wichtiger Teil der Reha.",
+   "prompt": "Una mujer de unos 40 años practica la transferencia de la silla de ruedas a una camilla baja con una tabla de deslizamiento, apoyándose en los brazos. Un fisioterapeuta con polo azul marino la asegura por el tronco. Sala de rehabilitación amplia y clara, ropa cómoda, ambiente de confianza."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Querschnittssyndrom",
+   "url": "https://flexikon.doccheck.com/de/Querschnittssyndrom"
+  },
+  {
+   "von": "Der-Querschnitt.de",
+   "titel": "Die zehn häufigsten Folgen einer Querschnittlähmung",
+   "url": "https://www.der-querschnitt.de/die-10-haeufigsten-folgen-einer-querschnittlaehmung-28172"
+  },
+  {
+   "von": "Der-Querschnitt.de",
+   "titel": "Der Einfluss der Lähmungshöhe",
+   "url": "https://www.der-querschnitt.de/der-einfluss-der-laehmungshoehe-32209"
+  },
+  {
+   "von": "Der-Querschnitt.de",
+   "titel": "Dauer und Phasen der Rehabilitation bei Querschnittlähmung",
+   "url": "https://www.der-querschnitt.de/archive/2248"
+  },
+  {
+   "von": "Der-Querschnitt.de",
+   "titel": "Was geschieht bei einer Autonomen Dysreflexie?",
+   "url": "https://www.der-querschnitt.de/autonome-dysreflexie-verhalten-im-ernstfall-6978"
+  },
+  {
+   "von": "Der-Querschnitt.de",
+   "titel": "Notfälle bei Querschnittlähmung und wie man damit umgeht",
+   "url": "https://www.der-querschnitt.de/notfaelle-bei-querschnittlaehmung-und-wie-man-damit-umgeht-44192"
+  },
+  {
+   "von": "Der-Querschnitt.de",
+   "titel": "Der spinale Schock bei Querschnittlähmung",
+   "url": "https://der-querschnitt.de/archive/21991"
+  },
+  {
+   "von": "Der-Querschnitt.de",
+   "titel": "Stehtraining für Menschen mit Querschnittlähmung",
+   "url": "https://der-querschnitt.de/archive/18955"
+  }
+ ]
+}

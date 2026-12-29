@@ -1,0 +1,113 @@
+{
+ "slug": "meniskusriss",
+ "titel": "Meniskusriss: Operation oder Übungen?",
+ "kat": "sport",
+ "datum": "2026-12-29",
+ "geprueft": "",
+ "kurz": "Wann ein Meniskusriss operiert wird, wann Training reicht und wie es nach Naht oder Teilentfernung weitergeht.",
+ "stichworte": [
+  "Meniskus",
+  "Innenmeniskus",
+  "Meniskusnaht",
+  "Teilresektion",
+  "Knieschmerzen",
+  "Arthroskopie",
+  "Knieblockade"
+ ],
+ "intro": "Die **Menisken** sind 2 halbmondförmige Knorpelscheiben im Knie. Sie verteilen die Last, dämpfen Stöße und stabilisieren das Gelenk [1]. Ein Riss muss nicht immer operiert werden. Es kommt darauf an, wie er entstanden ist und welche Beschwerden du hast.",
+ "abschnitte": [
+  {
+   "titel": "Wie entsteht ein Riss?",
+   "text": "- **Durch eine Verletzung:** Das Knie wird unter Belastung plötzlich verdreht, zum Beispiel bei Fußball, Handball oder Tennis [1]. Betroffen sind meist Menschen unter 40 Jahren [2].\n- **Durch Abnutzung:** Solche Risse finden sich vor allem ab 40 Jahren [2]. Häufiges Hocken oder Knien im Beruf und starkes Übergewicht erhöhen das Risiko [1].\n\nDer Innenmeniskus reißt häufiger als der Außenmeniskus [3]."
+  },
+  {
+   "titel": "Welche Beschwerden macht er?",
+   "text": "Kleine Risse bleiben oft unbemerkt. Größere Risse können sich so zeigen [1]:\n\n- Schmerzen, besonders beim Drehen oder Beugen\n- ein Knacken im Moment der Verletzung\n- ein geschwollenes Knie\n- ein Bein, das sich nicht mehr ganz strecken lässt\n\n**Erste Hilfe:** Schone das Knie, lagere es hoch und kühle es alle 2 bis 4 Stunden für etwa 15 Minuten [2]. Lege immer ein Tuch zwischen Haut und Kühlbeutel."
+  },
+  {
+   "titel": "Operieren oder nicht?",
+   "bild": 2,
+   "text": "- **Riss durch Abnutzung:** Eine Operation bringt in der Regel keine Vorteile gegenüber einer Behandlung ohne Operation [1]. Am wichtigsten ist regelmäßiges Training.\n- **Riss durch eine Verletzung:** In Deutschland wird meist operiert, vor allem bei starken Beschwerden, einem blockierten Knie oder verletzten Bändern [2]. Manche Risse heilen auch ohne Operation gut aus.\n\nBei der Operation gibt es 2 Wege [2]:\n\n- **Naht:** Der Riss wird genäht. Das geht vor allem am gut durchbluteten äußeren Rand. Der Meniskus bleibt erhalten und das Risiko für Arthrose ist geringer.\n- **Teilentfernung:** Nur der gerissene Teil wird entfernt. Die Erholung geht schneller.\n\nEine Naht muss häufiger nachoperiert werden: In Studien waren es innerhalb von 5 Jahren etwa 20 %, nach einer Teilentfernung rund 4 % [2]."
+  },
+  {
+   "titel": "Nach einer Teilentfernung",
+   "text": "Als grobe Orientierung [2]. Es zählt der Plan deiner Klinik:\n\n- **Erste Tage:** Volle Belastung ist theoretisch möglich, tut aber oft noch weh. Gehhilfen entlasten.\n- **Nach etwa 1 Woche:** Gehen auf ebenem Boden klappt meist wieder.\n- **Woche 4 bis 6:** leichtes Training auf dem Fahrrad oder Ergometer\n- **Nach 6 Wochen:** Die meisten Sportarten sind nach Rücksprache wieder möglich."
+  },
+  {
+   "titel": "Nach einer Meniskusnaht",
+   "bild": 3,
+   "text": "Die Naht braucht mehr Zeit und Schutz. Je nach Riss sind die Regeln sehr unterschiedlich, frag deshalb genau nach. Als grobe Orientierung [2]:\n\n- **Bis Woche 6:** mit Gehhilfen entlasten. Das Knie wird passiv höchstens bis 90 Grad gebeugt. Aktives Beugen vermeiden.\n- **Woche 7 bis 14:** In der Regel darfst du voll belasten.\n- **Nach etwa 3 Monaten:** Radfahren\n- **Nach etwa 4 Monaten:** Laufen\n- **Nach etwa 6 Monaten:** Ballsport oder Skifahren, nach Freigabe"
+  }
+ ],
+ "uebungIntro": "Nach einer Operation gilt der Plan deiner Klinik, besonders nach einer Naht. Beginne jede Übung erst nach Freigabe. Wird das Knie danach dick oder schmerzhaft, war es zu viel.",
+ "uebungen": [
+  {
+   "name": "Quadrizeps anspannen (Quad Set)",
+   "titel": "Oberschenkel anspannen",
+   "dosis": "3-mal täglich 10 x 5 Sek.",
+   "phase": "Von Anfang an, wenn freigegeben",
+   "text": "Lege dich auf den Rücken oder setz dich mit gestrecktem Bein hin. Drücke die Kniekehle sanft nach unten und spanne den Oberschenkel an. Halte kurz und lass locker.",
+   "vorsicht": "Lässt sich das Knie nicht strecken oder blockiert es, nicht mit Kraft drücken, sondern ärztlich abklären."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kleine Kniebeuge mit Halt",
+   "dosis": "2–3 x 8–12 Wdh.",
+   "phase": "Aufbau, nach Naht erst nach Freigabe",
+   "text": "Halte dich an einer Stuhllehne fest. Beuge beide Knie nur leicht und richte dich langsam wieder auf. Die Knie zeigen in Richtung der Fußspitzen.",
+   "vorsicht": "Nicht tief in die Hocke gehen und das Knie nicht verdrehen."
+  },
+  {
+   "name": "Einbeinstand (Balance)",
+   "titel": "Stehen auf einem Bein",
+   "dosis": "3 x 20–30 Sek. je Seite",
+   "phase": "Wenn du ohne Gehhilfen sicher gehst",
+   "text": "Stelle dich neben eine Arbeitsplatte und verlagere das Gewicht auf ein Bein. Das Knie bleibt leicht gebeugt. Halte die Position ruhig.",
+   "vorsicht": "Nicht auf dem Standbein drehen. Eine Hand bleibt in Reichweite der Arbeitsplatte."
+  },
+  {
+   "name": "Step Up (Treppensteigen)",
+   "titel": "Stufe hochsteigen",
+   "dosis": "2–3 x 8–10 Wdh. je Seite",
+   "phase": "Später Aufbau, nach Rücksprache",
+   "text": "Stelle den Fuß ganz auf eine niedrige Stufe. Drücke dich langsam hoch und steige kontrolliert wieder ab.",
+   "vorsicht": "Beginne niedrig und halte dich am Geländer fest. Das Knie bleibt über dem Fuß."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an**, wenn du nach der Verletzung oder Operation plötzlich schlecht Luft bekommst oder Schmerzen in der Brust hast. Es kann eine Lungenembolie sein.\n\nAm selben Tag ärztlich melden bei:\n\n- Knie, das blockiert und sich nicht mehr strecken oder beugen lässt\n- starker Schwellung kurz nach einer Verletzung\n- Bein, auf dem du nicht mehr stehen kannst\n- geschwollener, warmer oder schmerzender Wade\n- Fieber, zunehmender Rötung oder nässender Wunde nach einer Operation\n- kaltem, blassem oder taubem Fuß",
+ "fach": "### Vor der ersten Behandlung klären\n\n- Verletzung oder Abnutzung, Rissform, Zone, Begleitverletzungen\n- Bei Operation: Naht, Teilresektion, Wurzelnaht oder Kreuzbandeingriff, Nachbehandlungsschema\n\n### Klinische Tests\n\n- **Gelenkspalt:** Druckschmerz und Erguss [3]\n- **McMurray:** Beugung, Rotation, dann Streckung. Schmerz oder Klicken ist ein Hinweis [3].\n- **Apley:** Bauchlage, 90 Grad Beugung, Druck und Rotation [3]\n- **Steinmann I und II, Payr, Böhler:** ergänzend [3]\n- Tests nicht am frisch operierten Knie durchführen. Ein einzelner Test reicht nicht für die Diagnose.\n\n### Ohne Operation bei stabilem, degenerativem Riss\n\nKonservative Behandlung in der Regel über 3 bis 6 Monate: Erguss und Schmerz senken, Beweglichkeit, Kraft von Knie und Hüfte, neuromuskuläre Kontrolle [3].\n\n### Nach Meniskusnaht\n\n- **Stabiler vertikaler Riss:** frühe Vollbelastung kann möglich sein [3]\n- **Vollständiger Radiär- oder Schrägriss:** 4 bis 6 Wochen keine Belastung, Bewegung 0 bis 90 Grad [3]\n- **Wurzelnaht:** 6 Wochen keine Belastung, in den ersten 4 Wochen 0 bis 90 Grad [3]\n- **Mindestens 4 Monate meiden:** tiefe Kniebeugen unter Last, Tiefsprünge, Rotationsbelastung [3]\n- **Rückkehr zum Sport:** häufig nach 6 bis 9 Monaten [3]\n\nDie Angaben der Quellen unterscheiden sich. Das Schema der operierenden Klinik geht immer vor.\n\n### Kriterien für den nächsten Schritt\n\n- kein Erguss, freie aktive Beweglichkeit\n- mindestens 80 % der Kraft der Gegenseite [3]\n- sichere Kniekontrolle im Einbeinstand [3]",
+ "bilder": [
+  {
+   "alt": "Fußballspieler sitzt am Rand und hält sein Knie, Meniskus hervorgehoben",
+   "text": "Häufig reißt der Meniskus, wenn das Knie unter Last verdreht wird.",
+   "prompt": "Un futbolista aficionado de unos 28 años, con ropa deportiva lisa sin logotipos, está sentado en el césped y se sujeta la rodilla. La rodilla se ve en transparencia, con el menisco interno resaltado en rojo anaranjado. Luz de tarde, fondo de campo desenfocado, expresión de dolor moderado."
+  },
+  {
+   "alt": "Blick von oben auf beide Menisken: genähter Riss und Teilentfernung",
+   "text": "Links genähter Riss am Rand, rechts Teilentfernung am inneren Rand.",
+   "prompt": "Vista superior de la meseta tibial con los dos meniscos en forma de media luna, repetida dos veces. Izquierda: rotura cerca del borde externo cerrada con puntos de sutura finos. Derecha: menisco con el borde interno dañado retirado y alisado. El borde externo bien irrigado se muestra en rojo suave y el interior en blanco. Estilo quirúrgico didáctico, sin sangre, sin texto."
+  },
+  {
+   "alt": "Frau trainiert auf dem Ergometer, Physiotherapeut stellt den Sattel ein",
+   "text": "Nach und nach wird das Knie wieder belastbar.",
+   "prompt": "Una mujer de unos 35 años pedalea con suavidad en una bicicleta estática con el sillín alto en una sala de fisioterapia; en la rodilla se ven dos cicatrices pequeñas ya curadas. Un fisioterapeuta con polo azul marino observa el ángulo de la rodilla. Vista lateral, luz clara."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "AOK Magazin",
+   "titel": "Meniskusriss: Behandlung, Symptome, Ursachen",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/muskel-skelett-system/meniskusriss-behandlung-symptome-ursachen/"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Wie wird ein Meniskusriss behandelt?",
+   "url": "https://www.gesundheitsinformation.de/wie-wird-ein-meniskusriss-behandelt.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Meniskusläsion",
+   "url": "https://flexikon.doccheck.com/de/Meniskusl%C3%A4sion"
+  }
+ ]
+}

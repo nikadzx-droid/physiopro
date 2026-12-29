@@ -1,0 +1,118 @@
+{
+ "slug": "skoliose",
+ "titel": "Skoliose bei Kindern und Jugendlichen",
+ "kat": "paed",
+ "datum": "2026-12-29",
+ "geprueft": "",
+ "kurz": "Was der Cobb-Winkel bedeutet, wann Kontrollen reichen und wie Korsett, Physiotherapie und Sport zusammenpassen.",
+ "stichworte": [
+  "Cobb-Winkel",
+  "Korsett",
+  "Schroth",
+  "Rippenbuckel",
+  "Wirbelsäule",
+  "Wirbelsäulenverkrümmung",
+  "Wachstum"
+ ],
+ "intro": "Bei einer **Skoliose** ist die Wirbelsäule zur Seite verkrümmt und in sich verdreht. Etwa 2 % der 10- bis 16-Jährigen haben eine Skoliose, meist eine leichte [1]. Die Ursache ist oft unbekannt. Mit schlechter Haltung hat sie nichts zu tun: Niemand ist schuld.",
+ "abschnitte": [
+  {
+   "titel": "Woran erkennt man eine Skoliose?",
+   "bild": 2,
+   "text": "Leichte Formen machen selten Beschwerden [1]. Auffallen können:\n\n- Schultern, die unterschiedlich hoch stehen\n- eine schiefe Hüfte oder eine ungleiche Taille\n- Rippen, die beim Vorbeugen auf einer Seite hervortreten (Rippenbuckel)\n\nDer **Vorbeugetest** macht das gut sichtbar: Das Kind beugt sich mit gestreckten Knien nach vorne und lässt die Arme hängen. Man schaut von hinten auf den Rücken."
+  },
+  {
+   "titel": "Was bedeutet der Cobb-Winkel?",
+   "text": "Der Cobb-Winkel wird im Röntgenbild gemessen und zeigt, wie stark die Krümmung ist. Ab 10 Grad spricht man von einer Skoliose [2].\n\nBei den betroffenen Jugendlichen verteilt sich das so [1]:\n\n- **10 bis 20 Grad:** etwa 75 %\n- **20 bis 30 Grad:** etwa 15 %\n- **30 bis 40 Grad:** etwa 5 %\n- **Über 40 Grad:** etwa 5 %\n\nWichtig ist auch, wie viel Wachstum noch bevorsteht. Das zeigt das **Risser-Stadium** von 0 (volles Wachstum) bis 5 (Wachstum abgeschlossen) [1]. Je stärker die Krümmung und je jünger das Skelett, desto eher nimmt sie zu [1]."
+  },
+  {
+   "titel": "Beobachten, Physiotherapie oder Korsett?",
+   "text": "Die Behandlung richtet sich nach Winkel, Wachstum und Verlauf:\n\n- **Kontrollen:** Bei 10 bis 20 Grad reichen oft regelmäßige Kontrollen alle 3 bis 6 Monate [3].\n- **Physiotherapie:** Sie wird den meisten Betroffenen empfohlen [3].\n- **Korsett:** Es wird empfohlen bei 25 bis 50 Grad oder wenn eine Krümmung von 20 bis 40 Grad zwischen 2 Kontrollen um mehr als 5 Grad zunimmt [3].\n- **Operation:** Sie kommt nur bei sehr starker Skoliose infrage [1].\n\nIm Bereich von 20 bis 25 Grad sind sich Fachleute nicht immer einig [3]. Lasst euch in einer Praxis mit Skoliose-Erfahrung beraten."
+  },
+  {
+   "titel": "Leben mit dem Korsett",
+   "text": "Das Korsett drückt an bestimmten Stellen auf den Rumpf und soll verhindern, dass die Krümmung zunimmt. Es wird bis zum Ende des Wachstums getragen [1]. Wie viele Stunden am Tag, legt die Praxis fest.\n\nDie Umgewöhnung dauert meist einige Wochen [1]. Viele Jugendliche belastet das Korsett auch seelisch. Hilfreich sind offene Gespräche, der Austausch mit anderen Betroffenen und, wenn nötig, psychologische Hilfe.\n\nPhysiotherapie und Sport ersetzen das Korsett nicht, sie ergänzen es [3]."
+  },
+  {
+   "titel": "Physiotherapie und Sport",
+   "bild": 3,
+   "text": "Bei der **Schroth-Therapie** werden Haltung, Streckung, Muskeln und Atmung passend zur eigenen Krümmung geübt, zuerst unter Anleitung und dann regelmäßig zu Hause [3]. Es gibt Hinweise, dass solche Übungen Krümmung und Lebensqualität etwas verbessern können. Gute Studien sind aber noch selten [3].\n\nSport hält eine Skoliose nicht auf, tut aber gut und stärkt den Rücken [1]. Geeignet sind zum Beispiel Schwimmen, Radfahren, Laufen und Tanzen. Leistungssport, Kunstturnen oder Turmspringen besprecht ihr vorher ärztlich [4]. Zum Training wird das Korsett abgelegt [4]."
+  }
+ ],
+ "uebungIntro": "Diese Übungen kräftigen Rumpf und Rücken allgemein. Sie ersetzen keine Übungen, die genau auf deine Krümmung abgestimmt sind. Lass dir in der Physiotherapie zeigen, welche Haltung du dabei einnehmen sollst, und übe am besten vor einem Spiegel.",
+ "uebungen": [
+  {
+   "name": "Vogelhund (Bird Dog)",
+   "titel": "Arm und Bein strecken im Vierfüßlerstand",
+   "dosis": "2–3 x 6–8 Wdh. je Seite",
+   "phase": "Nach Einweisung",
+   "text": "Geh in den Vierfüßlerstand. Strecke einen Arm und das gegenüberliegende Bein aus. Halte den Rumpf ruhig und wechsle langsam die Seite.",
+   "vorsicht": "Der Rücken soll nicht durchhängen oder sich verdrehen. Lieber kleiner bewegen."
+  },
+  {
+   "name": "Brücke (Gluteus Bridge)",
+   "titel": "Brücke",
+   "dosis": "2–3 x 10 Wdh.",
+   "phase": "Zum Einstieg",
+   "text": "Lege dich auf den Rücken und stelle beide Füße auf. Spanne Bauch und Gesäß an und hebe das Becken langsam. Senke es kontrolliert ab.",
+   "vorsicht": "Beide Beckenseiten bleiben auf gleicher Höhe."
+  },
+  {
+   "name": "Rudern mit Theraband",
+   "titel": "Rudern mit dem Band",
+   "dosis": "2–3 x 10–12 Wdh.",
+   "phase": "Nach Einweisung",
+   "text": "Setz dich aufrecht hin oder steh stabil. Befestige das Band vor dir. Zieh beide Ellenbogen nach hinten und führe die Schulterblätter zusammen.",
+   "vorsicht": "Mach dich lang und zieh die Schultern nicht hoch."
+  },
+  {
+   "name": "Kostales Atmen (Brustkorb)",
+   "titel": "Atmen in die Rippen",
+   "dosis": "Täglich 5–8 Atemzüge",
+   "phase": "Zum Einstieg",
+   "text": "Setz dich aufrecht hin und lege die Hände seitlich auf die Rippen. Atme ein, sodass sich die Rippen in deine Hände weiten. Atme langsam aus.",
+   "vorsicht": "In welche Richtung du gezielt atmen sollst, zeigt dir deine Physiotherapie."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei schwerer Atemnot oder plötzlicher Lähmung.\n\nAm selben Tag ärztlich melden bei:\n\n- neuer Schwäche, Taubheit oder Kribbeln in Armen oder Beinen\n- Problemen beim Wasserlassen oder Stuhlgang, die neu sind\n- neuer Unsicherheit beim Gehen\n- starken Rückenschmerzen mit Fieber\n\nBald einen Termin machen bei:\n\n- Krümmung, die sichtbar zunimmt, vor allem in einem Wachstumsschub\n- Rückenschmerzen in der Nacht oder in Ruhe\n- Atemnot bei wenig Anstrengung\n- Druckstellen oder wunder Haut unter dem Korsett",
+ "fach": "### Befund\n\n- Schulter- und Beckenstand, Taillendreiecke, Lot, Beinlänge\n- Vorbeugetest nach Adams mit Skoliometer. Ab etwa 5 bis 7 Grad besteht ein Verdacht, dann folgt die ärztliche Abklärung mit Röntgen [4].\n- Atemexkursion, Muskelkraft, Beweglichkeit\n- Neurologie: Reflexe, Kraft, Sensibilität, Gang\n- Letzter Cobb-Winkel mit Datum, Risser-Stadium, erste Regelblutung\n\n### Zurück zur Ärztin oder zum Arzt\n\n- linkskonvexe Krümmung der Brustwirbelsäule, neurologische Auffälligkeiten oder sehr früher Beginn: MRT wird empfohlen [2]\n\n### Risiko der Zunahme nach IQWiG\n\n- **11 bis 19 Grad, Risser 0 bis 1:** etwa 20 % [1]\n- **11 bis 19 Grad, Risser 2 bis 4:** etwa 2 % [1]\n- **20 bis 29 Grad, Risser 0 bis 1:** etwa 68 % [1]\n- **20 bis 29 Grad, Risser 2 bis 4:** etwa 23 % [1]\n\n### Messgenauigkeit\n\nDer Messfehler beim Cobb-Winkel liegt bei etwa 3 Grad [2]. Kleine Änderungen deshalb vorsichtig deuten.\n\n### Schwerpunkte der Therapie\n\n- **Skoliosespezifisch:** aktive Korrektur in 3 Ebenen, Atmung, Haltung im Alltag, zum Beispiel nach Schroth\n- **Mit Korsett:** Rumpfkraft und Beweglichkeit erhalten, Haut kontrollieren, Motivation stärken\n- **Nach Versteifung:** Belastung nur nach Plan der Klinik. Kontaktfreie Sportarten sind oft nach etwa 3 bis 6 Monaten möglich, Kontakt- und Leistungssport frühestens nach 6 bis 12 Monaten [4].\n\n### Gut zu wissen\n\n- Für Chiropraktik und elektrische Stimulation ist kein Nutzen gegen die Krümmung belegt [1].\n- Krümmungen über 50 Grad nehmen unbehandelt fast immer weiter zu, auch nach dem Wachstum [1].",
+ "bilder": [
+  {
+   "alt": "Jugendliche übt aufrechte Haltung vor dem Spiegel, Therapeutin hilft",
+   "text": "Skoliosetherapie: Haltung und Kraft vor dem Spiegel üben.",
+   "prompt": "Una adolescente de unos 14 años, con camiseta deportiva y pantalón largo de deporte, está sentada erguida en un taburete frente a un espejo y se estira hacia arriba con las manos en la cintura. Una fisioterapeuta con polo azul marino, a su lado, le indica la postura con un gesto. Sala luminosa, ambiente motivador y respetuoso."
+  },
+  {
+   "alt": "Drei Wirbelsäulen: gerade, leichte und starke Skoliose",
+   "text": "Links gerade Wirbelsäule, Mitte leichte, rechts starke Skoliose.",
+   "prompt": "Tres columnas vertebrales humanas vistas desde atrás, una al lado de la otra, solo huesos con pelvis y costillas. Izquierda: columna recta. Centro: curva lateral leve. Derecha: curva lateral marcada con rotación de las vértebras y costillas elevadas en un lado. La zona de la curva se marca en rojo anaranjado suave. Sin texto."
+  },
+  {
+   "alt": "Zwei Jugendliche fahren im Park Fahrrad",
+   "text": "Sport ersetzt die Behandlung nicht, tut aber gut.",
+   "prompt": "Dos adolescentes de unos 14 años montan en bicicleta por un parque soleado, con casco, camiseta y pantalón largo, sonriendo y con la espalda erguida. Vista lateral de cuerpo entero, colores frescos, ambiente alegre y natural."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Skoliose im Jugendalter",
+   "url": "https://www.gesundheitsinformation.de/skoliose-im-jugendalter.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Skoliose",
+   "url": "https://flexikon.doccheck.com/de/Scoliosis"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Abwarten, Korsett oder Physiotherapie?",
+   "url": "https://www.gesundheitsinformation.de/abwarten-korsett-oder-physiotherapie.html"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Skoliose: Symptome, Diagnose und Behandlung",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/muskel-skelett-system/skoliose-symptome-diagnose-behandlung-und-sport/"
+  }
+ ]
+}

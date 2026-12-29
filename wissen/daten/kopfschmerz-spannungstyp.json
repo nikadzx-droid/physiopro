@@ -1,0 +1,128 @@
+{
+ "slug": "kopfschmerz-spannungstyp",
+ "titel": "Spannungskopfschmerz: was wirklich hilft",
+ "kat": "schmerz",
+ "datum": "2026-12-29",
+ "geprueft": "",
+ "kurz": "Wie sich Spannungskopfschmerzen anfühlen, wie du vorbeugst und warum zu viele Schmerzmittel schaden können.",
+ "stichworte": [
+  "Kopfschmerz vom Spannungstyp",
+  "Kopfschmerzen",
+  "Nackenschmerzen",
+  "Nackenverspannung",
+  "Entspannung",
+  "Schmerzmittel",
+  "Kopfschmerztagebuch"
+ ],
+ "intro": "Mehr als 40 von 100 Menschen haben immer wieder **Spannungskopfschmerzen** [1]. Sie sind lästig, aber meist harmlos. Mit Bewegung, Entspannung und einem bewussten Umgang mit Schmerzmitteln kannst du viel erreichen.",
+ "abschnitte": [
+  {
+   "titel": "Wie fühlt sich Spannungskopfschmerz an?",
+   "bild": 2,
+   "text": "Typisch ist ein dumpfer, drückender Schmerz, als wäre der Hut zu eng [1]. Er ist leicht bis mittelstark, betrifft meist den ganzen Kopf oder die Stirn und dauert von einer halben Stunde bis zu mehreren Tagen [2].\n\n- **Spannungskopfschmerz:** Er wird durch Bewegung wie Treppensteigen nicht stärker. Übelkeit gehört nicht dazu [1].\n- **Migräne:** Der Schmerz pocht, sitzt oft auf einer Seite und wird durch Bewegung stärker. Übelkeit und Empfindlichkeit auf Licht oder Geräusche sind häufig [3]."
+  },
+  {
+   "titel": "Woher kommt er?",
+   "text": "Die genaue Ursache ist nicht bekannt. Verspannte Muskeln sind trotz des Namens nicht der typische Grund [1]. Manche Menschen kennen Auslöser, zum Beispiel Stress. Auch zu wenig Schlaf und zu wenig Bewegung können Kopfschmerzen begünstigen [4]."
+  },
+  {
+   "titel": "Ab wann ist er chronisch?",
+   "text": "Chronisch heißt: Kopfschmerzen an 15 oder mehr Tagen im Monat, und das über 3 Monate. Davon ist etwa 1 von 100 Menschen betroffen [1].\n\nDann ist ärztliche Hilfe wichtig. Ein **Kopfschmerztagebuch** hilft beim Gespräch. Notiere Tag, Dauer, Stärke, mögliche Auslöser und jedes Medikament."
+  },
+  {
+   "titel": "Vorbeugen ohne Medikamente",
+   "bild": 3,
+   "text": "Diese Möglichkeiten können Spannungskopfschmerzen vorbeugen [1]:\n\n- regelmäßiger leichter Ausdauersport\n- Entspannungsübungen oder Yoga\n- manuelle Behandlungen\n- Biofeedback nach Anleitung\n\nBei chronischen Beschwerden kommen eine Verhaltenstherapie oder eine Schmerztherapie infrage, die mehrere Behandlungen verbindet [1]."
+  },
+  {
+   "titel": "Schmerzmittel: hilfreich, aber mit Grenze",
+   "text": "Oft geht es ohne Medikamente. Manchen hilft Pfefferminzöl auf Stirn, Schläfen oder Nacken oder ein Spaziergang [1]. Bring das Öl nicht in die Nähe der Augen und nicht ins Gesicht kleiner Kinder.\n\nRezeptfreie Mittel wie Ibuprofen oder Paracetamol können akut helfen. Nimm sie aber nicht länger als 3 Tage hintereinander und nicht an mehr als 10 Tagen im Monat [4]. Wer sie häufiger braucht, sollte ärztlichen Rat suchen. Denn zu viele Schmerzmittel können selbst Kopfschmerzen auslösen [5].\n\nFrag in der Apotheke nach, wenn du andere Medikamente nimmst, schwanger bist oder Probleme mit Magen, Herz, Leber oder Nieren hast."
+  }
+ ],
+ "uebungIntro": "Diese Übungen sind vor allem zum Vorbeugen gedacht. Mach sie sanft und regelmäßig. Werden die Kopfschmerzen dabei stärker oder wird dir schwindelig, hör auf und lass es abklären.",
+ "uebungen": [
+  {
+   "name": "Gehtraining",
+   "titel": "Zügig gehen",
+   "dosis": "3–5-mal pro Woche 20–30 Min.",
+   "phase": "Zum Vorbeugen",
+   "text": "Geh zügig, aber so, dass du dich noch unterhalten kannst. Lass die Arme locker schwingen und die Schultern sinken.",
+   "vorsicht": "Fang mit 10 Minuten an, wenn du wenig Übung hast."
+  },
+  {
+   "name": "HWS Inklination / Retraktion",
+   "titel": "Kinn sanft zurückziehen",
+   "dosis": "2 x 8–10 Wdh.",
+   "phase": "Täglich, auch am Schreibtisch",
+   "text": "Setz dich aufrecht hin. Schieb das Kinn waagerecht nach hinten, als würdest du ein Doppelkinn machen. Halte kurz und lass wieder los.",
+   "vorsicht": "Nur bis zu einem leichten Dehngefühl. Bei Kribbeln im Arm oder Schwindel aufhören."
+  },
+  {
+   "name": "Levator Scapulae Dehnung",
+   "titel": "Nacken schräg dehnen",
+   "dosis": "2 x 20–30 Sek. je Seite",
+   "phase": "Bei verspanntem Nacken",
+   "text": "Setz dich aufrecht hin. Dreh den Kopf etwas zur Seite und senke die Nase in Richtung Achsel, bis es im Nacken leicht zieht. Atme ruhig weiter.",
+   "vorsicht": "Nicht kräftig am Kopf ziehen."
+  },
+  {
+   "name": "Savasana (Entspannungsposition)",
+   "titel": "Entspannen im Liegen",
+   "dosis": "5–10 Min.",
+   "phase": "Täglich oder bei Anspannung",
+   "text": "Lege dich bequem auf den Rücken, bei Bedarf mit einem Kissen unter den Knien. Atme ruhig und lass nacheinander Stirn, Kiefer, Schultern und Hände locker.",
+   "vorsicht": "In der Schwangerschaft lege dich lieber auf die Seite."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei [3]:\n\n- extrem starken Kopfschmerzen, die innerhalb von Sekunden beginnen\n- Lähmung, Sprachstörung oder anderen neuen Ausfällen\n- eingeschränktem Bewusstsein oder Verwirrtheit\n- schmerzhaft steifem Nacken, vor allem mit Fieber\n\nZeitnah ärztlich abklären lassen:\n\n- Kopfschmerzen, die nach einem Sturz oder Schlag auf den Kopf beginnen: am selben Tag\n- erste starke Kopfschmerzen in höherem Alter [6]\n- Kopfschmerzen, die über Tage oder Wochen stärker werden [6]\n- Kopfschmerzen, die beim Husten, Heben oder Vorbeugen beginnen [6]\n- ein bekanntes Kopfschmerzmuster, das sich deutlich ändert\n- Schmerzmittel an mehr als 10 Tagen im Monat",
+ "fach": "### Merkmale im Vergleich\n\n- **Spannungstyp:** 30 Minuten bis mehrere Tage, ganzer Kopf oder beide Stirnseiten, dumpf drückend, leicht bis mittel [6]\n- **Migräne:** 4 bis 72 Stunden, meist einseitig, pulsierend, durch Aktivität stärker, Übelkeit, Licht- und Geräuschempfindlichkeit [6]\n- **Cluster:** 15 bis 180 Minuten, einseitig um das Auge, sehr stark, mehrmals am Tag möglich [6]\n- **Zervikogen:** meist einseitig vom Nacken ausgehend, durch Halsbewegung oder Druck auslösbar, HWS weniger beweglich [6]\n\n### Vor jeder Behandlung\n\n- Warnzeichen abfragen: plötzlicher Beginn, Fieber, neurologische Ausfälle, erstes Auftreten nach dem 55. Lebensjahr, zunehmender Verlauf [6]\n- Einnahmetage von Schmerzmitteln im Monat erfragen\n- Schlaf, Stress, Stimmung, Arbeitsplatz\n\n### Befund\n\n- HWS-Beweglichkeit, Provokation und Linderung der Kopfschmerzen\n- Druckschmerz und Triggerpunkte an Nacken, Kiefer und Schultergürtel\n- Kraft und Ausdauer der tiefen Halsmuskeln, Haltung bei der Arbeit\n\n### Schwerpunkte der Therapie\n\n- **Aktiv:** Ausdauer, Übungen für Nacken und Schultergürtel, Entspannung\n- **Manuell:** als Ergänzung. Weichteiltechniken und Mobilisation mit aktivem Programm verbinden.\n- **Aufklärung:** Tagebuch, Auslöser, Grenze für Schmerzmittel\n\n### Gut zu wissen\n\n- Bei Paracetamol, ASS oder Ibuprofen gelten 15 oder mehr Einnahmetage im Monat als Übergebrauch, bei Triptanen schon 10 Tage [5].\n- Eine Medikamentenpause dauert etwa 7 bis 14 Tage [5]. Sie wird ärztlich geplant und begleitet.\n- Zur Vorbeugung häufiger Attacken wird vor allem Amitriptylin eingesetzt [1].",
+ "bilder": [
+  {
+   "alt": "Frau am Schreibtisch hält sich die Schläfen, sanftes Band um den Kopf",
+   "text": "Spannungskopfschmerz fühlt sich oft wie ein zu enger Hut an.",
+   "prompt": "Una mujer de unos 38 años sentada ante un escritorio con portátil se masajea las sienes con los ojos cerrados. Alrededor de su cabeza, una banda suave de brillo rojo anaranjado representa la presión. Oficina en casa luminosa, planta verde al fondo, expresión cansada pero serena."
+  },
+  {
+   "alt": "Drei Köpfe im Vergleich: Spannungskopfschmerz, Migräne, Clusterkopfschmerz",
+   "text": "Links Spannungskopfschmerz, Mitte Migräne, rechts Clusterkopfschmerz.",
+   "prompt": "Tres cabezas humanas iguales y neutras, una al lado de la otra. Izquierda: banda de dolor rojo anaranjado alrededor de toda la cabeza (tipo tensional). Centro: dolor en un solo lado de la cabeza (migraña). Derecha: dolor concentrado alrededor de un ojo (cefalea en racimos). Fondo claro, estilo médico limpio, sin texto."
+  },
+  {
+   "alt": "Mann macht eine Entspannungsübung, Therapeutin leitet an",
+   "text": "Bewegung und Entspannung beugen vor.",
+   "prompt": "Un hombre de unos 45 años está tumbado boca arriba en una colchoneta con un cojín bajo las rodillas, ojos cerrados, brazos relajados a los lados. Una fisioterapeuta con polo azul marino, sentada a su lado, lo guía con voz tranquila. Sala cálida y luminosa, ambiente muy sereno."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Spannungskopfschmerzen",
+   "url": "https://www.gesundheitsinformation.de/spannungskopfschmerzen.html"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Welche Medikamente helfen bei Spannungskopfschmerzen?",
+   "url": "https://www.gesundheitsinformation.de/welche-medikamente-helfen-bei-spannungskopfschmerzen.html"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Die häufigsten Kopfschmerzarten im Überblick",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/gehirn-nerven/die-haeufigsten-kopfschmerzarten-im-ueberblick/"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Was hilft gegen Kopfschmerzen?",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/gehirn-nerven/was-hilft-gegen-kopfschmerzen/"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Arzneimittelbedingte Kopfschmerzen",
+   "url": "https://www.gesundheitsinformation.de/arzneimittelbedingte-kopfschmerzen.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Kopfschmerz",
+   "url": "https://flexikon.doccheck.com/de/Kopfschmerzen"
+  }
+ ]
+}

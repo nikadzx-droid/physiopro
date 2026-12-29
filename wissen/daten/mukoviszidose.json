@@ -1,0 +1,132 @@
+{
+ "slug": "mukoviszidose",
+ "titel": "Mukoviszidose: Atemtherapie und Sport",
+ "kat": "innere",
+ "datum": "2026-12-29",
+ "geprueft": "",
+ "kurz": "Warum der Schleim so zäh ist, was Atemtherapie und Sport bewirken und worauf du beim Training achten musst.",
+ "stichworte": [
+  "zystische Fibrose",
+  "CF",
+  "Cystische Fibrose",
+  "CFTR",
+  "Sekretmobilisation",
+  "autogene Drainage",
+  "PEP"
+ ],
+ "intro": "Mukoviszidose, auch **zystische Fibrose** oder CF, ist eine seltene, angeborene Stoffwechselerkrankung. In Deutschland leben mehr als 8.000 Betroffene, über 60 % davon sind erwachsen [1]. Heilbar ist sie nicht. Medikamente, Inhalation, Physiotherapie und Sport können den Verlauf aber deutlich beeinflussen [1].",
+ "abschnitte": [
+  {
+   "titel": "Was passiert im Körper?",
+   "bild": 2,
+   "text": "Ursache ist eine Veränderung im **CFTR-Gen**. Dadurch gelangt Chlorid nicht richtig aus den Zellen und der Wasserhaushalt ist gestört. Der Schleim wird zäh, der Schweiß sehr salzig [1].\n\nDie Krankheit bricht nur aus, wenn beide Kopien des Gens verändert sind. Tragen beide Eltern eine Veränderung, liegt die Wahrscheinlichkeit für ein erkranktes Kind bei 25 % [1].\n\nSeit 2016 wird in Deutschland bei Neugeborenen danach gesucht. Ein Schweißtest und ein Gentest sichern die Diagnose [1]."
+  },
+  {
+   "titel": "Welche Organe sind betroffen?",
+   "text": "- **Lunge:** Husten, erschwertes Atmen und wiederkehrende Infekte. Die Lungenfunktion nimmt bei fast allen über die Jahre ab [1].\n- **Verdauung:** Die Nahrung, vor allem Fett, wird schlecht verdaut. Viele brauchen zu jeder Mahlzeit Enzyme [1].\n- **Stoffwechsel:** Etwa 1 von 3 erwachsenen Betroffenen entwickelt einen Diabetes [1].\n- **Knochen:** Eine Osteoporose ist möglich [1]."
+  },
+  {
+   "titel": "Wie wird Mukoviszidose behandelt?",
+   "text": "Die Behandlung findet am besten in einer spezialisierten Ambulanz statt. Zu ihr gehören [1]:\n\n- **Modulatoren:** Diese Medikamente verbessern die Funktion des CFTR-Kanals. Sie wirken nicht bei allen Genveränderungen.\n- **Inhalation:** Zum Beispiel Kochsalz macht den Schleim flüssiger.\n- **Antibiotika:** Sie bekämpfen Bakterien in der Lunge, oft zum Inhalieren.\n- **Ernährung:** Enzyme, genug Energie, Salz und Flüssigkeit.\n- **Physiotherapie und Sport:** Sie gehören zum Alltag."
+  },
+  {
+   "titel": "Was macht die Physiotherapie?",
+   "bild": 3,
+   "text": "Atemtherapie beginnt schon im Säuglingsalter, direkt nach der Diagnose [2]. Sie soll Schleim lösen, das Abhusten erleichtern und den Brustkorb beweglich halten [1]. Häufige Bausteine sind [2]:\n\n- **Kontaktatmung und Lagerung:** Hände und Positionen vertiefen die Atmung. Das passt schon für Babys.\n- **Pustespiele und Bewegungsspiele:** Sie eignen sich für Kleinkinder.\n- **Autogene Drainage:** Diese Atemtechnik löst Schleim und bringt ihn nach oben. Bausteine davon üben schon Kleinkinder.\n- **PEP-Geräte und Flutter:** Du atmest gegen einen Widerstand aus. Das hält kleine Atemwege offen.\n\nLass dir jede Technik in einer Praxis mit CF-Erfahrung zeigen und regelmäßig prüfen."
+  },
+  {
+   "titel": "Sport ist Teil der Therapie",
+   "text": "Bewegung verbessert Kraft, Ausdauer und Beweglichkeit und hilft beim Lösen von Schleim [3]. Der Mukoviszidose e.V. nennt als Orientierung [3]:\n\n- **Kinder und Jugendliche von 6 bis 17 Jahren:** mindestens 60 Minuten Bewegung pro Tag\n- **Erwachsene:** mindestens 150 Minuten pro Woche mit mittlerer oder 75 Minuten mit hoher Anstrengung\n\nHusten beim Sport ist normal und soll nicht unterdrückt werden [3]. Besprich dein Training vorher mit deiner Ambulanz."
+  },
+  {
+   "titel": "Vorsicht beim Training",
+   "text": "- **Salz und Trinken:** Über den Schweiß geht viel Salz verloren. Der Bedarf ist sehr unterschiedlich, vor allem mit Modulatoren. Lass dir deine Menge in der Ambulanz sagen.\n- **Salzmangel erkennen:** Mögliche Zeichen sind Kopfschmerzen, Schwindel, Übelkeit und Muskelkrämpfe [3].\n- **Fieber:** Keine Belastung [3].\n- **Flaschentauchen:** Davon wird abgeraten, weil die Lunge verletzt werden kann [3].\n- **Schwere Gewichte mit Pressatmung:** Sie erhöhen die Gefahr für einen Lungenriss, vor allem bei fortgeschrittener Erkrankung [4]."
+  }
+ ],
+ "uebungIntro": "Diese Übungen ergänzen deine Atemtherapie, sie ersetzen sie nicht. Besprich mit deiner CF-Ambulanz oder Physiotherapie, was zu dir passt. Halte ein Taschentuch bereit und huste ab, wenn sich Schleim löst.",
+ "uebungen": [
+  {
+   "name": "Kostales Atmen (Brustkorb)",
+   "titel": "Atmen in den Brustkorb",
+   "dosis": "2-mal täglich 5–8 Atemzüge",
+   "phase": "Täglich",
+   "text": "Setz dich aufrecht hin und lege die Hände seitlich auf die Rippen. Atme durch die Nase ein, sodass sich die Rippen in deine Hände weiten. Atme langsam aus.",
+   "vorsicht": "Mach Pausen, wenn dir schwindelig wird."
+  },
+  {
+   "name": "PEP-Atmung (Positiver Enddruck)",
+   "titel": "Ausatmen gegen Widerstand",
+   "dosis": "Nach deinem Therapieplan",
+   "phase": "Täglich, nach Anleitung",
+   "text": "Atme ruhig ein und langsam gegen den Widerstand deines Geräts aus. Achte darauf, dass du nicht presst. Huste danach gelösten Schleim ab.",
+   "vorsicht": "Nicht nach einem Lungenriss oder bei blutigem Auswurf, bis die Ambulanz es freigibt. Gerät nach Anleitung reinigen und nicht teilen."
+  },
+  {
+   "name": "BWS Rotation im Sitz",
+   "titel": "Oberkörper drehen",
+   "dosis": "2 x 8 Wdh. je Seite",
+   "phase": "Täglich",
+   "text": "Setz dich aufrecht hin und verschränke die Arme vor der Brust. Dreh den Oberkörper langsam zur Seite und atme dabei ruhig weiter.",
+   "vorsicht": "Bei Osteoporose nur sanft und ohne Schwung."
+  },
+  {
+   "name": "Ergometer (Fahrrad)",
+   "titel": "Radfahren auf dem Ergometer",
+   "dosis": "3-mal pro Woche 15–30 Min.",
+   "phase": "Nach Freigabe der Ambulanz",
+   "text": "Fahr so, dass du noch kurze Sätze sprechen kannst. Beginne mit wenig Widerstand und trink zwischendurch.",
+   "vorsicht": "Nicht bei Fieber. Ist deine Sauerstoffsättigung in Ruhe oder beim Sport niedrig, brauchst du feste Grenzwerte von deiner Ambulanz."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- plötzlichem, stechendem Schmerz in der Brust mit Atemnot: Es kann ein Lungenriss (Pneumothorax) sein [5]\n- Abhusten von größeren Mengen Blut\n- schwerer Atemnot, blauen Lippen, Verwirrtheit oder Ohnmacht\n\nAm selben Tag in der CF-Ambulanz melden bei:\n\n- jeder kleinen Menge Blut im Auswurf\n- Fieber oder deutlich mehr Husten und Schleim\n- plötzlich schlechterer Belastbarkeit\n- starken Bauchschmerzen mit Verstopfung oder Erbrechen\n- Schwindel, Übelkeit und Muskelkrämpfen bei Hitze oder nach dem Sport",
+ "fach": "### Vor der Behandlung klären\n\n- aktuelle Lungenfunktion, Sauerstoffsättigung in Ruhe und unter Belastung\n- Keimstatus und Hygieneplan der Ambulanz\n- frühere Hämoptysen oder Pneumothorax, Osteoporose, Diabetes, Port, Lebererkrankung\n- Inhalationsplan und Medikamente\n\n### Behandlungsziele laut Arbeitskreis Physiotherapie\n\n- Sekret mobilisieren und entfernen, Ventilation verbessern [6]\n- Thorax beweglich halten, Atemmuskeln kräftigen [6]\n- Hustentechnik und Hilfen bei Atemnot vermitteln [6]\n- Ausdauer fördern und zum Sport hinführen [6]\n- Eltern, Partnerinnen und Partner anleiten [6]\n\n### Techniken\n\n- **Aktiv:** autogene Drainage, PEP und oszillierende PEP, Hustentechniken, atemerleichternde Stellungen, Thoraxmobilisation [6]\n- **Passiv:** Kontaktatmung, Lagerung, Vibration in die Ausatmung [6]\n\n### Belastung steuern\n\n- Jährlicher Belastungstest mit Messung der Sauerstoffsättigung, wenn die FEV1 unter 60 % des Sollwerts liegt [4]\n- Fällt die Sättigung unter 90 %, wird die Intensität meist begrenzt oder mit Sauerstoff trainiert [4]. Liegt sie schon in Ruhe unter 90 %, nur mit Sauerstoff trainieren [4].\n- Bei ausgeprägten Bronchiektasen Sprints und hohe Gewichte meiden: Sie können eine Blutung begünstigen [4].\n- Der Leitfaden Sport stammt von 2004. Grenzwerte immer mit der Ambulanz abstimmen.\n\n### Hygiene\n\n- Mukoviszidose ist nicht ansteckend [1]. Betroffene können aber Keime untereinander übertragen: Termine trennen und Kontakt im Wartebereich vermeiden.\n- Händehygiene, Flächen und Geräte nach Hygieneplan und RKI-Empfehlung",
+ "bilder": [
+  {
+   "alt": "Junge Frau fährt Rad auf dem Ergometer, Lunge sanft hervorgehoben",
+   "text": "Sport gehört bei Mukoviszidose zur Therapie.",
+   "prompt": "Una mujer de unos 25 años pedalea en una bicicleta estática en una sala de fisioterapia luminosa, con expresión concentrada y tranquila y una botella de agua al lado. Sus pulmones se ven en transparencia suave en tono azul claro. Una fisioterapeuta con polo azul marino y mascarilla controla la saturación con un pulsioxímetro en el dedo. Vista de tres cuartos."
+  },
+  {
+   "alt": "Atemweg im Vergleich: links dünner Schleim, rechts zäher Schleim",
+   "text": "Links ein gesunder Atemweg, rechts zäher Schleim bei Mukoviszidose.",
+   "prompt": "Corte transversal comparativo de dos bronquios. Izquierda: vía aérea sana, abierta, con una capa fina de moco líquido y cilios rectos. Derecha: vía aérea con mucoviscidosis, estrechada por moco espeso y amarillento, cilios aplastados y pared inflamada en rojo anaranjado. Estilo médico limpio, sin texto."
+  },
+  {
+   "alt": "Kind übt mit einem PEP-Gerät, Physiotherapeutin hilft",
+   "text": "Atemtherapie beginnt früh und wird spielerisch geübt.",
+   "prompt": "Un niño de unos 8 años, sentado erguido en una camilla, espira a través de un pequeño dispositivo PEP con boquilla. A su lado, una fisioterapeuta con polo azul marino y mascarilla coloca con suavidad las manos en sus costillas. La madre observa sonriente. Consulta infantil luminosa y alegre."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Mukoviszidose e.V.",
+   "titel": "Mukoviszidose: Ursache, Krankheitsbild und Therapie (Broschüre, 2025)",
+   "url": "https://www.muko.info/fileadmin/user_upload/mediathek/erkrankung/cf_basisbroschuere.pdf"
+  },
+  {
+   "von": "Mukoviszidose e.V.",
+   "titel": "Physiotherapie bei Säuglingen und Kleinkindern mit Mukoviszidose",
+   "url": "https://blog.muko.info/beitrag/physiotherapie-bei-saeuglingen-und-kleinkindern-mit-mukoviszidose"
+  },
+  {
+   "von": "Mukoviszidose e.V.",
+   "titel": "Mukoviszidose: Bewegung und Sport",
+   "url": "https://www.muko.info/leben-mit-cf/therapie-im-alltag/bewegung-und-sport"
+  },
+  {
+   "von": "Mukoviszidose e.V.",
+   "titel": "Leitfaden Sport bei Mukoviszidose (2004)",
+   "url": "https://www.muko.info/fileadmin/user_upload/aks/sport/leitfaden_sport.pdf"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Pneumothorax",
+   "url": "https://flexikon.doccheck.com/de/Pneumothorax"
+  },
+  {
+   "von": "Mukoviszidose e.V.",
+   "titel": "Empfehlungen zur physiotherapeutischen Behandlung bei Mukoviszidose (2015)",
+   "url": "https://www.muko.info/fileadmin/user_upload/aks/physiotherapie/empfehlungen_zur_cf_physiotherapie.pdf"
+  }
+ ]
+}

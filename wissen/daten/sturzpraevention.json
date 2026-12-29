@@ -1,0 +1,118 @@
+{
+ "slug": "sturzpraevention",
+ "titel": "Stürze im Alter vorbeugen",
+ "kat": "geri",
+ "datum": "2026-12-29",
+ "geprueft": "",
+ "kurz": "Warum das Sturzrisiko im Alter steigt, wie du deine Wohnung sicherer machst und welche Übungen helfen.",
+ "stichworte": [
+  "Sturzprophylaxe",
+  "Sturzrisiko",
+  "Gleichgewicht",
+  "Gangsicherheit",
+  "Sturzangst",
+  "Rollator",
+  "Stolperfallen"
+ ],
+ "intro": "Rund 28 von 100 Menschen über 65 Jahre, die zu Hause leben, stürzen einmal im Jahr [1]. Die meisten Stürze gehen glimpflich aus. Trotzdem lohnt sich Vorbeugung: Mit **Kraft, Gleichgewicht** und einer sicheren Wohnung kannst du viel tun.",
+ "abschnitte": [
+  {
+   "titel": "Wie oft kommt es zu Stürzen?",
+   "text": "Zahlen aus Deutschland und aus Studien geben eine grobe Orientierung:\n\n- **Zu Hause, über 85 Jahre:** Etwa 34 von 100 Menschen stürzen einmal im Jahr [1].\n- **In Pflegeeinrichtungen:** Etwa 50 von 100 Bewohnerinnen und Bewohnern stürzen pro Jahr [1].\n- **Folgen zu Hause:** Meist bleibt es bei Prellungen oder Schürfwunden. Bei etwa 5 bis 10 von 100 Stürzen kommt es zu Verletzungen wie Knochenbrüchen, größeren Platzwunden oder Kopfverletzungen [1]."
+  },
+  {
+   "titel": "Was erhöht das Sturzrisiko?",
+   "text": "Oft kommen mehrere Gründe zusammen [1]:\n\n- schwache Beinmuskeln und Probleme mit dem Gleichgewicht\n- wenig Gefühl in den Füßen, zum Beispiel bei Diabetes\n- Schwindel oder zu niedriger Blutdruck\n- schlechtes Sehen, zum Beispiel durch Grauen Star\n- Erkrankungen wie Parkinson, Demenz, Arthrose oder Osteoporose\n- ein früherer Sturz\n\nAuch Medikamente können eine Rolle spielen: Beruhigungs- und Schlafmittel, entwässernde und blutdrucksenkende Mittel, Mittel gegen Epilepsie, Opioide und einige Diabetes-Medikamente [2]. Setze nichts allein ab. Bring deinen Medikamentenplan zum Arzttermin mit und frag, was noch nötig ist [2]."
+  },
+  {
+   "titel": "Die Wohnung sicherer machen",
+   "bild": 2,
+   "text": "Schon kleine Änderungen helfen [3]:\n\n- lose Kabel und Teppichkanten entfernen oder befestigen\n- Treppen und Flure hell beleuchten, eine Lampe neben das Bett stellen\n- Handläufe möglichst auf beiden Seiten der Treppe anbringen\n- Antirutschmatte in die Badewanne legen und Haltegriffe montieren\n- bequeme, gut sitzende Schuhe mit rutschfester Sohle tragen, auch zu Hause\n- nie auf einen Stuhl steigen, um etwas Hohes zu erreichen\n\nEine Ergotherapeutin oder ein Ergotherapeut kann dich dabei beraten, zum Beispiel bei einem Hausbesuch [1]."
+  },
+  {
+   "titel": "Welches Training hilft?",
+   "bild": 3,
+   "text": "Trainingsprogramme, die Muskeln und Gleichgewicht verbessern, können Stürzen vorbeugen. Das zeigen Studien mit Gruppen- und Einzelkursen [2]. Untersucht wurden zum Beispiel:\n\n- Gang- und Gleichgewichtstraining\n- Krafttraining\n- Tanzen oder Tai-Chi\n\nWähle etwas, das zu deinen Fähigkeiten passt und Spaß macht. Einfache Übungen für Kraft und Balance machst du am besten täglich, mindestens aber 2- bis 3-mal pro Woche [3]."
+  },
+  {
+   "titel": "Wenn die Angst vor dem Sturz bleibt",
+   "text": "Wer sich aus Angst weniger bewegt, stürzt eher als jemand, der täglich viel zu Fuß geht [1]. Denn ohne Bewegung werden Muskeln und Knochen schwächer.\n\nSprich offen über deine Angst. Eine Verhaltenstherapie kann sie lindern [2]. Eine passende Gehhilfe gibt zusätzlich Sicherheit. Lass sie in der Praxis auswählen und einstellen."
+  }
+ ],
+ "uebungIntro": "Kläre vorher in deiner Arztpraxis oder Physiotherapie, ob die Übungen für dich passen. Stelle einen festen Stuhl oder die Arbeitsplatte in Reichweite und trage feste Schuhe. Bist du sehr unsicher, übe nur mit einer Begleitperson.",
+ "uebungen": [
+  {
+   "name": "Sit-to-Stand (Aufstehübung)",
+   "titel": "Aufstehen und Hinsetzen",
+   "dosis": "2–3 x 5–10 Wdh.",
+   "phase": "Zum Einstieg",
+   "text": "Setz dich auf einen stabilen Stuhl, der an der Wand steht. Stelle die Füße hüftbreit auf, beuge dich leicht nach vorne und steh auf. Setz dich langsam wieder hin.",
+   "vorsicht": "Nutze die Armlehnen, wenn du sie brauchst. Bleib nach dem Aufstehen kurz stehen, falls dir schwindelig wird."
+  },
+  {
+   "name": "Wadenheben (Calf Raises)",
+   "titel": "Auf die Zehenspitzen",
+   "dosis": "2 x 8 Wdh.",
+   "phase": "Wenn du sicher mit Halt stehst",
+   "text": "Halte dich an der Arbeitsplatte fest. Hebe beide Fersen, bleib einige Sekunden oben und senke die Fersen langsam ab.",
+   "vorsicht": "Halte dich immer mit beiden Händen fest, bis du sicher bist."
+  },
+  {
+   "name": "Tandemstand (Seiltänzergang)",
+   "titel": "Fuß vor Fuß stehen",
+   "dosis": "3 x 10–20 Sek. je Seite",
+   "phase": "Aufbau",
+   "text": "Stelle dich seitlich an die Arbeitsplatte. Setze einen Fuß direkt vor den anderen. Halte die Position und wechsle dann die Seite.",
+   "vorsicht": "Bei Schwindel nicht üben. Eine Hand bleibt an der Arbeitsplatte."
+  },
+  {
+   "name": "Aufstehen vom Boden (Funktionell)",
+   "titel": "Aufstehen vom Boden",
+   "dosis": "2–3 Wdh.",
+   "phase": "Nur mit Begleitung",
+   "text": "Übe mit deiner Physiotherapie, wie du vom Boden hochkommst: auf die Seite rollen, in den Vierfüßlerstand gehen, am Stuhl abstützen, einen Fuß aufstellen und aufstehen.",
+   "vorsicht": "Nicht allein üben. Bei frischen Verletzungen oder starken Schmerzen auslassen."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an**, wenn nach einem Sturz eines davon auftritt:\n\n- Bewusstlosigkeit, Gedächtnislücke, Verwirrtheit oder Krampfanfall [4]\n- wiederholtes Erbrechen oder immer stärkere Kopfschmerzen [4]\n- Blut oder Flüssigkeit aus Ohr oder Nase [4]\n- Lähmung, Sprach- oder Sehstörung\n- starke Schmerzen an Hüfte oder Bein, und du kannst nicht mehr aufstehen oder auftreten\n\nAm selben Tag ärztlich melden bei:\n\n- jedem Stoß auf den Kopf, besonders wenn du Blutgerinnungshemmer nimmst\n- einem Sturz ohne erkennbaren Grund, mit Schwindel oder kurzer Ohnmacht\n- neuen Schmerzen an Rücken, Handgelenk oder Schulter",
+ "fach": "### Risiko erfassen\n\n- Stürze im letzten Jahr: Anzahl, Ort, Uhrzeit, Tätigkeit, Schwindel, Schuhe, Licht\n- Angst vor Stürzen und Aktivitäten, die deshalb vermieden werden\n- Medikamentenplan, Sehen, Füße, Sensibilität, Blutdruck im Liegen und Stehen\n- Hilfsmittel: passt die Höhe, wird es richtig genutzt?\n\n### Befund\n\n- Aufstehen vom Stuhl, Gangbild, Drehen, Treppe\n- Timed-up-and-go-Test, Tandemstand, Einbeinstand mit Sicherung\n- Kraft der Hüft-, Knie- und Wadenmuskeln\n\n### Schwerpunkte der Therapie\n\n- **Kombinieren:** Kraft und Gleichgewicht zusammen trainieren, nicht nur dehnen oder nur gehen\n- **Fordern:** Übungen so wählen, dass das Gleichgewicht wirklich gefordert ist, aber immer gesichert\n- **Alltag:** Aufstehen, Drehen, Treppe, Tür, Einkauf und das Aufstehen vom Boden üben\n- **Wohnung:** Ergotherapie und Wohnberatung einbeziehen\n\n### Gut zu wissen\n\n- Auch die Behandlung einer Sehschwäche, eine Operation bei Grauem Star, die Behandlung von Fußproblemen und Antirutschsohlen waren in Studien hilfreich [2].\n- Vitamin D scheint Stürze in Heimen und Kliniken nur zu verringern, wenn der Spiegel zu niedrig ist [2].\n- Eine gemeinsame Einschätzung durch Medizin, Pflege, Physio- und Ergotherapie ist sinnvoll [2].",
+ "bilder": [
+  {
+   "alt": "Ältere Frau steht sicher in einer hellen Wohnung und übt das Gleichgewicht",
+   "text": "Kraft und Gleichgewicht lassen sich in jedem Alter trainieren.",
+   "prompt": "Una mujer de unos 75 años, activa y sonriente, está de pie en tándem (un pie delante del otro) junto a la encimera de una cocina luminosa, con una mano apoyada. Lleva zapatos cerrados con suela antideslizante. A su lado, un fisioterapeuta con polo azul marino la vigila de cerca sin tocarla. Vista de cuerpo entero, luz natural."
+  },
+  {
+   "alt": "Wohnung im Vergleich: links Stolperfallen, rechts sicher eingerichtet",
+   "text": "Links typische Stolperfallen, rechts ein sicherer Flur.",
+   "prompt": "Comparación de un mismo pasillo de casa en dos mitades. Izquierda: poca luz, alfombra suelta con el borde levantado, cables por el suelo y zapatillas abiertas, con los peligros marcados con un suave brillo rojo anaranjado. Derecha: pasillo despejado y bien iluminado, suelo libre, pasamanos en la escalera a ambos lados y lámpara de noche. Sin personas, sin texto."
+  },
+  {
+   "alt": "Seniorengruppe trainiert Gleichgewicht mit Stühlen",
+   "text": "Gemeinsam üben macht Spaß und hilft beim Dranbleiben.",
+   "prompt": "Grupo de cuatro personas mayores de 70 a 80 años en una sala de fisioterapia clara, cada una de puntillas detrás de una silla firme, con las manos en el respaldo. Una fisioterapeuta con polo azul marino muestra el ejercicio delante. Ambiente alegre y tranquilo, vista de tres cuartos."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Stürze bei älteren Menschen",
+   "url": "https://www.gesundheitsinformation.de/stuerze-bei-aelteren-menschen.html"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Was ältere Menschen tun können, um Stürzen vorzubeugen",
+   "url": "https://www.gesundheitsinformation.de/was-aeltere-menschen-tun-koennen-um-stuerzen-vorzubeugen.html"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Sturzprophylaxe: Stürze im Alter vermeiden",
+   "url": "https://www.aok.de/pk/magazin/sport/fit-im-alter/sturzprophylaxe-stuerze-im-alter-vermeiden/"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Erste Hilfe bei einer Kopfverletzung",
+   "url": "https://www.gesundheitsinformation.de/erste-hilfe-bei-einer-kopfverletzung.html"
+  }
+ ]
+}

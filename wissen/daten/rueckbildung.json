@@ -1,0 +1,137 @@
+{
+ "slug": "rueckbildung",
+ "titel": "Rückbildung nach der Geburt",
+ "kat": "gyn",
+ "datum": "2026-12-29",
+ "geprueft": "",
+ "kurz": "Was sich nach der Geburt im Körper verändert, wann du mit Übungen beginnen kannst und was noch warten sollte.",
+ "stichworte": [
+  "Wochenbett",
+  "Rückbildungsgymnastik",
+  "Beckenboden",
+  "Kaiserschnitt",
+  "Rektusdiastase",
+  "Wochenfluss",
+  "Rückbildungskurs"
+ ],
+ "intro": "Schwangerschaft und Geburt beanspruchen Beckenboden, Bauch und Rücken stark. **Rückbildung** heißt: Der Körper erholt sich, und du hilfst ihm mit sanften Übungen dabei. Das braucht Zeit. Niemand muss direkt nach der Geburt wieder in Form sein [1].",
+ "abschnitte": [
+  {
+   "titel": "Was passiert im Wochenbett?",
+   "text": "Das Wochenbett dauert etwa 6 bis 8 Wochen [2]. In dieser Zeit [1]:\n\n- zieht sich die Gebärmutter auf ihre normale Größe zusammen\n- heilen Geburtsverletzungen, zum Beispiel ein Dammriss oder eine Kaiserschnittnarbe\n- stellen sich die Hormone um und die Milch schießt ein\n\nDer Wochenfluss hält ungefähr 6 Wochen an und ist besonders in den ersten 10 Tagen stark [2]. Gesetzlich Versicherte können sich in den ersten 12 Wochen von einer Hebamme begleiten lassen [2]."
+  },
+  {
+   "titel": "Warum der Beckenboden Hilfe braucht",
+   "bild": 2,
+   "text": "Der Beckenboden hält Blase und Gebärmutter an ihrem Platz. Nach der Geburt sind seine Muskeln und Bänder gedehnt [1]. Dass beim Niesen oder Lachen etwas Urin abgeht, kommt in dieser Zeit häufig vor [3].\n\nDie Gebärmutter bildet sich von allein zurück. Der Beckenboden braucht dagegen gezielte Übungen. Sie sollen Inkontinenz und Rückenschmerzen vorbeugen [1]."
+  },
+  {
+   "titel": "Wann kannst du womit anfangen?",
+   "bild": 3,
+   "text": "Das hängt von deiner Geburt und deinem Befinden ab. Sprich mit deiner Hebamme oder deiner Frauenarztpraxis. Als grobe Orientierung [1]:\n\n- **Nach 2 bis 3 Tagen, wenn es dir gut geht und es keine Komplikationen gab:** sanftes Anspannen des Beckenbodens und Atemübungen\n- **Nach etwa 6 bis 8 Wochen:** Rückbildungskurs nach einer vaginalen Geburt\n- **Nach etwa 8 bis 12 Wochen:** Rückbildungskurs nach einem Kaiserschnitt, wenn die Narbe verheilt ist\n- **Nach etwa 6 bis 8 Wochen:** langsam wieder leichter Sport wie Walking oder Schwimmen, wenn der Wochenfluss aufgehört hat\n\nNach einem Kaiserschnitt oder einer schwierigen Geburt klärst du jeden Schritt vorher ärztlich [4]."
+  },
+  {
+   "titel": "Was sollte noch warten?",
+   "text": "Meide in den ersten Wochen schweres Heben und Tragen sowie Sport, der den Beckenboden belastet [2]. Verzichte zunächst auch auf [1]:\n\n- klassische Bauchübungen wie Sit-ups\n- Krafttraining\n- Joggen\n- Rückschlagsport wie Tennis\n\nZiehen, Druck nach unten oder ein Schweregefühl im Becken sind Zeichen, dass es zu viel war. Mach dann weniger und frag nach."
+  },
+  {
+   "titel": "Spalt in der Bauchmitte: Rektusdiastase",
+   "text": "In der Schwangerschaft weichen die geraden Bauchmuskeln auseinander. Nach der Geburt bildet sich der Spalt in den folgenden Wochen meist von selbst zurück [5].\n\nHilfreich sind Übungen für die tiefen Bauchmuskeln. Sit-ups und Crunches können den Spalt dagegen vergrößern. Warte damit, bis er sich geschlossen hat [5]. Mit gezieltem Bauchtraining beginnst du frühestens 6 Wochen nach der Geburt [5]."
+  },
+  {
+   "titel": "Kurs und Kosten",
+   "text": "Rückbildungskurse leiten Hebammen oder Physiotherapeutinnen und Physiotherapeuten. Für gesetzlich Versicherte ist der Kurs kostenlos [2]. Die AOK übernimmt zum Beispiel bis zu 10 Kursstunden, wenn der Kurs bis zum Ende des 9. Monats nach der Geburt abgeschlossen ist [6]. Frag bei deiner Kasse nach den genauen Regeln."
+  }
+ ],
+ "uebungIntro": "Beginne erst, wenn deine Hebamme oder deine Ärztin zugestimmt hat. Nach einem Kaiserschnitt oder einem größeren Dammriss gilt das besonders. Nichts darf wehtun, und atme immer weiter.",
+ "uebungen": [
+  {
+   "name": "Atemübung (Zwerchfell)",
+   "titel": "Bauchatmung im Liegen",
+   "dosis": "2–3-mal täglich 5–10 Atemzüge",
+   "phase": "Erste Tage, nach Rücksprache",
+   "text": "Lege dich auf den Rücken und stelle die Beine auf. Lege eine Hand auf den Bauch. Atme ruhig durch die Nase ein, der Bauch hebt sich. Atme langsam wieder aus.",
+   "vorsicht": "Presse nicht. Bei Schmerzen an der Narbe flacher atmen."
+  },
+  {
+   "name": "Beckenbodenaktivierung (Grundübung)",
+   "titel": "Beckenboden sanft anspannen",
+   "dosis": "2–3-mal täglich 5–8 Wdh.",
+   "phase": "Erste Tage, nach Rücksprache",
+   "text": "Lege dich auf den Rücken oder auf die Seite. Zieh den Beckenboden beim Ausatmen sanft nach innen und oben. Halte 3 bis 5 Sekunden und lass dann ganz locker.",
+   "vorsicht": "Spanne nur leicht an. Nicht pressen und nicht beim Wasserlassen üben."
+  },
+  {
+   "name": "Brücke mit Beckenboden",
+   "titel": "Brücke mit Beckenboden",
+   "dosis": "2 x 8 Wdh.",
+   "phase": "Etwa nach 6–8 Wochen, nach Kaiserschnitt später",
+   "text": "Lege dich auf den Rücken und stelle die Füße auf. Spanne zuerst den Beckenboden an, hebe dann das Becken langsam. Senke es ab und löse die Spannung.",
+   "vorsicht": "Wölbt sich der Bauch in der Mitte nach vorne, heb weniger hoch oder lass die Übung weg."
+  },
+  {
+   "name": "Gehtraining",
+   "titel": "Spazierengehen",
+   "dosis": "Täglich 5–10 Min., langsam steigern",
+   "phase": "Sobald du dich fit fühlst",
+   "text": "Geh in ruhigem Tempo und aufrecht. Steigere erst die Häufigkeit, dann die Dauer.",
+   "vorsicht": "Wird der Wochenfluss danach stärker oder spürst du Druck nach unten, mach eine Pause und frag deine Hebamme."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei plötzlicher Atemnot, Schmerzen in der Brust, sehr starker Blutung, Ohnmacht oder Verwirrtheit. Rufe auch an, wenn du Angst hast, dir oder deinem Baby etwas anzutun.\n\n**Hohes Fieber oder Schüttelfrost:** sofort in die Klinik [3].\n\nAm selben Tag Hebamme oder Arztpraxis anrufen bei:\n\n- Fieber ab 38 °C [7]\n- Wochenfluss, der plötzlich aufhört oder übel riecht [3]\n- geschwollenem oder schmerzendem Bein [3]\n- geröteter, nässender oder stark schmerzender Narbe\n- roter, heißer und schmerzender Brust\n\nHält eine traurige Stimmung länger als 2 Wochen an, hol dir Hilfe. Es kann eine Wochenbettdepression sein [2].",
+ "fach": "### Vor der ersten Behandlung klären\n\n- Geburtsdatum und Geburtsart, Dammriss mit Grad, Dammschnitt, Kaiserschnitt, Komplikationen\n- Wochenfluss, Fieber, Stillen, Stimmung, Schlaf\n- Urin- oder Stuhlverlust, Senkungsgefühl, Schmerzen\n\n### Befund\n\n- Haltung, Atmung, Narbe\n- Rektusdiastase in Rückenlage tasten: Breite, Tiefe und Spannung der Linea alba, Vorwölbung bei Belastung\n- Beckenboden: Anspannen und vollständiges Loslassen. Eine innere Untersuchung nur mit Zusatzausbildung, Einwilligung und nach ärztlicher Freigabe\n\n### Schwerpunkte der Therapie\n\n- **Früh:** Atmung, Wahrnehmung, sanfte Aktivierung, Lagerung, Aufstehen über die Seite\n- **Aufbau:** Beckenboden mit tiefer Bauchmuskulatur, Rücken, Heben und Tragen mit Baby\n- **Spät:** belastende Sportarten erst nach stabilem Aufbau und Rücksprache\n\n### Rektusdiastase\n\n- Risikofaktoren sind Mehrlinge, mehrere Geburten, ein früherer Kaiserschnitt und starkes Übergewicht [5].\n- Zuerst den Transversus trainieren. Die geraden Bauchmuskeln erst belasten, wenn der Spalt geschlossen ist [5].\n\n### Gut zu wissen\n\n- Nach einem Kaiserschnitt ist laut AOK spätestens nach 4 bis 6 Monaten wieder jede Sportart möglich [1]. Entscheidend bleibt der individuelle Befund.\n- Ausreichend Bewegung senkt möglicherweise das Risiko für eine Depression nach der Geburt [4].",
+ "bilder": [
+  {
+   "alt": "Junge Mutter macht zu Hause eine sanfte Übung, das Baby liegt daneben",
+   "text": "Sanft anfangen: Rückbildung braucht Zeit.",
+   "prompt": "Una mujer de unos 32 años con ropa cómoda está tumbada boca arriba sobre una colchoneta en un salón luminoso, con las piernas flexionadas y las manos sobre el vientre, respirando con calma. A su lado, un bebé duerme tranquilo sobre una manta. Una fisioterapeuta con polo azul marino, sentada cerca, la acompaña. Ambiente cálido y sereno."
+  },
+  {
+   "alt": "Seitliche Ansicht des Beckens mit Blase, Gebärmutter und Beckenboden",
+   "text": "Der Beckenboden trägt Blase, Gebärmutter und Darm.",
+   "prompt": "Corte anatómico lateral de la pelvis femenina, didáctico y sobrio: vejiga, útero, recto y, debajo, el suelo pélvico como una hamaca de músculos marcada en rojo anaranjado. Flechas suaves muestran hacia arriba la dirección de la contracción. Sin texto."
+  },
+  {
+   "alt": "Gruppe junger Mütter im Rückbildungskurs",
+   "text": "Im Kurs lernst du die Übungen unter Anleitung.",
+   "prompt": "Curso de recuperación posparto en una sala clara: cuatro mujeres de 25 a 40 años en colchonetas hacen el puente de glúteos con las rodillas flexionadas, algunas con su bebé dormido al lado. Una fisioterapeuta con polo azul marino corrige con amabilidad la posición de la pelvis de una de ellas. Ropa deportiva cómoda."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "AOK Magazin",
+   "titel": "Wochenbett und Rückbildung: Fit werden nach der Geburt",
+   "url": "https://www.aok.de/pk/magazin/familie/geburt/wochenbett-und-rueckbildung-fit-werden-nach-der-geburt/"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Nach der Geburt (Wochenbett)",
+   "url": "https://www.gesundheitsinformation.de/nach-der-geburt-wochenbett.html"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Das Wochenbett: Von Wochenfluss über Nachwehen bis Hämorrhoiden",
+   "url": "https://www.aok.de/pk/magazin/familie/geburt/was-ist-das-wochenbett/"
+  },
+  {
+   "von": "familienplanung.de",
+   "titel": "Sport und Bewegung im Wochenbett",
+   "url": "https://www.familienplanung.de/schwangerschaft/nach-der-geburt/das-wochenbett-von-a-bis-z/die-mutter-im-wochenbett/sport/"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Rektusdiastase: Spalt im geraden Bauchmuskel",
+   "url": "https://www.aok.de/pk/magazin/familie/geburt/rektusdiastase-spalt-im-geraden-bauchmuskel/"
+  },
+  {
+   "von": "AOK",
+   "titel": "Rückbildungskurse",
+   "url": "https://www.aok.de/pk/leistungen/schwangerschaft-geburt/rueckbildungskurse/"
+  },
+  {
+   "von": "familienplanung.de",
+   "titel": "Fieber im Wochenbett",
+   "url": "https://www.familienplanung.de/schwangerschaft/nach-der-geburt/das-wochenbett-von-a-bis-z/die-mutter-im-wochenbett/fieber/"
+  }
+ ]
+}
