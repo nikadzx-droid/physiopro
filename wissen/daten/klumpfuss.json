@@ -1,0 +1,122 @@
+{
+ "slug": "klumpfuss",
+ "titel": "Klumpfuß beim Baby: gut behandelbar",
+ "kat": "paed",
+ "datum": "2026-12-30",
+ "geprueft": "",
+ "kurz": "Wie die Behandlung nach Ponseti abläuft, warum die Schiene so wichtig ist und wie Eltern helfen können.",
+ "stichworte": [
+  "Pes equinovarus",
+  "Ponseti",
+  "Gips",
+  "Fußschiene",
+  "Baby",
+  "Fußfehlstellung",
+  "Achillessehne"
+ ],
+ "intro": "Bei einem angeborenen **Klumpfuß** ist der Fuß nach innen und unten gedreht und lässt sich nicht einfach gerade stellen. Mit früher Behandlung lernen die meisten Kinder ganz normal laufen [3]. Entscheidend ist, dass die Schiene danach konsequent getragen wird.",
+ "abschnitte": [
+  {
+   "titel": "Was ist ein Klumpfuß?",
+   "bild": 2,
+   "text": "Mehrere Fehlstellungen kommen zusammen [3]:\n\n- **Spitzfuß:** Die Ferse steht hoch, die Fußspitze zeigt nach unten.\n- **Einwärtsdrehung:** Der ganze Fuß ist nach innen gedreht.\n- **Hohlfuß:** Das Fußgewölbe ist sehr hoch.\n- **Sichelfuß:** Der vordere Fuß zeigt nach innen.\n\nAußerdem ist die Achillessehne verkürzt und die Wade dünner. Nach den Angaben von Gelenk-Klinik und TK sind etwa 1 bis 2 von 1.000 Babys betroffen, Jungen etwa doppelt so oft wie Mädchen. Bei ungefähr der Hälfte sind beide Füße betroffen [1][3]."
+  },
+  {
+   "titel": "Woher kommt er?",
+   "text": "Die genaue Ursache ist nicht vollständig geklärt. Vermutet werden erbliche und äußere Einflüsse [3]. Seltener gehört der Klumpfuß zu einer anderen Erkrankung, zum Beispiel zu einer Spina bifida [3].\n\nNicht jeder gedrehte Babyfuß ist ein Klumpfuß. Beim **Kletterfuß** lässt sich der Fuß mit der Hand ganz gerade stellen. Er normalisiert sich meist in wenigen Wochen [1]. Lass das immer kinderorthopädisch beurteilen."
+  },
+  {
+   "titel": "Die Behandlung nach Ponseti",
+   "text": "Diese Methode ist heute Standard [2]. Sie beginnt meist in den ersten 1 bis 2 Lebenswochen [1].\n\n1. **Gipsen:** Der Fuß wird sanft ein Stück gerade gestellt und vom Fuß bis zum Oberschenkel eingegipst. Der Gips wird meist jede Woche gewechselt. Oft sind 4 bis 8 Gipse nötig [1][4].\n2. **Achillessehne:** Bei etwa 9 von 10 Kindern wird die verkürzte Sehne mit einem kleinen Eingriff durchtrennt [1]. Sie wächst länger wieder zusammen. Danach folgt für 3 Wochen noch ein Gips [1][4].\n3. **Schiene:** Zwei Schuhe an einem Steg halten die Füße nach außen gedreht."
+  },
+  {
+   "titel": "Die Schiene: der wichtigste Teil",
+   "bild": 3,
+   "text": "Ohne Schiene kann die Fehlstellung zurückkommen. Das Kinderspital Zürich gibt zum Beispiel diese Tragezeiten an [4]:\n\n- **Erste 3 Monate:** Tag und Nacht\n- **4. Monat:** ungefähr 20 Stunden am Tag\n- **5. Monat:** ungefähr 16 Stunden am Tag\n- **6. Monat:** 12 bis 14 Stunden, also beim Schlafen und Ruhen\n\nDanach gehört die Schiene noch bis zum Alter von etwa 4 bis 5 Jahren zum Schlafen dazu [1][4]. Es gilt der Plan eurer Klinik. Die Schiene bremst die normale Entwicklung des Kindes nicht [1]."
+  },
+  {
+   "titel": "Tipps für den Alltag mit Gips und Schiene",
+   "text": "**Mit Gips** [4]:\n\n- Zehen oft anschauen. Nach leichtem Druck werden sie kurz weiß und gleich wieder rosig.\n- Die Zehen müssen immer gleich weit herausschauen. Rutschen sie zurück, sitzt der Gips nicht mehr richtig.\n- Gips sauber und trocken halten.\n\n**Mit Schiene** [4]:\n\n- Die Ferse muss ganz unten im Schuh sitzen. Zuerst die mittlere Schnalle schließen.\n- In den ersten Tagen alle paar Stunden die Haut anschauen.\n- Rötung, die nach 10 Minuten weg ist, ist normal. Bei Blasen oder bleibender Rötung die Klinik anrufen.\n- Keine Cremes auf die Druckstellen geben."
+  },
+  {
+   "titel": "Wie geht es später weiter?",
+   "text": "Kinder mit behandeltem Klumpfuß lernen laufen, toben und können viele Sportarten machen [1]. Der Fuß bleibt oft etwas kürzer und die Wade dünner [1][4].\n\nBeim Wachsen kann die Fehlstellung zurückkommen [4]. Dann helfen neue Gipse oder eine Operation. Bei etwa 20 Prozent der Kinder wird zwischen dem 4. und 6. Lebensjahr eine Sehne am Fuß versetzt [1]. Deshalb sind regelmäßige Kontrollen wichtig, auch wenn alles gut aussieht."
+  }
+ ],
+ "uebungIntro": "Diese Übungen sind für Kinder etwa ab dem Kindergartenalter gedacht, die schon sicher laufen. Eure Physiotherapie wählt aus, was zum Fuß passt. Bei Babys zeigt sie euch die Handgriffe persönlich. Übt nie Dehnungen am Babyfuß ohne Anleitung.",
+ "uebungen": [
+  {
+   "name": "Fersen-Zehen-Gang",
+   "titel": "Laufen wie ein Pinguin",
+   "dosis": "3–5 kurze Strecken",
+   "phase": "Spielerisch, täglich",
+   "text": "Dein Kind läuft auf den Fersen wie ein Pinguin und danach auf den Zehenspitzen wie eine Giraffe. Macht ein Wettspiel daraus.",
+   "vorsicht": "Klappt der Fersengang nicht mehr so gut wie früher, sag es bei der nächsten Kontrolle."
+  },
+  {
+   "name": "Einbeinstand (Balance)",
+   "titel": "Stehen wie ein Storch",
+   "dosis": "3 x 10–20 Sek. je Bein",
+   "phase": "Spielerisch, täglich",
+   "text": "Dein Kind steht auf einem Bein und hält sich an deiner Hand fest. Später geht es auch frei oder auf einem Kissen.",
+   "vorsicht": "In deiner Nähe und auf rutschfestem Boden üben."
+  },
+  {
+   "name": "Wadendehn Stand",
+   "titel": "Waden dehnen an der Wand",
+   "dosis": "2–3 x 20 Sek.",
+   "phase": "Nur nach Anleitung",
+   "text": "Dein Kind stützt sich an der Wand ab. Ein Bein steht hinten, das Knie ist gestreckt und die Ferse bleibt am Boden.",
+   "vorsicht": "Der Fuß zeigt gerade nach vorn. Nicht nach einer frischen Operation und nie mit Gewalt."
+  },
+  {
+   "name": "Theraband Eversion",
+   "titel": "Fuß nach außen ziehen",
+   "dosis": "2 x 10 Wdh.",
+   "phase": "Etwa ab dem Schulalter, nach Anleitung",
+   "text": "Dein Kind sitzt, ein leichtes Band liegt außen um den Fuß. Es zieht die Außenkante des Fußes nach außen oben und lässt langsam nach.",
+   "vorsicht": "Nur der Fuß bewegt sich, nicht das ganze Bein."
+  }
+ ],
+ "warnzeichen": "**Ruft sofort eure Klinik oder den Notdienst an**, wenn euer Baby einen Gips trägt und:\n\n- die Zehen blau, weiß, kalt oder stark geschwollen sind oder nach Druck nicht wieder rosig werden\n- die Zehen in den Gips zurückrutschen [4]\n- die Haut am Rand des Gipses stark gerötet ist [4]\n- das Baby Fieber ohne erkennbaren Grund hat [4]\n- es anhaltend schreit und sich nicht beruhigen lässt\n- der Gips schlecht riecht oder Blut durchkommt\n\n**Fieber ab 38 Grad bei Babys unter 3 Monaten** wird immer sofort ärztlich untersucht.\n\nBitte bald melden: Blasen unter der Schiene, das Baby rutscht ständig aus den Schuhen, die Ferse kommt beim Stehen nicht mehr auf den Boden oder der Fuß dreht sich wieder nach innen.",
+ "fach": "### Befund\n\n- Komponenten: Spitzfuß, Rückfußvarus, Vorfußadduktion, Hohlfuß [2]\n- Korrigierbarkeit von Hand: lagebedingter Kletterfuß oder struktureller Klumpfuß [1]\n- Schweregrad: Pirani-Score, Einteilung nach Dimeglio in 4 Klassen [1]\n- Neurologie, Wirbelsäule und Hüften mit beurteilen: Klumpfuß kann Teil einer anderen Erkrankung sein [2]\n\n### Ponseti in Kürze\n\n- Tenotomie, wenn die Dorsalextension unter 15 Grad bleibt [1]\n- Schiene: betroffener Fuß 60 Grad, gesunder Fuß 40 Grad Außenrotation, Steg etwa schulterbreit [1]\n- Falsche Redression kann einen Schaukelfuß erzeugen [2]. Den Rückfuß nie mit Druck unter dem Mittelfuß in Dorsalextension drücken.\n\n### Aufgaben der Physiotherapie\n\n- Eltern anleiten: Schiene richtig anlegen, Haut prüfen, durchhalten\n- Beweglichkeit erhalten: Dehnung und Gelenkmobilisation nach ärztlichem Plan [2]\n- Kraft von Fußhebern und Peronäen, Gleichgewicht, Gangbild, Motorik\n- Meilensteine der Entwicklung im Blick behalten\n\n### Rückfall früh erkennen\n\n- Dorsalextension nimmt ab, Fersengang gelingt nicht mehr\n- Gehen auf der Außenkante, Fuß dreht in der Schwungphase nach innen (dynamische Supination)\n- Schuhe außen stark abgelaufen\n\n### Gut zu wissen\n\n- Die Angaben zur Häufigkeit unterscheiden sich: 1 bis 2 von 1.000 [1][3] oder etwa 1 von 3.000 [2].\n- Kontrollen in den ersten 4 Jahren meist alle 3 bis 4 Monate, danach alle 6 Monate [1].",
+ "bilder": [
+  {
+   "alt": "Mutter hält die Füße ihres Babys, ein Fuß ist nach innen gedreht",
+   "text": "Früh behandelt lernen die meisten Kinder normal laufen.",
+   "prompt": "Primer plano tierno de las manos de una madre sosteniendo los pies de un recién nacido tumbado sobre una manta clara. Un pie es normal y el otro está girado hacia dentro y hacia abajo, como un pie zambo. El bebé lleva un body blanco y está tranquilo. Luz suave, respetuoso, sin texto."
+  },
+  {
+   "alt": "Gesunder Babyfuß und Klumpfuß im Vergleich",
+   "text": "Links ein gesunder Fuß, rechts ein Klumpfuß mit gedrehten Knochen.",
+   "prompt": "Comparación de dos pies de bebé en vista frontal semitransparente con los huesos visibles. Izquierda: pie sano con huesos alineados. Derecha: pie zambo con el pie girado hacia dentro y hacia abajo, talón alto y tendón de Aquiles corto marcado en naranja. Fondo claro, estilo médico delicado, sin texto."
+  },
+  {
+   "alt": "Baby trägt eine Fußschiene mit zwei Schuhen und Steg",
+   "text": "Die Schiene hält beide Füße nach außen gedreht.",
+   "prompt": "Un bebé de unos 5 meses con body de manga larga y pantalón corto está tumbado boca arriba y sonríe. Lleva una férula de abducción: dos zapatitos blancos unidos por una barra, con los pies girados hacia fuera. El padre, a su lado, revisa con cuidado la hebilla. Habitación infantil luminosa."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Gelenk-Klinik Gundelfingen",
+   "titel": "Klumpfuß bei Neugeborenen: Diagnose und Behandlung",
+   "url": "https://gelenk-klinik.de/fuss/klumpfuss-bei-neugeborenen.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Klumpfuß",
+   "url": "https://flexikon.doccheck.com/de/Klumpfu%C3%9F"
+  },
+  {
+   "von": "Techniker Krankenkasse",
+   "titel": "Verdrehte Babyfüße: Maßnahmen bei Klumpfuß",
+   "url": "https://www.tk.de/techniker/krankheit-und-behandlungen/erkrankungen/behandlungen-und-medizin/orthopaedische-erkrankungen/verdrehte-babyfuesse-massnahmen-bei-klumpfuss-2018644"
+  },
+  {
+   "von": "Universitäts-Kinderspital Zürich",
+   "titel": "Klumpfuss: Elterninformation",
+   "url": "https://www.kispi.uzh.ch/d3/920/klumpfuss-elterninformation-website?id=920"
+  }
+ ]
+}

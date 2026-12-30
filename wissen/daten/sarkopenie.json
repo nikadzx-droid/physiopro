@@ -1,0 +1,127 @@
+{
+ "slug": "sarkopenie",
+ "titel": "Sarkopenie: Muskeln im Alter erhalten",
+ "kat": "geri",
+ "datum": "2026-12-30",
+ "geprueft": "",
+ "kurz": "Warum Muskeln im Alter schwinden, wie man es testet und wie Krafttraining und Eiweiß helfen.",
+ "stichworte": [
+  "Muskelschwund",
+  "Muskelabbau",
+  "Kraft im Alter",
+  "Krafttraining",
+  "Eiweiß",
+  "Gebrechlichkeit",
+  "Handkraft"
+ ],
+ "intro": "**Sarkopenie** bedeutet, dass im Alter so viel Muskelmasse und Kraft verloren gehen, dass der Alltag schwerer wird. In Deutschland sind etwa 6 bis 7 von 100 Menschen ab 65 Jahren betroffen [3][4]. Mit Krafttraining kannst du in jedem Alter gegensteuern.",
+ "abschnitte": [
+  {
+   "titel": "Was passiert mit den Muskeln?",
+   "bild": 2,
+   "text": "Etwa ab dem 30. Lebensjahr nimmt die Muskelmasse langsam ab, um bis zu 1 Prozent pro Jahr [1]. Ohne Gegenmaßnahmen können bis zum 80. Lebensjahr 30 bis 50 Prozent verloren gehen [5].\n\nMehrere Dinge wirken zusammen: hormonelle Veränderungen, zu wenig Bewegung und zu wenig Eiweiß [2]. Besonders schnell schwinden Muskeln, wenn man krank ist und lange liegt."
+  },
+  {
+   "titel": "Woran merkst du es?",
+   "text": "- Treppensteigen und Aufstehen vom Stuhl werden anstrengend\n- du brauchst beim Gehen mehr Pausen [1]\n- Gläser und Flaschen lassen sich schwerer öffnen\n- du gehst langsamer oder fühlst dich unsicher\n- nach einer Krankheit kommst du schwer wieder auf die Beine [1]\n\nAuch Menschen mit Übergewicht können zu wenig Muskeln haben. Das fällt oft nicht auf."
+  },
+  {
+   "titel": "Wie wird Sarkopenie festgestellt?",
+   "bild": 3,
+   "text": "Am Anfang stehen einfache Tests [3]:\n\n- **Fragebogen SARC-F:** 5 Fragen zu Kraft, Gehen, Aufstehen, Treppen und Stürzen. Ab 4 Punkten wird genauer untersucht.\n- **Handkraft:** auffällig unter 16 kg bei Frauen und unter 27 kg bei Männern.\n- **Aufstehtest:** 5-mal ohne Arme vom Stuhl aufstehen. Länger als 15 Sekunden ist auffällig.\n\nIst die Kraft zu gering, wird die Muskelmasse gemessen, zum Beispiel mit einer DXA-Messung [3]."
+  },
+  {
+   "titel": "Krafttraining ist die wichtigste Behandlung",
+   "text": "Spazierengehen ist gut für Herz und Kreislauf, baut aber kaum Muskelkraft auf [1]. Dafür brauchen Muskeln einen echten Widerstand.\n\n- **Wie oft:** 2- bis 3-mal pro Woche [4]\n- **Wie lange:** In Studien meist über 8 bis 36 Wochen, mit steigender Belastung [4]\n- **Wie schwer:** Die letzten Wiederholungen sollen anstrengend sein, aber sauber gelingen.\n- **Dazu:** Gleichgewicht üben, um Stürzen vorzubeugen [3]\n\nDas wirkt sogar noch bei Menschen über 90 [3]."
+  },
+  {
+   "titel": "Genug essen, genug Eiweiß",
+   "text": "Für gesunde ältere Menschen nennen die Quellen mindestens 1,0 Gramm Eiweiß pro Kilogramm Körpergewicht am Tag [4], häufig etwa 1,0 bis 1,2 Gramm [1]. Bei 70 kg sind das rund 70 bis 84 Gramm.\n\nGute Quellen sind Milchprodukte, Eier, Fisch, Fleisch, Hülsenfrüchte und Nüsse. Verteile das Eiweiß auf alle Mahlzeiten.\n\n**Wichtig bei Nierenerkrankung:** Mehr Eiweiß kann dann schaden. Ohne Dialyse sollen es bei chronischer Nierenkrankheit nicht mehr als 0,8 Gramm pro Kilogramm sein [3]. Besprich deine Menge ärztlich."
+  },
+  {
+   "titel": "So bleibst du dran",
+   "text": "- Verabrede dich zum Training oder geh in eine Gruppe.\n- Leg feste Tage fest, zum Beispiel Montag und Donnerstag.\n- Steh beim Telefonieren auf und nimm die Treppe.\n- Fang nach einer Krankheit früh wieder an, sobald es dir erlaubt ist.\n- Iss auch bei wenig Appetit regelmäßig kleine Mahlzeiten."
+  }
+ ],
+ "uebungIntro": "Übe neben einer Arbeitsplatte oder mit einem stabilen Stuhl an der Wand. Trage feste Schuhe und atme ruhig weiter. Bei Herzerkrankung, Osteoporose, häufigen Stürzen oder nach einer Operation klärst du den Start vorher ärztlich.",
+ "uebungen": [
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kniebeuge mit Halt",
+   "dosis": "2–3 x 8–12 Wdh.",
+   "phase": "2–3-mal pro Woche",
+   "text": "Halte dich an der Stuhllehne fest. Schiebe das Gesäß nach hinten unten und drück dich kräftig wieder hoch.",
+   "vorsicht": "Der Stuhl muss sicher stehen, am besten gegen die Wand geschoben."
+  },
+  {
+   "name": "Liegestütz (angepasst)",
+   "titel": "Liegestütz an der Wand",
+   "dosis": "2–3 x 8–12 Wdh.",
+   "phase": "2–3-mal pro Woche",
+   "text": "Stell dich eine Armlänge vor die Wand und lege die Hände auf Brusthöhe an. Beuge die Arme langsam und drück dich wieder weg.",
+   "vorsicht": "Im Stehen an der Wand üben, nicht auf dem Boden. Rutschfeste Schuhe tragen."
+  },
+  {
+   "name": "Wadenheben (Calf Raises)",
+   "titel": "Fersen heben",
+   "dosis": "2–3 x 10–15 Wdh.",
+   "phase": "2–3-mal pro Woche",
+   "text": "Halte dich fest und hebe beide Fersen so hoch wie möglich. Halte 2 Sekunden und senke sie langsam.",
+   "vorsicht": "Immer eine Hand an der Arbeitsplatte lassen."
+  },
+  {
+   "name": "Step Up (Treppensteigen)",
+   "titel": "Auf eine Stufe steigen",
+   "dosis": "2 x 8–10 Wdh. je Bein",
+   "phase": "Wenn die anderen Übungen leicht gehen",
+   "text": "Halte dich am Geländer fest. Steig mit einem Bein auf die unterste Stufe, richte dich ganz auf und steig langsam zurück.",
+   "vorsicht": "Nur mit Geländer und gutem Licht. Bei Schwindel oder Knieschmerz weglassen."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- Brustschmerz, Atemnot oder Ohnmacht\n- plötzlicher Schwäche in Arm oder Bein, hängendem Mundwinkel oder Sprachstörung\n- Sturz mit starken Schmerzen, wenn du nicht mehr aufstehen oder auftreten kannst\n\nBald ärztlich abklären bei:\n\n- Schwäche, die in Tagen oder wenigen Wochen deutlich zunimmt\n- ungewolltem Gewichtsverlust oder anhaltender Appetitlosigkeit\n- mehreren Stürzen\n- Muskelschmerzen oder dunklem Urin, zum Beispiel nach neuen Medikamenten: bitte am selben Tag melden\n- Problemen beim Schlucken",
+ "fach": "### Diagnose nach EWGSOP2\n\n- **Verdacht:** SARC-F ab 4 Punkten [3]. Die Sensitivität liegt nur bei etwa 53 Prozent [4]. Ein niedriger Wert schließt Sarkopenie also nicht aus.\n- **Wahrscheinlich:** Handkraft unter 16 kg (Frauen) oder unter 27 kg (Männer) oder mehr als 15 Sekunden für 5-mal Aufstehen [3]\n- **Bestätigt:** zusätzlich geringe Muskelmasse, Index unter 5,5 kg/m² (Frauen) oder unter 7,0 kg/m² (Männer) [3][4]\n- **Schwer:** Gehgeschwindigkeit bis 0,8 m/s oder Timed-up-and-go ab 20 Sekunden [3]\n\nDocCheck nennt noch ältere Grenzwerte für die Handkraft (20 und 30 kg) [2].\n\n### Befund\n\n- Ursachen suchen: Inaktivität, Mangelernährung, chronische Erkrankung, Medikamente\n- Sturzanamnese, Gleichgewicht, Hilfsmittel, Ernährung und Kauprobleme\n- Eine zügig fortschreitende oder asymmetrische Schwäche passt nicht zur Sarkopenie und gehört neurologisch abgeklärt.\n\n### Training\n\n- Große Muskelgruppen, vor allem Knie- und Hüftstrecker, Waden und Zugkraft der Arme\n- 2- bis 3-mal pro Woche, Last regelmäßig steigern [4]\n- Kraft mit Gleichgewicht und Alltagsaufgaben verbinden\n- Pressatmung vermeiden, Pausen einplanen, Blutdruck kontrollieren\n\n### Gut zu wissen\n\n- Krafttraining wirkt deutlich stärker als Ernährung allein [3].\n- Vitamin D wird bei nachgewiesenem Mangel empfohlen. Für eine Einnahme allein gegen Sarkopenie fehlen ausreichende Belege [4].\n- Verlauf nach 3 bis 9 Monaten erneut testen [3].",
+ "bilder": [
+  {
+   "alt": "Ältere Frau trainiert mit Kniebeugen an der Stuhllehne",
+   "text": "Kräftige Beine erhalten die Selbstständigkeit.",
+   "prompt": "Una mujer de unos 75 años con ropa deportiva hace una media sentadilla sujetándose al respaldo de una silla estable. Los músculos del muslo y del glúteo se ven en transparencia, activos en rojo anaranjado. Al lado, un fisioterapeuta con polo azul marino observa y la anima. Salón luminoso, cuerpo entero."
+  },
+  {
+   "alt": "Querschnitt durch den Oberschenkel: jung und bei Sarkopenie",
+   "text": "Links viel Muskel, rechts weniger Muskel und mehr Fett.",
+   "prompt": "Dos cortes transversales de muslo humano, uno al lado del otro. Izquierda: muslo joven con mucha masa muscular rojiza y poca grasa amarilla alrededor del hueso. Derecha: muslo con sarcopenia, músculos más pequeños y con vetas de grasa, capa amarilla más gruesa. Mismo tamaño total, fondo claro, sin texto."
+  },
+  {
+   "alt": "Messung der Handkraft mit einem Dynamometer",
+   "text": "Die Handkraft verrät viel über die Kraft im ganzen Körper.",
+   "prompt": "Un hombre de unos 78 años sentado aprieta con la mano un dinamómetro de agarre, con el codo doblado en ángulo recto. Una fisioterapeuta con polo azul marino, sentada enfrente, sostiene una tablilla. Los músculos del antebrazo se ven en transparencia en naranja. Consulta luminosa, pantalla sin números legibles."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "AOK Magazin",
+   "titel": "Muskelschwund im Alter: Symptome und Hilfe",
+   "url": "https://www.aok.de/pk/magazin/sport/fit-im-alter/muskelschwund-im-alter-symptome-und-hilfe/"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Sarkopenie",
+   "url": "https://flexikon.doccheck.com/de/Sarkopenie"
+  },
+  {
+   "von": "Zeitschrift für Gerontologie und Geriatrie 2021",
+   "titel": "Diagnostische und therapeutische Vorgehensweise bei Sarkopenie",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8450554"
+  },
+  {
+   "von": "Deutsches Ärzteblatt International 2025",
+   "titel": "The Diagnosis and Treatment of Sarcopenia and Sarcopenic Obesity",
+   "url": "https://di.aerzteblatt.de/int/archive/article/243079"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Hintergründe und Anregungen zum Abbauprozess im Alter",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/psychologie/hintergruende-und-anregungen-zum-abbauprozess-im-alter/"
+  }
+ ]
+}

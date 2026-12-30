@@ -1,0 +1,127 @@
+{
+ "slug": "gicht",
+ "titel": "Gicht: was im Anfall und danach hilft",
+ "kat": "rheuma",
+ "datum": "2026-12-30",
+ "geprueft": "",
+ "kurz": "Warum Harnsäure Gelenke entzündet, was du im Gichtanfall tun kannst und wann Bewegung wieder guttut.",
+ "stichworte": [
+  "Gichtanfall",
+  "Harnsäure",
+  "Podagra",
+  "Arthritis urica",
+  "Tophus",
+  "Hyperurikämie",
+  "dicker Zeh"
+ ],
+ "intro": "Bei **Gicht** lagern sich Kristalle aus Harnsäure in Gelenken ab und lösen starke Entzündungen aus. Etwa 1 bis 2 Prozent der Bevölkerung sind betroffen, Männer häufiger als Frauen [1]. Zwischen den Anfällen darf und soll sich das Gelenk bewegen.",
+ "abschnitte": [
+  {
+   "titel": "Wie entsteht ein Gichtanfall?",
+   "bild": 2,
+   "text": "Harnsäure entsteht beim Abbau von **Purinen**. Diese Stoffe kommen im Körper und in Lebensmitteln vor. Normalerweise scheiden die Nieren die Harnsäure aus. Gelingt das nicht gut genug, steigt der Wert im Blut, und es können sich Kristalle bilden [1].\n\nEin hoher Wert allein ist noch keine Gicht. Nur etwa ein Drittel der Menschen mit erhöhter Harnsäure bekommt Gicht [1]."
+  },
+  {
+   "titel": "Woran erkennt man den Anfall?",
+   "text": "Ein Anfall beginnt oft nachts oder am frühen Morgen. Das Gelenk ist plötzlich [1]:\n\n- sehr schmerzhaft, schon bei leichter Berührung\n- geschwollen und warm\n- gerötet, je nach Hautton gut oder weniger gut sichtbar\n\nAm häufigsten ist das Grundgelenk des großen Zehs betroffen. Auch Mittelfuß, Sprunggelenk, Knie, Ellenbogen und Hand sind möglich. Der Schmerz ist nach 6 bis 12 Stunden am stärksten und klingt meist in 1 bis 2 Wochen ab [1]."
+  },
+  {
+   "titel": "Was hilft im akuten Anfall?",
+   "bild": 3,
+   "text": "- **Medikamente:** entzündungshemmende Schmerzmittel, Kortison oder Colchicin [1]. Was für dich passt, hängt auch von Niere, Magen und Herz ab. Lass dich ärztlich beraten.\n- **Ruhe:** das Gelenk hochlegen und nicht belasten [2]\n- **Kühlen:** zum Beispiel mit einem Quarkwickel für etwa 30 Minuten. Kühlelemente nie direkt auf die Haut legen [2].\n- **Trinken:** Wasser oder ungesüßter Tee [3]\n\nNimm kein Schmerzmittel mit Acetylsalicylsäure (ASS) auf eigene Faust, denn ASS kann die Harnsäure erhöhen [1]. Hat dir deine Praxis ASS für das Herz verordnet, setz es nicht selbst ab.\n\nGeh beim ersten Anfall immer in eine Praxis [3]."
+  },
+  {
+   "titel": "Weiteren Anfällen vorbeugen",
+   "text": "Der nächste Anfall kommt typischerweise nach 6 Monaten bis 2 Jahren [1]. Das kannst du tun:\n\n- weniger Fleisch, Fisch und Meeresfrüchte essen [1]\n- weniger Alkohol trinken, vor allem weniger Bier [1]\n- zuckerhaltige Getränke meiden [1]\n- über den Tag genug trinken, mehr als 1,5 Liter [4]. Bei Herz- oder Nierenschwäche gilt die Menge, die dir ärztlich empfohlen wurde.\n- langsam abnehmen, nicht fasten: Fasten und strenge Diäten setzen viel Harnsäure frei [2]\n\nHülsenfrüchte und Gemüse enthalten zwar Purine, erhöhen das Risiko in Studien aber nicht [1]."
+  },
+  {
+   "titel": "Wann sind Medikamente auf Dauer nötig?",
+   "text": "Nach einem ersten Anfall meist noch nicht. Sinnvoll sind sie zum Beispiel bei häufigen oder sehr starken Anfällen, sichtbaren Knoten (Tophi), Gelenkschäden oder Nierensteinen [5].\n\nMeist wird Allopurinol verwendet. In den ersten Monaten können Anfälle dadurch sogar häufiger werden, weil sich alte Kristalle lösen. Setz das Mittel deshalb nicht selbst ab [5].\n\nBei Fieber, Grippegefühl oder Hautausschlag unter Allopurinol brauchst du sofort ärztliche Hilfe [5]."
+  },
+  {
+   "titel": "Bewegung zwischen den Anfällen",
+   "text": "Sobald das Gelenk ruhig ist, helfen Übungen für Beweglichkeit und Kraft. Übertreibe es nicht: Bei sehr starker Anstrengung entsteht Milchsäure, und die bremst die Ausscheidung der Harnsäure [2].\n\nGut geeignet sind Gehen, Radfahren und Schwimmen. Trage Schuhe mit genug Platz für die Zehen."
+  }
+ ],
+ "uebungIntro": "Übe nicht im akuten Anfall. Fang erst an, wenn Schwellung, Wärme und starker Schmerz abgeklungen sind. Alle Übungen sollen sich angenehm anfühlen.",
+ "uebungen": [
+  {
+   "name": "OSG Kreisen",
+   "titel": "Fuß kreisen",
+   "dosis": "2–3-mal täglich 10 Kreise je Richtung",
+   "phase": "Wenn der Anfall abgeklungen ist",
+   "text": "Setz dich hin und strecke ein Bein leicht aus. Kreise den Fuß langsam in beide Richtungen.",
+   "vorsicht": "Bei Wärme oder Schwellung im Gelenk noch warten."
+  },
+  {
+   "name": "Zehenheben / Fuß intrinsisch",
+   "titel": "Großen Zeh bewegen",
+   "dosis": "2 x 10–15 Wdh.",
+   "phase": "Wenn der Zeh ruhig ist",
+   "text": "Stell den Fuß flach auf. Hebe den großen Zeh langsam an, senke ihn und hebe dann die anderen Zehen.",
+   "vorsicht": "Nur so weit, wie es ohne Schmerz geht. Nicht mit der Hand nachdrücken."
+  },
+  {
+   "name": "Gehtraining",
+   "titel": "Lockeres Gehen",
+   "dosis": "An den meisten Tagen 15–30 Min.",
+   "phase": "Zwischen den Anfällen",
+   "text": "Geh in ruhigem bis zügigem Tempo in bequemen Schuhen. Rolle den Fuß über den großen Zeh ab, wenn das ohne Schmerz geht.",
+   "vorsicht": "Trink genug und vermeide sehr anstrengende Einheiten."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kniebeuge mit Halt",
+   "dosis": "2–3 x 10 Wdh.",
+   "phase": "Zwischen den Anfällen",
+   "text": "Halte dich an der Lehne fest, beuge die Knie leicht und richte dich langsam wieder auf.",
+   "vorsicht": "Nicht üben, wenn Knie oder Sprunggelenk gerade geschwollen sind."
+  }
+ ],
+ "warnzeichen": "**Lass dich noch am selben Tag untersuchen**, auch nachts oder am Wochenende, bei:\n\n- heißem, geschwollenem Gelenk mit Fieber, Schüttelfrost oder starkem Krankheitsgefühl. Es kann eine bakterielle Gelenkentzündung sein, und die muss rasch behandelt werden [1].\n- heißem Gelenk nach einer Spritze, einer Operation, einer Wunde oder mit künstlichem Gelenk\n- starken, krampfartigen Schmerzen in der Flanke: Es kann ein Nierenstein sein [2]\n- Fieber, Grippegefühl oder Hautausschlag unter Allopurinol [5]\n\n**Rufe 112 an** bei Verwirrtheit, Atemnot, Kreislaufschwäche oder Schwellung im Gesicht.\n\nBitte bald ärztlich abklären: der erste Anfall überhaupt, Anfälle in kürzeren Abständen oder Knoten an Ohr, Ellenbogen, Fingern oder Zehen.",
+ "fach": "### Befund\n\n- Beginn, Tageszeit, betroffene Gelenke, frühere Anfälle, Auslöser wie Alkohol, Fasten oder Operation\n- Medikamente: Diuretika und ASS können die Harnsäure erhöhen [1]\n- Tophi an Ohr, Ellenbogen, Achillessehne, Fingern und Zehen [1]\n- Im Intervall: Beweglichkeit im Großzehengrundgelenk, Abrollen, Kraft, Schuhe\n\n### Akut heißes Gelenk: keine Therapie am Gelenk\n\n- Keine Mobilisation, keine Wärme, keine Belastung\n- Septische Arthritis ist die wichtigste Differenzialdiagnose. Weitere sind Pseudogicht (CPPD), reaktive Arthritis und aktivierte Arthrose [4].\n- Ein normaler Harnsäurewert im Anfall schließt Gicht nicht aus [1]. Sicherheit gibt der Nachweis von Kristallen im Punktat [4].\n\n### Stadien\n\n- **Stadium 1:** erhöhte Harnsäure ohne Beschwerden [4]\n- **Stadium 2:** akuter Anfall [4]\n- **Stadium 3:** Zeit zwischen den Anfällen. Gelenkschäden können trotzdem fortschreiten [4].\n- **Stadium 4:** chronische Gicht mit Tophi und Gelenkzerstörung [4]\n\n### Schwerpunkte im Intervall\n\n- Beweglichkeit und Gangbild, besonders Extension im Großzehengrundgelenk\n- Kraft und Ausdauer in moderater Dosis, Gewichtsmanagement\n- Begleiterkrankungen wie Hypertonie, Diabetes und Nierenerkrankung beachten\n\n### Gut zu wissen\n\n- Zielwert unter Medikamenten: Harnsäure unter 6 mg/dl (360 µmol/l), bei komplizierter Gicht unter 5 mg/dl [4].\n- Colchicin, NSAR oder Kortison können in den ersten Monaten der Harnsäuresenkung vor Anfällen schützen [4].",
+ "bilder": [
+  {
+   "alt": "Fuß mit entzündetem Grundgelenk des großen Zehs",
+   "text": "Am häufigsten trifft es das Grundgelenk des großen Zehs.",
+   "prompt": "Un pie humano visto de lado y ligeramente desde arriba, con la articulación de la base del dedo gordo hinchada y enrojecida, con brillo rojo anaranjado. Los huesos del pie se ven en transparencia y en esa articulación hay pequeños cristales blancos en forma de aguja. Fondo claro, estilo médico limpio, sin texto."
+  },
+  {
+   "alt": "Kristalle aus Harnsäure in einem Gelenk",
+   "text": "Nadelförmige Kristalle reizen das Gelenk von innen.",
+   "prompt": "Primer plano en corte de la articulación de la base del dedo gordo. En el espacio articular hay muchos cristales blancos en forma de aguja y glóbulos blancos que los rodean. La membrana articular está inflamada en rojo, el cartílago es azul claro. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Mann kühlt seinen hochgelegten Fuß mit einem Tuch",
+   "text": "Hochlegen und vorsichtig kühlen lindert den Schmerz.",
+   "prompt": "Un hombre de unos 55 años sentado en un sofá con la pierna apoyada en alto sobre dos cojines. El dedo gordo está enrojecido y tiene encima un paño húmedo doblado. En la mesita hay una jarra de agua y un vaso. Expresión cansada pero tranquila, luz de mañana."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Gicht",
+   "url": "https://www.gesundheitsinformation.de/gicht.html"
+  },
+  {
+   "von": "Gelenk-Klinik Gundelfingen",
+   "titel": "Gicht (Arthritis urica)",
+   "url": "https://gelenk-klinik.de/gelenke/gicht.html"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Gicht erkennen: Symptome, Ursachen und schnelle Behandlung",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/stoffwechsel/gicht-erkennen-symptome-ursachen-und-schnelle-behandlung/"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Gicht",
+   "url": "https://flexikon.doccheck.com/de/Gicht"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Wann sind bei Gicht harnsäuresenkende Medikamente sinnvoll?",
+   "url": "https://www.gesundheitsinformation.de/wann-ist-bei-gicht-eine-langfristige-behandlung-mit-medikamenten-sinnvoll.html"
+  }
+ ]
+}

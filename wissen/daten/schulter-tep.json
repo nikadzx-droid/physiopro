@@ -1,0 +1,116 @@
+{
+ "slug": "schulter-tep",
+ "titel": "Schulterprothese: das künstliche Schultergelenk",
+ "kat": "ortho",
+ "datum": "2026-12-30",
+ "geprueft": "",
+ "kurz": "Welche Prothesen es gibt, wie die ersten Monate ablaufen und welche Übungen nach Freigabe helfen.",
+ "stichworte": [
+  "Schulter-TEP",
+  "inverse Prothese",
+  "Omarthrose",
+  "Schulterarthrose",
+  "Schulter-OP",
+  "künstliche Schulter"
+ ],
+ "intro": "Bei einer Schulterprothese werden zerstörte Gelenkflächen der Schulter durch künstliche Teile ersetzt. Sie kommt infrage, wenn andere Behandlungen nicht mehr ausreichen [1]. Danach braucht die Schulter Geduld und gezielte Physiotherapie.",
+ "abschnitte": [
+  {
+   "titel": "Die Schulter kurz erklärt",
+   "text": "In der Schulter bewegt sich der runde Oberarmkopf in einer flachen Gelenkpfanne am Schulterblatt. Vier Muskeln mit ihren Sehnen, die **Rotatorenmanschette**, halten den Kopf in der Mitte. Der **Deltamuskel** liegt außen darüber und hebt den Arm.\n\nOb diese Sehnen noch intakt sind, entscheidet mit darüber, welche Prothese passt [1][3]."
+  },
+  {
+   "titel": "Wann kommt eine Prothese infrage?",
+   "text": "Häufiger Grund ist eine fortgeschrittene Schulterarthrose mit starken Schmerzen und wenig Beweglichkeit. Weitere Gründe sind [1]:\n\n- ein Bruch des Oberarmkopfes\n- abgestorbenes Knochengewebe\n- rheumatoide Arthritis\n- ein Sehnenriss, der sich nicht mehr reparieren lässt\n\nBei Schulterarthrose wird zuerst ohne Operation behandelt, zum Beispiel mit Physiotherapie und Schmerzmitteln. Das reicht in den meisten Fällen aus, um das Fortschreiten zu bremsen [3]."
+  },
+  {
+   "titel": "Welche Prothesen gibt es?",
+   "bild": 2,
+   "text": "- **Kappenprothese:** Der Oberarmkopf bekommt eine Kappe aus Metall. Sie schont den Knochen und braucht intakte Sehnen [1].\n- **Schaftprothese:** Sie wird im Oberarmknochen verankert, vor allem bei Trümmerbrüchen [1].\n- **Inverse Prothese:** Kugel und Pfanne sind vertauscht. So kann der Deltamuskel den Arm auch bei zerstörter Rotatorenmanschette heben [2].\n\nDie inverse Prothese macht laut DocCheck etwas über 60 Prozent aller eingesetzten Schulterprothesen aus [2]. Sie braucht einen funktionierenden Deltamuskel [1]."
+  },
+  {
+   "titel": "So geht es nach der Operation weiter",
+   "bild": 3,
+   "text": "Die Operation dauert etwa 1 bis 2 Stunden [1]. Deine Klinik gibt dir einen eigenen Plan. Als grobe Orientierung:\n\n- **Ab dem 1. Tag:** angeleitete Übungen mit der Physiotherapie [1].\n- **Erste Wochen:** Der Arm ruht in einer Schlinge. Nach einer inversen Prothese sind es laut DocCheck 4 Wochen [2].\n- **Erste 6 Wochen:** Nachts schützt eine Schlinge oder Schiene. Wurde die vordere Sehne wieder angenäht, darf der Arm nur eingeschränkt gedreht werden [1].\n- **Ab etwa 2 Monaten:** erstes Krafttraining gegen Widerstand [1].\n- **Nach etwa 3 Monaten:** Die Schulter ist im Durchschnitt beweglich genug für den Alltag [1].\n\nDazu kommt eine Reha von 3 bis 4 Wochen [1]."
+  },
+  {
+   "titel": "Alltag, Arbeit und Autofahren",
+   "text": "- **Heben:** Lasten bis etwa 5 kg sind meist nach rund 3 Monaten wieder möglich [1].\n- **Autofahren:** in der Regel frühestens nach etwa 3 Monaten, wenn der Arm kräftig und beweglich genug ist [1].\n- **Büroarbeit:** oft nach 4 bis 6 Wochen [1][3].\n- **Schwere körperliche Arbeit:** Die Angaben reichen von 12 Wochen bis zu 6 Monaten [1][3].\n\nLege häufig gebrauchte Dinge in der ersten Zeit auf Hüfthöhe. Kleidung zuerst über den operierten Arm ziehen, beim Ausziehen zuletzt."
+  },
+  {
+   "titel": "Sport und Haltbarkeit",
+   "text": "Gut geeignet sind Wandern, Nordic Walking, Schwimmen, Tanzen und Radfahren auf der Straße. Ungünstig sind Sportarten mit Sturzgefahr und ruckartigen Bewegungen, zum Beispiel Mountainbiken, Tennis oder Fußball [1].\n\nEine Schulterprothese hält im Durchschnitt 10 Jahre und länger. In über 90 Prozent der Fälle sind Körperpflege und Bewegungen über Kopf danach fast ohne Schmerzen möglich, so die Gelenk-Klinik [1]."
+  }
+ ],
+ "uebungIntro": "Beginne jede Übung erst, wenn deine Klinik oder deine Physiotherapie sie freigegeben hat. Welche Bewegung wann erlaubt ist, hängt von deiner Prothese und deinen Sehnen ab.",
+ "uebungen": [
+  {
+   "name": "Fingerübungen (Greifkraft)",
+   "titel": "Hand und Finger bewegen",
+   "dosis": "3-mal täglich 15 Wdh.",
+   "phase": "Erste Tage",
+   "text": "Der Arm bleibt in der Schlinge. Drücke einen weichen Ball sanft und öffne die Hand danach ganz. So bleibt die Hand beweglich und schwillt weniger an.",
+   "vorsicht": "Die Schulter bleibt dabei ruhig und locker."
+  },
+  {
+   "name": "Schultergürtel Retraktion",
+   "titel": "Schulterblätter zurückziehen",
+   "dosis": "2–3 x 10 Wdh.",
+   "phase": "Früh, nach Freigabe",
+   "text": "Sitze aufrecht, der Arm liegt in der Schlinge am Körper. Ziehe beide Schulterblätter sanft nach hinten und unten und lass wieder los.",
+   "vorsicht": "Der operierte Ellenbogen wandert nicht hinter den Körper."
+  },
+  {
+   "name": "Pendel Codman",
+   "titel": "Arm locker pendeln lassen",
+   "dosis": "2–3-mal täglich 1 Min.",
+   "phase": "Nur nach Freigabe",
+   "text": "Stütze dich mit der gesunden Hand auf einen Tisch und beuge dich leicht vor. Lass den operierten Arm hängen und sanft kleine Kreise ziehen.",
+   "vorsicht": "Der Arm wird nur vom Körper bewegt, nicht aktiv gehoben. Bei Schwindel im Sitzen üben oder weglassen."
+  },
+  {
+   "name": "Rudern mit Theraband",
+   "titel": "Leichtes Rudern mit dem Band",
+   "dosis": "2–3 x 10–12 Wdh.",
+   "phase": "Frühestens ab etwa 2 Monaten, nach Freigabe",
+   "text": "Befestige ein leichtes Band vor dir auf Bauchhöhe. Ziehe die Ellenbogen langsam nach hinten bis an den Körper und lass kontrolliert nach.",
+   "vorsicht": "Ellenbogen nicht hinter den Rumpf ziehen. Langsam arbeiten, ohne Ruck."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an**, wenn du plötzlich schlecht Luft bekommst oder Schmerzen in der Brust hast.\n\nAm selben Tag ärztlich melden bei:\n\n- plötzlichem starkem Schulterschmerz, sichtbarer Verformung oder wenn sich der Arm nach einem Ruck oder Sturz nicht mehr bewegen lässt\n- Fieber, zunehmender Rötung, Wärme oder nässender Wunde\n- neuer Taubheit oder Schwäche in Arm oder Hand\n- starker Schwellung oder blauer Verfärbung des Arms\n\nBitte zeitnah abklären lassen: Schmerzen, die nach etwa 6 Wochen nicht nachlassen, oder wenn du den Arm nicht seitlich heben kannst [1].",
+ "fach": "### Vor der ersten Behandlung klären\n\n- OP-Bericht: Prothesentyp, Zugang, Zustand der Rotatorenmanschette, zementiert oder zementfrei\n- Subscapularis abgelöst und refixiert? Dann ist die Rotation in den ersten 6 Wochen eingeschränkt [1].\n- erlaubte Bewegungsgrade, aktive oder nur passive Bewegung, Dauer der Schlinge\n\n### Befund\n\n- Schmerz (NRS), Wunde, Schwellung, Durchblutung und Sensibilität\n- N. axillaris: Gefühl über dem Deltamuskel und isometrische Anspannung, soweit freigegeben\n- Beweglichkeit nur im freigegebenen Bereich\n- HWS, Skapula, Ellenbogen und Hand mit untersuchen\n\n### Biomechanik der inversen Prothese\n\n- Das Drehzentrum wandert nach unten und medial. Der Deltamuskel bekommt dadurch einen besseren Hebel [2].\n- Gute Schmerzlinderung ist realistisch, die Rotation bleibt oft begrenzt [1].\n- Kombinierte Extension, Adduktion und Innenrotation, zum Beispiel die Hand auf den Rücken, gilt früh als ungünstig für die Stabilität. Zeitpunkt der Freigabe mit der Klinik absprechen.\n\n### Schwerpunkte der Therapie\n\n- **Früh:** Schmerz und Schwellung, Hand und Ellenbogen, Skapula, Lagerung, Alltag mit der Schlinge\n- **Mitte:** assistive und dann aktive Bewegung in der Skapulaebene\n- **Ab etwa 2 Monaten:** Kraftaufbau gegen Widerstand [1], bei inverser Prothese vor allem Deltamuskel und Skapula\n\n### Gut zu wissen\n\nEine Verletzung des N. axillaris, eine Infektion des Gelenks und eine stark verminderte Knochendichte zählen zu den Gegenanzeigen für eine Prothese [1].",
+ "bilder": [
+  {
+   "alt": "Schulter mit künstlichem Gelenk im Vergleich zur gesunden Schulter",
+   "text": "Links eine gesunde Schulter, rechts eine Schulter mit Prothese.",
+   "prompt": "Vista frontal comparativa de dos hombros humanos semitransparentes. Izquierda: hombro sano con cabeza del húmero redonda, cartílago azul claro y tendones del manguito rotador intactos. Derecha: hombro con prótesis implantada, vástago metálico dentro del húmero, cabeza artificial lisa y componente blanco en la glena. Fondo claro, estilo médico limpio."
+  },
+  {
+   "alt": "Anatomische und inverse Schulterprothese nebeneinander",
+   "text": "Links die Kugel am Oberarm, rechts die inverse Prothese mit der Kugel am Schulterblatt.",
+   "prompt": "Dos prótesis de hombro implantadas, una al lado de la otra, vista frontal. Izquierda: prótesis anatómica, con la bola en el húmero y la copa en la escápula. Derecha: prótesis inversa, con la bola metálica fijada a la escápula y la copa sobre el húmero. El músculo deltoides se ve en transparencia rojiza sobre ambas. Sin texto."
+  },
+  {
+   "alt": "Physiotherapeutin betreut einen Mann mit Armschlinge",
+   "text": "In den ersten Wochen schützt eine Schlinge die Schulter.",
+   "prompt": "Un hombre de unos 70 años está sentado erguido en una camilla con el brazo derecho en un cabestrillo azul. Una fisioterapeuta con polo azul marino, a su lado, le guía con una mano en la escápula para llevar los hombros suavemente hacia atrás. Consulta luminosa, ambiente tranquilo."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Gelenk-Klinik Gundelfingen",
+   "titel": "Schulterprothese: Prothesentypen, Haltbarkeit und Nachsorge",
+   "url": "https://gelenk-klinik.de/schulter-operation/schulterprothese.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Inverse Schulterprothese",
+   "url": "https://flexikon.doccheck.com/de/Inverse_Schulterprothese"
+  },
+  {
+   "von": "Gelenk-Klinik Gundelfingen",
+   "titel": "Schulterarthrose (Omarthrose)",
+   "url": "https://gelenk-klinik.de/schulter/schulterarthrose-omarthrose.html"
+  }
+ ]
+}

@@ -1,0 +1,127 @@
+{
+ "slug": "diabetes-typ-2",
+ "titel": "Typ-2-Diabetes: Bewegung wirkt mit",
+ "kat": "innere",
+ "datum": "2026-12-30",
+ "geprueft": "",
+ "kurz": "Warum Muskeln beim Zuckerabbau helfen, wie viel Bewegung sinnvoll ist und wie du Unterzuckerung erkennst.",
+ "stichworte": [
+  "Diabetes mellitus",
+  "Zuckerkrankheit",
+  "Insulinresistenz",
+  "Unterzuckerung",
+  "Hypoglykämie",
+  "HbA1c",
+  "Blutzucker"
+ ],
+ "intro": "Bei **Typ-2-Diabetes** ist der Blutzucker dauerhaft erhöht, weil der Körper immer schlechter auf Insulin reagiert [1]. In Deutschland waren 2021 rund 8,5 Millionen Menschen betroffen [2]. Regelmäßige Bewegung gehört zur Basis der Behandlung [2].",
+ "abschnitte": [
+  {
+   "titel": "Was passiert im Körper?",
+   "text": "Insulin ist ein Hormon aus der Bauchspeicheldrüse. Es sorgt dafür, dass Zucker aus dem Blut in die Zellen gelangt.\n\nBei Typ-2-Diabetes nehmen die Zellen Insulin schlechter auf. Das heißt **Insulinresistenz**. Zuerst gleicht die Bauchspeicheldrüse das mit mehr Insulin aus. Irgendwann schafft sie es nicht mehr und der Blutzucker steigt [1].\n\nZu den Risikofaktoren gehören Übergewicht, wenig Bewegung, Rauchen, eine ballaststoffarme und zuckerreiche Ernährung und die erbliche Veranlagung [1]."
+  },
+  {
+   "titel": "Woran merkt man einen Typ-2-Diabetes?",
+   "text": "Oft spürt man jahrelang nichts. Bei länger stark erhöhtem Zucker sind möglich [1]:\n\n- starker Durst und häufiges Wasserlassen\n- Müdigkeit und Antriebsschwäche\n- Übelkeit und Schwindel\n\nFür die Diagnose zählen Blutwerte: ein Nüchternzucker ab 126 mg/dl oder ein Langzeitwert **HbA1c** ab 6,5 Prozent. In der Regel müssen 2 auffällige Werte vorliegen [2]."
+  },
+  {
+   "titel": "Warum Bewegung so gut hilft",
+   "bild": 2,
+   "text": "Arbeitende Muskeln nehmen mehr Zucker aus dem Blut auf. Dieser Effekt hält nur wenige Tage an. Deshalb zählt die Regelmäßigkeit [3].\n\nDazu kommen weitere Vorteile: Ausdauer- und Krafttraining können den Blutdruck senken und beim Gewicht helfen. Am stärksten auf den Langzeitzucker wirken intensives Intervalltraining und die Kombination aus Kraft und Ausdauer [3]. Intervalltraining ist aber nichts für den Anfang und gehört vorher ärztlich besprochen."
+  },
+  {
+   "titel": "Wie viel Bewegung ist sinnvoll?",
+   "text": "Die Deutsche Diabetes Gesellschaft nennt als Richtwerte [3]:\n\n- **Ausdauer:** mindestens 150 Minuten pro Woche in mittlerer Intensität, verteilt auf mindestens 3 Tage\n- **Pausen:** höchstens 2 Tage hintereinander ohne Bewegung\n- **Kraft:** 2- bis 3-mal pro Woche, nicht an aufeinanderfolgenden Tagen\n- **Sitzen:** alle 30 Minuten kurz unterbrechen\n- **Im Alter:** zusätzlich 2- bis 3-mal pro Woche Gleichgewicht und Beweglichkeit\n\nFang niedrig an und steigere langsam. Lass dich vor dem Start ärztlich beraten, vor allem bei Herz-, Augen- oder Nervenproblemen."
+  },
+  {
+   "titel": "Unterzuckerung erkennen und handeln",
+   "text": "Eine Unterzuckerung droht vor allem mit Insulin und mit bestimmten Tabletten. Auslöser sind ungewohnte Anstrengung, eine zu kleine Mahlzeit oder Alkohol [4]. Frag in deiner Praxis, ob deine Medikamente dazugehören.\n\n**Typische Zeichen** [4]:\n\n- Zittern, kalter Schweiß, schneller Puls\n- Heißhunger, Blässe, Kopfschmerzen\n- Unruhe, Konzentrationsprobleme, Verwirrtheit\n\n**Sofort tun:** Bewegung stoppen und Traubenzucker nehmen oder normale Limonade trinken, keine Light- oder Zero-Variante [4].\n\nDer Zucker kann auch Stunden nach dem Sport und in der Nacht noch abfallen [3]. Trage beim Sport immer Traubenzucker bei dir [5]."
+  },
+  {
+   "titel": "Füße schützen",
+   "bild": 3,
+   "text": "Hoher Zucker kann Nerven und Gefäße schädigen. Druckstellen und kleine Wunden spürst du dann oft nicht, und sie heilen schlecht [1].\n\n- Trage gut passende Schuhe ohne Druckstellen [5].\n- Schau dir die Füße vor und nach dem Sport an [5].\n- Melde Rötungen, Blasen und Wunden in deiner Praxis [5]."
+  }
+ ],
+ "uebungIntro": "Wenn du Insulin oder Tabletten nimmst, die zu Unterzuckerung führen können: Miss den Blutzucker vor dem Training und halte Traubenzucker bereit. Hast du eine Netzhauterkrankung durch Diabetes, mach Kraftübungen nur nach augenärztlicher Freigabe. Trainiere nicht mit einer offenen Wunde am Fuß, bei Fieber oder wenn du dich unwohl fühlst.",
+ "uebungen": [
+  {
+   "name": "Gehtraining",
+   "titel": "Zügiges Gehen",
+   "dosis": "An 5 Tagen je 30 Min., auch in 10-Min.-Blöcken",
+   "phase": "Basis",
+   "text": "Geh so schnell, dass du etwas schneller atmest, aber noch reden kannst. Ein Spaziergang nach dem Essen passt gut in den Alltag.",
+   "vorsicht": "Bei Taubheit in den Füßen nur mit gut gepolsterten Schuhen gehen und die Füße danach kontrollieren."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kniebeuge mit Halt",
+   "dosis": "2–3 x 10–12 Wdh.",
+   "phase": "2–3-mal pro Woche",
+   "text": "Halte dich an einer stabilen Stuhllehne fest. Schiebe das Gesäß nach hinten unten und richte dich wieder auf.",
+   "vorsicht": "Beim Aufrichten ausatmen, nicht die Luft anhalten."
+  },
+  {
+   "name": "Rudern mit Theraband",
+   "titel": "Rudern mit dem Band",
+   "dosis": "2–3 x 12–15 Wdh.",
+   "phase": "2–3-mal pro Woche",
+   "text": "Befestige das Band vor dir. Ziehe die Ellenbogen nach hinten, bring die Schulterblätter zusammen und lass langsam nach.",
+   "vorsicht": "Bei einer Netzhauterkrankung durch Diabetes nur nach augenärztlicher Freigabe."
+  },
+  {
+   "name": "Wadenheben (Calf Raises)",
+   "titel": "Fersen heben",
+   "dosis": "2–3 x 12–15 Wdh.",
+   "phase": "2–3-mal pro Woche",
+   "text": "Stell dich mit festen Schuhen an eine Arbeitsplatte. Hebe beide Fersen, halte kurz und senke sie langsam.",
+   "vorsicht": "Nicht mit Wunden oder Druckstellen am Fuß üben."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- Bewusstlosigkeit oder starker Verwirrtheit. Gib dann nichts zu essen oder zu trinken, weil die Person sich verschlucken kann [5].\n- Unterzuckerung, die sich trotz Zucker nicht bessert, oder wenn die Person nicht mehr schlucken kann [5]\n- Brustschmerz, Atemnot, plötzlicher Lähmung oder Sprachstörung\n\nAm selben Tag ärztlich melden bei:\n\n- offener Wunde, Blase, Rötung oder Schwellung am Fuß\n- sehr starkem Durst, häufigem Wasserlassen, Übelkeit und großer Schwäche\n- wiederholten Unterzuckerungen\n- plötzlich schlechterem Sehen",
+ "fach": "### Vor dem Training klären\n\n- Medikamente: Insulin oder andere Wirkstoffe mit Risiko für Unterzuckerung?\n- Folgeerkrankungen: KHK, pAVK, Retinopathie, Neuropathie, Nephropathie, Fußsyndrom [3]\n- Ärztliche Untersuchung vor intensivem Training [3]\n\n### Blutzucker und Training bei Insulintherapie\n\n- Der günstige Startbereich liegt meist zwischen 126 und 180 mg/dl (7,0 bis 10,0 mmol/l) [3].\n- Über 270 mg/dl (15 mmol/l): Ketone testen. Ab 1,5 mmol/l Ketonen im Blut ist Sport kontraindiziert [3].\n- Bis zu 12 Stunden nach der Belastung weiter kontrollieren [3].\n- Insulindosis und Kohlenhydrate passt das Diabetesteam an, nicht die Physiotherapie.\n\n### Vorsicht bei Folgeerkrankungen\n\n- **Fußulkus:** Bewegungsprogramm pausieren [3]\n- **Retinopathie:** Die DDG hält Krafttraining und Kampfsport hier für ungeeignet [3]. Kraftübungen nur nach Freigabe durch die Augenheilkunde, Pressatmung vermeiden.\n- **Autonome Neuropathie:** Puls und Blutdruck reagieren verändert, deshalb Belastung über das Empfinden steuern (Borg-Skala)\n- **Periphere Neuropathie:** Schuhe, Hautkontrolle, Sturzrisiko\n\n### Befund\n\n- Füße: Haut, Druckstellen, Vibration, Berührung, Pulse\n- Gleichgewicht, Kraft der Beine (Aufstehtest), Gehstrecke\n- Blutdruck und Puls in Ruhe und unter Belastung\n\n### Gut zu wissen\n\nNotfallausrüstung in der Praxis: Traubenzucker und normale Limonade griffbereit haben. Bei plötzlicher Verwirrtheit oder Schwitzen immer an Unterzuckerung denken.",
+ "bilder": [
+  {
+   "alt": "Frau und Mann gehen zügig durch einen Park",
+   "text": "Zügiges Gehen ist ein guter Einstieg.",
+   "prompt": "Una mujer y un hombre de unos 60 años caminan a paso ligero por un parque soleado, con ropa deportiva cómoda y buen calzado. En el muslo de la mujer se ve en transparencia el músculo activo en naranja, con pequeñas partículas blancas de glucosa entrando en él. Ambiente alegre, cuerpo entero."
+  },
+  {
+   "alt": "Muskelzelle nimmt Zucker aus dem Blut auf",
+   "text": "Arbeitende Muskeln holen Zucker aus dem Blut.",
+   "prompt": "Ilustración médica de un corte de vaso sanguíneo junto a una célula muscular. Glóbulos rojos y pequeñas partículas blancas de glucosa circulan por el vaso, y muchas partículas entran en la célula muscular a través de canales abiertos. El músculo se ve activo en tono naranja cálido. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Mann kontrolliert seine Fußsohle mit einem Spiegel",
+   "text": "Schau dir die Füße regelmäßig an, auch von unten.",
+   "prompt": "Un hombre de unos 65 años sentado en el borde de la cama revisa la planta de su pie descalzo con un espejo de mano. A su lado hay unas zapatillas deportivas anchas y calcetines claros. Luz suave de mañana, gesto atento y tranquilo."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Diabetes Typ 2",
+   "url": "https://www.gesundheitsinformation.de/diabetes-typ-2.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Diabetes mellitus Typ 2",
+   "url": "https://flexikon.doccheck.com/de/Diabetes_mellitus_Typ_2"
+  },
+  {
+   "von": "Deutsche Diabetes Gesellschaft",
+   "titel": "Praxisempfehlung Diabetes, Sport und Bewegung 2025",
+   "url": "https://www.ddg.info/fileadmin/user_upload/05_Behandlung/01_Leitlinien/Praxisempfehlungen/2025/PE_Diabetes___Sport_2025.pdf"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Über- und Unterzuckerung bei Typ-2-Diabetes",
+   "url": "https://www.gesundheitsinformation.de/ueber-und-unterzuckerung-bei-typ-2-diabetes.html"
+  },
+  {
+   "von": "AOK Online-Coach Diabetes",
+   "titel": "Worauf Sie beim Sport achten sollten",
+   "url": "https://diabetes.aok.de/bewegung/bewegung-und-sport-wirken-besser-als-jede-medizin/worauf-sie-beim-sport-achten-sollten/"
+  }
+ ]
+}

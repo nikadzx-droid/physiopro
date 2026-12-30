@@ -1,0 +1,136 @@
+{
+ "slug": "bluthochdruck",
+ "titel": "Bluthochdruck: mit Bewegung den Druck senken",
+ "kat": "kardio",
+ "datum": "2026-12-30",
+ "geprueft": "",
+ "kurz": "Welche Werte zu hoch sind, wie du richtig misst und welches Training deinem Blutdruck guttut.",
+ "stichworte": [
+  "Hypertonie",
+  "Blutdruck",
+  "Blutdruck messen",
+  "Blutdruck senken",
+  "Ausdauertraining",
+  "Pressatmung"
+ ],
+ "intro": "Bluthochdruck, auch **Hypertonie**, merkt man meistens nicht. In Deutschland haben etwa 50 Prozent der Männer und 40 Prozent der Frauen erhöhte Werte [1]. Regelmäßige Bewegung kann den Blutdruck spürbar senken.",
+ "abschnitte": [
+  {
+   "titel": "Was bedeuten die beiden Werte?",
+   "text": "Der erste Wert zeigt den Druck, wenn das Herz pumpt. Er heißt **systolisch**. Der zweite Wert zeigt den Druck, wenn das Herz sich füllt. Er heißt **diastolisch**. Gemessen wird in mmHg.\n\nVon Bluthochdruck spricht man [2]:\n\n- in der Praxis ab 140 zu 90\n- im Durchschnitt der Messungen zu Hause ab 135 zu 85\n- im Durchschnitt der 24-Stunden-Messung ab 130 zu 80\n\nEs reicht, wenn einer der beiden Werte zu hoch ist. Ein einzelner hoher Wert ist noch keine Diagnose [2]."
+  },
+  {
+   "titel": "Warum ist hoher Druck gefährlich?",
+   "bild": 2,
+   "text": "Dauerhaft hoher Druck belastet Herz und Gefäße. Das Risiko steigt für [1]:\n\n- Herzinfarkt und Herzschwäche\n- Schlaganfall\n- Vorhofflimmern\n- Nierenschäden\n\nMeist gibt es keine einzelne Ursache. Übergewicht, viel Salz, Alkohol, Rauchen und wenig Bewegung erhöhen das Risiko. Auch manche Schmerzmittel wie Ibuprofen und Diclofenac können den Blutdruck steigern [1]."
+  },
+  {
+   "titel": "Richtig messen",
+   "bild": 3,
+   "text": "So bekommst du verlässliche Werte [2]:\n\n- 30 Minuten vorher kein Sport, kein Kaffee, nicht rauchen\n- 5 Minuten ruhig sitzen, Rücken angelehnt, Beine nicht überkreuzt\n- Manschette am nackten Oberarm, etwa auf Höhe des Herzens\n- 2-mal messen, mit 1 bis 2 Minuten Abstand\n- Werte aufschreiben und zum Termin mitnehmen"
+  },
+  {
+   "titel": "Welche Bewegung senkt den Blutdruck?",
+   "text": "Während der Bewegung steigt der Blutdruck. Auf Dauer sinkt er durch regelmäßiges Training [3].\n\n- **Ausdauer:** In Studien halfen 2 bis 3 Stunden pro Woche, verteilt auf mehrere Tage [3]. Gut sind zügiges Gehen, Radfahren, Schwimmen und Wandern.\n- **Tempo:** Auf einer Skala von 0 bis 10 etwa 4 bis 6. Du kannst dich dabei noch normal unterhalten [3].\n- **Kraft:** Moderates Krafttraining ergänzt die Ausdauer gut. Sehr schwere Gewichte und Pressatmung solltest du meiden [5].\n\nBei Bluthochdruck empfiehlt die AOK 5- bis 7-mal pro Woche mindestens 30 Minuten leichte Ausdauer [4]."
+  },
+  {
+   "titel": "Was bringt wie viel?",
+   "text": "Mehr Bewegung, weniger Salz und Abnehmen senken den oberen Wert jeweils um etwa 4 bis 5 mmHg. Ein Medikament schafft etwa 7 bis 8 mmHg [3].\n\n- **Salz:** höchstens 6 Gramm am Tag, das ist ungefähr 1 Teelöffel [3]\n- **Alkohol:** wenig oder gar keinen [3]\n- **Rauchen:** aufhören lohnt sich für Herz und Gefäße\n\nVorsicht bei Salzersatz mit Kalium: Bei Nierenerkrankungen oder bestimmten Medikamenten vorher ärztlich fragen [3]."
+  },
+  {
+   "titel": "Medikamente nicht allein absetzen",
+   "text": "Durch Bewegung und Abnehmen brauchen manche Menschen weniger Medikamente. Setze sie aber nie selbst ab und ändere die Dosis nicht allein. Das entscheidet deine Ärztin oder dein Arzt [6].\n\nManche Blutdruckmittel, vor allem **Betablocker**, bremsen den Puls. Dann ist der Puls kein guter Maßstab für die Anstrengung. Achte lieber darauf, ob du noch gut sprechen kannst."
+  }
+ ],
+ "uebungIntro": "Lass vor dem Start ärztlich prüfen, wie stark du dich belasten darfst. Sind deine Werte trotz Behandlung deutlich erhöht, fang erst nach Rücksprache an. Atme bei jeder Übung ruhig weiter.",
+ "uebungen": [
+  {
+   "name": "Gehtraining",
+   "titel": "Zügiges Gehen",
+   "dosis": "5–7-mal pro Woche 30 Min.",
+   "phase": "Basis",
+   "text": "Beginne ein paar Minuten langsam. Geh dann so zügig, dass du etwas schneller atmest und noch reden kannst. Lauf am Ende langsam aus.",
+   "vorsicht": "Bei Brustdruck, Atemnot oder Schwindel sofort aufhören."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kniebeuge mit Halt",
+   "dosis": "2 x 10–15 Wdh.",
+   "phase": "2-mal pro Woche",
+   "text": "Halte dich leicht an der Lehne fest. Beim Absenken einatmen, beim Aufrichten ausatmen.",
+   "vorsicht": "Nicht die Luft anhalten und nicht lange in der Hocke bleiben."
+  },
+  {
+   "name": "Rudern mit Theraband",
+   "titel": "Rudern mit leichtem Band",
+   "dosis": "2 x 12–15 Wdh.",
+   "phase": "2-mal pro Woche",
+   "text": "Zieh die Ellenbogen ruhig nach hinten und atme dabei aus. Lass das Band langsam zurück.",
+   "vorsicht": "Wähle ein leichtes Band. Die letzten Wiederholungen sollen ohne Pressen gelingen."
+  },
+  {
+   "name": "Atemübung (Zwerchfell)",
+   "titel": "Ruhige Bauchatmung",
+   "dosis": "1–2-mal täglich 5 Min.",
+   "phase": "Zum Entspannen",
+   "text": "Setz dich bequem hin, eine Hand auf dem Bauch. Atme ruhig ein und lass die Luft langsam und länger wieder heraus.",
+   "vorsicht": "Wird dir schwindelig, atme normal weiter."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an**, wenn dein Blutdruck über 180 zu 110 liegt **und** eines dieser Zeichen dazukommt [7]:\n\n- Brustschmerz oder Atemnot\n- starke Kopfschmerzen, Übelkeit oder Erbrechen\n- Sehstörungen\n- Lähmung, Taubheit, Sprachstörung oder Verwirrtheit\n\nRufe bei diesen Zeichen auch dann 112 an, wenn du den Blutdruck nicht messen kannst.\n\nAm selben Tag ärztlich melden bei:\n\n- Werten über 180 zu 110 ohne Beschwerden: ruhig hinsetzen und nach einigen Minuten noch einmal messen. Bleibt der Wert so hoch, melde dich sofort.\n- wiederholtem Schwindel oder Ohnmacht nach neuen Blutdruckmitteln\n- Herzstolpern oder Brustdruck bei Anstrengung",
+ "fach": "### Einteilung\n\n- **Grad 1:** 140 bis 159 / 90 bis 99 mmHg [2]\n- **Grad 2:** 160 bis 179 / 100 bis 109 mmHg [2]\n- **Grad 3:** ab 180 / ab 110 mmHg [2]\n\nDie ESC 2024 nutzt eine einfachere Einteilung: nicht erhöht, erhöht (120 bis 139 / 70 bis 89 mmHg) und Hypertonie ab 140/90 mmHg [2].\n\n### Vor dem Training\n\n- Blutdruck und Puls in Ruhe messen, Medikamente erfragen\n- Begleiterkrankungen: KHK, Herzinsuffizienz, Aneurysma, Schlaganfall, Nierenerkrankung\n- Individuelle Grenzwerte für Trainingspause und Abbruch ärztlich festlegen lassen und dokumentieren\n\n### Entgleisung oder Notfall?\n\n- **Hypertensive Entgleisung:** über 180/110 mmHg ohne akute Begleitsymptome [7]\n- **Hypertensiver Notfall:** über 180/110 mmHg mit Zeichen einer Organschädigung [7]\n\n### Training steuern\n\n- Dynamische Übungen, viele Wiederholungen, mittlere Last, ausatmen bei Anstrengung\n- Pressatmung und Belastungsspitzen vermeiden [5]\n- Bei Betablockern Borg-Skala und Sprechtest statt Pulsformel\n- Nach der Belastung auslaufen lassen, nicht abrupt stehen bleiben. Beim Lagewechsel auf Schwindel achten.\n\n### Gut zu wissen\n\n- Isometrisches Training nennt die AOK zur Vorbeugung bei normalem Blutdruck. Bei bestehendem Bluthochdruck steht die Ausdauer im Vordergrund [4].\n- Bei etwa 5 von 100 Betroffenen steckt eine andere Erkrankung dahinter [1].",
+ "bilder": [
+  {
+   "alt": "Mann misst am Tisch seinen Blutdruck",
+   "text": "Zu Hause messen hilft, den Blutdruck im Blick zu behalten.",
+   "prompt": "Un hombre de unos 60 años sentado a la mesa del comedor se mide la tensión con un tensiómetro de brazo, con la espalda apoyada y los pies en el suelo. En su pecho se ven en transparencia el corazón y las arterias principales en rojo suave. Luz natural, ambiente tranquilo, pantalla del aparato sin números legibles."
+  },
+  {
+   "alt": "Gesunde und durch hohen Druck geschädigte Arterie",
+   "text": "Links eine elastische Arterie, rechts eine verdickte Arterie bei hohem Druck.",
+   "prompt": "Corte comparativo de dos arterias. Izquierda: arteria sana, pared fina y elástica, flujo de glóbulos rojos suave. Derecha: arteria con presión alta, pared engrosada y rígida, flujo intenso que empuja contra la pared, zonas en rojo anaranjado. Fondo claro, estilo médico, sin texto."
+  },
+  {
+   "alt": "Richtige Haltung beim Blutdruckmessen",
+   "text": "Angelehnt sitzen, Füße am Boden, Manschette auf Herzhöhe.",
+   "prompt": "Una mujer de unos 55 años sentada correctamente en una silla con respaldo, pies planos en el suelo, piernas sin cruzar, brazo desnudo apoyado en la mesa con el manguito a la altura del corazón. Una línea suave une el manguito con el corazón visible en transparencia. Vista lateral, fondo claro, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Bluthochdruck (Hypertonie)",
+   "url": "https://www.gesundheitsinformation.de/bluthochdruck-hypertonie.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Arterielle Hypertonie",
+   "url": "https://flexikon.doccheck.com/de/Bluthochdruck"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Den Blutdruck durch einen veränderten Lebensstil senken",
+   "url": "https://www.gesundheitsinformation.de/den-blutdruck-durch-einen-veraenderten-lebensstil-senken.html"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "So senken Sie Ihren Blutdruck auf natürliche Weise",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/herz-und-kreislauf/so-senken-sie-ihren-blutdruck-auf-natuerliche-weise/"
+  },
+  {
+   "von": "VIBSS, Landessportbund NRW",
+   "titel": "Sport bei Bluthochdruck: wenn Sport zum Medikament wird",
+   "url": "https://www.vibss.de/sportpraxis/wissenszentrum/sport-und-gesundheit/sportmedizin/sport-bei-bluthochdruck-wenn-sport-zum-medikament-wird?type=123"
+  },
+  {
+   "von": "AOK Online-Coach Bluthochdruck",
+   "titel": "Bewegung trainiert das Herz-Kreislauf-System",
+   "url": "https://bluthochdruck.aok.de/bewegung/bewegung-wirkt-wie-ein-medikament/bewegung-trainiert-das-herz-kreislauf-system/"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Hypertensiver Notfall",
+   "url": "https://flexikon.doccheck.com/de/Hypertensiver_Notfall"
+  }
+ ]
+}

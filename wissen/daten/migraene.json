@@ -1,0 +1,127 @@
+{
+ "slug": "migraene",
+ "titel": "Migräne: Anfälle behandeln und vorbeugen",
+ "kat": "schmerz",
+ "datum": "2026-12-30",
+ "geprueft": "",
+ "kurz": "Was im Anfall hilft, wie viele Schmerzmittel-Tage zu viel sind und wie Bewegung und Entspannung vorbeugen.",
+ "stichworte": [
+  "Kopfschmerzen",
+  "Aura",
+  "Triptane",
+  "Migräneanfall",
+  "Kopfschmerztagebuch",
+  "Entspannung",
+  "Ausdauersport"
+ ],
+ "intro": "**Migräne** ist mehr als ein starker Kopfschmerz. Etwa 14 von 100 Frauen und 7 von 100 Männern haben immer wieder Anfälle [1]. Im Anfall hilft Ruhe. Zwischen den Anfällen können Ausdauersport und Entspannung vorbeugen.",
+ "abschnitte": [
+  {
+   "titel": "Wie fühlt sich Migräne an?",
+   "text": "Typisch sind [1]:\n\n- mäßige bis starke Schmerzen, oft nur auf einer Seite\n- ein pochendes oder hämmerndes Gefühl\n- Schmerzen, die bei Bewegung stärker werden\n- Übelkeit, manchmal Erbrechen\n- Empfindlichkeit gegen Licht und Geräusche\n\nOhne Behandlung dauert ein Anfall zwischen 4 Stunden und 3 Tagen [1]. Von Migräne spricht man, wenn die typischen Beschwerden mindestens 5-mal aufgetreten sind [1]."
+  },
+  {
+   "titel": "Was ist eine Aura?",
+   "bild": 2,
+   "text": "Etwa 15 bis 20 Prozent der Betroffenen haben eine **Aura** [3]. Das sind vorübergehende Störungen, meist vor dem Kopfschmerz:\n\n- Lichtblitze, Zacken oder verschwommenes Sehen\n- Kribbeln, das langsam wandert\n- Probleme, Wörter zu finden\n\nEine Aura entwickelt sich langsam und bildet sich vollständig zurück [4]. Meist ist sie innerhalb von 1 Stunde vorbei [1].\n\n**Achtung:** Kommen Lähmung, Sprachstörung oder Taubheit plötzlich oder zum ersten Mal, ruf 112 an. Es kann ein Schlaganfall sein."
+  },
+  {
+   "titel": "Was hilft im Anfall?",
+   "text": "- in einen ruhigen, dunklen Raum gehen\n- Stirn oder Schläfen kühlen\n- Medikamente früh nehmen, wenn sie dir empfohlen wurden\n\nInfrage kommen Schmerzmittel wie Ibuprofen, ASS oder Paracetamol und spezielle Migränemittel, die **Triptane** [1]. Triptane sind nichts für Menschen, die schon einen Herzinfarkt oder Schlaganfall hatten [4]. Lass dich beraten, was zu dir passt, vor allem in der Schwangerschaft und bei anderen Erkrankungen.\n\n**Wichtige Grenze:** Nimm Schmerz- und Migränemittel nicht an mehr als 10 Tagen im Monat [1]. Sonst können sie selbst Kopfschmerzen auslösen."
+  },
+  {
+   "titel": "Auslöser finden",
+   "text": "Häufig genannt werden [2]:\n\n- zu wenig oder schlechter Schlaf\n- ausgelassene Mahlzeiten\n- Stress oder das Nachlassen von Stress, zum Beispiel am Wochenende\n- Schwankungen der Hormone\n- Wetterwechsel\n\nJeder Mensch reagiert anders. Ein **Kopfschmerztagebuch** hilft: Notiere Beginn, Dauer, Stärke, Medikamente und was vorher war [2]."
+  },
+  {
+   "titel": "Vorbeugen ohne Medikamente",
+   "bild": 3,
+   "text": "- **Ausdauersport:** Zügiges Gehen, Schwimmen oder Radfahren werden oft zur Vorbeugung empfohlen [2]. Übe zwischen den Anfällen, nicht im Anfall.\n- **Entspannung:** Progressive Muskelentspannung oder autogenes Training [2]\n- **Biofeedback:** Du lernst, Körperfunktionen zu beeinflussen. Es braucht viele Sitzungen, und die Kasse zahlt es meist nicht [2].\n- **Verhaltenstherapie:** kann beim Umgang mit Stress und Schmerz helfen [2]\n- **Regelmäßigkeit:** gleiche Schlafzeiten, regelmäßig essen und trinken\n\nBei 3 oder mehr Anfällen im Monat, die dich stark einschränken, kommen auch vorbeugende Medikamente infrage [2]."
+  },
+  {
+   "titel": "Und der Nacken?",
+   "text": "Viele Menschen mit Migräne spüren im Anfall oder davor auch den Nacken. Das heißt nicht, dass der Nacken die Ursache ist.\n\nSanfte Übungen und Physiotherapie können Verspannungen lösen. In den Quellen zu diesem Artikel wird Physiotherapie aber nicht als vorbeugende Behandlung der Migräne genannt. Sieh sie als Ergänzung zu Bewegung, Entspannung und ärztlicher Behandlung."
+  }
+ ],
+ "uebungIntro": "Übe an Tagen ohne Anfall. Bewegung kann die Schmerzen im Anfall verstärken. Steigere langsam, denn ungewohnt starke Anstrengung kann bei manchen einen Anfall auslösen.",
+ "uebungen": [
+  {
+   "name": "Gehtraining",
+   "titel": "Zügiges Gehen",
+   "dosis": "2–3-mal pro Woche 20–30 Min.",
+   "phase": "Zwischen den Anfällen",
+   "text": "Geh 5 Minuten locker los und dann etwas zügiger. Du solltest dich noch unterhalten können. Lauf am Ende langsam aus.",
+   "vorsicht": "Vorher etwas essen und trinken. Bei beginnendem Anfall aufhören."
+  },
+  {
+   "name": "Atemübung (Zwerchfell)",
+   "titel": "Ruhige Bauchatmung",
+   "dosis": "1–2-mal täglich 5–10 Min.",
+   "phase": "Täglich",
+   "text": "Setz oder leg dich bequem hin, eine Hand auf dem Bauch. Atme ruhig ein und langsam länger aus. Lass dabei Kiefer und Schultern locker.",
+   "vorsicht": "Nicht zu tief oder zu schnell atmen, sonst kann dir schwindelig werden."
+  },
+  {
+   "name": "Schultergürtel Retraktion",
+   "titel": "Schulterblätter zusammenziehen",
+   "dosis": "2–3 x 10–12 Wdh.",
+   "phase": "Zwischen den Anfällen",
+   "text": "Sitze aufrecht. Zieh die Schulterblätter sanft nach hinten unten, halte kurz und lass wieder los.",
+   "vorsicht": "Die Schultern nicht zu den Ohren ziehen."
+  },
+  {
+   "name": "HWS Inklination / Retraktion",
+   "titel": "Kinn sanft zurückschieben",
+   "dosis": "2 x 8–10 Wdh.",
+   "phase": "Zwischen den Anfällen",
+   "text": "Sitze aufrecht und schau geradeaus. Schiebe das Kinn sanft nach hinten, als würdest du ein Doppelkinn machen. Lass wieder los.",
+   "vorsicht": "Nur kleine, langsame Bewegungen. Bei Schwindel oder ausstrahlenden Schmerzen aufhören."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- schlagartigem Kopfschmerz, so stark wie noch nie [5]\n- Kopfschmerz mit Lähmung, Sprachstörung, Krampfanfall oder Bewusstseinsstörung [5]\n- Kopfschmerz mit Fieber und steifem Nacken [5]\n- Aura, die zum ersten Mal auftritt, plötzlich beginnt oder länger als 1 Stunde dauert\n\nAm selben Tag ärztlich melden bei:\n\n- Kopfschmerz nach einem Sturz oder Schlag auf den Kopf. Bei Blutverdünnern, Erbrechen oder Schläfrigkeit gleich 112 anrufen.\n- starkem Kopfschmerz mit rotem, hartem und schmerzendem Auge [5]\n- neuem starkem Kopfschmerz in der Schwangerschaft oder kurz nach der Geburt\n- einem Anfall, der länger als 72 Stunden dauert\n\nBitte bald abklären: neue Kopfschmerzen ab 50 Jahren oder Kopfschmerzen, die sich deutlich verändern.\n\n**Migräne mit Aura und Pille:** Kombinierte Pillen mit Östrogen und Migräne mit Aura erhöhen beide das Schlaganfallrisiko [4]. Rauchen kommt als weiteres Risiko dazu. Sprich in der gynäkologischen Praxis über Alternativen.",
+ "fach": "### Befund\n\n- Dauer, Seite, Charakter, Begleitsymptome, Aura, Tage mit Kopfschmerz und mit Medikamenten pro Monat\n- Warnzeichen vor jeder Behandlung abfragen\n- HWS, Kiefergelenk, Haltung, Belastung und Stress mit erfassen\n- Abgrenzen: Spannungskopfschmerz verstärkt sich bei Bewegung meist nicht, zervikogener Kopfschmerz lässt sich oft über die HWS auslösen.\n\n### Definitionen\n\n- **Chronische Migräne:** Kopfschmerz an 15 oder mehr Tagen im Monat über mehr als 3 Monate, davon an mindestens 8 Tagen mit Migränemerkmalen [4]\n- **Übergebrauch:** Triptane oder Kombinationsmittel ab 10 Tagen im Monat, einfache Schmerzmittel ab 15 Tagen im Monat [4]\n- **Status migraenosus:** schwere Attacke über 72 Stunden [4]\n\n### Schwerpunkte der Therapie\n\n- Ausdauertraining planen, das zum Alltag passt, und langsam steigern\n- Progressive Muskelentspannung und Atmung anleiten\n- Nacken und Schultergürtel nur bei passendem Befund behandeln\n- Tagebuch gemeinsam auswerten, keine Verbotslisten für mögliche Auslöser erstellen\n\n### Vorsicht\n\n- Im Anfall nur ruhige Maßnahmen nach Wunsch, kein Training\n- Keine Manipulation der HWS bei neuen oder ungewöhnlichen Nacken- und Kopfschmerzen. Eine Gefäßverletzung (Dissektion) kann wie eine Migräne beginnen.\n- Betablocker zur Vorbeugung [2] senken Puls und Blutdruck: Belastung über das Empfinden steuern.\n\n### Gut zu wissen\n\n- Eine Vorbeugung gilt als erfolgreich, wenn sich die Zahl der Anfälle halbiert [2].\n- Genaue Trainingsmengen für Ausdauersport nennen die gelesenen Quellen nicht. Die Dosis oben ist ein vorsichtiger Einstieg.",
+ "bilder": [
+  {
+   "alt": "Frau mit Migräne hält sich die Schläfe",
+   "text": "Der Schmerz sitzt oft nur auf einer Seite.",
+   "prompt": "Una mujer de unos 35 años sentada en el borde de la cama se toca la sien derecha con los ojos cerrados. La cabeza es semitransparente y se ven el cerebro y los vasos de un lado con brillo rojo anaranjado pulsante. Habitación en penumbra con luz tenue de ventana. Respetuoso, sin texto."
+  },
+  {
+   "alt": "Gezackte Lichtlinien im Blickfeld bei einer Aura",
+   "text": "So ähnlich kann eine Aura mit Sehstörungen aussehen.",
+   "prompt": "Vista en primera persona de una sala de estar normal. En un lado del campo visual aparece un arco de líneas brillantes en zigzag, blancas y de colores suaves, con una zona borrosa en el centro, como un aura visual de migraña. El resto de la imagen se ve nítido. Sin texto."
+  },
+  {
+   "alt": "Zwei Menschen gehen zügig am See spazieren",
+   "text": "Regelmäßige Ausdauer kann vorbeugen.",
+   "prompt": "Un hombre y una mujer de unos 40 años caminan a paso ligero junto a un lago por la mañana, con ropa deportiva clara y una botella de agua en la mano. Hombros relajados y gesto tranquilo. Luz suave y nublada, sin sol fuerte, cuerpo entero."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Migräne",
+   "url": "https://www.gesundheitsinformation.de/migraene.html"
+  },
+  {
+   "von": "gesundheitsinformation.de (IQWiG)",
+   "titel": "Migränevorbeugung für Erwachsene",
+   "url": "https://www.gesundheitsinformation.de/migraenevorbeugung-fuer-erwachsene.html"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Migräne: So beherrschen Sie den Kopfschmerz",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/gehirn-nerven/migraene-so-beherrschen-sie-den-kopfschmerz/"
+  },
+  {
+   "von": "Deutsche Migräne- und Kopfschmerzgesellschaft",
+   "titel": "Leitlinie Therapie der Migräne für Patientinnen und Patienten, 2025",
+   "url": "https://www.dmkg.de/assets/uploads/dateien/leitlinie-therapie-der-migraene-fuer-patientinnen-und-patienten.pdf"
+  },
+  {
+   "von": "Deutsche Migräne- und Kopfschmerzgesellschaft",
+   "titel": "Kopfschmerzen: Wann sind sie gefährlich?",
+   "url": "https://www.dmkg.de/assets/uploads/dateien/kopfschmerzen-wann-sind-sie-gefaehrlich.pdf"
+  }
+ ]
+}
