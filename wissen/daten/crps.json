@@ -1,0 +1,126 @@
+{
+ "slug": "crps",
+ "titel": "CRPS: wenn der Schmerz nach einer Verletzung bleibt",
+ "kat": "schmerz",
+ "datum": "2026-12-31",
+ "geprueft": "",
+ "kurz": "Woran du ein komplexes regionales Schmerzsyndrom erkennst und wie sanfte Bewegung und Spiegeltherapie helfen.",
+ "stichworte": [
+  "Morbus Sudeck",
+  "komplexes regionales Schmerzsyndrom",
+  "Spiegeltherapie",
+  "Handschmerzen",
+  "Speichenbruch",
+  "Allodynie"
+ ],
+ "intro": "**CRPS** steht für komplexes regionales Schmerzsyndrom. Früher hieß es Morbus Sudeck. Nach einer Verletzung oder Operation an Arm oder Bein bleibt ein starker Schmerz, der sich durch die Verletzung allein nicht erklären lässt [2]. Wie es weitergeht, hängt auch davon ab, wie früh die Behandlung beginnt [4].",
+ "abschnitte": [
+  {
+   "titel": "Was ist CRPS?",
+   "text": "CRPS betrifft meist einen Arm oder ein Bein, Arme häufiger als Beine [1]. Der häufigste Auslöser ist ein Bruch der Speiche am Handgelenk [1]. Wie schwer die Verletzung war, spielt keine entscheidende Rolle [1].\n\nDie Ursache ist nicht vollständig geklärt. Vermutet werden eine übermäßige Entzündungsreaktion und eine veränderte Schmerzverarbeitung im Nervensystem [1].\n\n**Der Schmerz ist echt.** Er ist nicht eingebildet, und du bist nicht schuld daran."
+  },
+  {
+   "titel": "Woran erkennst du es?",
+   "bild": 2,
+   "text": "Die Zeichen sind bei jedem Menschen etwas anders [1][2]:\n\n- **Schmerz:** Er brennt oder sticht, auch in Ruhe. Schon leichte Berührung kann wehtun.\n- **Haut:** Farbe und Temperatur unterscheiden sich von der gesunden Seite.\n- **Schwellung und Schwitzen:** Die Hand oder der Fuß ist dick oder schwitzt anders.\n- **Bewegung:** Die Hand oder der Fuß ist steif, schwach oder zittert.\n- **Haare und Nägel:** Sie wachsen anders als vorher.\n\nEin einzelner Test, der CRPS beweist, fehlt. Die Diagnose stützt sich vor allem auf die Untersuchung [1]."
+  },
+  {
+   "titel": "Wie wird behandelt?",
+   "text": "Am besten arbeiten mehrere Fachrichtungen zusammen [1]:\n\n- **Physio- und Ergotherapie:** Aktive, schmerzarme Bewegung ist ein Kern der Behandlung.\n- **Medikamente:** Es gibt Mittel gegen Entzündung und Nervenschmerzen. Welche passen, entscheidet deine Praxis.\n- **Psychologische Unterstützung:** Sie hilft, mit Schmerz und Belastung umzugehen. Das bedeutet nicht, dass der Schmerz „nur im Kopf“ ist [3].\n- **Eingriffe:** Sie sind besonderen Fällen in spezialisierten Zentren vorbehalten.\n\nFür die meisten Verfahren ist die Studienlage noch schwach [1]."
+  },
+  {
+   "titel": "Spiegeltherapie: das Gehirn mitnehmen",
+   "bild": 3,
+   "text": "Ein Spiegel steht so, dass er die betroffene Hand verdeckt und die gesunde zeigt. Bewegst du die gesunde Hand, sieht es aus, als würde sich die betroffene bewegen [5].\n\n- Lerne die Übung zuerst in der Physio- oder Ergotherapie [5].\n- Übe regelmäßig und in Ruhe.\n- Manche Menschen fühlen sich dabei verwirrt oder schwindelig [5]. Dann mach eine Pause.\n\nOb die Spiegeltherapie bei CRPS sicher hilft, ist noch nicht eindeutig belegt [1]."
+  },
+  {
+   "titel": "Was du im Alltag beachten solltest",
+   "text": "- Bewege die Hand oder den Fuß oft und in kleinen Portionen.\n- Übe nicht in den Schmerz hinein. Das kann die Beschwerden verschlimmern [1].\n- Verzichte auf Wärmflasche, Eispackung und Wechselbäder, solange das Team nichts anderes sagt. Eine unserer Quellen rät von Wärme und Kälte ausdrücklich ab [1].\n- Benutze die betroffene Seite für leichte Dinge, statt sie ganz zu schonen.\n- Lagere bei Schwellung hoch."
+  },
+  {
+   "titel": "Wie geht es weiter?",
+   "text": "Der Verlauf ist sehr verschieden. Milde Formen können nach Wochen von selbst zurückgehen [1]. Bei anderen dauert es lange, mit besseren und schlechteren Phasen. Bleibt CRPS lange bestehen, können Gelenke versteifen [4]. Darum gilt: Beschwerden früh ansprechen."
+  }
+ ],
+ "uebungIntro": "Übe nur schmerzarm und langsam. Wird der Schmerz stärker und klingt nicht bald wieder ab, war es zu viel. Lass dir die Übungen in der Physio- oder Ergotherapie zeigen. Nach einem Bruch oder einer Operation brauchst du vorher die Freigabe.",
+ "uebungen": [
+  {
+   "name": "Fingerübungen (Greifkraft)",
+   "titel": "Hand sanft öffnen und schließen",
+   "dosis": "3–5 Wdh., mehrmals täglich",
+   "phase": "Von Anfang an, schmerzarm",
+   "text": "Öffne die Hand langsam und schließe sie locker, zuerst ohne Ball. Später nimmst du einen sehr weichen Schwamm.",
+   "vorsicht": "Nicht fest drücken. Lieber oft und kurz als einmal lange."
+  },
+  {
+   "name": "Handgelenk Flexion/Extension",
+   "titel": "Handgelenk leicht bewegen",
+   "dosis": "3–5 Wdh., mehrmals täglich",
+   "phase": "Nach Freigabe",
+   "text": "Lege den Unterarm weich auf. Bewege die Hand langsam ein kleines Stück nach oben und unten, ohne Gewicht.",
+   "vorsicht": "Nicht mit der anderen Hand nachdrücken."
+  },
+  {
+   "name": "Unterarm Pronation/Supination",
+   "titel": "Handfläche drehen",
+   "dosis": "3–5 Wdh., mehrmals täglich",
+   "phase": "Nach Freigabe",
+   "text": "Halte den Ellenbogen am Körper. Drehe die Handfläche langsam nach oben und nach unten, ohne Gewicht und ohne Band.",
+   "vorsicht": "Nur im schmerzarmen Bereich bewegen."
+  },
+  {
+   "name": "OSG Kreisen",
+   "titel": "Fuß langsam kreisen",
+   "dosis": "3–5 Kreise je Richtung",
+   "phase": "Wenn der Fuß betroffen ist",
+   "text": "Lagere das Bein bequem und kreise den Fuß langsam. Fällt das schwer, stell dir die Bewegung zuerst nur vor oder bewege den gesunden Fuß.",
+   "vorsicht": "Kleine Kreise, kein Nachhelfen mit der Hand."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- plötzlich blasser, kalter und gefühlloser Hand oder kaltem, gefühllosem Fuß\n- Atemnot oder Brustschmerz\n\n**Noch am selben Tag ärztlich abklären:**\n\n- schnell zunehmender Schmerz mit starker Schwellung nach Verletzung, Operation oder unter einem Gips\n- Fieber, Eiter oder eine Rötung, die sich ausbreitet\n- einseitig geschwollenes, warmes und schmerzendes Bein\n- neue Lähmung oder Taubheit\n\n**Bald melden:** Der Schmerz nach einem Bruch oder einer Operation wird stärker statt schwächer, oder die Haut verändert sich deutlich.\n\nStarke Dauerschmerzen können sehr belasten. **Wenn du nicht mehr leben möchtest**, sprich sofort mit jemandem und rufe in akuter Gefahr 112 an.",
+ "fach": "### Budapest-Kriterien [2]\n\nAlle 4 Punkte müssen erfüllt sein:\n\n1. Anhaltender Schmerz, der durch das Anfangstrauma nicht erklärt wird\n2. Anamnese: mindestens 1 Symptom aus mindestens 3 der 4 Kategorien\n3. Untersuchung: mindestens 1 Zeichen aus mindestens 2 der 4 Kategorien\n4. Keine andere Erkrankung erklärt die Beschwerden besser.\n\nDie 4 Kategorien:\n\n- Sensorisch: Hyperalgesie oder Allodynie\n- Vasomotorisch: Seitenunterschied bei Hauttemperatur oder Hautfarbe\n- Sudomotorisch oder Ödem: Schwellung, verändertes Schwitzen\n- Motorisch oder trophisch: weniger Beweglichkeit, Schwäche, Tremor, Dystonie, veränderte Haare oder Nägel\n\n### Typen [1]\n\n- CRPS Typ I: ohne nachgewiesene Nervenverletzung\n- CRPS Typ II: mit Nervenverletzung\n\n### Schwerpunkte der Therapie\n\n- Aktive, schmerzarme Bewegung. Passive Bewegung und Üben in den Schmerz können verschlechtern [1].\n- Wärme und Kälte gelten laut Quelle als kontraindiziert [1].\n- Lymphdrainage und vorsichtige Kompression bei Ödem [1], nur wenn Berührung toleriert wird\n- Stufenweise vorgehen: Seiten erkennen, Bewegung vorstellen, Spiegeltherapie (Graded Motor Imagery)\n- Desensibilisierung mit angenehmen Materialien, vom Rand her beginnen\n- Benachbarte Gelenke mitbewegen, Schulter nicht vergessen\n- Alltagsnahe Belastung in kleinen Schritten, Angst vor Bewegung ansprechen\n\n### Abgrenzen [1]\n\nThrombose, Infektion, Nervenkompression, Lymphabflussstörung und entzündlich-rheumatische Erkrankung.\n\n### Gut zu wissen\n\n- Nach Frakturen entwickeln etwa 1 bis 2 Prozent ein CRPS. Für den Bruch der Speiche am Handgelenk nennt dieselbe Quelle 7 bis 37 Prozent [1]. Solche Zahlen hängen stark von den verwendeten Kriterien ab.\n- Die in der Quelle genannte Leitlinie ist seit 2023 abgelaufen [1]. Aktuelle Empfehlungen prüfen.",
+ "bilder": [
+  {
+   "alt": "Frau hält schützend ihre geschwollene Hand",
+   "text": "Beim CRPS kann schon leichte Berührung wehtun.",
+   "prompt": "Una mujer de unos 55 años sentada junto a una ventana sostiene con cuidado su mano derecha, algo hinchada y de color rojizo violáceo en comparación con la izquierda. Un brillo rojo anaranjado suave rodea la mano y la muñeca. Expresión seria pero serena, sin texto."
+  },
+  {
+   "alt": "Gesunde Hand und Hand mit CRPS im Vergleich",
+   "text": "Links eine gesunde Hand, rechts eine Hand mit Schwellung und veränderter Hautfarbe.",
+   "prompt": "Comparación de dos manos humanas vistas desde el dorso sobre fondo claro. Izquierda: mano sana, piel uniforme y dedos relajados. Derecha: mano hinchada, piel brillante de color rojizo violáceo, dedos algo rígidos y uñas alteradas. Estilo de ilustración médica, sin heridas y sin texto."
+  },
+  {
+   "alt": "Mann übt Spiegeltherapie an einem Tisch",
+   "text": "Im Spiegel sieht die Bewegung der gesunden Hand wie die der betroffenen aus.",
+   "prompt": "Un hombre de unos 50 años sentado a una mesa practica terapia del espejo: un espejo vertical colocado entre los brazos oculta la mano afectada y refleja la mano sana abierta. Una terapeuta ocupacional a su lado lo guía con calma. Sala luminosa y silenciosa, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "CRPS",
+   "url": "https://flexikon.doccheck.com/de/CRPS"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Budapest-Kriterien",
+   "url": "https://flexikon.doccheck.com/de/Budapest-Kriterien"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Chronische Schmerzen bei Morbus Sudeck",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/gehirn-nerven/chronische-schmerzen-bei-morbus-sudeck/"
+  },
+  {
+   "von": "Gelenk-Klinik Gundelfingen",
+   "titel": "Morbus Sudeck (Glossar)",
+   "url": "https://gelenk-klinik.de/orthopaedie-glossar/morbus-sudeck.html"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Spiegeltherapie: Ablauf, Wirkung und Erfolgsaussichten",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/gehirn-nerven/spiegeltherapie-ablauf-wirkung-und-erfolgsaussichten/"
+  }
+ ]
+}

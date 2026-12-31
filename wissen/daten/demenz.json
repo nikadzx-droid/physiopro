@@ -1,0 +1,132 @@
+{
+ "slug": "demenz",
+ "titel": "Demenz und Bewegung: sicher und mit Freude aktiv",
+ "kat": "geri",
+ "datum": "2026-12-31",
+ "geprueft": "",
+ "kurz": "Was bei Demenz passiert, wie Bewegung unterstützt und wie Angehörige gut anleiten.",
+ "stichworte": [
+  "Alzheimer",
+  "Vergesslichkeit",
+  "vaskuläre Demenz",
+  "Angehörige",
+  "Sturzgefahr",
+  "Pflege",
+  "Delir"
+ ],
+ "intro": "Bei einer **Demenz** lassen Gedächtnis, Denken, Sprache und Orientierung nach. In Deutschland leben je nach Schätzung 1,4 bis 1,8 Millionen Menschen damit [1]. Heilen lässt sich die häufigste Form, die Alzheimer-Krankheit, bisher nicht. Bewegung kann aber helfen, mobil und sicher zu bleiben. Dieser Artikel richtet sich auch an Angehörige.",
+ "abschnitte": [
+  {
+   "titel": "Welche Formen gibt es?",
+   "text": "- **Alzheimer-Krankheit:** Sie ist mit etwa 60 bis 70 Prozent die häufigste Ursache [1][2]. Nervenzellen im Gehirn sterben nach und nach ab.\n- **Vaskuläre Demenz:** Hier ist die Durchblutung im Gehirn gestört.\n- **Weitere Formen:** Dazu gehören die Lewy-Körperchen-Demenz und die frontotemporale Demenz [2].\n\nAuch eine Depression, Flüssigkeitsmangel, Vitaminmangel oder Nebenwirkungen von Medikamenten können ähnliche Beschwerden machen. Diese Ursachen lassen sich oft gut behandeln [1]. Deshalb lohnt sich eine frühe Untersuchung."
+  },
+  {
+   "titel": "Wie verändert sich der Alltag?",
+   "text": "- **Frühe Demenz:** Neues wird vergessen, Wörter fehlen, fremde Orte verwirren. Vieles gelingt noch selbstständig [1][3].\n- **Mittlere Demenz:** Hilfe ist beim Kochen, Einkaufen und bei der Körperpflege nötig. Unruhe und ein gestörter Schlafrhythmus sind häufig [2][3].\n- **Schwere Demenz:** Betroffene brauchen rund um die Uhr Unterstützung. Gehen, Sprechen und Schlucken fallen schwer [2][3].\n\nDer Verlauf ist sehr unterschiedlich und lässt sich im Einzelfall nicht vorhersagen."
+  },
+  {
+   "titel": "Was kann Bewegung leisten?",
+   "bild": 2,
+   "text": "Physiotherapie kann in allen Stadien eingesetzt werden, mit Übungen für Ausdauer, Kraft und Gleichgewicht. Sie kann helfen, sich sicher zu bewegen und Stürzen vorzubeugen [4].\n\nWie stark nicht medikamentöse Behandlungen wirken, ist wissenschaftlich nur teilweise belegt [4]. Heilen oder stoppen kann Bewegung die Demenz nicht. Sie gibt dem Tag aber Struktur und schafft gemeinsame Zeit."
+  },
+  {
+   "titel": "So leitest du gut an",
+   "bild": 3,
+   "text": "- Sprich in kurzen, klaren Sätzen [2].\n- Mach die Bewegung vor und übe gemeinsam.\n- Gib immer nur eine Anweisung auf einmal.\n- Lass Zeit und dränge nicht [2].\n- Nutze Bekanntes: Tanzen, Ballspielen, Wäsche falten, Gartenarbeit.\n- Übe möglichst zur gleichen Tageszeit.\n- Lobe, statt zu verbessern.\n\nWill jemand nicht mitmachen, diskutiere nicht. Versuche es später noch einmal."
+  },
+  {
+   "titel": "Sicher durch den Tag",
+   "text": "- feste, geschlossene Schuhe tragen\n- Stolperfallen entfernen und nachts Licht anlassen\n- Brille und Hörgerät benutzen\n- ausreichend trinken: Flüssigkeitsmangel kann Verwirrtheit verschlimmern [2]\n- auf Zeichen von Schmerz achten, zum Beispiel Stöhnen, Schonhaltung oder Unruhe"
+  },
+  {
+   "titel": "Hilfe für Angehörige",
+   "text": "Pflegen kostet Kraft, und niemand muss das allein schaffen. Unterstützung bieten Pflegeberatung, kostenlose Pflegekurse, Tagespflege und Angehörigengruppen [1][2]. Die Deutsche Alzheimer Gesellschaft berät am Alzheimer-Telefon: 030 259 37 95 14 [5]."
+  }
+ ],
+ "uebungIntro": "Bei diesen Übungen ist immer eine Begleitperson dabei. Sorge für Ruhe, festes Schuhwerk und einen stabilen Halt. Lieber mehrmals am Tag 5 Minuten als einmal lange. Hört auf, wenn die Person müde, ängstlich oder gereizt wird.",
+ "uebungen": [
+  {
+   "name": "Sit-to-Stand (Aufstehübung)",
+   "titel": "Aufstehen und hinsetzen",
+   "dosis": "1–3 x 5–8 Wdh.",
+   "phase": "Täglich",
+   "text": "Nehmt einen stabilen Stuhl mit Armlehnen, der an der Wand steht. Füße aufstellen, nach vorn beugen, aufstehen, kurz stehen und langsam wieder hinsetzen.",
+   "vorsicht": "Seitlich danebenstehen und nicht an den Armen ziehen. Bei Schwindel sitzen bleiben."
+  },
+  {
+   "name": "Ballwurf und Fangen (sitzend)",
+   "titel": "Ball zuwerfen im Sitzen",
+   "dosis": "3–5 Min.",
+   "phase": "Täglich, macht vielen Freude",
+   "text": "Setzt euch gegenüber. Werft oder rollt einander einen weichen, bunten Ball zu. Dazu könnt ihr Namen, Farben oder ein Lied nennen.",
+   "vorsicht": "Einen großen, leichten Ball nehmen und den Stuhl mit Armlehnen wählen."
+  },
+  {
+   "name": "Gehtraining",
+   "titel": "Gemeinsam spazieren gehen",
+   "dosis": "5–20 Min.",
+   "phase": "Täglich",
+   "text": "Geht einen vertrauten Weg in ruhigem Tempo. Baut Sitzpausen ein. Sprecht nur wenig, wenn das Gehen viel Aufmerksamkeit braucht.",
+   "vorsicht": "Die gewohnte Gehhilfe benutzen. Nicht allein losgehen lassen, wenn Verirren droht."
+  },
+  {
+   "name": "Seitwärtsgehen (Crabwalk)",
+   "titel": "Seitschritte an der Arbeitsplatte",
+   "dosis": "2–3 x 5 Schritte je Seite",
+   "phase": "Bei sicherem Stand",
+   "text": "Beide Hände liegen auf der Arbeitsplatte. Macht kleine Schritte zur Seite und wieder zurück. Mach die Schritte vor.",
+   "vorsicht": "Ohne Band üben und nah dabeibleiben."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- plötzlicher starker Verwirrtheit, Halluzinationen oder ungewohnter Schläfrigkeit innerhalb von Stunden oder Tagen. Das kann ein Delir sein.\n- hängendem Mundwinkel, Lähmung oder Sprachstörung\n- Brustschmerz, Atemnot oder Bewusstlosigkeit\n- einem Sturz mit Kopfverletzung, vor allem unter Gerinnungshemmern, oder wenn das Bein nicht mehr belastet werden kann\n\nEine Demenz verschlechtert sich normalerweise langsam. **Ein plötzlicher Einbruch hat meist einen anderen Grund** und muss sofort untersucht werden.\n\nAm selben Tag ärztlich melden bei:\n\n- Fieber, Schmerzen beim Wasserlassen oder häufigem Verschlucken\n- wenn die Person kaum noch trinkt oder isst\n- neuen Stürzen oder deutlich schlechterem Gehen",
+ "fach": "### Befund\n\n- Biografie und Vorlieben, Ressourcen, Tagesform, Angehörige als wichtige Informationsquelle\n- Kraft der Beine, Gleichgewicht, Gangbild, Sturzanamnese\n- Tests einfach anleiten und vormachen: Timed-up-and-go, 5-mal Aufstehen, 4-Stufen-Balancetest\n- Schmerz über Beobachtung erfassen, zum Beispiel mit der BESD-Skala\n\n### Schwerpunkte nach Stadium\n\n- **Leicht:** Ausdauer, Kraft, Gleichgewicht, einfache Doppelaufgaben, Heimprogramm mit Bildern\n- **Mittelschwer:** vertraute Alltagsbewegungen, Transfers, kurze Einheiten, feste Abläufe, Musik\n- **Schwer:** Lagerung, Kontrakturen vorbeugen, Atmung, Sitzen und Stehen mit Hilfe, Angehörige anleiten\n\n### Kommunikation\n\n- Blickkontakt, Augenhöhe, ein Auftrag pro Satz, zeigen statt erklären\n- Wertschätzender Umgang (Validation): die Sicht der Person annehmen, nicht ständig korrigieren [4]\n- Ablehnung respektieren. Jede Behandlung braucht Zustimmung, auch durch Mimik und Verhalten.\n\n### Delir erkennen\n\n- Zeichen: Unaufmerksamkeit, Verwirrung und Halluzinationen [6]\n- Das stille Delir mit Teilnahmslosigkeit wird leicht übersehen.\n- Im Krankenhaus erkrankt nach Schätzungen etwa jeder fünfte Patient an einem Delir. Etwa 30 bis 50 Prozent der Fälle wären vermeidbar [6].\n- Bei plötzlicher Änderung Therapie abbrechen und sofort ärztlich informieren.\n\n### Gut zu wissen\n\nPhysiotherapie, Ergotherapie und Logopädie sind ärztlich verordnungsfähig [4].",
+ "bilder": [
+  {
+   "alt": "Tochter und Vater gehen gemeinsam spazieren",
+   "text": "Gemeinsame Wege geben Sicherheit und Freude.",
+   "prompt": "Una mujer de unos 50 años pasea del brazo con su padre de unos 80 por un parque en otoño. Él lleva calzado cerrado y sonríe mirando las hojas. Ambiente cálido y digno, luz suave, sin texto."
+  },
+  {
+   "alt": "Ältere Frau steht mit Begleitung vom Stuhl auf",
+   "text": "Aufstehen und Hinsetzen trainiert Kraft für den Alltag.",
+   "prompt": "Una mujer de unos 82 años se levanta de una silla estable con reposabrazos colocada contra la pared. Un fisioterapeuta con polo azul marino está a su lado, atento, sin tirar de sus brazos. Los músculos de los muslos y glúteos se marcan con un brillo azul suave. Habitación luminosa, sin texto."
+  },
+  {
+   "alt": "Enkelin und Großvater spielen im Sitzen mit einem Ball",
+   "text": "Ballspielen ist einfach, vertraut und macht Spaß.",
+   "prompt": "Un hombre de unos 78 años y su nieta adulta están sentados frente a frente en un salón acogedor y se lanzan una pelota grande y blanda de color amarillo. Los dos ríen. Sin obstáculos en el suelo, luz natural, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Alzheimer-Demenz",
+   "url": "https://www.gesundheitsinformation.de/alzheimer-demenz.html"
+  },
+  {
+   "von": "AOK",
+   "titel": "Demenz: Anzeichen und Symptome erkennen",
+   "url": "https://www.aok.de/pk/demenz/erkennen-und-behandeln/"
+  },
+  {
+   "von": "Deutsche Alzheimer Gesellschaft",
+   "titel": "Die Alzheimer-Krankheit",
+   "url": "https://www.deutsche-alzheimer.de/demenz-wissen/die-alzheimer-krankheit"
+  },
+  {
+   "von": "Deutsche Alzheimer Gesellschaft",
+   "titel": "Infoblatt 6: Die nicht-medikamentöse Behandlung von Demenzerkrankungen",
+   "url": "https://www.deutsche-alzheimer.de/fileadmin/Alz/pdf/factsheets/infoblatt6_nichtmedikamentoese_behandlung.pdf"
+  },
+  {
+   "von": "Deutsche Alzheimer Gesellschaft",
+   "titel": "Mit Demenz im Krankenhaus: Informationen für Angehörige",
+   "url": "https://www.deutsche-alzheimer.de/fileadmin/Alz/pdf/Broschueren/Mit_Demenz_im_Krankenhaus_angehoerige_web.pdf"
+  },
+  {
+   "von": "Deutsche Alzheimer Gesellschaft",
+   "titel": "Petition Aktionsplan Delir",
+   "url": "https://www.deutsche-alzheimer.de/artikel/deutsche-alzheimer-gesellschaft-zeichnet-petition-aktionsplan-delir"
+  }
+ ]
+}

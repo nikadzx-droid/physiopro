@@ -1,0 +1,121 @@
+{
+ "slug": "tennisellenbogen",
+ "titel": "Tennisellenbogen: Schmerz außen am Ellenbogen",
+ "kat": "sport",
+ "datum": "2026-12-31",
+ "geprueft": "",
+ "kurz": "Woher der Schmerz kommt, warum Geduld hilft und wie du die Unterarmmuskeln richtig trainierst.",
+ "stichworte": [
+  "Tennisarm",
+  "Epicondylitis lateralis",
+  "Ellenbogenschmerzen",
+  "Sehnenansatz",
+  "Mausarm",
+  "exzentrisches Training"
+ ],
+ "intro": "Beim **Tennisellenbogen** schmerzt die Außenseite des Ellenbogens, vor allem beim Zupacken und beim Strecken des Handgelenks. Betroffen sind die Sehnen der Unterarmstrecker. Die meisten Betroffenen spielen gar kein Tennis. Etwa 80 Prozent sind innerhalb eines Jahres schmerzfrei [1].",
+ "abschnitte": [
+  {
+   "titel": "Was ist gereizt?",
+   "bild": 2,
+   "text": "Die Muskeln, die Handgelenk und Finger strecken, setzen außen am Ellenbogen an. Durch starke oder einseitige Belastung entstehen dort kleine Schäden im Sehnenansatz. Meist ist die Sehne eines bestimmten Handstreckers betroffen, des Musculus extensor carpi radialis brevis [4]."
+  },
+  {
+   "titel": "Wodurch entsteht er?",
+   "text": "Oft kommen viele ähnliche Bewegungen zusammen, zum Beispiel bei [1]:\n\n- Handwerk und schwerem Heben\n- Arbeit am Computer oder an der Kasse\n- Kochen oder Klavierspielen\n- Tennis, Rudern oder Krafttraining\n\nEtwa 2 Prozent der Bevölkerung haben einen Tennisarm, meist im Alter zwischen 40 und 60 Jahren [1]."
+  },
+  {
+   "titel": "Wie wird er festgestellt?",
+   "text": "Meist genügen ein Gespräch und eine Untersuchung. Du drückst die Hand gegen einen Widerstand nach oben. Schmerzt dabei die Außenseite des Ellenbogens, spricht das für einen Tennisarm [1]. Röntgen, Ultraschall oder MRT sind nur nötig, wenn eine andere Ursache vermutet wird [1]."
+  },
+  {
+   "titel": "Was hilft und was eher nicht?",
+   "text": "- **Entlasten:** Meide schmerzhafte Tätigkeiten für einige Tage oder Wochen [2].\n- **Üben:** Am besten untersucht ist exzentrisches Training. Dabei bremst der Muskel, während er länger wird [3].\n- **Schmerzmittel:** Mittel wie Ibuprofen können kurzfristig etwas lindern. Die Heilung beschleunigen sie nicht [2].\n- **Bandagen:** Ob sie helfen, ist unklar [2].\n- **Kortisonspritzen:** Sie lindern vorübergehend, können aber die Heilung stören. Nach einigen Monaten sind die Schmerzen dann oft stärker [2].\n- **Stoßwelle und Laser:** Ein Nutzen ist nicht nachgewiesen [2].\n\nEine Operation wird meist erst angeboten, wenn die Beschwerden viele Monate bis Jahre bestehen. Auch ihr Nutzen ist kaum untersucht [1][2]."
+  },
+  {
+   "titel": "Den Arm im Alltag entlasten",
+   "bild": 3,
+   "text": "- Hebe Taschen mit der Handfläche nach oben und nah am Körper.\n- Wechsle oft zwischen verschiedenen Tätigkeiten.\n- Lege den Unterarm am Schreibtisch auf und halte das Handgelenk gerade.\n- Greife Werkzeug locker und nutze dickere Griffe.\n- Trage schwere Dinge mit beiden Händen."
+  },
+  {
+   "titel": "Wie lange dauert es?",
+   "text": "Manchmal verschwinden die Beschwerden schon nach wenigen Wochen, oft dauert es einige Monate [1]. In Studien wurde etwa 3-mal täglich über 1 bis 3 Monate geübt [2]. Bleib also dran, auch wenn die ersten Wochen wenig verändern."
+  }
+ ],
+ "uebungIntro": "Beginne, sobald die Schmerzen es zulassen. Leichter Schmerz beim Üben ist in Ordnung [3]. Wird der Ellenbogen danach deutlich schlimmer, nimm weniger Gewicht oder mach einen Tag Pause.",
+ "uebungen": [
+  {
+   "name": "Handgelenk Flexion/Extension",
+   "titel": "Hand langsam absenken",
+   "dosis": "3 x 10–15 Wdh., bis zu 3-mal täglich",
+   "phase": "Haupttraining",
+   "text": "Lege den Unterarm auf den Tisch, der Handrücken zeigt nach oben und die Hand ragt über die Kante. Halte eine leichte Hantel. Hilf mit der freien Hand nach oben und senke die Hand dann langsam ab.",
+   "vorsicht": "Das Gewicht soll etwa 30 Prozent von dem betragen, was du maximal halten kannst [3]."
+  },
+  {
+   "name": "Fingerstreck-Dehnung (Tennisellenbogen)",
+   "titel": "Unterarm dehnen",
+   "dosis": "3 x 30–45 Sek., 2-mal täglich",
+   "phase": "Ergänzend",
+   "text": "Strecke den Arm nach vorn, der Handrücken zeigt nach oben. Lass das Handgelenk locker nach unten sinken und zieh die Hand mit der anderen Hand sanft zu dir.",
+   "vorsicht": "Nur ein mildes Ziehen. Dass Dehnen wirkt, ist nicht erwiesen [3]."
+  },
+  {
+   "name": "Unterarm Pronation/Supination",
+   "titel": "Unterarm drehen",
+   "dosis": "2 x 10 Wdh.",
+   "phase": "Wenn die erste Übung gut klappt",
+   "text": "Beuge den Ellenbogen auf 90 Grad und halte ihn am Körper. Drehe die Handfläche langsam nach oben und nach unten, zuerst ohne Gewicht.",
+   "vorsicht": "Langsam drehen und den Griff locker halten."
+  },
+  {
+   "name": "Skapula-Stabilisierung (Wand)",
+   "titel": "Schulterblatt an der Wand",
+   "dosis": "2–3 x 10 Wdh.",
+   "phase": "2- bis 3-mal pro Woche",
+   "text": "Lege beide Hände schulterbreit an die Wand. Zieh die Schulterblätter langsam nach hinten und unten, halte kurz und löse wieder.",
+   "vorsicht": "Schmerzt das Handgelenk oder der Ellenbogen, stütze dich auf die Unterarme."
+  }
+ ],
+ "warnzeichen": "**Noch am selben Tag ärztlich untersuchen lassen** bei:\n\n- starkem Schmerz, Fehlstellung oder fehlender Beweglichkeit nach Sturz oder Schlag\n- heißem, rotem und geschwollenem Ellenbogen, vor allem mit Fieber\n- plötzlicher Schwäche, wenn du Finger oder Hand nicht mehr strecken kannst\n\n**Rufe 112 an**, wenn ein Armschmerz zusammen mit Druck in der Brust, Atemnot, plötzlicher Lähmung oder Sprachstörung auftritt.\n\nBald abklären lassen:\n\n- Taubheit oder Kribbeln in Arm oder Hand\n- Nackenschmerzen, die in den Arm ziehen\n- keine Besserung nach mehreren Wochen Üben",
+ "fach": "### Befund\n\n- Druckschmerz am Epicondylus lateralis und am Ansatz des Extensor carpi radialis brevis\n- Cozen-Test: Streckung des Handgelenks mit Faust gegen Widerstand, dabei den Epicondylus tasten [4]\n- Mittelfinger gegen Widerstand strecken lassen [4]\n- Schmerzfreie Griffkraft im Seitenvergleich, gut zur Verlaufskontrolle\n- HWS, Schulter und Nerven mit untersuchen\n\n### Abgrenzen [4]\n\n- Supinatortunnelsyndrom (Engpass des tiefen Radialisasts)\n- Zervikalsyndrom mit Ausstrahlung\n- Arthrose, Bursitis, selten Tumor\n\n### Schwerpunkte der Therapie\n\n- Belastung steuern statt ganz ruhigstellen\n- Dosis aus der Quelle: 10 bis 15 Wiederholungen, 3 Durchgänge, exzentrisch 3-mal täglich [3]\n- Bei starker Reizung mit isometrischem Halten beginnen, danach langsam mit Gewicht\n- Griffkraft, Schulter und Schulterblatt einbeziehen, Technik und Arbeitsplatz prüfen\n- Manuelle Therapie kann ergänzen [1][4]\n\n### Vorsicht\n\nVon lokalen Kortisonspritzen wird eher abgeraten, weil langfristig kein Nutzen besteht [4]. Möglich sind außerdem Gewebeschwund und eine sichtbare Delle an der Einstichstelle [2].\n\n### Für die Beratung\n\nDer Verlauf ist meist gut, aber langsam. Hilfreich sind ein realistischer Zeitrahmen und eine klare Schmerzregel, zum Beispiel höchstens leichter Schmerz, der bis zum nächsten Tag abklingt.",
+ "bilder": [
+  {
+   "alt": "Frau fasst sich an den schmerzenden Ellenbogen",
+   "text": "Der Schmerz sitzt außen am Ellenbogen.",
+   "prompt": "Una mujer de unos 45 años en su cocina se sujeta la cara externa del codo derecho mientras intenta levantar una jarra. La zona externa del codo se marca con brillo rojo anaranjado. Luz natural, gesto de molestia moderada, sin texto."
+  },
+  {
+   "alt": "Unterarmstrecker mit gereiztem Sehnenansatz",
+   "text": "Die Strecker des Unterarms setzen außen am Ellenbogen an.",
+   "prompt": "Ilustración anatómica del antebrazo derecho visto desde fuera, piel semitransparente. Se ven los músculos extensores de la muñeca y los dedos y su tendón común unido al epicóndilo lateral del húmero. El punto de inserción brilla en rojo anaranjado con pequeñas microlesiones. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Ergonomischer Arbeitsplatz mit aufgelegtem Unterarm",
+   "text": "Am Schreibtisch liegt der Unterarm auf, das Handgelenk bleibt gerade.",
+   "prompt": "Un hombre de unos 40 años trabaja en un escritorio ordenado con el antebrazo derecho bien apoyado en la mesa, la muñeca recta y la mano relajada sobre un ratón vertical. Espalda apoyada en la silla. Oficina luminosa, pantalla sin texto legible ni logotipos."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Tennisarm und Golferarm",
+   "url": "https://www.gesundheitsinformation.de/tennisarm-und-golferarm.html"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Wie werden Tennisarm und Golferarm behandelt?",
+   "url": "https://www.gesundheitsinformation.de/wie-wird-ein-tennisarm-behandelt.html"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Tennisarm: Kraft- und Dehnübungen",
+   "url": "https://www.gesundheitsinformation.de/tennisarm-kraft-und-dehnuebungen.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Epicondylitis humeri lateralis",
+   "url": "https://flexikon.doccheck.com/de/Epicondylitis_humeri_lateralis"
+  }
+ ]
+}

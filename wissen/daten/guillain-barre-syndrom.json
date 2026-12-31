@@ -1,0 +1,117 @@
+{
+ "slug": "guillain-barre-syndrom",
+ "titel": "Guillain-Barré-Syndrom: der Weg zurück zur Kraft",
+ "kat": "neuro",
+ "datum": "2026-12-31",
+ "geprueft": "",
+ "kurz": "Warum die Schwäche schnell aufsteigt, wie die Erholung verläuft und wie du ohne Überlastung übst.",
+ "stichworte": [
+  "GBS",
+  "Nervenentzündung",
+  "aufsteigende Lähmung",
+  "Polyradikuloneuropathie",
+  "Miller-Fisher-Syndrom",
+  "Neuroreha"
+ ],
+ "intro": "Beim **Guillain-Barré-Syndrom (GBS)** greift das Immunsystem Nerven außerhalb von Gehirn und Rückenmark an [1]. Die Muskeln werden innerhalb von Tagen schwach, oft zuerst in den Beinen. GBS ist selten und immer ein Notfall. Viele Menschen erholen sich, brauchen dafür aber Geduld.",
+ "abschnitte": [
+  {
+   "titel": "Was passiert bei GBS?",
+   "bild": 2,
+   "text": "Etwa 2 von 3 Betroffenen hatten vorher einen Infekt der Atemwege oder des Magen-Darm-Trakts [1]. Vermutlich richtet sich die Abwehr danach irrtümlich gegen die eigenen Nerven.\n\nGeschädigt wird die Hülle der Nerven oder die Nervenfaser selbst. Ist die Faser stark betroffen, dauert die Erholung länger [1].\n\nPro Jahr erkranken etwa 1 bis 2 von 100.000 Menschen, Männer häufiger als Frauen [1]."
+  },
+  {
+   "titel": "Wie beginnt die Erkrankung?",
+   "text": "- Kribbeln an Händen und Füßen auf beiden Seiten [1]\n- Schmerzen im Rücken oder in den Beinen [1]\n- Schwäche, die meist in den Beinen beginnt und nach oben steigt [1]\n- schwache oder fehlende Reflexe [1]\n- manchmal Lähmungen im Gesicht oder Schluckstörungen [1]\n\nAuch die Atemmuskeln, der Herzrhythmus und der Blutdruck können betroffen sein [1]. Deshalb gehört GBS immer ins Krankenhaus."
+  },
+  {
+   "titel": "Behandlung im Krankenhaus",
+   "text": "Zur Diagnose werden Nervenwasser und Nervenleitung untersucht. Atmung, Kraft, Schlucken und Kreislauf werden engmaschig kontrolliert [1].\n\nZwei Behandlungen wirken gleich gut [1]:\n\n- **Immunglobuline:** Antikörper als Infusion\n- **Plasmaaustausch:** Schädliche Stoffe werden aus dem Blut entfernt.\n\nDazu kommen Schmerzbehandlung, Schutz vor Thrombosen und Druckstellen sowie frühe Physiotherapie [1]."
+  },
+  {
+   "titel": "Die drei Phasen",
+   "text": "1. **Zunahme:** Die Schwäche nimmt höchstens 4 Wochen zu. Meist ist der Tiefpunkt innerhalb von 2 Wochen erreicht [1].\n2. **Plateau:** Der Zustand bleibt eine Zeit lang gleich.\n3. **Erholung:** Die Kraft kommt über Wochen bis Monate zurück. Verbesserungen sind auch nach Jahren noch möglich [1].\n\nEtwa 60 bis 80 Prozent können 6 Monate nach Beginn wieder selbstständig gehen [1]. Müdigkeit, Schmerzen oder Schwäche können trotzdem bleiben."
+  },
+  {
+   "titel": "Üben ohne Überlastung",
+   "bild": 3,
+   "text": "Geschwächte Nerven und Muskeln brauchen Training in kleinen Portionen:\n\n- Beginne mit wenigen Wiederholungen und wenig Widerstand [3][4].\n- Steigere zuerst die Wiederholungen und erst danach den Widerstand [3].\n- Plane mehrere Pausen ein [3].\n- Zerlege Aufgaben im Alltag in kleine Schritte [4].\n\nHält die Müdigkeit länger als 12 bis 24 Stunden an, war es wahrscheinlich zu viel [3]. Dann übst du beim nächsten Mal weniger."
+  }
+ ],
+ "uebungIntro": "Diese Übungen sind für die Erholungsphase gedacht, wenn deine Kraft stabil ist oder zunimmt. Stimme sie mit deiner Physiotherapie ab. Übe nie bis zur Erschöpfung. Nimmt die Schwäche wieder zu, hör auf und melde dich sofort ärztlich.",
+ "uebungen": [
+  {
+   "name": "Fußheber Kräftigung (Dorsalflexion)",
+   "titel": "Fußspitze heben",
+   "dosis": "1–2 x 5–8 Wdh.",
+   "phase": "Frühe Erholung, im Sitzen",
+   "text": "Setz dich stabil hin, die Ferse bleibt am Boden. Zieh die Fußspitze langsam hoch und senke sie wieder. Zuerst ohne Band.",
+   "vorsicht": "Aufhören, bevor die Bewegung ungenau wird."
+  },
+  {
+   "name": "Fingerübungen (Greifkraft)",
+   "titel": "Weichen Ball drücken",
+   "dosis": "1–2 x 5–8 Wdh.",
+   "phase": "Frühe Erholung",
+   "text": "Drücke einen sehr weichen Ball oder Schwamm sanft zusammen. Öffne danach die Hand ganz.",
+   "vorsicht": "Bei brennenden Schmerzen oder Krampf eine Pause machen."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kleine Kniebeuge mit Halt",
+   "dosis": "1–2 x 5 Wdh.",
+   "phase": "Wenn du sicher stehst",
+   "text": "Halte dich mit beiden Händen fest und stelle einen Stuhl hinter dich. Beuge die Knie nur wenig und richte dich langsam auf.",
+   "vorsicht": "Anfangs nur mit einer Begleitperson. Nicht üben, wenn die Knie wegknicken."
+  },
+  {
+   "name": "Gehtraining",
+   "titel": "Kurze Strecken gehen",
+   "dosis": "2–5 Min., mehrmals täglich",
+   "phase": "Nach Freigabe",
+   "text": "Gehe kurze Strecken mit deiner Gehhilfe. Setz dich hin, bevor du müde wirst. Verlängere die Strecke nur in kleinen Schritten.",
+   "vorsicht": "Bei Schwindel sofort hinsetzen. Eine Fußheberschwäche braucht oft eine Schiene."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- Schwäche oder Taubheit, die sich in Stunden oder Tagen ausbreitet\n- Atemnot, schwachem Husten oder Problemen beim Sprechen\n- Schluckstörungen oder häufigem Verschlucken\n- Herzrasen, sehr langsamem Puls oder Ohnmacht\n\nWarte nicht ab, auch wenn es nur mit Kribbeln in den Füßen begann.\n\nIn der Erholungszeit am selben Tag ärztlich melden bei:\n\n- neuer oder wieder zunehmender Schwäche\n- geschwollener, warmer oder schmerzender Wade\n- offenen Druckstellen, Fieber oder Problemen beim Wasserlassen",
+ "fach": "### Akutphase\n\n- Atmung im Team überwachen: Eine Vitalkapazität unter 20 ml/kg ist ein wichtiges Warnzeichen. Die Sauerstoffsättigung allein reicht nicht zur Beurteilung [1].\n- Autonome Störungen beachten: schneller oder langsamer Puls, hoher oder niedriger Blutdruck [1]. Beim Aufrichten Puls und Blutdruck messen.\n- Lagerung, mindestens alle 2 Stunden Positionswechsel, sanftes passives Bewegen, Atem- und Hustenübungen [3]\n- Vor Berührung fragen: Haut und Muskeln sind oft sehr empfindlich [3].\n- Schienen bei Fuß- oder Handgelenkschwäche gegen Kontrakturen [3]\n\n### Erholungsphase\n\n- Von passiv über assistiv zu aktiv, wenige Wiederholungen, viele Pausen [3]\n- Ausweichbewegungen erkennen und auf schwache Muskeln gezielt eingehen [3]\n- Transfers, Rumpfkontrolle, Stand, Gang, Treppe, Alltagsaufgaben\n- Ausdauer moderat nach Borg-Skala, wenn ärztlich freigegeben [3]\n- Krafttests nicht bis zur Erschöpfung [3]\n\n### Befund im Verlauf\n\n- Kraftgrade (MRC), Sensibilität, Gelenkbeweglichkeit, Gleichgewicht, Gehstrecke\n- Fatigue am Tag nach der Therapie erfragen\n\n### An CIDP denken\n\nVerschlechtert sich der Zustand nach 8 Wochen noch oder schwankt er mindestens 3-mal abhängig von der Behandlung, muss die Diagnose überprüft werden [1].\n\n### Variante\n\nBeim Miller-Fisher-Syndrom stehen Augenmuskellähmung, Ataxie und fehlende Reflexe im Vordergrund. Die Prognose ist meist günstig [1].\n\n### Verständlich für Angehörige\n\nEine kurze Erklärung ohne Fachwörter bietet Gesundheitsinformation.de [2].",
+ "bilder": [
+  {
+   "alt": "Therapeutin hilft einem Mann beim Aufstehen",
+   "text": "Nach GBS kommt die Kraft Schritt für Schritt zurück.",
+   "prompt": "Un hombre de unos 50 años se levanta de una silla de ruedas entre dos barras paralelas en una sala de rehabilitación luminosa. Una fisioterapeuta con polo azul marino lo acompaña de cerca, con las manos preparadas para ayudar. Ambiente de esfuerzo y confianza, sin texto."
+  },
+  {
+   "alt": "Gesunde und geschädigte Nervenhülle im Vergleich",
+   "text": "Links eine gesunde Nervenhülle, rechts eine vom Immunsystem angegriffene Hülle.",
+   "prompt": "Primer plano comparativo de dos fibras nerviosas periféricas. Izquierda: vaina de mielina amarilla lisa y señales azules que avanzan sin interrupción. Derecha: vaina dañada con huecos, células de defensa azul claro alrededor y señales débiles en rojo anaranjado. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Frau macht beim Üben eine Pause",
+   "text": "Pausen schützen vor Überlastung.",
+   "prompt": "Una mujer de unos 45 años sentada en una silla estable durante una pausa de ejercicios en casa. Sostiene una pelota blanda en la mano y tiene un vaso de agua al lado; un andador está cerca. Expresión tranquila, luz natural, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Guillain-Barré-Syndrom",
+   "url": "https://flexikon.doccheck.com/de/Guillain-Barr%C3%A9-Syndrom"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Guillain-Barré-Syndrom (Glossar)",
+   "url": "https://www.gesundheitsinformation.de/glossar/guillain-barre-syndrom.html"
+  },
+  {
+   "von": "GBS/CIDP Foundation International",
+   "titel": "Guidelines for Physical and Occupational Therapy (englisch)",
+   "url": "https://www.gbs-cidp.org/wp-content/uploads/2019/12/GBSCIDP-Guidelines-for-PT-and-OT-Booklet_Final.pdf"
+  },
+  {
+   "von": "GBS Initiative",
+   "titel": "Leben mit GBS",
+   "url": "https://gbs-selbsthilfe.org/leben-mit-gbs/"
+  }
+ ]
+}

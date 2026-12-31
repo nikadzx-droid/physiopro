@@ -1,0 +1,118 @@
+{
+ "slug": "psoriasis-arthritis",
+ "titel": "Psoriasis-Arthritis: Schuppenflechte an den Gelenken",
+ "kat": "rheuma",
+ "datum": "2026-12-31",
+ "geprueft": "",
+ "kurz": "Woran du die Erkrankung erkennst, warum frühe Behandlung zählt und welche Bewegung guttut.",
+ "stichworte": [
+  "Schuppenflechte",
+  "PsA",
+  "Wurstfinger",
+  "Daktylitis",
+  "Enthesitis",
+  "Gelenkentzündung",
+  "Rheuma"
+ ],
+ "intro": "Die **Psoriasis-Arthritis** ist eine entzündliche Gelenkerkrankung, die meist zusammen mit einer Schuppenflechte auftritt. Etwa 25 Prozent der Menschen mit Schuppenflechte bekommen sie irgendwann [2]. Früh behandelt lassen sich Gelenkschäden aufhalten oder verzögern [2].",
+ "abschnitte": [
+  {
+   "titel": "Was passiert im Körper?",
+   "text": "Das Immunsystem greift den eigenen Körper an [3]. Es entzünden sich nicht nur Gelenke, sondern auch Sehnenansätze, Haut und Nägel [1].\n\nMeist kommt zuerst die Schuppenflechte und erst Jahre später die Gelenkentzündung [2][3]. Etwa 10 Prozent der Betroffenen haben keine sichtbaren Hautveränderungen [2].\n\nEine familiäre Veranlagung erhöht das Risiko deutlich [3]."
+  },
+  {
+   "titel": "Typische Zeichen",
+   "bild": 2,
+   "text": "- **Wurstfinger oder Wurstzeh:** Ein ganzer Finger oder Zeh ist geschwollen (Daktylitis) [1][3].\n- **Schmerz am Sehnenansatz:** Häufig betroffen sind die Achillessehne oder die Fußsohle (Enthesitis) [1].\n- **Morgensteife:** Durch Bewegung wird sie oft innerhalb einer halben Stunde besser [2].\n- **Veränderte Nägel:** Es zeigen sich Dellen oder gelbliche Flecken [3].\n- **Rückenschmerz in Ruhe und nachts:** Er bessert sich bei Bewegung [1].\n- **Starke Müdigkeit:** Viele fühlen sich erschöpft [2].\n\nOft ist nur eine Körperseite betroffen [3]."
+  },
+  {
+   "titel": "Wie wird sie festgestellt?",
+   "text": "Einen Bluttest, der die Krankheit beweist, gibt es nicht [1]. Wichtig sind das Gespräch, die Untersuchung von Gelenken, Haut und Nägeln sowie Ultraschall, Röntgen oder MRT [1].\n\nHast du Schuppenflechte und schmerzende oder steife Gelenke, sprich das früh an, am besten in einer rheumatologischen Praxis."
+  },
+  {
+   "titel": "Was hilft?",
+   "text": "- **Entzündungshemmende Schmerzmittel** lindern Beschwerden. Vor Gelenkschäden schützen sie nicht [4].\n- **Krankheitsmodifizierende Medikamente** bremsen die Entzündung und beugen Schäden vor. Sie werden dauerhaft genommen, auch wenn es dir gut geht [4].\n- **Kortisontabletten** werden meist nicht empfohlen, weil die Schuppenflechte nach dem Absetzen aufflammen kann [3][4].\n- **Physiotherapie, Ergotherapie und Hilfsmittel** erleichtern den Alltag [4].\n\nHerkömmliche Basismedikamente wirken oft erst nach 6 Wochen bis 3 Monaten [3]. Setze sie nicht allein ab, wenn du nicht sofort etwas merkst."
+  },
+  {
+   "titel": "Bewegung im Alltag",
+   "bild": 3,
+   "text": "Empfohlen werden Schwimmen, Radfahren und Walking [3], dazu Kräftigung, Tanzen, Tai-Chi oder Yoga [4]. Weniger geeignet sind Fußball und Skifahren, weil sie die Gelenke stark belasten [3].\n\nBei einem akuten Schub oder starken Schmerzen machst du eine Pause vom Training und fragst ärztlich nach [4].\n\nGut für dich ist außerdem:\n\n- nicht zu rauchen [4]\n- bei starkem Übergewicht abzunehmen. Schon 5 Prozent weniger Gewicht kann die Gelenke entlasten [4].\n- in der Gruppe zu üben, zum Beispiel beim Funktionstraining [4]"
+  }
+ ],
+ "uebungIntro": "Übe in ruhigen Phasen und wärme steife Gelenke vorher mit kleinen Bewegungen auf. Ein heißes, stark geschwollenes Gelenk trainierst du nicht. Leichter Schmerz sollte bald nach dem Üben wieder abklingen.",
+ "uebungen": [
+  {
+   "name": "Handgelenk Flexion/Extension",
+   "titel": "Handgelenk auf und ab",
+   "dosis": "2 x 10 Wdh.",
+   "phase": "Täglich, gut am Morgen",
+   "text": "Lege den Unterarm auf den Tisch, die Hand ragt über die Kante. Bewege die Hand langsam nach oben und unten, ohne Gewicht.",
+   "vorsicht": "Nicht bei einem frisch entzündeten Handgelenk."
+  },
+  {
+   "name": "BWS Rotation im Sitz",
+   "titel": "Oberkörper drehen",
+   "dosis": "2 x 8 Wdh. je Seite",
+   "phase": "Täglich",
+   "text": "Setz dich aufrecht hin und kreuze die Arme vor der Brust. Drehe den Oberkörper langsam nach rechts und links, das Becken bleibt ruhig.",
+   "vorsicht": "Nur so weit drehen, wie es ohne stechenden Schmerz geht."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kleine Kniebeuge mit Halt",
+   "dosis": "2–3 x 8–10 Wdh.",
+   "phase": "2- bis 3-mal pro Woche",
+   "text": "Halte dich an einer stabilen Stuhllehne fest. Beuge die Knie leicht und richte dich wieder auf.",
+   "vorsicht": "Bei geschwollenem Knie pausieren."
+  },
+  {
+   "name": "OSG Kreisen",
+   "titel": "Füße kreisen",
+   "dosis": "2 x 10 Kreise je Richtung",
+   "phase": "Täglich, vor dem Aufstehen",
+   "text": "Bewege den Fuß im Sitzen oder Liegen langsam in großen Kreisen. So wird das Sprunggelenk vor den ersten Schritten beweglicher.",
+   "vorsicht": "Bei Schmerz am Ansatz der Achillessehne nur kleine Kreise machen."
+  }
+ ],
+ "warnzeichen": "**Sofort in die Notaufnahme oder ärztlichen Notdienst** bei:\n\n- einem einzelnen, plötzlich heißen, stark geschwollenen und sehr schmerzhaften Gelenk, vor allem mit Fieber\n- einem roten, schmerzenden Auge mit Lichtscheu oder schlechterem Sehen\n- Fieber oder schwerem Krankheitsgefühl, wenn du Medikamente nimmst, die das Immunsystem dämpfen\n\n**Rufe 112 an** bei Brustschmerz, plötzlicher Atemnot oder Zeichen eines Schlaganfalls.\n\nBald ärztlich melden bei:\n\n- einem neu geschwollenen Finger, Zeh oder Gelenk\n- einem einseitig geschwollenen, schmerzenden Bein\n- Morgensteife, die wieder länger dauert",
+ "fach": "### Befund\n\n- Geschwollene und druckschmerzhafte Gelenke, auch Fingerendgelenke\n- Daktylitis, Sehnenansätze an Ferse, Fußsohle, Knie und Ellenbogen\n- Wirbelsäule und Iliosakralgelenke, Dauer der Morgensteife\n- Haut und Nägel, auch Kopfhaut, Hautfalten und Nabel\n- Handkraft, Gehfähigkeit, Fatigue, Teilhabe\n\n### Abgrenzen [1][3]\n\n- **Rheumatoide Arthritis:** meist beidseitig, Rheumafaktor oder ACPA häufig positiv. Bei Psoriasis-Arthritis sind sie in der Regel negativ.\n- **Heberden-Arthrose:** harte Verdickung am Fingerendgelenk statt weicher Schwellung\n- **Gicht:** Die Harnsäure gibt Hinweise [2].\n- **Fersenschmerz bei Schuppenflechte:** an Enthesitis denken und nicht nur mechanisch behandeln\n\n### Schwerpunkte der Therapie\n\n- **Im Schub:** entlasten, schmerzarm bewegen, Kälte nach Verträglichkeit, Gelenkschutz\n- **In ruhigen Phasen:** Kraft, Ausdauer, Beweglichkeit der Wirbelsäule, Gleichgewicht\n- Passive Maßnahmen nur als Ergänzung, sie ersetzen die aktive Therapie nicht [4].\n- Sehnenansätze langsam und ohne Sprünge belasten\n\n### Vorsicht\n\n- Das Herz-Kreislauf-Risiko ist erhöht [4]. Belastung angepasst steigern.\n- Hautreizung vermeiden: Verletzungen können neue Hautstellen auslösen (Köbner-Phänomen) [1]. Vorsicht mit Tape und kräftiger Massage.\n- JAK-Hemmer sind mit einem erhöhten Risiko für Thrombosen verbunden [1].\n\n### Gut zu wissen\n\nDie Angaben zur Häufigkeit bei Schuppenflechte reichen von 20 bis 30 Prozent [1] bis zu etwa einem Drittel [3].",
+ "bilder": [
+  {
+   "alt": "Hände mit geschwollenem Finger und leichter Schuppenflechte",
+   "text": "Ein ganz geschwollener Finger ist ein typisches Zeichen.",
+   "prompt": "Primer plano de dos manos de una persona de unos 45 años apoyadas sobre una mesa clara. Un dedo índice está hinchado en toda su longitud, con suave brillo rojo anaranjado. En los nudillos y el codo cercano se ven pequeñas placas de psoriasis discretas. Imagen respetuosa, sin texto."
+  },
+  {
+   "alt": "Entzündete Stellen bei Psoriasis-Arthritis am Körper",
+   "text": "Häufig betroffen: Finger, Zehen, Fersen, Knie und Wirbelsäule.",
+   "prompt": "Figura humana semitransparente de cuerpo entero con el esqueleto visible. Zonas marcadas en rojo anaranjado: articulaciones finales de los dedos, dedos de los pies, inserción del tendón de Aquiles, una rodilla, columna lumbar y una articulación sacroilíaca. Distribución asimétrica. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Frau schwimmt entspannt in einem Hallenbad",
+   "text": "Schwimmen ist für viele Betroffene gut geeignet.",
+   "prompt": "Una mujer de unos 50 años nada tranquila de espalda en una piscina cubierta luminosa. En un codo se aprecia una pequeña placa de psoriasis, mostrada con naturalidad. Expresión relajada y segura, sin texto ni logotipos."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Psoriasisarthritis",
+   "url": "https://flexikon.doccheck.com/de/Psoriasisarthritis"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Schuppenflechte mit Gelenkentzündung (Psoriasis Arthritis)",
+   "url": "https://www.gesundheitsinformation.de/schuppenflechte-mit-gelenkentzuendung-psoriasis-arthritis.html"
+  },
+  {
+   "von": "Deutsche Rheuma-Liga",
+   "titel": "Psoriasis-Arthritis",
+   "url": "https://www.rheuma-liga.de/rheuma/krankheitsbilder/psoriasis-arthritis"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Was hilft bei Psoriasis Arthritis?",
+   "url": "https://www.gesundheitsinformation.de/was-hilft-bei-psoriasis-arthritis.html"
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "slug": "thrombose",
+ "titel": "Tiefe Beinvenenthrombose: erkennen und wieder bewegen",
+ "kat": "kardio",
+ "datum": "2026-12-31",
+ "geprueft": "",
+ "kurz": "Woran du ein Blutgerinnsel im Bein erkennst, wie es behandelt wird und wann du dich wieder bewegst.",
+ "stichworte": [
+  "TVT",
+  "Blutgerinnsel",
+  "Lungenembolie",
+  "Kompressionsstrümpfe",
+  "Blutverdünner",
+  "postthrombotisches Syndrom"
+ ],
+ "intro": "Bei einer **tiefen Venenthrombose (TVT)** verstopft ein Blutgerinnsel eine tief liegende Vene, meist im Bein. Löst es sich, kann es in die Lunge gelangen und eine Lungenembolie auslösen [1]. Deshalb muss schon der Verdacht sofort ärztlich geprüft werden.",
+ "abschnitte": [
+  {
+   "titel": "Wie entsteht ein Gerinnsel?",
+   "bild": 2,
+   "text": "Drei Dinge begünstigen eine Thrombose: langsamer Blutfluss, eine verletzte Venenwand und Blut, das leichter gerinnt [2].\n\nDas Risiko steigt zum Beispiel durch [1][3]:\n\n- Bettruhe, große Operationen oder schwere Verletzungen\n- eine frühere Thrombose oder Thrombosen in der Familie\n- Krebs, Herzschwäche oder starkes Übergewicht\n- Schwangerschaft\n- die Antibabypille oder eine Hormontherapie\n- Rauchen und ein Alter über 60 Jahre\n- häufige Reisen mit langem Sitzen"
+  },
+  {
+   "titel": "Woran erkennst du eine Thrombose?",
+   "text": "Meist ist nur ein Bein betroffen [1][3]:\n\n- Schwellung und Spannungsgefühl\n- Schmerz oder Druckempfindlichkeit\n- warme und gerötete, auf dunkler Haut eher bläulich-violette Haut\n- Muskelkrämpfe\n\nEine Thrombose kann aber auch fast ohne Beschwerden verlaufen [2]. Aus den Zeichen allein lässt sie sich nicht sicher feststellen. Klarheit bringen eine Einschätzung des Risikos, ein Bluttest (D-Dimer) und ein Ultraschall [3]."
+  },
+  {
+   "titel": "Wie wird behandelt?",
+   "text": "Am wichtigsten sind Medikamente, die die Blutgerinnung hemmen. Sie werden meist 3 bis 6 Monate genommen, manchmal länger [3]. Nimm sie genau wie verordnet und setze sie nie selbst ab.\n\nDie Mittel erhöhen das Risiko für Blutungen [3]. Sag deshalb in jeder Praxis, auch beim Zahnarzt und in der Physiotherapie, dass du sie einnimmst."
+  },
+  {
+   "titel": "Darf ich mich bewegen?",
+   "text": "Ja, nach ärztlicher Freigabe so früh wie möglich. Ruhigstellung dient nur dazu, starke Schmerzen zu lindern [2].\n\nWichtig ist die Reihenfolge: Zuerst wird die Thrombose untersucht und behandelt. Wann du wieder gehen und trainieren darfst, sagt dir deine Ärztin oder dein Arzt. **Beim bloßen Verdacht übst du nicht, sondern lässt dich sofort untersuchen.**"
+  },
+  {
+   "titel": "Kompressionsstrümpfe richtig nutzen",
+   "bild": 3,
+   "text": "Kompression unterstützt den Rückfluss des Blutes und die Muskelpumpe [5]. Ob Strümpfe Spätfolgen nach einer Thrombose verhindern, ist wissenschaftlich umstritten [4].\n\n- Lass die Strümpfe im Sanitätshaus anmessen.\n- Zieh sie morgens im Sitzen an [5].\n- Ersetze sie nach etwa 6 Monaten [5].\n- Achte auf Druckstellen, Blasen und Falten.\n\nUngeeignet können sie sein bei Durchblutungsstörungen der Beine (PAVK), Nervenschäden mit Taubheit, ausgeprägter Herzschwäche oder einer akuten Hautinfektion [5]. Kläre das vorher ärztlich."
+  },
+  {
+   "titel": "Wenn Beschwerden bleiben",
+   "text": "Nach einer tiefen Venenthrombose entwickeln etwa 20 bis 50 von 100 Menschen ein **postthrombotisches Syndrom** [4]. Das Blut staut sich dann, weil Venen oder Venenklappen geschädigt sind. Typisch sind ein schweres Bein, Schwellung, Juckreiz und verfärbte Haut.\n\nGehen, Radfahren und Wadentraining werden empfohlen. Vermeide langes Stehen und Sitzen, und lege die Beine öfter hoch [4]."
+  }
+ ],
+ "uebungIntro": "**Übe erst, wenn deine Thrombose behandelt ist und deine Ärztin oder dein Arzt es erlaubt.** Trage deine Kompressionsstrümpfe, wenn sie verordnet sind. Bei neuer Atemnot, Brustschmerz oder zunehmender Schwellung sofort aufhören und Hilfe holen.",
+ "uebungen": [
+  {
+   "name": "Thromboseprophylaxe: Fußpumpe",
+   "titel": "Füße hoch und runter",
+   "dosis": "2–3 x 15–20 Wdh.",
+   "phase": "Nach ärztlicher Freigabe",
+   "text": "Setz oder lege dich bequem hin. Zieh die Fußspitzen zum Körper und strecke sie wieder. Bewege ruhig und gleichmäßig.",
+   "vorsicht": "Bei frischer Thrombose nur mit ausdrücklicher ärztlicher Erlaubnis."
+  },
+  {
+   "name": "OSG Kreisen",
+   "titel": "Füße kreisen",
+   "dosis": "2 x 10 Kreise je Richtung",
+   "phase": "Nach ärztlicher Freigabe",
+   "text": "Setz dich hin und hebe einen Fuß leicht an. Kreise langsam im Sprunggelenk, erst in die eine, dann in die andere Richtung.",
+   "vorsicht": "Nicht die Wade kneten oder massieren."
+  },
+  {
+   "name": "Gehtraining",
+   "titel": "Regelmäßig gehen",
+   "dosis": "5–10 Min., mehrmals täglich",
+   "phase": "Nach ärztlicher Freigabe",
+   "text": "Gehe in ruhigem Tempo und rolle den Fuß ganz ab. Verlängere die Strecke nach und nach.",
+   "vorsicht": "Nimmt die Schwellung deutlich zu, lass das Bein ärztlich ansehen."
+  },
+  {
+   "name": "Wadenheben (Calf Raises)",
+   "titel": "Fersen heben mit Halt",
+   "dosis": "2–3 x 10–15 Wdh.",
+   "phase": "Später, zur Kräftigung",
+   "text": "Halte dich an einer Arbeitsplatte fest. Hebe beide Fersen, halte kurz und senke sie langsam.",
+   "vorsicht": "Sicher stehen: Unter Gerinnungshemmern sind Stürze gefährlicher."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei Zeichen einer Lungenembolie [3]:\n\n- plötzlicher Atemnot\n- Schmerzen in der Brust, vor allem beim Einatmen oder Husten\n- Herzrasen, Schwindel, Benommenheit oder Ohnmacht\n- blutigem Auswurf\n\nEine Lungenembolie tritt meist in den ersten 2 Wochen auf [3].\n\n**Noch heute ärztlich untersuchen lassen**, notfalls in der Notaufnahme oder über 116117: ein neu geschwollenes, schmerzendes, warmes oder verfärbtes Bein.\n\n**Unter Gerinnungshemmern 112 rufen** bei einem Sturz auf den Kopf, starken Kopfschmerzen, schwarzem Stuhl oder einer Blutung, die nicht aufhört.",
+ "fach": "### Bei Verdacht in der Praxis\n\n- Behandlung stoppen, keine Massage, keine Lymphdrainage, keine Kompression am betroffenen Bein\n- Sofortige ärztliche Abklärung organisieren, bei Atemnot oder Brustschmerz 112\n- Klinische Zeichen wie das Homans-Zeichen sind unzuverlässig [2]. Den Wells-Score nutzen, um die Wahrscheinlichkeit einzuschätzen.\n- Ein normales D-Dimer schließt eine tiefe Venenthrombose in der Regel aus, ein erhöhtes beweist sie nicht [2].\n\n### Vor der ersten Behandlung klären\n\n- Lage und Alter der Thrombose, Zeichen einer Lungenembolie\n- Gerinnungshemmer: Mittel, Beginn, Blutungsrisiko\n- Freigabe für Belastung und Kompression\n- Fußpulse und Sensibilität vor jeder Kompression\n\n### Schwerpunkte der Therapie\n\n- **Früh nach Freigabe:** Gehen, Aktivierung der Wadenpumpe, Hochlagern\n- **Aufbau:** Wadenkraft, Beweglichkeit im Sprunggelenk, Ausdauer\n- **Bei postthrombotischem Syndrom:** Bewegung, Hautpflege, Hochlagern, Kompression [4]\n\n### Kompressionsklassen [5]\n\n- Klasse 1: 18 bis 21 mmHg\n- Klasse 2: 23 bis 32 mmHg, bei postthrombotischem Syndrom die Regel\n- Klasse 3: 34 bis 46 mmHg\n- Klasse 4: über 49 mmHg\n\n### Vorsicht unter Gerinnungshemmern\n\nTiefe Friktionen, kräftige Faszientechniken und Manipulationen vermeiden. Auf Blutergüsse achten.",
+ "bilder": [
+  {
+   "alt": "Arzt untersucht das Bein einer Frau mit Ultraschall",
+   "text": "Ein Ultraschall zeigt, ob eine Thrombose vorliegt.",
+   "prompt": "Un médico examina con una sonda de ecografía la pierna de una mujer de unos 55 años tumbada en una camilla. Una pantorrilla está visiblemente más hinchada y ligeramente enrojecida. Consulta luminosa, gesto tranquilo, pantalla sin texto legible."
+  },
+  {
+   "alt": "Beinvene mit freiem Blutfluss und Vene mit Gerinnsel",
+   "text": "Links fließt das Blut frei, rechts verstopft ein Gerinnsel die Vene.",
+   "prompt": "Comparación de dos venas profundas de la pierna en corte longitudinal. Izquierda: vena abierta con válvulas sanas y sangre que fluye hacia arriba. Derecha: vena obstruida por un coágulo rojo oscuro junto a una válvula, con acumulación de sangre por debajo y brillo rojo anaranjado. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Mann zieht im Sitzen einen Kompressionsstrumpf an",
+   "text": "Kompressionsstrümpfe zieht man am besten morgens im Sitzen an.",
+   "prompt": "Un hombre de unos 60 años sentado en el borde de la cama por la mañana se pone una media de compresión color beige hasta la rodilla, usando guantes de goma. La media queda lisa y sin arrugas. Dormitorio luminoso, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "AOK Magazin",
+   "titel": "Wie äußert sich eine tiefe Beinvenenthrombose?",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/herz-und-kreislauf/wie-aeussert-sich-eine-tiefe-beinvenenthrombose/"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Tiefe Venenthrombose",
+   "url": "https://flexikon.doccheck.com/de/Tiefe_Venenthrombose"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Tiefe Venenthrombose (TVT)",
+   "url": "https://www.gesundheitsinformation.de/tiefe-venenthrombose-tvt.html"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Beschwerden nach einer Thrombose (Postthrombotisches Syndrom)",
+   "url": "https://www.gesundheitsinformation.de/beschwerden-nach-einer-thrombose-postthrombotisches-syndrom.html"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Medizinische Kompressionsstrümpfe richtig anwenden",
+   "url": "https://www.gesundheitsinformation.de/postthrombotisches-syndrom-medizinische-kompressionsstruempfe-richtig-anwenden.html"
+  }
+ ]
+}
