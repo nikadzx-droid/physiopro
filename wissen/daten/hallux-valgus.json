@@ -1,0 +1,121 @@
+{
+ "slug": "hallux-valgus",
+ "titel": "Hallux valgus: der schiefe große Zeh",
+ "kat": "ortho",
+ "datum": "2027-01-01",
+ "geprueft": "",
+ "kurz": "Warum der große Zeh schief steht, was Schuhe, Einlagen und Übungen leisten können und wann operiert wird.",
+ "stichworte": [
+  "Ballenzeh",
+  "Schiefzehe",
+  "Großzehe",
+  "Spreizfuß",
+  "Fußschmerzen",
+  "Hallux-OP"
+ ],
+ "intro": "Beim **Hallux valgus** kippt der große Zeh zu den Nachbarzehen und der Ballen am Innenrand des Fußes tritt hervor. Weltweit hat etwa jeder 5. Mensch einen mehr oder weniger ausgeprägten Hallux valgus [1]. Er kann wehtun, muss es aber nicht, selbst wenn er deutlich sichtbar ist [1].",
+ "abschnitte": [
+  {
+   "titel": "Was verändert sich am Fuß?",
+   "bild": 2,
+   "text": "Der 1. Mittelfußknochen wandert nach innen, der große Zeh weicht im Grundgelenk nach außen ab [4]. Dadurch wölbt sich der Ballen vor und reibt leichter im Schuh. Der große Zeh kann die anderen Zehen verdrängen, sodass Hammer- oder Krallenzehen entstehen [1].\n\nOft besteht gleichzeitig ein Spreizfuß oder ein Knick-Senk-Spreizfuß [4]."
+  },
+  {
+   "titel": "Wodurch entsteht er?",
+   "text": "Meist kommen mehrere Dinge zusammen [1][4]:\n\n- familiäre Veranlagung, zum Beispiel schwächere Bänder und Sehnen\n- enge, spitze Schuhe und hohe Absätze\n- eine verkürzte Wadenmuskulatur oder Achillessehne\n- rheumatoide Arthritis\n- Alter über 40 Jahre\n\nFrauen sind deutlich häufiger betroffen als Männer. Enge Schuhe erhöhen das Risiko, gelten aber nicht als Hauptauslöser [1]."
+  },
+  {
+   "titel": "Welche Beschwerden sind typisch?",
+   "text": "- Schmerzen am Ballen, an den Zehen oder unter dem Mittelfuß, vor allem in engen Schuhen [1]\n- Rötung, Schwellung und dicke Hornhaut am Ballen [1]\n- ein steifer werdender großer Zeh [1]\n- Taubheit am großen Zeh, wenn ein Nerv gereizt ist [1]\n\nDie Ärztin oder der Arzt untersucht den Fuß im Stehen, Gehen und Sitzen. Ein Röntgenbild unter Belastung zeigt, wie stark die Fehlstellung ist [1]."
+  },
+  {
+   "titel": "Was hilft ohne Operation?",
+   "text": "Behandelt wird nur, wenn der Fuß Beschwerden macht [1].\n\n- **Schuhe:** flach, weich und vorne so breit, dass alle Zehen Platz haben [1].\n- **Einlagen und Polster:** Sie können den Druck verringern, die Fehlstellung beseitigen sie nicht [3].\n- **Übungen:** Sie sollen die Fußmuskeln kräftigen und dehnen [1].\n- **Schienen:** Sie werden meist nachts getragen. Ob sie den Zeh wirklich gerade halten, ist unklar [1].\n- **Schmerzmittel:** Mittel wie Ibuprofen können kurzzeitig helfen [1].\n\nEhrlich gesagt: Es gibt nur wenige Studien. Sie sprechen eher dafür, dass Übungen, Schuhe und Schienen die Beschwerden nicht wirksam lindern [1]. Kraft, Beweglichkeit und sicheres Gehen zu trainieren, kann für deinen Fuß trotzdem sinnvoll sein."
+  },
+  {
+   "titel": "Wann wird operiert?",
+   "text": "Nur eine Operation kann die Fehlstellung korrigieren [1]. Sie kommt infrage, wenn starke Beschwerden trotz anderer Behandlung bleiben [1]. Das Aussehen allein ist kein ausreichender Grund [3].\n\nHäufig wird der 1. Mittelfußknochen durchtrennt, gerade gestellt und mit Schrauben oder Draht befestigt. Der Eingriff dauert 30 bis 100 Minuten [2]. Mögliche Probleme sind Infektionen, Nervenverletzungen und eine neue Fehlstellung [2]. Eine Garantie auf Beschwerdefreiheit gibt es nicht [1]."
+  },
+  {
+   "titel": "Die Zeit nach der Operation",
+   "bild": 3,
+   "text": "- **Sofort:** Vorsichtiges Belasten ist meist erlaubt, oft in einem Spezialschuh, der den Vorfuß entlastet [2].\n- **In der 1. Woche:** Wenig laufen und den Fuß oft hochlegen [2].\n- **Nach der Wundheilung:** Bewegungsübungen für die Zehen beginnen [2].\n- **Nach etwa 4 bis 6 Wochen:** Die Knochen sind meist stabil genug für volle Belastung [2].\n- **Im 1. Jahr:** Der Fuß schwillt leichter an [2].\n\nEs gilt immer der Plan deiner Klinik."
+  }
+ ],
+ "uebungIntro": "Die Übungen passen für Füße ohne frische Operation. Nach einer Operation beginnst du erst, wenn deine Klinik es erlaubt. Ein leichtes Ziehen ist in Ordnung, Schmerz im Großzehengelenk nicht.",
+ "uebungen": [
+  {
+   "name": "Zehenheben / Fuß intrinsisch",
+   "titel": "Großen Zeh einzeln heben",
+   "dosis": "2–3 x 10 Wdh. je Fuß",
+   "phase": "2- bis 3-mal pro Woche oder öfter",
+   "text": "Setz dich hin und stelle beide Füße flach auf. Hebe nur den großen Zeh, die anderen bleiben am Boden. Danach drückst du den großen Zeh sanft in den Boden und hebst die anderen.",
+   "vorsicht": "Klappt es nicht, hilf mit der Hand nach. Bei einem Krampf kurz Pause machen."
+  },
+  {
+   "name": "Wadendehn Stand",
+   "titel": "Wade an der Wand dehnen",
+   "dosis": "3 x 30 Sek. je Seite",
+   "phase": "Täglich",
+   "text": "Stütze dich an der Wand ab und stelle ein Bein gestreckt nach hinten. Die Ferse bleibt am Boden. Schiebe das Becken nach vorn, bis die Wade zieht.",
+   "vorsicht": "Der hintere Fuß zeigt gerade nach vorn."
+  },
+  {
+   "name": "Theraband Eversion",
+   "titel": "Fuß nach außen ziehen",
+   "dosis": "2–3 x 10 Wdh. je Fuß",
+   "phase": "2- bis 3-mal pro Woche",
+   "text": "Setz dich hin und lege ein leichtes Band um die Außenseite des Vorfußes. Ziehe den Fußrand nach außen und lass langsam nach. Der Großzehenballen bleibt dabei möglichst tief.",
+   "vorsicht": "Das Band darf nicht auf den schmerzenden Ballen drücken."
+  },
+  {
+   "name": "Einbeinstand (Balance)",
+   "titel": "Auf einem Bein stehen",
+   "dosis": "3 x 20–30 Sek. je Bein",
+   "phase": "Wenn Stehen schmerzfrei ist",
+   "text": "Stelle dich barfuß neben eine Arbeitsplatte. Verteile das Gewicht auf Ferse, Großzehenballen und Kleinzehenballen und hebe das andere Bein.",
+   "vorsicht": "Immer mit Halt in der Nähe üben."
+  }
+ ],
+ "warnzeichen": "**Am selben Tag ärztlich abklären lassen** bei:\n\n- plötzlich heißem, rotem und stark schmerzendem Zehengelenk, zum Beispiel bei Gicht oder einer Infektion\n- offener Wunde am Fuß, wenn du Diabetes oder Durchblutungsstörungen hast\n- Fieber, Eiter oder zunehmender Rötung nach einer Operation\n- geschwollener, warmer und schmerzender Wade nach einer Operation\n\n**Rufe 112 an**, wenn nach einer Operation plötzlich Atemnot oder Brustschmerz auftritt.\n\nBald einen Termin machen:\n\n- neue Taubheit am Zeh\n- Schmerzen auch in Ruhe oder nachts",
+ "fach": "### Befund\n\n- Fuß im Stand, im Gang und ohne Belastung ansehen, Beinachse und Rückfuß mit beurteilen\n- Großzehengrundgelenk: Beweglichkeit, Schmerz, Stellung passiv korrigierbar oder fest\n- Druckstellen, Hornhaut, Sensibilität, Fußpulse\n- Länge von Gastrocnemius und Soleus, Kraft der kurzen Fußmuskeln\n\n### Abgrenzen\n\n- Hallux rigidus, Bursitis und Metatarsalgie [3]\n- Gicht, rheumatoide Arthritis und Ermüdungsbruch\n\n### Schwerpunkte der Therapie\n\n- Schuhberatung und Druckentlastung zuerst\n- Aktivierung von Abductor hallucis und Peroneus longus, Mobilität der 1. Zehe\n- Gleichgewicht und Abrollen trainieren, weil das Sturzrisiko steigen kann [1]\n- Ziele offen besprechen: Bei Erwachsenen wirken Schienen und Übungen auf die Fehlstellung weniger als bei Jugendlichen im Wachstum [4]\n\n### Nach der Operation\n\nVerfahren erfragen, zum Beispiel Chevron-, Scarf- oder Akin-Osteotomie, Arthrodese oder Weichteileingriff. Davon hängt ab, ob das Grundgelenk mobilisiert werden darf. Nach einer Versteifung wird es nicht mobilisiert. Belastung nach OP-Schema, der Knochen braucht etwa 4 bis 6 Wochen bis zur vollen Belastbarkeit [2].\n\n### Vorsicht\n\nBei pAVK oder diabetischem Fuß ist die Wundheilung gefährdet, manchmal wird dann von einer Operation abgeraten [2].",
+ "bilder": [
+  {
+   "alt": "Füße einer Frau, der rechte große Zeh steht schief",
+   "text": "Der Ballen am Innenrand des Fußes tritt hervor.",
+   "prompt": "Primer plano de los pies descalzos de una mujer de unos 55 años de pie sobre un suelo claro de madera. En el pie derecho el dedo gordo se desvía hacia los otros dedos y el juanete sobresale en el borde interno, marcado con un suave brillo rojo anaranjado. El pie izquierdo tiene forma normal. Luz natural, sin texto."
+  },
+  {
+   "alt": "Vorfußknochen im Vergleich: gerade und mit Hallux valgus",
+   "text": "Links ein gerader Vorfuß, rechts ein Hallux valgus.",
+   "prompt": "Ilustración anatómica comparativa de dos antepiés derechos vistos desde arriba con la piel semitransparente. Izquierda: primer metatarsiano y dedo gordo alineados en línea recta. Derecha: primer metatarsiano desviado hacia dentro y dedo gordo inclinado hacia los demás dedos, con la prominencia del juanete en rojo anaranjado. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Patientin mit Vorfußentlastungsschuh legt den Fuß hoch",
+   "text": "In der ersten Woche nach der Operation liegt der Fuß oft hoch.",
+   "prompt": "Una mujer de unos 55 años sentada en un sofá con la pierna derecha elevada sobre dos cojines. Lleva en el pie un vendaje limpio y un zapato postoperatorio de descarga del antepié. A su lado hay dos muletas apoyadas. Salón luminoso, expresión tranquila, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Hallux valgus (Ballenzeh)",
+   "url": "https://www.gesundheitsinformation.de/hallux-valgus-ballenzeh.html"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Operation bei Hallux valgus",
+   "url": "https://www.gesundheitsinformation.de/operation-bei-hallux-valgus.html"
+  },
+  {
+   "von": "Gelenk-Klinik Gundelfingen",
+   "titel": "Hallux valgus (Ballenzeh): Konservativ behandeln oder operieren?",
+   "url": "https://gelenk-klinik.de/fuss/hallux-valgus-ballenzeh.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Hallux valgus",
+   "url": "https://flexikon.doccheck.com/de/Hallux_valgus"
+  }
+ ]
+}

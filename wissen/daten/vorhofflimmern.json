@@ -1,0 +1,131 @@
+{
+ "slug": "vorhofflimmern",
+ "titel": "Vorhofflimmern: Bewegung trotz Herzstolpern",
+ "kat": "kardio",
+ "datum": "2027-01-01",
+ "geprueft": "",
+ "kurz": "Was im Herzen passiert, wie viel Bewegung guttut und worauf du mit Blutverdünnern achten solltest.",
+ "stichworte": [
+  "Herzrhythmusstörung",
+  "Herzrasen",
+  "Herzstolpern",
+  "Gerinnungshemmer",
+  "Blutverdünner",
+  "Ausdauertraining"
+ ],
+ "intro": "Beim **Vorhofflimmern** schlägt das Herz unregelmäßig und oft zu schnell. Etwa 2 Prozent der Bevölkerung sind betroffen, bei den über 65-Jährigen etwa 8 Prozent [1]. Mehr als die Hälfte merkt am Anfang nichts davon [1]. Passende Bewegung ist meist nicht nur erlaubt, sondern erwünscht.",
+ "abschnitte": [
+  {
+   "titel": "Was passiert im Herzen?",
+   "bild": 2,
+   "text": "Normalerweise gibt der Sinusknoten im rechten Vorhof den Takt vor. Beim Vorhofflimmern laufen die elektrischen Signale in den Vorhöfen durcheinander. Die Vorhöfe zittern nur noch, statt kräftig zu pumpen [1]. Der Puls kann dabei auf 120 bis 160 Schläge pro Minute steigen [1].\n\nIn den Vorhöfen staut sich das Blut und es bilden sich leichter Gerinnsel. Wandern sie ins Gehirn, entsteht ein Schlaganfall. Dieses Risiko besteht bei allen Formen des Vorhofflimmerns [1]."
+  },
+  {
+   "titel": "Beschwerden und Risikofaktoren",
+   "text": "Typisch sind Herzklopfen, schnelle Erschöpfung, Schwindel, Druck in der Brust und Luftnot [1][2].\n\nBegünstigt wird Vorhofflimmern durch [1]:\n\n- Bluthochdruck, Herzschwäche und koronare Herzkrankheit\n- höheres Alter\n- deutliches Übergewicht und Diabetes\n- häufigen oder starken Alkoholkonsum und Rauchen\n- nächtliche Atemaussetzer\n- eine Überfunktion der Schilddrüse"
+  },
+  {
+   "titel": "Wie wird behandelt?",
+   "text": "- **Gerinnungshemmer:** Sie senken das Schlaganfallrisiko sehr wirksam. Den meisten Betroffenen werden sie empfohlen [1].\n- **Puls senken:** Oft wird dafür ein Betablocker eingesetzt [1].\n- **Rhythmus wiederherstellen:** Das geht mit gezielten Stromimpulsen, mit Medikamenten oder mit einer Katheterablation [1][2].\n- **Begleiterkrankungen behandeln:** Dazu gehört vor allem Bluthochdruck [1].\n\nSetze Gerinnungshemmer nie selbst ab, auch nicht für den Sport oder den Urlaub [5]."
+  },
+  {
+   "titel": "Wie viel Bewegung ist gut?",
+   "bild": 3,
+   "text": "Sprich dein Training zuerst mit deiner Ärztin oder deinem Arzt ab [3]. Nimmst du Betablocker oder Rhythmusmittel, muss dein Trainingspuls vorher festgelegt werden [3][4].\n\n- **Zum Einstieg:** 3- bis 5-mal pro Woche 20 bis 30 Minuten, niedrig bis mäßig anstrengend [4].\n- **Als Ziel:** 150 bis 300 Minuten pro Woche, zum Beispiel flottes Gehen, Radfahren oder Ergometer [3].\n- **Kraft:** an 2 Tagen pro Woche mit leichtem Widerstand [3].\n- **Gleichgewicht:** ab 65 Jahren an 3 Tagen pro Woche [3].\n\nEin guter Anhaltspunkt: Du kannst beim Training noch in ganzen Sätzen sprechen. Sehr viel intensives Ausdauertraining ist dagegen nicht günstig. Ab 6 Stunden pro Woche kann bei Männern das Risiko für Vorhofflimmern steigen [3]."
+  },
+  {
+   "titel": "Sport mit Blutverdünnern",
+   "text": "Mit Gerinnungshemmern bluten Verletzungen stärker. Sportarten mit hohem Sturz- oder Kollisionsrisiko sind deshalb nicht geeignet [5]. Dazu gehören zum Beispiel [4]:\n\n- Kampfsport wie Boxen oder Karate\n- Mountainbiken und Snowboarden\n- alpines Skifahren\n\nBekommst du Schwindel oder Schwächeanfälle, können auch Klettern und Schwimmen in offenen Gewässern gefährlich werden [4]."
+  },
+  {
+   "titel": "Was du selbst tun kannst",
+   "text": "- Trinke möglichst wenig Alkohol. Wer weitgehend verzichtet, hat seltener Episoden [1].\n- Nimm bei deutlichem Übergewicht ab. Auch das kann die Zahl der Episoden senken [1].\n- Rauche nicht [1].\n- Miss deinen Blutdruck und nimm deine Medikamente regelmäßig.\n- Notiere, wann Herzrasen auftritt und was du gerade gemacht hast."
+  }
+ ],
+ "uebungIntro": "Trainiere nur, wenn dein Herzrhythmus ärztlich behandelt und dein Puls gut eingestellt ist. Bei Herzrasen in Ruhe, Fieber oder einem Infekt fällt das Training aus. Höre auf bei Brustschmerz, Schwindel oder ungewohnter Atemnot.",
+ "uebungen": [
+  {
+   "name": "Gehtraining",
+   "titel": "Flott spazieren gehen",
+   "dosis": "20–30 Min., 3- bis 5-mal pro Woche",
+   "phase": "Einstieg",
+   "text": "Gehe die ersten 5 Minuten langsam, dann zügig und zum Schluss wieder langsam. Du solltest dabei noch in ganzen Sätzen sprechen können.",
+   "vorsicht": "Am Anfang reichen 10 Minuten. Steigere zuerst die Dauer, dann das Tempo."
+  },
+  {
+   "name": "Ergometer (Fahrrad)",
+   "titel": "Radfahren auf dem Ergometer",
+   "dosis": "10–20 Min.",
+   "phase": "Nach ärztlicher Freigabe",
+   "text": "Stelle einen leichten Widerstand ein und trete gleichmäßig. Wärme dich 5 Minuten auf und lass die Beine zum Schluss locker ausrollen.",
+   "vorsicht": "Die Pulsanzeige ist bei Vorhofflimmern oft ungenau. Achte auf Atmung und Anstrengung."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kniebeugen mit Halt",
+   "dosis": "2 x 10 Wdh., 2-mal pro Woche",
+   "phase": "Kraft",
+   "text": "Halte dich an der Stuhllehne fest. Atme beim Beugen ein und beim Aufrichten aus.",
+   "vorsicht": "Nicht die Luft anhalten und nicht pressen."
+  },
+  {
+   "name": "Tandemstand (Seiltänzergang)",
+   "titel": "Stand auf einer Linie",
+   "dosis": "3 x 20 Sek. je Seite, 3-mal pro Woche",
+   "phase": "Gleichgewicht",
+   "text": "Stelle dich neben eine Arbeitsplatte und setze einen Fuß direkt vor den anderen. Halte dich bei Bedarf fest.",
+   "vorsicht": "Mit Gerinnungshemmern Stürze unbedingt vermeiden, also immer mit Halt üben."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- hängendem Mundwinkel, Lähmung, Taubheit, Sprach- oder Sehstörung, auch wenn es nach Minuten wieder besser wird\n- Druck oder Schmerz in der Brust\n- starker Atemnot oder Ohnmacht\n- Herzrasen mit starkem Schwindel oder Kaltschweiß\n- Sturz auf den Kopf oder starker Blutung, wenn du Gerinnungshemmer nimmst\n\n**Am selben Tag ärztlich melden** bei:\n\n- neuem, unregelmäßigem oder anhaltend schnellem Puls\n- schwarzem Stuhl, Blut im Urin oder großen blauen Flecken ohne Grund\n- plötzlich geringerer Belastbarkeit oder geschwollenen Beinen",
+ "fach": "### Formen [1]\n\n- **Paroxysmal:** endet meist innerhalb von 48 Stunden von selbst, kann bis zu 7 Tage dauern\n- **Persistierend:** länger als 7 Tage\n- **Lang anhaltend persistierend:** länger als 1 Jahr\n- **Permanent:** dauerhaft\n\n### Vor dem Training klären\n\n- Diagnose, letzte Kontrolle, Ruhepuls, Belastungstest und freigegebene Intensität\n- Medikamente: Betablocker, Antiarrhythmika, Gerinnungshemmer\n- Herzschwäche, koronare Herzkrankheit, Sturzrisiko\n- Frische Kardioversion oder Ablation: Freigabe abwarten und Einstichstelle in der Leiste schonen\n\n### Während der Behandlung\n\n- Puls 1 volle Minute tasten, Pulsuhren sind bei unregelmäßigem Rhythmus unzuverlässig\n- Intensität mit der Borg-Skala und dem Sprechtest steuern\n- Langes Auf- und Abwärmen, Pressatmung vermeiden\n- Mit Gerinnungshemmern keine harten Massagen oder Schröpfen, manuelle Techniken vorsichtig dosieren\n- Abbruch bei Brustschmerz, Schwindel, Atemnot oder neuem Herzrasen\n\n### Studienlage\n\nIn einer 2026 veröffentlichten Studie hatten Menschen mit Trainingsprogramm in 3,9 Prozent der Zeit Vorhofflimmern, ohne Programm in 7,1 Prozent [6]. Ob das auch für dauerhaftes Vorhofflimmern gilt, ist unklar. Ebenso offen ist, ob dadurch langfristig Schlaganfälle verhindert werden [6]. Gerinnungshemmer bleiben deshalb auch bei gutem Trainingserfolg nötig [6].\n\n### Gut zu wissen\n\nDie europäische Empfehlung schließt Menschen mit oraler Antikoagulation von Sportarten mit Verletzungs- oder Kollisionsrisiko aus [5]. Bei Vitamin-K-Antagonisten sollte der INR-Wert im Training häufiger kontrolliert werden [5].",
+ "bilder": [
+  {
+   "alt": "Älteres Paar geht flott durch einen Park",
+   "text": "Flottes Gehen ist für viele der beste Einstieg.",
+   "prompt": "Un hombre y una mujer de unos 68 años caminan a paso ligero por un parque con árboles, ropa deportiva cómoda sin logotipos, hablando y sonriendo. En el pecho del hombre se ve un suave brillo rojo anaranjado con forma de corazón anatómico. Luz de mañana, sin texto."
+  },
+  {
+   "alt": "Herz mit ungeordneten elektrischen Signalen in den Vorhöfen",
+   "text": "Beim Vorhofflimmern laufen die Signale in den Vorhöfen durcheinander.",
+   "prompt": "Ilustración anatómica comparativa de dos corazones humanos en corte frontal. Izquierda: corazón con ritmo normal, una señal eléctrica amarilla ordenada parte del nódulo sinusal y baja a los ventrículos. Derecha: corazón con fibrilación auricular, muchas señales pequeñas y desordenadas en las aurículas en rojo anaranjado y un pequeño coágulo en la aurícula izquierda. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Frau trainiert auf dem Ergometer, Physiotherapeut tastet den Puls",
+   "text": "Der Trainingspuls wird vorher ärztlich festgelegt.",
+   "prompt": "Una mujer de unos 65 años pedalea con ritmo suave en una bicicleta ergométrica en una sala de rehabilitación luminosa. Un fisioterapeuta con polo azul marino le toma el pulso en la muñeca y mira un reloj. Ambiente tranquilo, pantalla sin texto legible, sin logotipos."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Vorhofflimmern",
+   "url": "https://www.gesundheitsinformation.de/vorhofflimmern.html"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Vorhofflimmern: unangenehmes Herzrasen",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/organe/vorhofflimmern-die-wichtigsten-informationen/"
+  },
+  {
+   "von": "Deutsche Herzstiftung (über idw)",
+   "titel": "Vorhofflimmern: mit Sport und Ausdauerbewegung unangenehme Anfälle vermeiden",
+   "url": "https://idw-online.de/en/news804069"
+  },
+  {
+   "von": "Deutsche Herzstiftung (über idw)",
+   "titel": "Vorhofflimmern: Sport und Ausdauertraining schützen vor unangenehmen Anfällen",
+   "url": "https://idw-online.de/en/pdfnews704693"
+  },
+  {
+   "von": "Deutsche Zeitschrift für Sportmedizin",
+   "titel": "Sport unter oraler Antikoagulation bei Vorhofflimmern",
+   "url": "https://www.germanjournalsportsmedicine.com/artikel-online/archiv-2017/heft-6/sport-unter-oraler-antikoagulation-bei-vorhofflimmern/"
+  },
+  {
+   "von": "aponet.de",
+   "titel": "Vorhofflimmern: Sport kann die Dauer der Rhythmusstörung fast halbieren",
+   "url": "https://www.aponet.de/artikel/vorhofflimmern-sport-kann-die-dauer-der-rhythmusstoerung-fast-halbieren-34235"
+  }
+ ]
+}

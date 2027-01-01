@@ -1,0 +1,136 @@
+{
+ "slug": "kiefergelenk-cmd",
+ "titel": "Kiefergelenkschmerzen: was hinter CMD steckt",
+ "kat": "schmerz",
+ "datum": "2027-01-01",
+ "geprueft": "",
+ "kurz": "Warum Kiefer, Kopf und Nacken zusammen schmerzen können, was eine Schiene bringt und was du selbst tun kannst.",
+ "stichworte": [
+  "CMD",
+  "craniomandibuläre Dysfunktion",
+  "Zähneknirschen",
+  "Bruxismus",
+  "Kieferknacken",
+  "Aufbissschiene"
+ ],
+ "intro": "**CMD** steht für craniomandibuläre Dysfunktion. Gemeint sind Schmerzen oder Störungen an Kaumuskeln, Kiefergelenken oder Zusammenbiss [1]. Je nach Definition sind etwa 6 bis 9 Prozent [1] oder bis zu 20 Prozent [2] der Menschen betroffen. Den meisten geht es innerhalb von rund 3 Monaten deutlich besser [3].",
+ "abschnitte": [
+  {
+   "titel": "Wie funktioniert das Kiefergelenk?",
+   "bild": 2,
+   "text": "Du hast 2 Kiefergelenke, je eines direkt vor den Ohren. Zwischen den Knochen liegt eine Gelenkscheibe, die wie ein Puffer wirkt [3]. Rutscht sie aus ihrer Position, kann es knacken. Das kommt bei etwa einem Drittel der Erwachsenen vor [3]. Knacken ohne Schmerz muss meist nicht behandelt werden.\n\nMit durchschnittlicher Körpergröße lässt sich der Mund mindestens etwa 4 Zentimeter öffnen [3]."
+  },
+  {
+   "titel": "Welche Beschwerden sind typisch?",
+   "text": "- dumpfe Schmerzen an Kiefer, Wange oder Schläfe [1]\n- Schmerzen beim Kauen oder morgens nach dem Aufwachen [2][3]\n- Knacken oder Reiben im Gelenk [1]\n- der Mund öffnet sich nicht ganz oder weicht zur Seite ab [1]\n- Kopfschmerzen, Ohrgeräusche oder Nackenverspannung [1][2]\n\nSolche Beschwerden können auch andere Ursachen haben, zum Beispiel an Zähnen, Ohren oder Nasennebenhöhlen [1][2]."
+  },
+  {
+   "titel": "Wie entsteht CMD?",
+   "text": "Meist wirken mehrere Dinge zusammen [1]:\n\n- Pressen oder Knirschen mit den Zähnen\n- Stress, Sorgen und schlechter Schlaf\n- Verletzungen am Kiefer\n- Veranlagung und Hormone\n\nOb ein schiefer Biss wirklich die Ursache ist, ist umstritten [1]. Frauen im gebärfähigen Alter sind etwa doppelt so oft betroffen wie Männer [1]."
+  },
+  {
+   "titel": "Was hilft?",
+   "text": "Behandelt wird zuerst ohne Eingriff [1].\n\n- **Verstehen und entlasten:** Weiche Kost, Wärme oder Kälte und weniger Pressen sind der Anfang [1].\n- **Physiotherapie:** Sie arbeitet mit Mobilisation, Dehnung und Haltungsübungen [1].\n- **Schiene:** Sie wird meist nachts getragen [5]. Nicht jede CMD braucht eine Schiene [1].\n- **Entspannung:** Progressive Muskelentspannung oder eine Verhaltenstherapie können helfen [1].\n- **Schmerzmittel:** Sie sind nur für kurze Zeit eine Ergänzung [1].\n\nIn einer kleinen Studie mit 32 Personen wirkten Übungen zu Hause über 4 Wochen genauso gut wie eine Schiene [4]. Sei vorsichtig, wenn dir jemand Zähne abschleifen oder teuren Zahnersatz wegen CMD empfiehlt. Das lässt sich nicht rückgängig machen [5]."
+  },
+  {
+   "titel": "Den Kiefer im Alltag entspannen",
+   "bild": 3,
+   "text": "- **Zähne auseinander:** In Ruhe sind die Lippen geschlossen und die Zähne berühren sich nicht [6].\n- **Erinnerung:** Klebe kleine Punkte an Bildschirm oder Spiegel. Immer wenn du sie siehst, lockere den Kiefer [6].\n- **Kleine Bissen:** Schneide Essen klein und kaue langsam [3].\n- **Gähnen bremsen:** Öffne den Mund dabei nicht ganz weit [3].\n- **Kaugummi weglassen:** Stundenlanges Kauen überlastet das Gelenk [2].\n- **Zunge hängen lassen:** Strecke die Zunge locker heraus, halte sie sanft mit den Zähnen und zähle bis 18. Wiederhole das morgens und abends 5-mal [2]."
+  },
+  {
+   "titel": "Wer bezahlt was?",
+   "text": "Die erste zahnärztliche Untersuchung und einfache Aufbissschienen zahlt die gesetzliche Krankenkasse [5]. Eine Funktionsanalyse und besondere Schienen musst du meist selbst bezahlen, das können mehrere hundert Euro sein [5]. Physiotherapie kann dir auch die Zahnarztpraxis verordnen [2]."
+  }
+ ],
+ "uebungIntro": "Übe locker und ohne Druck am Kiefer. Die Zähne bleiben bei allen Übungen leicht auseinander und die Zunge liegt entspannt am Gaumen. Die Übungen dürfen den Kieferschmerz nicht verstärken.",
+ "uebungen": [
+  {
+   "name": "HWS Inklination / Retraktion",
+   "titel": "Kinn sanft zurückschieben",
+   "dosis": "2 x 8–10 Wdh., 2- bis 3-mal täglich",
+   "phase": "Von Anfang an",
+   "text": "Setz dich aufrecht hin. Schiebe das Kinn waagerecht nach hinten, als würdest du ein Doppelkinn machen. Halte 3 Sekunden und löse.",
+   "vorsicht": "Zähne nicht zusammenbeißen und den Kopf nicht nach hinten kippen."
+  },
+  {
+   "name": "Subokzipitale Dehnung",
+   "titel": "Nacken lang machen",
+   "dosis": "3 x 20–30 Sek.",
+   "phase": "Von Anfang an",
+   "text": "Lege die Hände locker an den Hinterkopf. Neige den Kopf sanft nach vorn, bis du ein leichtes Ziehen unter dem Hinterkopf spürst.",
+   "vorsicht": "Nicht am Kopf ziehen. Bei Schwindel aufhören."
+  },
+  {
+   "name": "Schultergürtel Retraktion",
+   "titel": "Schulterblätter zurückziehen",
+   "dosis": "2 x 10–15 Wdh.",
+   "phase": "Im Alltag, zum Beispiel am Schreibtisch",
+   "text": "Ziehe die Schulterblätter nach hinten und unten, halte kurz und löse. Lass dabei den Unterkiefer locker hängen.",
+   "vorsicht": "Schultern nicht hochziehen."
+  },
+  {
+   "name": "Atemübung (Zwerchfell)",
+   "titel": "Ruhig in den Bauch atmen",
+   "dosis": "5 Min., 1- bis 2-mal täglich",
+   "phase": "Abends oder bei Anspannung",
+   "text": "Lege eine Hand auf den Bauch. Atme durch die Nase ein und lange durch den leicht geöffneten Mund aus. Lass bei jedem Ausatmen den Kiefer schwerer werden.",
+   "vorsicht": "Wird dir schwindelig, atme normal weiter."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- Kieferschmerz zusammen mit Druck in der Brust, Atemnot, Übelkeit oder Kaltschweiß. Es kann ein Herzinfarkt sein.\n- plötzlicher Lähmung im Gesicht, Sprachstörung oder Sehstörung\n- Schwellung an Mund oder Hals mit Atemnot oder Schluckproblemen\n\n**Sofort ärztlich abklären lassen**, wenn du über 50 bist und Schmerzen beim Kauen zusammen mit neuen Schläfenkopfschmerzen, empfindlicher Kopfhaut oder Sehstörungen hast. Es kann eine Entzündung der Schläfenarterie sein, die zur Erblindung führen kann [7].\n\n**Am selben Tag in die Zahnarztpraxis oder Klinik** bei:\n\n- offen stehendem Mund, der sich nicht mehr schließen lässt [3]\n- Kieferschmerz nach Sturz oder Schlag\n- Schwellung, Fieber oder Eiter\n\nBald einen Termin machen:\n\n- Mund lässt sich kaum noch öffnen\n- Taubheit im Gesicht\n- Beschwerden über mehrere Wochen [2]",
+ "fach": "### Befund\n\n- Mundöffnung mit Lineal messen, Bewegungsbahn beobachten: Deviation oder Deflexion [1]\n- Kaumuskeln und Gelenk tasten: bekannter Schmerz auslösbar?\n- Knacken oder Reiben, Gelenkspiel nur bei fehlenden Kontraindikationen\n- HWS, Haltung, Schlaf, Stress und Gewohnheiten erfragen\n- Einteilung nach DC/TMD mit körperlicher und psychosozialer Achse [1]\n\n### Abgrenzen [1]\n\n- Zahnentzündung und Sinusitis\n- Trigeminusneuralgie\n- Migräne und Clusterkopfschmerz\n- Fraktur oder Tumor\n- Riesenzellarteriitis bei Menschen über 50 Jahren [7]\n\n### Schwerpunkte der Therapie\n\n- Edukation und Selbstmanagement zuerst, Prognose positiv erklären\n- Weichteiltechniken, Mobilisation des Kiefergelenks, aktive Kontrolle der Mundöffnung\n- HWS und Schultergürtel mitbehandeln, aerobe Aktivität und Schlaf ansprechen\n- Enge Absprache mit der Zahnarztpraxis\n\n### Studienlage\n\nLaut DocCheck empfiehlt die internationale BMJ-Leitlinie bei chronischem Schmerz vor allem aktive Verfahren. Gegen reversible Schienen, TENS und Biofeedback als alleinige Maßnahme spricht sie sich bedingt aus [1]. Die deutsche S2k-Leitlinie sieht Schienen bei passendem Befund vor [1]. Von irreversiblen Schienen und der Diskektomie wird stark abgeraten [1].\n\n### Vorsicht\n\nBei plötzlicher Kiefersperre, Luxation, rheumatoider Arthritis oder Behandlung mit knochenwirksamen Medikamenten nicht ohne ärztliche Rücksprache mobilisieren.",
+ "bilder": [
+  {
+   "alt": "Frau am Schreibtisch hält sich den schmerzenden Kiefer",
+   "text": "Stress und Zähnepressen können den Kiefer belasten.",
+   "prompt": "Una mujer de unos 38 años sentada en su escritorio se toca con los dedos la zona de la mandíbula delante de la oreja derecha, con gesto de cansancio. Esa zona y la sien brillan suavemente en rojo anaranjado. Oficina en casa luminosa, pantalla sin texto legible."
+  },
+  {
+   "alt": "Kiefergelenk mit Gelenkscheibe und Kaumuskel",
+   "text": "Zwischen Schädel und Unterkiefer liegt die Gelenkscheibe.",
+   "prompt": "Ilustración anatómica lateral de una cabeza humana con la piel semitransparente. Se ven el cráneo, la mandíbula, el músculo masetero y el músculo temporal. Un círculo ampliado muestra la articulación temporomandibular con el disco articular azul claro entre los dos huesos, con la zona irritada en rojo anaranjado. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Mann entspannt Kiefer und Schultern auf dem Sofa",
+   "text": "Lippen zu, Zähne auseinander, Zunge locker.",
+   "prompt": "Un hombre de unos 40 años sentado relajado en un sofá con los ojos cerrados, hombros bajos, labios cerrados sin apretar y una mano apoyada sobre el abdomen mientras respira tranquilo. Luz cálida de tarde, salón ordenado, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Kraniomandibuläre Dysfunktion",
+   "url": "https://flexikon.doccheck.com/de/Kraniomandibul%C3%A4re_Dysfunktion"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Kieferschmerzen: Auswirkungen auf den Rest des Körpers",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/muskel-skelett-system/kieferschmerzen-auswirkungen-auf-den-rest-des-koerpers/"
+  },
+  {
+   "von": "MSD Manual, Ausgabe für Patienten",
+   "titel": "Kiefergelenkerkrankungen (CMD)",
+   "url": "https://www.msdmanuals.com/de-de/heim/mund-und-zahnerkrankungen/kiefergelenkerkrankungen/kiefergelenkerkrankungen"
+  },
+  {
+   "von": "IWW ZahnmedizinReport",
+   "titel": "CMD: Heimübungen gleich wirksam wie Okklusionsschienen",
+   "url": "https://www.iww.de/zr/allgemeine-zahnheilkunde/craniomandibulaere-dysfunktion-cmd-physiotherapeutische-heimuebungen-gleich-wirksam-wie-okklusionsschienen-f109587"
+  },
+  {
+   "von": "Verbraucherzentrale",
+   "titel": "Was zahlt die Kasse bei Kieferschmerzen (CMD)?",
+   "url": "https://www.verbraucherzentrale.de/wissen/gesundheit-pflege/krankenversicherung/was-zahlt-die-kasse-bei-kieferschmerzen-cmd-13253"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Bruxismus: Was hilft gegen Zähneknirschen",
+   "url": "https://www.aok.de/pk/magazin/wohlbefinden/stress/bruxismus-was-hilft-gegen-zaehneknirschen/"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Riesenzellarteriitis",
+   "url": "https://flexikon.doccheck.com/de/Riesenzellarteriitis"
+  }
+ ]
+}

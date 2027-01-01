@@ -1,0 +1,116 @@
+{
+ "slug": "oberschenkelhalsbruch",
+ "titel": "Oberschenkelhalsbruch: wieder auf die Beine kommen",
+ "kat": "geri",
+ "datum": "2027-01-01",
+ "geprueft": "",
+ "kurz": "Was nach dem Sturz passiert, warum schnell operiert wird und wie du das Gehen wieder übst.",
+ "stichworte": [
+  "Schenkelhalsfraktur",
+  "Hüftbruch",
+  "Hüftfraktur",
+  "Sturz im Alter",
+  "Osteoporose",
+  "Hüftprothese"
+ ],
+ "intro": "Beim **Oberschenkelhalsbruch** bricht der Knochen knapp unter dem Hüftkopf. Meist ist ein Sturz auf die Hüfte der Auslöser, bei Osteoporose reicht ein Sturz aus dem Stand [1]. Jedes Jahr brechen sich 6 bis 9 von 1000 Menschen über 65 Jahren einen Knochen im Bereich der Hüfte [1].",
+ "abschnitte": [
+  {
+   "titel": "Wo liegt der Bruch?",
+   "bild": 2,
+   "text": "Der Oberschenkelhals ist das schmale Stück zwischen Hüftkopf und Oberschenkelschaft [3]. Liegt der Bruch dort, kann die Blutversorgung des Hüftkopfes gestört sein. Dann kann der Hüftkopf absterben [3]. Deshalb ist die Zeit bis zur Operation wichtig."
+  },
+  {
+   "titel": "Woran erkennt man ihn?",
+   "text": "- Schmerzen in Leiste, Hüfte, Gesäß oder Oberschenkel, manchmal bis ins Knie [1]\n- Das Bein ist kürzer und nach außen gedreht [1]\n- Stehen und Gehen sind meist nicht möglich [1]\n\n**Achtung:** Sind die Knochenenden ineinander verkeilt, kann Gehen trotz Bruch noch möglich sein [1]. Jeder Hüftschmerz nach einem Sturz gehört deshalb untersucht. Meist reicht ein Röntgenbild, manchmal ist ein CT oder MRT nötig [1][3]."
+  },
+  {
+   "titel": "Warum wird schnell operiert?",
+   "text": "Eine Operation innerhalb der ersten 24 Stunden ist in der Regel die beste Wahl [1].\n\n- **Schrauben oder Nagel:** Der eigene Hüftkopf bleibt erhalten. Das wird eher bei jüngeren Menschen und gutem Knochen gemacht [2].\n- **Prothese:** Hüftkopf oder ganzes Gelenk werden ersetzt. Das ist bei älteren Menschen, Osteoporose oder Arthrose häufiger [2].\n\nOhne Operation wird nur in Ausnahmen behandelt, zum Beispiel bei einem fest verkeilten Bruch oder sehr schwerer Krankheit [1][2]."
+  },
+  {
+   "titel": "Die ersten Tage und Wochen",
+   "bild": 3,
+   "text": "- **Nach 1 bis 2 Tagen:** Die ersten Schritte mit Gehhilfe sind oft schon möglich [3].\n- **Belastung:** Ältere Menschen dürfen das Bein meist voll belasten. Jüngere belasten nach Schrauben oft 6 Wochen nur teilweise [2].\n- **Thromboseschutz:** Er wird meist 4 bis 5 Wochen fortgesetzt [2].\n- **Atemübungen:** Sie helfen, einer Lungenentzündung vorzubeugen [2].\n- **Reha:** Danach folgt oft eine Anschlussbehandlung, bei Älteren in einer geriatrischen Klinik [1].\n\nWie stark du belasten darfst, sagt dir deine Klinik. Nach einer Prothese können zusätzliche Bewegungsregeln gelten."
+  },
+  {
+   "titel": "Was ist ein realistisches Ziel?",
+   "text": "Ein Hüftbruch ist ein großer Einschnitt. Etwa die Hälfte der älteren Menschen kann danach wieder ohne Unterstützung gehen, etwa ein Fünftel wird langfristig pflegebedürftig [1]. Früh aufstehen, täglich üben und genug Eiweiß essen kann helfen, Kraft und Selbstständigkeit zu erhalten. Hast du eine Nierenerkrankung, besprich die Eiweißmenge ärztlich."
+  },
+  {
+   "titel": "Den nächsten Sturz verhindern",
+   "text": "- Kraft und Gleichgewicht trainieren [1][2]\n- Osteoporose untersuchen und behandeln lassen [1]\n- Augen prüfen lassen [2]\n- Medikamente ärztlich durchsehen lassen, manche erhöhen das Sturzrisiko [1]\n- Stolperfallen wie lose Teppiche entfernen [1]\n- Bei sehr hohem Risiko an Hüftprotektoren denken [2]"
+  }
+ ],
+ "uebungIntro": "Beginne erst, wenn deine Klinik oder Physiotherapie die Übung freigegeben hat, und halte dich an die erlaubte Belastung. Am Anfang sollte jemand in der Nähe sein.",
+ "uebungen": [
+  {
+   "name": "Quadrizeps anspannen (Quad Set)",
+   "titel": "Oberschenkel anspannen",
+   "dosis": "2–3 x 10 Wdh., je 5 Sek. halten",
+   "phase": "Ab den ersten Tagen",
+   "text": "Lege dich auf den Rücken, unter dem Knie liegt eine kleine Handtuchrolle. Drücke die Kniekehle nach unten und spanne den Oberschenkel an. Lass wieder locker.",
+   "vorsicht": "Ruhig weiteratmen und nicht pressen."
+  },
+  {
+   "name": "Gehtraining",
+   "titel": "Gehen mit Gehhilfe",
+   "dosis": "Mehrmals täglich 3–10 Min.",
+   "phase": "Ab der Freigabe",
+   "text": "Gehe kurze Strecken mit Rollator oder Gehstützen. Schau nach vorn und mach gleich lange Schritte. Steigere zuerst, wie oft du gehst, dann die Strecke.",
+   "vorsicht": "Nur so viel belasten, wie erlaubt ist. Feste, geschlossene Schuhe tragen."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kleine Kniebeuge mit Halt",
+   "dosis": "2–3 x 8–10 Wdh.",
+   "phase": "Wenn volle Belastung erlaubt ist",
+   "text": "Halte dich an einer festen Arbeitsplatte oder einem schweren Stuhl fest. Beuge die Knie nur leicht und richte dich ganz auf.",
+   "vorsicht": "Nicht tief gehen. Nach einer Prothese die Hüfte nicht über 90 Grad beugen, solange deine Klinik es so vorgibt."
+  },
+  {
+   "name": "Tandemstand (Seiltänzergang)",
+   "titel": "Stand mit schmaler Basis",
+   "dosis": "3 x 10–20 Sek. je Seite",
+   "phase": "Später in der Reha",
+   "text": "Stelle dich an die Arbeitsplatte und setze einen Fuß vor den anderen. Halte dich mit den Fingern leicht fest.",
+   "vorsicht": "Nur mit Halt und mit einer Person in der Nähe üben. Bei Schwindel aufhören."
+  }
+ ],
+ "warnzeichen": "**Rufe 112 an**:\n\n- nach einem Sturz, wenn du nicht aufstehen kannst oder das Bein verkürzt und verdreht ist. Nicht aufstehen und das Bein nicht gerade ziehen.\n- bei plötzlicher Atemnot, Brustschmerz oder Ohnmacht nach der Operation\n- bei einem Sturz auf den Kopf, wenn du Blutverdünner nimmst\n\n**Am selben Tag ärztlich melden** bei:\n\n- neuem starkem Hüft- oder Leistenschmerz nach der Operation\n- Bein plötzlich kürzer oder verdreht\n- geschwollener, warmer oder schmerzender Wade\n- Fieber, nässender oder stark geröteter Wunde\n- plötzlicher Verwirrtheit",
+ "fach": "### Einteilung [2]\n\n- **Garden I:** unvollständiger, eingestauchter Bruch\n- **Garden II:** vollständiger Bruch ohne Verschiebung\n- **Garden III:** vollständiger Bruch, teilweise verschoben\n- **Garden IV:** vollständiger Bruch, komplett verschoben\n- **Pauwels:** Winkel der Bruchlinie zur Waagerechten, je steiler, desto instabiler (I unter 30 Grad, II 30 bis 50 Grad, III über 50 Grad)\n\n### Vor der ersten Behandlung klären\n\n- OP-Verfahren, Belastung, Bewegungsgrenzen, Schmerzmittel, Gerinnungshemmer\n- Mobilität und Wohnsituation vor dem Sturz, Sturzursache\n- Kognition und Delir, Blutdruck im Liegen und Stehen\n\n### Schwerpunkte der Therapie\n\n- **Früh:** Aufsetzen, Stehen, Transfers, Atemtherapie, kurze und häufige Einheiten\n- **Aufbau:** Kraft für Hüfte und Knie, Gang, Treppe, Gleichgewicht\n- **Zu Hause:** Hilfsmittel, Wohnraum, Aufstehen vom Boden erst nach Freigabe\n- Verlauf mit Timed-up-and-go-Test, Gehgeschwindigkeit und Aufstehtest prüfen\n\n### Gut zu wissen\n\n- Osteosynthese innerhalb von 6 bis 24 Stunden halbiert das Risiko einer Hüftkopfnekrose [2].\n- Etwa ein Viertel der Betroffenen stirbt innerhalb eines Jahres nach einem hüftnahen Oberschenkelbruch [2]. Frühe Mobilisation und die Behandlung von Begleiterkrankungen sind deshalb zentral.\n- Neuer Leistenschmerz nach Verschraubung: an Verschiebung oder Hüftkopfnekrose denken und ärztlich abklären lassen.\n- Das Risiko für Lungenentzündung, Thrombose, Dekubitus und Delir ist im Krankenhaus erhöht [1].",
+ "bilder": [
+  {
+   "alt": "Ältere Frau steht mit Hilfe einer Physiotherapeutin am Rollator auf",
+   "text": "Früh aufstehen ist ein wichtiger Teil der Behandlung.",
+   "prompt": "Una mujer de unos 80 años se pone de pie junto a la cama de una habitación de hospital luminosa, apoyada en un andador. Una fisioterapeuta con polo azul marino la acompaña con una mano cerca de su espalda. Calzado cerrado, expresión concentrada y confiada. La cadera derecha se marca con un suave brillo rojo anaranjado. Sin texto."
+  },
+  {
+   "alt": "Bruchstelle am Oberschenkelhals",
+   "text": "Der Bruch liegt zwischen Hüftkopf und Oberschenkelschaft.",
+   "prompt": "Ilustración anatómica frontal de una cadera derecha con pelvis y fémur. En el cuello del fémur, entre la cabeza y el trocánter mayor, se ve una línea de fractura en rojo anaranjado. Se aprecian los pequeños vasos sanguíneos que van hacia la cabeza del fémur. Hueso color crema, fondo claro, sin texto."
+  },
+  {
+   "alt": "Älterer Mann geht mit Rollator durch den Flur der Reha-Klinik",
+   "text": "Kurze Strecken, dafür oft am Tag.",
+   "prompt": "Un hombre de unos 78 años camina con un andador con ruedas por el pasillo luminoso de una clínica de rehabilitación, espalda recta y mirada al frente, calzado cerrado. Un fisioterapeuta con polo azul marino camina a su lado. Pasamanos en la pared, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "gesund.bund.de (Bundesministerium für Gesundheit)",
+   "titel": "Hüftgelenksnahe Fraktur",
+   "url": "https://gesund.bund.de/hueftgelenksnahe-fraktur"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Schenkelhalsfraktur",
+   "url": "https://flexikon.doccheck.com/de/Schenkelhalsfraktur"
+  },
+  {
+   "von": "MSD Manual, Ausgabe für Patienten",
+   "titel": "Hüftfrakturen",
+   "url": "https://www.msdmanuals.com/de-de/heim/verletzungen-und-vergiftung/frakturen/h%C3%BCftfrakturen"
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+{
+ "slug": "rektusdiastase",
+ "titel": "Rektusdiastase: der Spalt in der Bauchmitte",
+ "kat": "gyn",
+ "datum": "2027-01-01",
+ "geprueft": "",
+ "kurz": "Warum die Bauchmuskeln nach der Geburt auseinanderstehen, wie du selbst tastest und womit du beginnst.",
+ "stichworte": [
+  "Bauchspalt",
+  "Bauchmuskeln nach der Geburt",
+  "Linea alba",
+  "Rückbildung",
+  "Wochenbett",
+  "Bauch nach Schwangerschaft"
+ ],
+ "intro": "Bei einer **Rektusdiastase** stehen die geraden Bauchmuskeln in der Mitte weiter auseinander als üblich. In der Schwangerschaft ist das eine normale Anpassung. Nach der Geburt bildet sich der Spalt meist von selbst zurück [1][2]. Bei etwa der Hälfte der Frauen schließt er sich innerhalb eines Jahres [3].",
+ "abschnitte": [
+  {
+   "titel": "Was liegt in der Bauchmitte?",
+   "bild": 2,
+   "text": "Die geraden Bauchmuskeln laufen rechts und links vom unteren Brustkorb zum Schambein. Dazwischen liegt ein Streifen aus Bindegewebe, die **Linea alba** [1]. Normal ist sie 1 bis 2 Zentimeter breit [2]. Durch die wachsende Gebärmutter wird sie gedehnt und breiter.\n\nEine Rektusdiastase ist kein Bruch, denn das Bindegewebe hat kein Loch [4]."
+  },
+  {
+   "titel": "Wann ist sie wahrscheinlicher?",
+   "text": "Das Risiko ist höher bei [1][2]:\n\n- Zwillingen oder einem großen Kind bei schlanker Mutter\n- mehreren Schwangerschaften\n- einem früheren Kaiserschnitt oder anderen Bauchoperationen\n- starkem Übergewicht\n\nAuch Männer und Frauen ohne Schwangerschaft können eine Rektusdiastase haben, meist bei starkem Übergewicht [2]."
+  },
+  {
+   "titel": "Welche Beschwerden gibt es?",
+   "text": "Viele Frauen haben keine Beschwerden. Möglich sind [1][2]:\n\n- eine längliche Vorwölbung in der Bauchmitte, vor allem beim Aufrichten\n- leichte Schmerzen an Bauch, Becken oder Hüfte\n- Einschränkungen bei körperlicher Aktivität\n\nNicht jede Schwäche und jeder Rückenschmerz kommt vom Spalt. Deshalb lohnt sich ein genauer Blick auf Bauch, Becken und Beckenboden."
+  },
+  {
+   "titel": "Selbst tasten",
+   "bild": 3,
+   "text": "Der Selbsttest ersetzt keine Untersuchung. So gehst du vor [3]:\n\n1. Lege dich auf den Rücken und stelle die Beine auf.\n2. Lege Zeige- und Mittelfinger quer knapp über den Bauchnabel.\n3. Hebe den Kopf leicht an und spüre, wie viele Finger in den Spalt passen.\n4. Taste auch weiter oben bis zu den Rippen und unten bis zum Schambein.\n5. Achte darauf, ob sich die Mitte vorwölbt oder einsinkt.\n\nAm Anfang ist der Spalt bei den meisten Frauen mindestens 2 Finger breit [3]. Wichtiger als die Breite ist, ob deine Bauchmitte bei Belastung stabil bleibt [3]. Deine Hebamme, Frauenarztpraxis oder Physiotherapie kann mit dir tasten."
+  },
+  {
+   "titel": "Was hilft nach der Geburt?",
+   "text": "- **Warten:** Beginne mit gezieltem Bauchtraining frühestens nach 6 Wochen. Nach Kaiserschnitt oder Dammverletzung kann es länger dauern [1].\n- **Erst die Tiefe:** Trainiere zuerst die tiefen Bauchmuskeln und den Beckenboden [1][3].\n- **Regelmäßig:** Empfohlen werden mehrere Einheiten pro Woche von 15 bis 30 Minuten [3].\n- **Noch keine Sit-ups:** Crunches und Sit-ups können den Spalt vergrößern, solange er offen ist [1].\n- **Springen später:** Hüpfsport ist manchmal erst nach 1,5 bis 2 Jahren wieder sinnvoll [3].\n\nRolle dich zum Aufstehen auf die Seite und stütze dich mit den Armen hoch. Atme beim Heben aus."
+  },
+  {
+   "titel": "Wann wird operiert?",
+   "text": "Nur selten ist eine Operation nötig. Sie kommt infrage, wenn die Bauchmitte trotz Training sehr instabil bleibt, starke Beschwerden bestehen oder ein Bruch dazukommt [2][3]. Die Muskelhüllen werden dabei gestrafft, manchmal mit einem Netz. Der Spalt kann danach wiederkommen [4]. Die Krankenkasse zahlt den Eingriff in der Regel nicht [2]."
+  }
+ ],
+ "uebungIntro": "Beginne frühestens 6 Wochen nach der Geburt und nach dem Okay aus Praxis oder Hebammenbetreuung. Wölbt sich die Bauchmitte bei einer Übung vor, mach sie kleiner oder gehe eine Stufe zurück.",
+ "uebungen": [
+  {
+   "name": "Atemübung (Zwerchfell)",
+   "titel": "In den Bauch atmen",
+   "dosis": "2–3 x 8–10 Atemzüge",
+   "phase": "Stufe 1",
+   "text": "Lege dich auf den Rücken, die Beine sind aufgestellt. Atme ein und lass Bauch und Flanken weit werden. Zieh beim Ausatmen den Bauchnabel sanft nach innen und oben.",
+   "vorsicht": "Nicht pressen und die Luft nicht anhalten."
+  },
+  {
+   "name": "Beckenbodenaktivierung (Grundübung)",
+   "titel": "Beckenboden anspannen",
+   "dosis": "2–3 x 8–10 Wdh., je 3–5 Sek. halten",
+   "phase": "Stufe 1",
+   "text": "Schließe beim Ausatmen sanft After, Scheide und Harnröhre und ziehe sie nach innen oben. Halte kurz und lass danach ganz los.",
+   "vorsicht": "Gesäß und Oberschenkel bleiben locker. Das Lösen ist genauso wichtig."
+  },
+  {
+   "name": "Beckenkippen",
+   "titel": "Becken sanft kippen",
+   "dosis": "2–3 x 10 Wdh.",
+   "phase": "Stufe 2",
+   "text": "Lege dich auf den Rücken und stelle die Beine auf. Kippe beim Ausatmen das Becken, bis der untere Rücken den Boden berührt. Löse beim Einatmen.",
+   "vorsicht": "Kopf und Schultern bleiben liegen."
+  },
+  {
+   "name": "Brücke mit Beckenboden",
+   "titel": "Brücke mit Beckenboden",
+   "dosis": "2–3 x 8–10 Wdh.",
+   "phase": "Stufe 3",
+   "text": "Spanne beim Ausatmen zuerst den Beckenboden an und hebe dann das Becken. Senke es langsam ab und löse die Spannung.",
+   "vorsicht": "Nur so hoch gehen, dass sich der Bauch nicht vorwölbt."
+  }
+ ],
+ "warnzeichen": "**Rufe 112 an oder geh sofort in die Notaufnahme** bei:\n\n- hartem, sehr schmerzhaftem Knoten am Bauch, der sich nicht zurückdrücken lässt, vor allem mit Erbrechen. Es kann ein eingeklemmter Bruch sein.\n- starker Blutung, Ohnmacht, Brustschmerz oder Atemnot nach der Geburt\n\n**Am selben Tag ärztlich melden** bei:\n\n- Fieber, übel riechendem Wochenfluss oder starken Unterbauchschmerzen\n- geröteter, nässender oder aufgehender Kaiserschnittnarbe\n- geschwollener, schmerzender Wade\n\nBald einen Termin machen:\n\n- Urin- oder Stuhlverlust, Druck- oder Fremdkörpergefühl in der Scheide\n- kleine weiche Beule am Nabel oder in der Mittellinie\n- anhaltende Rücken- oder Beckenschmerzen",
+ "fach": "### Befund\n\n- Abstand oberhalb, auf Höhe und unterhalb des Nabels messen, in Ruhe und bei leichtem Kopfheben\n- Spannung der Linea alba, Vorwölbung oder Einsinken bei Belastung\n- Atemmuster, Ansteuerung von Transversus abdominis und Beckenboden\n- Narbe, Becken, LWS und Alltagsbelastung mit Baby\n- Bei starkem Übergewicht oder unklarem Tastbefund ist ein Ultraschall sinnvoll [1]\n\n### Abgrenzen [4]\n\n- Nabelbruch\n- epigastrische Hernie\n\nAnders als bei einem Bruch gibt es keine Lücke in der Faszie, ein Einklemmen ist äußerst unwahrscheinlich [4].\n\n### Schwerpunkte der Therapie\n\n- **Stufe 1:** Atmung, Wahrnehmung, Transversus und Beckenboden\n- **Stufe 2:** Kontrolle bei Arm- und Beinbewegungen, Alltag mit Heben und Tragen\n- **Stufe 3:** Kraft für den ganzen Körper, später auch gerade und schräge Bauchmuskeln\n- **Stufe 4:** Laufen und Springen, wenn Beckenboden und Bauchmitte halten\n- Steigern nach Kontrolle der Bauchmitte, nicht allein nach Zentimetern\n\n### Studienlage\n\nEine feste Grenze in Zentimetern nennen die gelesenen Quellen nicht. Auch zu Bauchgurten gibt es wenig Angaben, DocCheck erwähnt nur ein Korsett als Teil der konservativen Behandlung [4]. Das Verbot von Sit-ups wird unterschiedlich streng gesehen. Entscheidend ist, ob die Patientin die Mitte dabei kontrollieren kann.",
+ "bilder": [
+  {
+   "alt": "Mutter mit Baby legt eine Hand auf den Bauch",
+   "text": "Nach der Geburt braucht die Bauchmitte Zeit.",
+   "prompt": "Una mujer de unos 32 años, unos meses después del parto, de pie junto a una ventana con ropa deportiva cómoda que cubre el cuerpo, sostiene a su bebé vestido en un brazo y apoya la otra mano sobre su abdomen. La línea media del abdomen se marca sobre la camiseta con un suave brillo rojo anaranjado. Ambiente cálido, sin texto."
+  },
+  {
+   "alt": "Bauchmuskeln mit normaler und breiter Linea alba im Vergleich",
+   "text": "Links liegt die Linea alba schmal, rechts ist sie verbreitert.",
+   "prompt": "Ilustración anatómica comparativa de dos troncos femeninos esquemáticos vistos de frente, mostrando solo la musculatura abdominal. Izquierda: músculos rectos del abdomen juntos con una línea alba estrecha. Derecha: los dos músculos rectos separados y la línea alba ancha y fina en rojo anaranjado alrededor del ombligo. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Frau tastet in Rückenlage ihre Bauchmitte",
+   "text": "Beim Selbsttest liegen 2 Finger knapp über dem Nabel.",
+   "prompt": "Una mujer de unos 32 años con ropa deportiva tumbada boca arriba sobre una esterilla, con las rodillas flexionadas y los pies apoyados. Levanta ligeramente la cabeza y coloca dos dedos en horizontal justo por encima del ombligo, sobre la camiseta fina. Una fisioterapeuta con polo azul marino arrodillada a su lado le explica el test. Sala luminosa, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "AOK Magazin",
+   "titel": "Rektusdiastase: Spalt im geraden Bauchmuskel",
+   "url": "https://www.aok.de/pk/magazin/familie/geburt/rektusdiastase-spalt-im-geraden-bauchmuskel/"
+  },
+  {
+   "von": "gesund.bund.de (Bundesministerium für Gesundheit)",
+   "titel": "Rektusdiastase",
+   "url": "https://gesund.bund.de/rektusdiastase"
+  },
+  {
+   "von": "Apotheken Umschau",
+   "titel": "Was nach der Schwangerschaft gegen die Rektusdiastase hilft",
+   "url": "https://www.apotheken-umschau.de/familie/schwangerschaft/sport/rektusdiastase-uebungen-nach-der-schwangerschaft-794759.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Rektusdiastase",
+   "url": "https://flexikon.doccheck.com/de/Rektusdiastase"
+  }
+ ]
+}

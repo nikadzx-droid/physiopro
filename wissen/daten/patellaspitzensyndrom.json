@@ -1,0 +1,116 @@
+{
+ "slug": "patellaspitzensyndrom",
+ "titel": "Patellaspitzensyndrom: das Springerknie",
+ "kat": "sport",
+ "datum": "2027-01-01",
+ "geprueft": "",
+ "kurz": "Warum es unter der Kniescheibe schmerzt, wie lange du pausieren solltest und wie du die Sehne wieder belastest.",
+ "stichworte": [
+  "Springerknie",
+  "Jumper’s Knee",
+  "Patellasehne",
+  "Knieschmerzen vorne",
+  "Sehnenreizung",
+  "Kniescheibe"
+ ],
+ "intro": "Beim **Patellaspitzensyndrom** schmerzt die Sehne direkt unter der Kniescheibe. Es ist eine Überlastung am Übergang von Knochen und Sehne [2]. Häufig trifft es Menschen, die viel springen, sprinten oder schnell die Richtung wechseln [1].",
+ "abschnitte": [
+  {
+   "titel": "Was ist gereizt?",
+   "bild": 2,
+   "text": "Die Patellasehne verbindet die Kniescheibe mit dem Schienbein. Sie überträgt die Kraft vom Oberschenkel auf den Unterschenkel [1]. Bei jeder Landung und jedem Absprung wirkt ein hoher Zug. Ist die Belastung zu groß oder zu ungewohnt, entstehen Schäden an den Fasern und die Sehne kann dicker werden [1]."
+  },
+  {
+   "titel": "Wer ist gefährdet?",
+   "text": "Typische Sportarten sind Volleyball, Basketball, Hoch- und Weitsprung und Sprint. Auch Berufe mit viel Hocken oder schwerem Heben können die Sehne reizen [1].\n\nDas Risiko steigt durch [1][2]:\n\n- zu schnell gesteigertes Training und harten Boden\n- schwache Oberschenkel- und Hüftmuskeln\n- Übergewicht\n- unterschiedlich lange Beine, O- oder X-Beine\n- eine hoch stehende Kniescheibe"
+  },
+  {
+   "titel": "Die 4 Schweregrade",
+   "text": "- **Grad 1:** Schmerz nur nach dem Sport [1].\n- **Grad 2:** Schmerz zu Beginn, der beim Aufwärmen verschwindet und bei Ermüdung wiederkommt [1].\n- **Grad 3:** Schmerz dauerhaft, auch in Ruhe [1].\n- **Grad 4:** Die Sehne ist gerissen und das Knie lässt sich nicht mehr normal bewegen [1].\n\nMeist ist nur ein Knie betroffen. Auch Treppensteigen kann wehtun [2]."
+  },
+  {
+   "titel": "Wie wird behandelt?",
+   "text": "- **Belastung senken:** Sprünge und Sprints pausieren. Genannt werden mindestens 6 Wochen, manchmal bis zu 3 Monate [1][2].\n- **Physiotherapie:** Die Sehne wird Schritt für Schritt wieder belastet. Dazu gehört exzentrisches Training, bei dem der Muskel bremst [1].\n- **Linderung:** Kälte, Wärme oder Schmerzmittel können kurzfristig helfen [1].\n- **Kortison:** Es darf nicht in die Sehne gespritzt werden [2]. Die Sehne kann dadurch Schaden nehmen [3].\n\nEine Operation wird meist erst besprochen, wenn die Beschwerden nach etwa 3 bis 6 Monaten Behandlung bleiben [1]. Ein Riss der Sehne wird fast immer operiert [1]."
+  },
+  {
+   "titel": "Zurück zum Sport",
+   "bild": 3,
+   "text": "Steigere immer nur eine Sache: zuerst die Kraft, dann das Tempo und zuletzt die Sprünge.\n\n1. Alltag und Treppe ohne deutlichen Schmerz\n2. Krafttraining mit steigendem Widerstand\n3. Laufen, danach Sprünge auf 2 Beinen\n4. Sprünge auf einem Bein und Richtungswechsel\n5. Mannschaftstraining, danach Wettkampf\n\nWarte mit dem Wiedereinstieg auf das Okay deiner Ärztin oder deines Arztes [1]. Ein unbehandeltes Springerknie kann dazu führen, dass Sport dauerhaft nicht mehr möglich ist [1]."
+  },
+  {
+   "titel": "So beugst du vor",
+   "text": "- Wärme dich vor dem Sport auf [1].\n- Erhöhe Umfang und Intensität langsam [1].\n- Plane Tage zur Erholung ein [2].\n- Kräftige Oberschenkel und Hüfte [1].\n- Nutze gut dämpfende Schuhe oder Einlagen [1][3]."
+  }
+ ],
+ "uebungIntro": "Die Übungen passen bei Grad 1 und 2. Bei Dauerschmerz kläre zuerst mit Arzt und Physiotherapie, was erlaubt ist. Leichter Schmerz ist vertretbar, wenn er bis zum nächsten Morgen wieder auf dem alten Stand ist.",
+ "uebungen": [
+  {
+   "name": "Wandsitz (Wall Sit)",
+   "titel": "Halten an der Wand",
+   "dosis": "4–5 x 30 Sek.",
+   "phase": "Einstieg",
+   "text": "Lehne den Rücken an die Wand und rutsche nur so tief, wie es gut geht. Halte die Position und atme ruhig weiter.",
+   "vorsicht": "Je höher du sitzt, desto weniger Druck ist auf der Kniescheibe. Beginne hoch."
+  },
+  {
+   "name": "Spanische Kniebeuge (Band)",
+   "titel": "Kniebeuge mit Band halten",
+   "dosis": "3–5 x 30–45 Sek.",
+   "phase": "Einstieg bis Aufbau",
+   "text": "Befestige ein starkes Band an einem festen Punkt und lege es hinter die Knie. Lehne dich leicht zurück und gehe in die Kniebeuge. Die Unterschenkel bleiben senkrecht.",
+   "vorsicht": "Prüfe vorher, ob das Band sicher befestigt ist."
+  },
+  {
+   "name": "Mini-Squat (Halbkniebeuge)",
+   "titel": "Langsame kleine Kniebeuge",
+   "dosis": "3 x 10–12 Wdh.",
+   "phase": "Aufbau, jeden 2. Tag",
+   "text": "Stelle die Füße hüftbreit auf. Senke dich in 3 bis 4 Sekunden ab und komme in 3 Sekunden wieder hoch. Steigere später das Gewicht.",
+   "vorsicht": "Die Knie zeigen in Richtung der Fußspitzen."
+  },
+  {
+   "name": "Step Up (Treppensteigen)",
+   "titel": "Auf die Stufe steigen",
+   "dosis": "3 x 8–10 Wdh. je Bein",
+   "phase": "Später, vor dem Laufen und Springen",
+   "text": "Steige mit dem betroffenen Bein auf eine niedrige Stufe und richte dich ganz auf. Senke das andere Bein langsam wieder ab.",
+   "vorsicht": "Das Becken bleibt gerade und das Knie kippt nicht nach innen."
+  }
+ ],
+ "warnzeichen": "**Sofort in die Notaufnahme**, wenn es im Knie plötzlich knallt, eine Delle unter der Kniescheibe entsteht oder du das Bein nicht mehr gestreckt anheben kannst. Die Sehne kann gerissen sein.\n\n**Am selben Tag ärztlich abklären lassen** bei:\n\n- heißem, rotem oder stark geschwollenem Knie, vor allem mit Fieber\n- blockiertem Knie\n- starkem Schmerz nach Sturz oder Schlag\n\nBald einen Termin machen:\n\n- Schmerz in Ruhe oder nachts\n- keine Besserung nach mehreren Wochen mit weniger Belastung\n- Knieschmerz bei Kindern und Jugendlichen, auch wenn die Hüfte nicht wehtut",
+ "fach": "### Befund\n\n- Druckschmerz am unteren Patellapol, bei gestrecktem Knie tasten\n- Schmerz bei einbeiniger Kniebeuge, am besten auf einem schrägen Brett\n- Kraft von Quadrizeps, Gesäß und Wade im Seitenvergleich\n- Einteilung nach Roels: Grad 1 bis 4, VISA-Score zur Verlaufskontrolle [2]\n- Trainingswoche genau erfragen: Sprünge, Boden, Pausen\n\n### Abgrenzen [2]\n\n- Morbus Osgood-Schlatter und Morbus Sinding-Larsen-Johansson bei Jugendlichen\n- Hoffa-Fettkörper, Plica, Bursitis\n- Knorpelschaden hinter der Kniescheibe, Meniskusvorderhorn\n\nBei Jugendlichen mit Knieschmerz immer die Hüfte untersuchen.\n\n### Schwerpunkte der Therapie\n\n- **Reizphase:** Sprunglast senken, isometrisch halten\n- **Aufbau:** langsames, schweres oder exzentrisches Krafttraining, Hüfte und Wade einbeziehen\n- **Sportphase:** Sprünge und Landungen dosiert steigern, Erholungstage festlegen\n- Schmerzregel vereinbaren und Reaktion nach 24 Stunden abfragen\n\n### Vorsicht\n\nVöllige Ruhe über lange Zeit schwächt Muskel und Sehne. Die Quellen empfehlen zwar eine Sportpause, gemeint ist vor allem die auslösende Belastung. Nach einer Glukokortikoid-Injektion in der Umgebung keine Sprungbelastung ohne ärztliche Freigabe. Ein fehlendes aktives Strecken des Knies ist ein Notfall.",
+ "bilder": [
+  {
+   "alt": "Volleyballspielerin fasst sich nach der Landung ans Knie",
+   "text": "Springen und Landen belasten die Patellasehne stark.",
+   "prompt": "Una jugadora de voleibol de unos 25 años en un pabellón luminoso se detiene tras un salto y se toca la zona justo debajo de la rótula derecha. Esa zona brilla en rojo anaranjado. Ropa deportiva neutra sin logotipos, red de fondo desenfocada, sin texto."
+  },
+  {
+   "alt": "Patellasehne zwischen Kniescheibe und Schienbein",
+   "text": "Die gereizte Stelle liegt am unteren Rand der Kniescheibe.",
+   "prompt": "Ilustración anatómica de una rodilla derecha vista de lado y semiflexionada, con la piel semitransparente. Se ven el músculo cuádriceps, la rótula, el tendón rotuliano y la tibia. La unión entre el polo inferior de la rótula y el tendón brilla en rojo anaranjado, con el tendón ligeramente engrosado. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Sportler macht mit Physiotherapeutin eine kontrollierte Landung",
+   "text": "Sprünge kommen erst zurück, wenn die Kraft wieder da ist.",
+   "prompt": "Un deportista de unos 25 años aterriza con control tras un salto bajo sobre dos pies en una sala de fisioterapia, con rodillas alineadas y tronco estable. Una fisioterapeuta con polo azul marino observa su técnica. Suelo deportivo, luz clara, sin logotipos ni texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "AOK Magazin",
+   "titel": "Patellaspitzensyndrom (Jumper’s Knee): Symptome und Behandlung",
+   "url": "https://www.aok.de/pk/magazin/sport/sportverletzung/patellaspitzensyndrom-jumpers-knee-symptome-und-behandlung/"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Patellaspitzensyndrom",
+   "url": "https://flexikon.doccheck.com/de/Patellaspitzensyndrom"
+  },
+  {
+   "von": "Gelenk-Klinik Gundelfingen",
+   "titel": "Patellaspitzensyndrom: Ursachen, Behandlung und Übungen",
+   "url": "https://gelenk-klinik.de/kniegelenk/patellaspitzensyndrom.html"
+  }
+ ]
+}

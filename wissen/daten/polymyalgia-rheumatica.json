@@ -1,0 +1,126 @@
+{
+ "slug": "polymyalgia-rheumatica",
+ "titel": "Polymyalgia rheumatica: plötzlich steife Schultern und Hüften",
+ "kat": "rheuma",
+ "datum": "2027-01-01",
+ "geprueft": "",
+ "kurz": "Woran du die Erkrankung erkennst, warum Kortison so schnell hilft und wie du dich dabei sicher bewegst.",
+ "stichworte": [
+  "PMR",
+  "Polymyalgie",
+  "Morgensteifigkeit",
+  "Schulterschmerzen beidseits",
+  "Kortison",
+  "Riesenzellarteriitis"
+ ],
+ "intro": "Die **Polymyalgia rheumatica** ist eine entzündlich-rheumatische Erkrankung. Schultern, Nacken und Hüften schmerzen und sind morgens sehr steif. Sie trifft fast nur Menschen ab 50 Jahren, in Deutschland sind rund 70.000 Menschen betroffen [1]. Mit Kortison bessern sich die Beschwerden oft in Stunden bis Tagen [2].",
+ "abschnitte": [
+  {
+   "titel": "Was passiert im Körper?",
+   "bild": 2,
+   "text": "Das Immunsystem löst eine Entzündung aus, warum das geschieht, ist nicht geklärt [4]. Der Name klingt nach Muskelkrankheit. Im Ultraschall zeigt sich die Entzündung aber oft an Schleimbeuteln, Sehnenscheiden und Gelenken von Schulter und Hüfte [3]. Der Muskelwert CK im Blut ist normal [3]."
+  },
+  {
+   "titel": "Woran erkennst du sie?",
+   "text": "- Schmerzen in beiden Schultern, Oberarmen oder im Nacken, oft auch in Hüften und Oberschenkeln [1]\n- Beginn innerhalb weniger Tage bis 2 Wochen [2]\n- stärkste Schmerzen in der 2. Nachthälfte und am Morgen [1][2]\n- Morgensteifigkeit, oft länger als 45 Minuten [3]\n- Müdigkeit, wenig Appetit, Gewichtsverlust, manchmal Fieber [1]\n\nHaare kämmen, Jacke anziehen oder aus dem Bett aufstehen fällt dann schwer. Frauen sind häufiger betroffen als Männer, die meisten erkranken um das 70. Lebensjahr [4]."
+  },
+  {
+   "titel": "Wie wird sie festgestellt?",
+   "text": "Es gibt keinen einzelnen Test. Entscheidend sind deine Beschwerden, erhöhte Entzündungswerte im Blut wie CRP und Blutsenkung und der Ausschluss anderer Krankheiten [2][3]. Auch eine schnelle Besserung mit Kortison spricht für die Diagnose [3]. Bei schweren Beschwerden solltest du innerhalb von 1 Woche einen Termin in der Rheumatologie bekommen [1]."
+  },
+  {
+   "titel": "Die Schläfenarterie im Blick behalten",
+   "text": "Etwa 25 Prozent der Betroffenen haben zusätzlich eine **Riesenzellarteriitis** [5]. Dabei entzünden sich Blutgefäße, oft an der Schläfe. Ohne schnelle Behandlung droht Erblindung [1][2].\n\nAchte auf diese Zeichen [1]:\n\n- neue Kopfschmerzen\n- Schmerzen beim Kauen\n- empfindliche Kopfhaut, zum Beispiel beim Kämmen\n- Sehstörungen, auch wenn sie wieder verschwinden\n\n**Das ist ein Notfall.** Fahre sofort in eine Klinik oder rufe 112 an."
+  },
+  {
+   "titel": "Wie wird behandelt?",
+   "text": "Kortison ist die wichtigste Behandlung [1]. Die Dosis wird Schritt für Schritt gesenkt. Im besten Fall dauert die Behandlung etwa 1 Jahr, oft länger [1]. Etwa jeder 2. Mensch bekommt noch einmal einen Schub [1].\n\n**Ändere die Dosis nie selbst.** Wird Kortison zu schnell verringert, kann die Krankheit zurückkommen und im schlimmsten Fall das Augenlicht gefährden [2]. Nach längerer Einnahme kann plötzliches Absetzen außerdem gefährlich werden, weil der Körper dann zu wenig eigenes Kortison bildet.\n\nKortison kann Osteoporose, Diabetes, grünen Star und Infekte begünstigen [1]. Frage deshalb nach Knochenschutz, Blutzucker- und Augenkontrollen. Bei Rückfällen gibt es weitere Mittel, zum Beispiel Methotrexat oder Sarilumab [1]."
+  },
+  {
+   "titel": "Bewegung bei Polymyalgia",
+   "bild": 3,
+   "text": "Besonders älteren und geschwächten Menschen soll ein persönliches Übungsprogramm angeboten werden. Es soll Muskeln erhalten und Stürze vermeiden [1].\n\n- Übe eher am späten Vormittag oder Nachmittag, wenn die Steifigkeit nachlässt.\n- Beginne nach einer warmen Dusche mit lockeren Bewegungen.\n- Starte mit Krafttraining, wenn Kortison wirkt und der Schmerz deutlich nachlässt.\n- Trainiere kurz und regelmäßig statt selten und lang."
+  }
+ ],
+ "uebungIntro": "Beginne, wenn die Behandlung wirkt. In einem akuten Schub reichen sanfte Bewegungen. Hast du Osteoporose, vermeide starkes Vorbeugen und ruckartige Drehungen.",
+ "uebungen": [
+  {
+   "name": "Pendel Codman",
+   "titel": "Arm locker pendeln",
+   "dosis": "2–3 x 1 Min. je Arm",
+   "phase": "Auch bei Steifigkeit am Morgen",
+   "text": "Stütze dich mit einer Hand auf einen Tisch und beuge dich nur leicht nach vorn. Lass den anderen Arm hängen und kleine Kreise pendeln.",
+   "vorsicht": "Der Rücken bleibt gerade. Nicht schwingen oder ziehen."
+  },
+  {
+   "name": "Schultergürtel Retraktion",
+   "titel": "Schulterblätter zurückziehen",
+   "dosis": "2 x 10 Wdh.",
+   "phase": "Wenn der Schmerz nachlässt",
+   "text": "Setz dich aufrecht hin. Ziehe die Schulterblätter nach hinten und unten, halte kurz und löse.",
+   "vorsicht": "Nur so weit, wie es ohne stechenden Schmerz geht."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kleine Kniebeuge mit Halt",
+   "dosis": "2–3 x 8–10 Wdh., 2- bis 3-mal pro Woche",
+   "phase": "Aufbau",
+   "text": "Halte dich an einer festen Stuhllehne fest. Beuge die Knie leicht und richte dich langsam auf.",
+   "vorsicht": "Kortison kann Muskeln schwächen. Steigere langsam und mach genug Pausen."
+  },
+  {
+   "name": "Gehtraining",
+   "titel": "Täglich gehen",
+   "dosis": "10–30 Min. täglich",
+   "phase": "Von Anfang an, kurz beginnen",
+   "text": "Gehe in gleichmäßigem Tempo, am besten draußen bei Tageslicht. Steigere zuerst die Zeit, dann das Tempo.",
+   "vorsicht": "Feste Schuhe tragen. Bei Schwindel oder Atemnot aufhören."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an oder fahre in eine Klinik** bei:\n\n- plötzlichen Sehstörungen, Doppelbildern oder Sehverlust, auch für kurze Zeit\n- neuen starken Kopfschmerzen an der Schläfe, Schmerzen beim Kauen oder empfindlicher Kopfhaut\n- Lähmung, Sprachstörung oder Brustschmerz\n\n**Am selben Tag ärztlich melden** bei:\n\n- Fieber oder Zeichen einer Infektion, wenn du Kortison nimmst\n- Erbrechen, wenn du deshalb dein Kortison nicht einnehmen kannst\n- plötzlichem starkem Rückenschmerz, zum Beispiel durch einen Wirbelbruch\n- starkem Durst und häufigem Wasserlassen\n\nBald einen Termin machen:\n\n- Steifigkeit und Schmerzen kommen beim Verringern von Kortison zurück\n- zunehmende Schwäche beim Treppensteigen",
+ "fach": "### Befund\n\n- Dauer der Morgensteifigkeit in Minuten, Schlaf, Müdigkeit\n- Schulter und Hüfte beidseits: aktiv oft deutlich eingeschränkt, passiv besser möglich\n- Kraft prüfen: Schmerzbedingte Hemmung von echter Schwäche unterscheiden\n- Aufstehtest, Gehgeschwindigkeit, Sturzrisiko\n- **Bei jedem Termin** nach Kopfschmerz, Kauschmerz und Sehstörungen fragen\n\n### Klassifikation EULAR/ACR [3]\n\nVoraussetzung: Alter ab 50 Jahren, neue beidseitige Schulterschmerzen und erhöhte Entzündungswerte.\n\n- Morgensteifigkeit über 45 Minuten: 2 Punkte\n- Rheumafaktor und Anti-CCP negativ: 2 Punkte\n- Hüftschmerz oder eingeschränkte Hüfte: 1 Punkt\n- Keine weiteren Gelenkschmerzen: 1 Punkt\n- Ab 4 Punkten ohne Ultraschall passt die Klassifikation, sie ersetzt aber nicht die klinische Diagnose\n\n### Abgrenzen [3]\n\n- Rheumatoide Arthritis im Alter\n- CPPD (Pyrophosphat-Arthropathie)\n- Fibromyalgie und Lupus\n- Dazu in der Praxis: Frozen Shoulder, Rotatorenmanschettenriss, Myopathie, Tumorerkrankung\n\n### Schwerpunkte der Therapie\n\n- **Schub:** Wärme, schmerzarme Mobilität, Alltagshilfen\n- **Unter Kortison:** Kraft für Beine, Hüfte und Schultergürtel, Gleichgewicht und Belastung für den Knochen\n- Bei Osteoporose keine kräftigen Manipulationen und keine belastete Rumpfbeugung\n- Haut kann dünn sein, Griffe und Tape vorsichtig dosieren\n\n### Gut zu wissen\n\nDie Startdosis liegt laut Rheuma-Liga bei 12,5 bis 25 Milligramm Prednisolon-Äquivalent pro Tag [1]. Bessern sich die Beschwerden damit nicht rasch, sollte die Diagnose ärztlich überprüft werden. Neue Schwäche der Oberschenkel ohne Schmerz kann eine Nebenwirkung von Kortison sein.",
+ "bilder": [
+  {
+   "alt": "Ältere Frau sitzt morgens auf der Bettkante und kann die Arme kaum heben",
+   "text": "Morgens sind Schultern und Hüften besonders steif.",
+   "prompt": "Una mujer de unos 70 años sentada en el borde de la cama por la mañana intenta ponerse una chaqueta de punto y apenas puede levantar los brazos. Ambos hombros, el cuello y las caderas brillan suavemente en rojo anaranjado. Dormitorio con luz de amanecer, gesto de rigidez, sin texto."
+  },
+  {
+   "alt": "Betroffene Körperregionen: Nacken, Schultern und Hüften",
+   "text": "Typisch sind beide Seiten: Nacken, Schultern, Oberarme und Hüften.",
+   "prompt": "Ilustración anatómica de cuerpo entero de una persona mayor esquemática y neutra, vista de frente, con la piel semitransparente. Cuello, ambos hombros, brazos superiores, ambas caderas y muslos están marcados en rojo anaranjado de forma simétrica. Un círculo ampliado muestra un hombro con la bursa inflamada. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Ältere Frau übt mit einem Physiotherapeuten Kniebeugen am Stuhl",
+   "text": "Kurzes, regelmäßiges Training erhält Kraft und Sicherheit.",
+   "prompt": "Una mujer de unos 70 años hace una pequeña flexión de rodillas sujetándose al respaldo de una silla firme. Un fisioterapeuta con polo azul marino está a su lado, atento y sonriente. Espalda recta, calzado cerrado, sala de fisioterapia luminosa, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Deutsche Rheuma-Liga",
+   "titel": "Polymyalgia rheumatica und Riesenzellarteriitis",
+   "url": "https://www.rheuma-liga.de/rheuma/krankheitsbilder/polymyalgia-rheumatica/riesenzellenarteriitis"
+  },
+  {
+   "von": "Deutsche Rheuma-Liga",
+   "titel": "Merkblatt 3.2: Polymyalgia rheumatica (PDF, 2016)",
+   "url": "https://www.rheuma-liga.de/fileadmin/user_upload/Dokumente/Mediencenter/Publikationen/Merkblaetter/3.2_Polymyalgia_rheumatica.pdf"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Polymyalgia rheumatica",
+   "url": "https://flexikon.doccheck.com/de/Polymyalgia_rheumatica"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Sarilumab (Kevzara) bei Polymyalgia rheumatica",
+   "url": "https://www.gesundheitsinformation.de/sarilumab-kevzara-bei-polymyalgia-rheumatica.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Riesenzellarteriitis",
+   "url": "https://flexikon.doccheck.com/de/Riesenzellarteriitis"
+  }
+ ]
+}

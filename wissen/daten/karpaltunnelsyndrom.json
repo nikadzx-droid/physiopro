@@ -1,0 +1,121 @@
+{
+ "slug": "karpaltunnelsyndrom",
+ "titel": "Karpaltunnelsyndrom: wenn nachts die Hand einschläft",
+ "kat": "neuro",
+ "datum": "2027-01-01",
+ "geprueft": "",
+ "kurz": "Woher das Kribbeln in den Fingern kommt, wann eine Schiene reicht und was bei einer Operation passiert.",
+ "stichworte": [
+  "Karpaltunnel",
+  "Nervus medianus",
+  "eingeschlafene Hand",
+  "Kribbeln in den Fingern",
+  "Handgelenksschiene",
+  "KTS"
+ ],
+ "intro": "Beim **Karpaltunnelsyndrom** wird ein Nerv im Handgelenk eingeengt. Typisch ist eine Hand, die nachts einschläft und kribbelt. Etwa 3 von 1000 Menschen bekommen es pro Jahr, meist im Alter zwischen 40 und 70 Jahren [1].",
+ "abschnitte": [
+  {
+   "titel": "Was ist der Karpaltunnel?",
+   "bild": 2,
+   "text": "Der Karpaltunnel ist ein enger Kanal an der Handwurzel. Unten und an den Seiten liegen Knochen, oben spannt sich das Karpalband darüber. Durch den Kanal laufen Sehnen und der Mittelnerv, der **Nervus medianus** [1]. Schwillt das Gewebe im Kanal an, steigt der Druck auf den Nerv. Der Nerv versorgt das Gefühl in einem Teil der Hand und Muskeln am Daumenballen [1]."
+  },
+  {
+   "titel": "Woran merkst du es?",
+   "text": "- Kribbeln oder Taubheit in Daumen, Zeige-, Mittel- und Ringfinger [1]\n- Beschwerden vor allem nachts und gegen Morgen [1]\n- Schmerzen in der Hand, manchmal bis in den Arm [1]\n- Besserung, wenn du die Hand ausschüttelst [1]\n- später Schwäche und Muskelschwund am Daumenballen [1][4]\n\nDer kleine Finger gehört nicht zum typischen Bereich. Oft sind beide Hände betroffen, aber nicht immer gleichzeitig [1]."
+  },
+  {
+   "titel": "Wer ist häufiger betroffen?",
+   "text": "Oft findet sich keine klare Ursache. Das Risiko ist höher bei [1]:\n\n- Rheuma oder Diabetes\n- Verletzungen am Handgelenk\n- wiederholten Sehnenscheidenentzündungen\n- Schwangerschaft\n\nAuch eine Schilddrüsenunterfunktion kann dahinterstecken [4]. Arbeit am Computer hat höchstens einen geringen Einfluss [2]. Frauen sind häufiger betroffen als Männer [1]."
+  },
+  {
+   "titel": "Was hilft ohne Operation?",
+   "bild": 3,
+   "text": "Bei etwa jeder 3. betroffenen Person gehen die Beschwerden innerhalb von 6 Monaten auch ohne Behandlung zurück [1].\n\n- **Schiene in der Nacht:** Sie hält das Handgelenk in Mittelstellung. Sie wird einige Wochen getragen und kann in dieser Zeit erleichtern [2].\n- **Am Tag bewegen:** Nutze die Hand tagsüber normal [2].\n- **Übungen und manuelle Therapie:** Es gibt Hinweise, dass sie einige Wochen bis Monate lindern können [2].\n- **Kortisonspritze:** Sie lindert vorübergehend, langfristig hilft sie meist nicht [1].\n- **Ibuprofen und Vitamin B6:** Sie lindern die Schmerzen nicht ausreichend [1].\n\nFür Laser, Magnetfeld und Akupunktur ist kein Nutzen belegt [1]."
+  },
+  {
+   "titel": "Wann ist eine Operation sinnvoll?",
+   "text": "Eine Operation kommt meist infrage, wenn die Beschwerden trotz Behandlung immer wiederkehren und die schmerzhaften Gefühlsstörungen zunehmen [3]. Dabei wird das Karpalband durchtrennt, damit der Nerv mehr Platz hat. Meist geht das ambulant und mit örtlicher Betäubung [3].\n\nEtwa 75 bis 90 von 100 Menschen haben einige Jahre danach keine oder weniger Beschwerden [3]. Größere Komplikationen sind selten, sie treten bei weniger als 1 von 100 Menschen auf [3]."
+  },
+  {
+   "titel": "Nach der Operation",
+   "text": "- **Am 1. Tag:** Finger und Hand dürfen meist schon bewegt und leicht belastet werden [3].\n- **Nach etwa 2 Wochen:** Die Fäden werden gezogen [3].\n- **Nach etwa 3 Wochen:** Leichte Arbeit ist oft wieder möglich [3].\n- **Nach 4 bis 6 Wochen:** Auch handwerkliche Arbeit geht meist wieder [3].\n\nSchmerzen verschwinden oft schnell. Das Gefühl in den Fingern braucht länger [3]."
+  }
+ ],
+ "uebungIntro": "Übe ohne Kraft und ohne Gewicht. Nimmt das Kribbeln beim Üben zu oder bleibt es danach stärker, mach eine Pause und verkleinere die Bewegung. Nach einer Operation gilt der Plan deiner Praxis.",
+ "uebungen": [
+  {
+   "name": "Handgelenk Flexion/Extension",
+   "titel": "Handgelenk sanft bewegen",
+   "dosis": "2 x 10 Wdh., 2- bis 3-mal täglich",
+   "phase": "Von Anfang an",
+   "text": "Lege den Unterarm auf den Tisch, die Hand ragt über die Kante. Bewege das Handgelenk langsam und locker auf und ab. Die Finger bleiben entspannt.",
+   "vorsicht": "Nicht bis ans Ende der Bewegung gehen und dort nicht halten, weil das den Druck auf den Nerv erhöhen kann."
+  },
+  {
+   "name": "Unterarm Pronation/Supination",
+   "titel": "Unterarm drehen",
+   "dosis": "2 x 10 Wdh.",
+   "phase": "Von Anfang an",
+   "text": "Beuge den Ellenbogen auf 90 Grad und halte ihn am Körper. Drehe die Handfläche langsam nach oben und nach unten.",
+   "vorsicht": "Das Handgelenk bleibt gerade, ohne Hantel üben."
+  },
+  {
+   "name": "Pinzetten- und Schlüsselgriff",
+   "titel": "Kleine Dinge greifen",
+   "dosis": "2 x 10–15 Wdh.",
+   "phase": "Wenn Greifen ohne Kribbeln geht",
+   "text": "Greife Knöpfe, Münzen oder Wäscheklammern mit Daumen und Zeigefinger und lege sie in eine Schale.",
+   "vorsicht": "Nur leicht zudrücken. Fällt dir ständig etwas aus der Hand, lass das ärztlich prüfen."
+  },
+  {
+   "name": "Schultergürtel Retraktion",
+   "titel": "Schulterblätter zurückziehen",
+   "dosis": "2 x 10–15 Wdh.",
+   "phase": "Ergänzend im Alltag",
+   "text": "Setz dich aufrecht hin. Ziehe die Schulterblätter nach hinten und unten, halte kurz und löse wieder.",
+   "vorsicht": "Schultern nicht zu den Ohren ziehen."
+  }
+ ],
+ "warnzeichen": "**Rufe 112 an**, wenn Taubheit oder Schwäche im Arm plötzlich auftritt, vor allem zusammen mit hängendem Mundwinkel, Sprachstörung oder Sehstörung. Es kann ein Schlaganfall sein.\n\n**Am selben Tag ärztlich abklären lassen** bei:\n\n- rasch zunehmender Taubheit und starkem Schmerz nach Sturz, Bruch oder Bluterguss am Handgelenk\n- heißer, geröteter und geschwollener Hand oder Fieber\n- zunehmenden Schmerzen, Rötung oder Eiter nach einer Operation\n\nBald einen Termin machen:\n\n- dauerhafte Taubheit auch am Tag\n- schwächerer Daumen oder dünner werdender Daumenballen\n- Nackenschmerzen, die in den Arm ziehen",
+ "fach": "### Befund\n\n- Verteilung der Symptome genau einzeichnen lassen, kleinen Finger und Handrücken mit prüfen\n- Phalen-Test, Hoffmann-Tinel-Zeichen und Karpalkompressionstest nach Durkan [4]\n- Kraft des Abductor pollicis brevis, Daumenballen im Seitenvergleich, Flaschen-Zeichen [4]\n- HWS, Schulter und Ellenbogen mit untersuchen\n- Ärztlich: Neurografie mit verlangsamter Leitung im Karpaltunnel, Sonografie mit vergrößertem Nervenquerschnitt [4]\n\n### Abgrenzen [4]\n\n- Radikulopathie C6 oder C7\n- Polyneuropathie\n- Pronator-teres-Syndrom und Thoracic-outlet-Syndrom\n\n### Schwerpunkte der Therapie\n\n- Nachtschiene in Mittelstellung erklären und prüfen, ob sie drückt\n- Hohe Griffkraft in starker Beugung oder Streckung vorübergehend verringern\n- Manuelle Therapie der Handwurzel, kurze und reizarme Bewegungsübungen\n- Neurodynamische Techniken nur reizarm einsetzen, der Effekt ist eher gering [2]\n\n### Nach der Operation\n\n- Finger früh bewegen, Ödem und Narbe behandeln, Greifen schrittweise steigern\n- Schwere Belastung einige Wochen meiden [3]\n\n### Gut zu wissen\n\nEin beidseitiges Karpaltunnelsyndrom kann einer kardialen Amyloidose um 5 bis 10 Jahre vorausgehen [4]. Bei zusätzlicher Atemnot oder Leistungsknick sollte das ärztlich bedacht werden. Motorische Ausfälle gehören zeitnah abgeklärt, weil Nervenschäden bleibend sein können [4].",
+ "bilder": [
+  {
+   "alt": "Frau sitzt nachts im Bett und schüttelt die Hand aus",
+   "text": "Typisch: Die Hand schläft nachts ein.",
+   "prompt": "Una mujer de unos 50 años sentada en la cama por la noche, con pijama, sacude la mano derecha con gesto de molestia. Una lámpara de noche cálida ilumina la escena. Los dedos pulgar, índice, medio y anular brillan suavemente en rojo anaranjado. Sin texto."
+  },
+  {
+   "alt": "Querschnitt durch den Karpaltunnel mit Nerv und Sehnen",
+   "text": "Im Karpaltunnel liegen die Beugesehnen und der Mittelnerv dicht beieinander.",
+   "prompt": "Ilustración anatómica de una mano derecha vista desde la palma, con la piel semitransparente. Se ve el ligamento carpiano como una banda transversal en la muñeca, debajo los tendones flexores en azul claro y el nervio mediano en amarillo, comprimido y con brillo rojo anaranjado en la zona del túnel. El nervio se ramifica hacia pulgar, índice, medio y mitad del anular. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Hand mit Nachtschiene in gerader Stellung",
+   "text": "Die Schiene hält das Handgelenk nachts gerade.",
+   "prompt": "Primer plano de la mano derecha de un hombre de unos 50 años que descansa sobre una almohada con una férula de muñeca azul marino. La muñeca queda recta y los dedos están libres y relajados. Dormitorio en penumbra con luz suave, sin logotipos ni texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Karpaltunnelsyndrom",
+   "url": "https://www.gesundheitsinformation.de/karpaltunnelsyndrom.html"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Handgelenksschienen und Bewegung",
+   "url": "https://www.gesundheitsinformation.de/handgelenksschienen-und-bewegung.html"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Wann ist eine Operation sinnvoll oder notwendig?",
+   "url": "https://www.gesundheitsinformation.de/wann-ist-eine-operation-sinnvoll-oder-notwendig.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Karpaltunnelsyndrom",
+   "url": "https://flexikon.doccheck.com/de/Karpaltunnelsyndrom"
+  }
+ ]
+}

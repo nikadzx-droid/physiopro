@@ -1,0 +1,116 @@
+{
+ "slug": "fersensporn-plantarfasziitis",
+ "titel": "Plantarfasziitis: Schmerz unter der Ferse",
+ "kat": "ortho",
+ "datum": "2027-01-01",
+ "geprueft": "",
+ "kurz": "Warum die ersten Schritte am Morgen wehtun, was der Fersensporn damit zu tun hat und welche Übungen helfen.",
+ "stichworte": [
+  "Fersenschmerz",
+  "Fersensporn",
+  "Plantarfaszie",
+  "Fußsohle",
+  "Anlaufschmerz",
+  "Plantarfasziitis"
+ ],
+ "intro": "Bei einer **Plantarfasziitis** ist die Sehnenplatte unter dem Fuß gereizt. Typisch ist ein brennender oder ziehender Schmerz unter der Ferse bei den ersten Schritten am Morgen. Bis zu 10 von 100 Menschen bekommen sie im Laufe des Lebens [1]. Die meisten sind nach einigen Monaten wieder beschwerdefrei [1].",
+ "abschnitte": [
+  {
+   "titel": "Was ist die Plantarfaszie?",
+   "bild": 2,
+   "text": "Die Plantarfaszie ist ein breites, festes Band an der Fußsohle. Sie beginnt unter dem Fersenbein und reicht bis zu den Zehen. Sie stützt das Fußgewölbe und dämpft Stöße. Am Ansatz unter der Ferse ist die Belastung am höchsten, dort sitzt meist auch der Schmerz [1]."
+  },
+  {
+   "titel": "Ist der Fersensporn schuld?",
+   "text": "Meist nicht. Ein Fersensporn ist ein wenige Millimeter großer Knochenvorsprung an der Ferse. Er selbst verursacht meist keine Schmerzen [1]. Plantarfasziitis und Fersensporn sind 2 verschiedene Dinge, auch wenn sie oft zusammen genannt werden [1]."
+  },
+  {
+   "titel": "Wodurch wird die Sehnenplatte gereizt?",
+   "text": "Vermutlich spielen mehrere Faktoren zusammen [1]:\n\n- viel oder ungewohntes Laufen, zu schneller Wiedereinstieg nach einer Pause\n- langes Stehen im Beruf\n- verkürzte Wade oder Achillessehne\n- Knick-, Platt- oder Hohlfuß\n- Schuhe mit wenig Dämpfung\n- möglicherweise starkes Übergewicht\n\nBesonders oft trifft es Menschen zwischen 45 und 65 Jahren. Bei etwa einem Drittel sind beide Füße betroffen [1]."
+  },
+  {
+   "titel": "Was hilft?",
+   "text": "- **Entlasten, nicht ruhigstellen:** Lauf- und Sprungsport vorübergehend verringern [2].\n- **Kühlen:** mehrmals täglich leicht kühlen, zum Beispiel vor einer Belastung [2].\n- **Dämpfende Schuhe:** Barfußlaufen vorerst meiden [2].\n- **Fersenpolster oder Einlagen:** Sie können kurzfristig etwas lindern [2].\n- **Dehnen und Kräftigen:** Das gehört zur Standardbehandlung [3].\n- **Schmerzmittel wie Ibuprofen:** Ohne Rezept nur wenige Tage einnehmen [2].\n\nReicht das nach einigen Wochen nicht, können eine Stoßwellentherapie oder eine Kortisonspritze besprochen werden. Kortison kann das Fettpolster der Ferse schädigen und das Risiko für einen Riss der Sehnenplatte erhöhen [2]. Ob eine Operation hilft, ist nicht ausreichend untersucht [1]."
+  },
+  {
+   "titel": "Die Fußsohle gezielt dehnen",
+   "bild": 3,
+   "text": "So geht die Dehnung im Sitzen [3]:\n\n1. Lege den schmerzenden Fuß auf den Oberschenkel des anderen Beins.\n2. Ziehe die Zehen mit der Hand in Richtung Schienbein.\n3. Halte etwa 10 Sekunden. Mit der anderen Hand spürst du, dass die Sehnenplatte gespannt ist.\n4. Wiederhole die Dehnung 10-mal, 2-mal am Tag.\n\nMach eine Runde davon morgens vor den ersten Schritten."
+  },
+  {
+   "titel": "Wie lange dauert es?",
+   "text": "Oft verschwindet die Plantarfasziitis innerhalb eines Jahres, auch ohne besondere Behandlung. Etwa 10 bis 20 von 100 Betroffenen haben länger als ein Jahr damit zu tun [1]. Steigere Laufen und Springen deshalb langsam und nimm neue Schmerzen als Zeichen, einen Schritt zurückzugehen."
+  }
+ ],
+ "uebungIntro": "Beginne, sobald der stärkste Schmerz nachlässt. Die Übungen dürfen etwas wehtun [3]. Ist der Schmerz am nächsten Morgen deutlich stärker, mach weniger Wiederholungen.",
+ "uebungen": [
+  {
+   "name": "Wadendehn Stand",
+   "titel": "Wade an der Wand dehnen",
+   "dosis": "3 x 30 Sek. je Seite, 2-mal täglich",
+   "phase": "Von Anfang an",
+   "text": "Stütze dich an der Wand ab und stelle das betroffene Bein gestreckt nach hinten. Die Ferse bleibt am Boden. Schiebe das Becken nach vorn, bis die Wade zieht.",
+   "vorsicht": "Mit Schuhen üben, wenn die Ferse auf dem Boden schmerzt."
+  },
+  {
+   "name": "Zehenheben / Fuß intrinsisch",
+   "titel": "Fußgewölbe aktivieren",
+   "dosis": "2–3 x 10 Wdh.",
+   "phase": "Von Anfang an",
+   "text": "Setz dich hin und stelle den Fuß flach auf. Hebe den großen Zeh, während die anderen Zehen am Boden bleiben, und wechsle dann.",
+   "vorsicht": "Nicht verkrampfen, ruhig weiteratmen."
+  },
+  {
+   "name": "Wadenheben (Calf Raises)",
+   "titel": "Langsam auf die Zehenspitzen",
+   "dosis": "3 x 12 Wdh., jeden 2. Tag",
+   "phase": "Wenn Gehen kaum noch schmerzt",
+   "text": "Stelle dich mit den Fußballen auf eine Treppenstufe und halte dich fest. Gehe in 3 Sekunden hoch, halte 2 Sekunden und senke die Fersen in 3 Sekunden ab [3].",
+   "vorsicht": "Zuerst mit beiden Beinen, später mit einem Bein. Auf ebenem Boden ist es leichter."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kniebeugen mit Halt",
+   "dosis": "3 x 1 Min., jeden 2. Tag",
+   "phase": "Wenn das Wadenheben gut klappt",
+   "text": "Stelle die Füße hüftbreit auf und halte dich leicht an der Stuhllehne fest. Beuge die Knie langsam und richte dich wieder auf. Die Fersen bleiben am Boden [3].",
+   "vorsicht": "Knie nicht nach innen fallen lassen."
+  }
+ ],
+ "warnzeichen": "**Am selben Tag ärztlich abklären lassen** bei:\n\n- plötzlichem Knall oder Riss in der Fußsohle oder Wade\n- Fersenschmerz nach Sturz oder Sprung, wenn du nicht auftreten kannst\n- heißer, roter und geschwollener Ferse oder Fieber\n- offener Stelle am Fuß, vor allem bei Diabetes\n\nBald einen Termin machen:\n\n- Schmerzen auch nachts und in Ruhe\n- Taubheit oder Kribbeln in der Fußsohle\n- Fersenschmerz zusammen mit langer Morgensteifigkeit im Rücken oder geschwollenen Gelenken\n- keine Besserung nach einigen Wochen",
+ "fach": "### Befund\n\n- Druckschmerz am medialen Fersenbeinansatz, Schmerz bei Dorsalextension der Zehen\n- Anlaufschmerz und Verlauf über den Tag erfragen\n- Dorsalextension im Sprunggelenk mit gestrecktem und gebeugtem Knie\n- Fußstellung, Gangbild, einbeiniges Wadenheben im Seitenvergleich\n\n### Abgrenzen\n\n- Ermüdungsbruch des Fersenbeins, positiver Kompressionsschmerz von beiden Seiten\n- Tarsaltunnelsyndrom\n- Spondyloarthritis, zum Beispiel Morbus Bechterew, der auch als Risikofaktor gilt [1]\n- Schmerz am Ansatz der Achillessehne\n\nRöntgen oder MRT sind nur manchmal nötig, zum Beispiel bei Verdacht auf einen Bruch [1].\n\n### Schwerpunkte der Therapie\n\n- Belastung steuern: Schrittzahl, Laufumfang und Stehzeit erfragen und abstufen\n- Spezifische Dehnung der Plantarfaszie: 10 x 10 Sekunden, 2-mal täglich [3]\n- Langsames Krafttraining auf der Stufe: 3 x 12 Wiederholungen jeden 2. Tag, Zehen mit einem gerollten Handtuch unterlegt [3]\n- Tape: Nutzen unklar [2]\n\n### Gut zu wissen\n\nDie gesetzliche Krankenkasse zahlt bis zu 3 Sitzungen Stoßwelle, wenn die Beschwerden seit mindestens 6 Monaten bestehen und andere Maßnahmen nicht gereicht haben [2]. Kortisonspritzen sind in der Regel auf höchstens 2 Termine begrenzt [2]. Nach einer Spritze Sprungbelastung nur nach ärztlicher Absprache aufbauen.",
+ "bilder": [
+  {
+   "alt": "Mann sitzt morgens auf der Bettkante und hält sich die Ferse",
+   "text": "Typisch sind Schmerzen bei den ersten Schritten am Morgen.",
+   "prompt": "Un hombre de unos 50 años sentado en el borde de la cama por la mañana se sujeta el talón derecho con gesto de dolor moderado. La planta del talón brilla en rojo anaranjado. Luz suave de amanecer por la ventana, ropa de dormir sencilla, sin texto."
+  },
+  {
+   "alt": "Plantarfaszie von der Ferse bis zu den Zehen",
+   "text": "Die Sehnenplatte spannt sich von der Ferse bis zu den Zehen.",
+   "prompt": "Ilustración anatómica de un pie derecho visto de lado y ligeramente desde abajo, con la piel semitransparente. La fascia plantar aparece como una banda ancha blanca azulada desde el hueso del talón hasta los dedos. Su inserción en el talón brilla en rojo anaranjado. Se ven también el tendón de Aquiles y los huesos del arco. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Frau dehnt im Sitzen die Fußsohle",
+   "text": "Die Zehen werden sanft in Richtung Schienbein gezogen.",
+   "prompt": "Una mujer de unos 50 años sentada en una silla con el pie derecho descalzo apoyado sobre el muslo izquierdo. Con una mano tira suavemente de los dedos del pie hacia la espinilla y con la otra toca la planta del pie. Espalda recta, habitación luminosa, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Schmerzen unter dem Fuß (Plantarfasziitis)",
+   "url": "https://www.gesundheitsinformation.de/schmerzen-unter-dem-fuss-plantarfasziitis.html"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Wie wird eine Plantarfasziitis behandelt?",
+   "url": "https://www.gesundheitsinformation.de/wie-wird-eine-plantarfasziitis-behandelt.html"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Welche Übungen eignen sich bei Schmerzen unter dem Fuß?",
+   "url": "https://www.gesundheitsinformation.de/welche-uebungen-eignen-sich-bei-schmerzen-unter-dem-fuss.html"
+  }
+ ]
+}
