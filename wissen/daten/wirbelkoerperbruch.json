@@ -1,0 +1,131 @@
+{
+ "slug": "wirbelkoerperbruch",
+ "titel": "Wirbelkörperbruch bei Osteoporose",
+ "kat": "geri",
+ "datum": "2027-01-02",
+ "geprueft": "",
+ "kurz": "Woran du einen Wirbelbruch erkennst, wie er heilt und wie du dich sicher bewegst, ohne den Rücken zu gefährden.",
+ "stichworte": [
+  "Wirbelbruch",
+  "Sinterungsfraktur",
+  "Osteoporose",
+  "Rundrücken",
+  "Kyphoplastie",
+  "Kompressionsfraktur"
+ ],
+ "intro": "Bei Osteoporose kann ein Wirbel schon durch ungünstiges Heben oder starkes Husten brechen [1]. Etwa zwei Drittel der **Wirbelkörperbrüche** bleiben unbemerkt [1]. Meist heilen sie von selbst. Wichtig sind gute Schmerzbehandlung, frühe Bewegung und Schutz vor dem nächsten Bruch.",
+ "abschnitte": [
+  {
+   "titel": "Was passiert beim Wirbelbruch?",
+   "bild": 2,
+   "text": "Osteoporose macht den Knochen porös. Der Wirbelkörper sinkt zusammen, meist an der Vorderseite. Er bekommt dann die Form eines Keils [1]. Oft betrifft es den Übergang von der Brust- zur Lendenwirbelsäule [1]. Mehrere Brüche können zu einem Rundrücken führen [1]."
+  },
+  {
+   "titel": "Woran erkennst du ihn?",
+   "text": "- plötzliche Rückenschmerzen ohne klaren Grund [3]\n- Schmerz, der beim Sitzen, Stehen, Gehen oder Beugen zunimmt und im Liegen nachlässt [1]\n- Verlust an Körpergröße [3]\n- zunehmender Rundrücken [3]\n\nLass neue starke Rückenschmerzen bei Osteoporose immer ärztlich abklären, auch ohne Sturz. Ein Bild der Wirbelsäule zeigt, ob ein Wirbel gebrochen ist."
+  },
+  {
+   "titel": "Wie lange dauert die Heilung?",
+   "text": "- **Erste Tage:** Schmerzmittel nach ärztlichem Plan. Längere Bettruhe wird nicht empfohlen, weil sie Muskeln abbaut [1].\n- **Nach 4 bis 6 Wochen:** Die Schmerzen werden meist deutlich besser [1].\n- **Nach 6 bis 12 Wochen:** Ist der Bruch verheilt, ist eine stärkere Belastung möglich [1].\n- **Nach etwa 3 Monaten:** Der Bruch ist meist ausgeheilt [1].\n\nEine Rückenstütze kann am Anfang entlasten. Auf Dauer schwächt sie die Muskeln [1]."
+  },
+  {
+   "titel": "Braucht es eine Operation?",
+   "text": "Selten. Bei einer Vertebroplastie oder Kyphoplastie wird Knochenzement in den Wirbel gespritzt. Gut gemachte Studien zeigen, dass die meisten Menschen davon nicht profitieren [1]. Bei sehr starken Schmerzen und frischem Bruch hilft der Eingriff einigen möglicherweise etwas [1].\n\nSelten kann austretender Zement das Rückenmark quetschen oder Gefäße verschließen [1]. Vor dem Eingriff hast du Anspruch auf eine kostenlose Zweitmeinung [1]."
+  },
+  {
+   "titel": "So schützt du deinen Rücken im Alltag",
+   "bild": 3,
+   "text": "- Steh über die Seite auf: erst auf die Seite drehen, dann mit den Armen hochdrücken.\n- Beuge Hüfte und Knie, nicht den runden Rücken.\n- Hebe nichts Schweres und trage Lasten nah am Körper.\n- Drehe dich mit kleinen Schritten, statt den Rumpf zu verdrehen.\n- Stütze dich beim Husten und Niesen ab und halte den Rücken gerade.\n- Räume Stolperfallen weg, sorge für gutes Licht und trage feste Schuhe."
+  },
+  {
+   "titel": "Den nächsten Bruch verhindern",
+   "text": "Das Risiko für weitere Brüche ist in den ersten 2 bis 3 Jahren besonders hoch [4]. Deshalb ist jetzt wichtig:\n\n- Osteoporose behandeln lassen. Medikamente wie Bisphosphonate senken das Risiko für Brüche [1].\n- Kraft und Gleichgewicht trainieren, um Stürze zu vermeiden [1].\n- Seh- und Hörhilfen prüfen und die Medikamentenliste in der Praxis durchgehen.\n\n**Ungeeignet sind Sit-ups, Crunches und Klappmesser** sowie schnelle Drehungen wie bei Golf und Tennis. Starkes Beugen erhöht das Risiko für Wirbelbrüche [2]."
+  }
+ ],
+ "uebungIntro": "Beginne erst nach ärztlicher Freigabe. In den ersten Wochen sind nur sanfte Übungen erlaubt. Der Rücken bleibt immer lang und gerade. Der Schmerz darf beim Üben nicht deutlich zunehmen.",
+ "uebungen": [
+  {
+   "name": "Atemübung (Zwerchfell)",
+   "titel": "Ruhig atmen",
+   "dosis": "2–3 x 8 Atemzüge, mehrmals täglich",
+   "phase": "Frühe Phase",
+   "text": "Leg dich bequem auf den Rücken, die Beine liegen auf einem Kissen. Atme ruhig in Bauch und Rippen ein und langsam aus.",
+   "vorsicht": "Beim Hinlegen und Aufstehen über die Seite drehen."
+  },
+  {
+   "name": "Schultergürtel Retraktion",
+   "titel": "Aufrichten und Schulterblätter zurück",
+   "dosis": "2 x 8–10 Wdh., 5 Sek. halten",
+   "phase": "Früh möglich, nach Freigabe",
+   "text": "Setz dich mit dem Rücken an die Wand oder an eine feste Lehne. Mach dich lang und ziehe die Schulterblätter sanft nach hinten und unten.",
+   "vorsicht": "Nicht ins Hohlkreuz drücken. Nur sanft anspannen."
+  },
+  {
+   "name": "Gehtraining",
+   "titel": "Kurze Strecken gehen",
+   "dosis": "Mehrmals täglich 3–10 Min.",
+   "phase": "Früh beginnen, langsam steigern",
+   "text": "Gehe aufrecht auf ebenem Boden. Nutze einen Rollator oder Stock, wenn du unsicher bist.",
+   "vorsicht": "Ein zu niedrig eingestellter Rollator zieht dich nach vorn. Die Höhe prüfen lassen."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kleine Kniebeuge mit Halt",
+   "dosis": "2–3 x 8–12 Wdh., 2-mal pro Woche",
+   "phase": "Nach Heilung, etwa nach 6–12 Wochen",
+   "text": "Halte dich an einer festen Stuhllehne fest. Schiebe das Gesäß nach hinten, beuge die Knie leicht und richte dich auf.",
+   "vorsicht": "Der Rücken bleibt gerade. Ein zweiter Stuhl hinter dir gibt Sicherheit."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- neuer Schwäche oder Lähmung in den Beinen\n- Taubheit im Genitalbereich oder neuen Problemen mit Blase oder Darm\n- plötzlicher Atemnot oder Brustschmerz\n- starkem Rückenschmerz nach schwerem Sturz oder Unfall. Dann nicht aufstehen.\n\n**Am selben Tag ärztlich untersuchen lassen** bei:\n\n- plötzlichem neuem Rückenschmerz bei Osteoporose oder Kortisoneinnahme\n- neuer Taubheit oder Kribbeln in einem Bein\n- Fieber oder starkem Krankheitsgefühl mit Rückenschmerz\n- Schmerzen, die trotz Medikamenten kaum auszuhalten sind\n\nBald einen Termin machen:\n\n- ungewollter Gewichtsverlust, Nachtschmerz oder bekannte Krebserkrankung\n- Schmerzen, die länger als 3 Monate anhalten\n- starke Müdigkeit, Verwirrtheit, Verstopfung oder Stürze unter Schmerzmitteln",
+ "fach": "### Vor der ersten Behandlung klären\n\n- Höhe, Alter und Stabilität der Fraktur, neurologischer Status\n- Erlaubte Belastung, Orthese, geplanter oder erfolgter Eingriff\n- Ursache gesichert? Tumor oder Infektion müssen ausgeschlossen sein\n- Osteoporosetherapie begonnen? Wenn nicht, ärztlich ansprechen\n\n### Befund\n\n- Schmerz in Ruhe, beim Drehen im Bett, beim Aufstehen und Gehen\n- Neurologie bei jedem Termin kurz prüfen: Kraft, Sensibilität, Blase und Darm\n- Körpergröße, Haltung, Abstand Hinterkopf zur Wand\n- Atmung, Handkraft, Aufstehtest, Timed-up-and-go-Test, Sturzangst\n- Keine endgradigen Tests in Flexion oder Rotation\n\n### Schwerpunkte der Therapie\n\n- **Akut:** Lagerung, Aufstehen über die Seite, Atmung, kurze Gehstrecken, Thrombose- und Pneumonieprophylaxe\n- **Ab Heilung:** isometrische Kräftigung der Rückenstrecker ohne Beugung [2], Beinkraft, Hüftbewegung beim Bücken\n- **Spät:** Gleichgewicht, Gehen mit Zusatzaufgabe, progressive Kraft\n\n### Dosis aus der Quelle [2]\n\nDie Angaben gelten für Menschen ohne weitere Einschränkungen und müssen nach einem Bruch angepasst werden:\n\n- Kraft: an mindestens 2 Tagen pro Woche, 2 bis 3 Sätze mit 8 bis 12 Wiederholungen\n- Gleichgewicht: an 4 bis 7 Tagen pro Woche, etwa 15 Minuten\n\n### Kontraindiziert oder zu vermeiden\n\n- Manipulation an der Wirbelsäule: Osteoporose und Fraktur gelten als absolute Kontraindikation [5]\n- Massage im Bereich der frischen Fraktur, mindestens bis zur 6. Woche, und bei ausgeprägter Osteoporose [6]\n- Belastete oder endgradige Rumpfbeugung, schnelle Rotation, Sit-ups\n- Sprünge und starke Stöße in der Heilungsphase\n\n### Gut zu wissen\n\nOpioide erhöhen das Sturzrisiko. Achte auf Schwindel und Müdigkeit und melde sie der Praxis. Halten Schmerzen länger als 3 Monate an, kann der Bruch schlecht heilen oder eine andere Ursache dahinterstecken [1].",
+ "bilder": [
+  {
+   "alt": "Ältere Frau mit leichtem Rundrücken fasst sich an den Rücken",
+   "text": "Plötzlicher Rückenschmerz kann bei Osteoporose ein Wirbelbruch sein.",
+   "prompt": "Una mujer de unos 76 años de pie en su cocina, con la espalda algo encorvada, se apoya en la encimera y se lleva una mano a la parte media de la espalda, que brilla en rojo anaranjado. Una bolsa de compra pequeña en el suelo. Luz natural, gesto de dolor contenido, sin texto."
+  },
+  {
+   "alt": "Gesunder Wirbel und keilförmig eingebrochener Wirbel",
+   "text": "Der gebrochene Wirbel sinkt vorne zusammen und wird keilförmig.",
+   "prompt": "Ilustración médica lateral de la columna en la unión entre dorsales y lumbares. Izquierda: vértebras sanas rectangulares con hueso denso. Derecha: una vértebra hundida por delante en forma de cuña, marcada en rojo anaranjado, con hueso poroso visible en un círculo ampliado. La médula espinal detrás, en amarillo suave. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Ältere Frau steht über die Seite aus dem Bett auf",
+   "text": "Über die Seite aufstehen schont den Rücken.",
+   "prompt": "Una mujer de unos 75 años se incorpora de la cama desde la posición de lado, empujando con los brazos y con la espalda recta, mientras las piernas bajan al suelo. Un fisioterapeuta con polo azul marino la acompaña cerca. Dormitorio luminoso, pijama cómodo, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Behandlung von Wirbelbrüchen",
+   "url": "https://www.gesundheitsinformation.de/behandlung-von-wirbelbruechen.html"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Bewegung und Sport bei Osteoporose",
+   "url": "https://www.gesundheitsinformation.de/bewegung-und-sport-bei-osteoporose.html"
+  },
+  {
+   "von": "Osteoporose Selbsthilfegruppen Dachverband (OSD)",
+   "titel": "Wirbelbruch bei Osteoporose: Symptome und Behandlung",
+   "url": "https://www.osd-ev.org/aktuell/leitlinie-bringt-klarheit-bei-osteoporose-frakturen"
+  },
+  {
+   "von": "Dachverband Osteologie (DVO)",
+   "titel": "Patientenleitlinie Osteoporose (PDF, 2025)",
+   "url": "https://leitlinien.dv-osteologie.org/wp-content/uploads/2025/02/Patientenleitinie_Osteoporose_250120_interaktiv_Einzelseiten_fuer-Homepage.pdf"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "High-Velocity-Low-Amplitude-Technik",
+   "url": "https://flexikon.doccheck.com/de/High-Velocity-Low-Amplitude-Technik"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Massage",
+   "url": "https://flexikon.doccheck.com/de/Massage"
+  }
+ ]
+}

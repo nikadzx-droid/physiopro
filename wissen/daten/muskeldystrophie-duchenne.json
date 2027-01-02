@@ -1,0 +1,127 @@
+{
+ "slug": "muskeldystrophie-duchenne",
+ "titel": "Muskeldystrophie Duchenne: beweglich bleiben ohne zu überlasten",
+ "kat": "paed",
+ "datum": "2027-01-02",
+ "geprueft": "",
+ "kurz": "Was Eltern über die Erkrankung wissen sollten, warum Dehnen wichtiger ist als Krafttraining und was im Notfall zählt.",
+ "stichworte": [
+  "DMD",
+  "Duchenne",
+  "Muskelschwund",
+  "Gowers-Zeichen",
+  "Kontrakturen",
+  "Kortison",
+  "Kinderphysiotherapie"
+ ],
+ "intro": "Die **Muskeldystrophie Duchenne** ist eine vererbte Muskelerkrankung. Etwa 1 von 3.500 bis 5.000 neugeborenen Jungen ist betroffen [2]. Die Muskeln werden nach und nach schwächer. Medikamente, Dehnen und gute Kontrollen können den Verlauf verlangsamen. Dieser Artikel richtet sich an Eltern und Angehörige.",
+ "abschnitte": [
+  {
+   "titel": "Was passiert in den Muskeln?",
+   "bild": 2,
+   "text": "Den Muskeln fehlt das Eiweiß **Dystrophin**. Es schützt die Muskelfasern bei Belastung. Ohne Dystrophin gehen Fasern kaputt und werden durch Fett und Bindegewebe ersetzt [3]. Auch der Herzmuskel ist betroffen [1].\n\nDie Anlage liegt auf dem X-Chromosom, deshalb erkranken fast nur Jungen. Etwa ein Drittel der Fälle entsteht durch eine neue Veränderung im Erbgut [3]."
+  },
+  {
+   "titel": "Woran erkennt man die Erkrankung?",
+   "text": "- Das Kind lernt spät laufen, stürzt oft und kann kaum rennen oder hüpfen [2].\n- Die Waden wirken kräftig, obwohl die Kraft fehlt [1].\n- Das Kind geht auf den Zehen oder watschelt [1].\n- Beim Aufstehen stützt es sich mit den Händen an den eigenen Beinen ab. Das heißt **Gowers-Zeichen**.\n\nDer Muskelwert CK im Blut ist schon bei Babys sehr hoch [2]. Ein Gentest sichert die Diagnose [3]."
+  },
+  {
+   "titel": "Wie ist der Verlauf?",
+   "text": "Ohne Behandlung verlieren Jungen die Gehfähigkeit meist zwischen 8 und 12 Jahren [2]. Danach nehmen Verkrümmungen der Wirbelsäule zu, und Atmung und Husten werden schwächer [1][2].\n\nHerz und Lunge werden deshalb von Anfang an regelmäßig untersucht, auch wenn das Kind keine Beschwerden hat [4]."
+  },
+  {
+   "titel": "Wie wird behandelt?",
+   "text": "- **Kortison:** Es ist Standard und kann den Verlust der Gehfähigkeit hinauszögern [2]. Es muss jeden Tag oder nach Plan genommen werden.\n- **Knochenschutz:** Kortison kann Knochen brüchiger machen. Knochen und Vitamin D werden kontrolliert [4].\n- **Herz und Atmung:** Medikamente und später nächtliche Beatmung helfen [1][2].\n- **Neue Therapien:** Je nach Genveränderung und Alter gibt es weitere Mittel [3]. Ein Muskelzentrum berät dazu.\n\n**Kortison darf auf keinen Fall länger als 24 Stunden ausfallen** [4]. Nach langer Einnahme bildet der Körper zu wenig eigenes Kortison. Das kann lebensgefährlich werden. Frag nach einem schriftlichen Notfallplan."
+  },
+  {
+   "titel": "Bewegen ja, überlasten nein",
+   "bild": 3,
+   "text": "Dein Kind darf und soll sich bewegen. Schwimmen gilt als sicherer Sport [4]. Warmes Wasser mit 28 bis 30 Grad ist gut geeignet [2].\n\n**Besser vermeiden:**\n\n- Training mit Gewichten und starke Stöße [1]\n- Trampolin und Hüpfburg [4]\n- Bergablaufen und andere bremsende Belastungen [4]\n- Anstrengung, nach der lange Muskelkater bleibt [2]\n\nDein Kind soll selbst Pausen machen dürfen. **Rotbrauner Urin nach Anstrengung ist ein Warnzeichen** [4]."
+  },
+  {
+   "titel": "Warum regelmäßiges Dehnen hilft",
+   "text": "Verkürzte Muskeln machen Gelenke steif, oft zuerst die Sprunggelenke. Gedehnt werden vor allem Sprunggelenke, Knie und Hüften, 4- bis 6-mal pro Woche zu Hause [4]. Später kommen Handgelenke und Finger dazu.\n\nSchienen für die Nacht können helfen, die Sprunggelenke beweglich zu halten [4]. Wenn Gehen und Stehen schwerer werden, ist regelmäßiges Stehtraining mit Hilfsmitteln wichtig [1]."
+  }
+ ],
+ "uebungIntro": "Lass dir alle Dehnungen von eurer Physiotherapie zeigen. Die Muskeln sollten warm sein. Dehnen darf ziehen, aber nie wehtun. Das Ziel ist Beweglichkeit, nicht Kraft.",
+ "uebungen": [
+  {
+   "name": "Wadendehn Stand",
+   "titel": "Wade dehnen",
+   "dosis": "3 x 20–30 Sek. je Seite, 4- bis 6-mal pro Woche",
+   "phase": "Solange das Kind sicher steht",
+   "text": "Das Kind stützt sich an der Wand ab und stellt ein Bein gestreckt nach hinten. Die Ferse bleibt am Boden.",
+   "vorsicht": "Immer direkt daneben stehen. Ist der Stand unsicher, dehnen Eltern die Wade im Liegen nach Anleitung."
+  },
+  {
+   "name": "Ischiokrurale Dehnung im Sitz",
+   "titel": "Beinrückseite dehnen",
+   "dosis": "3 x 20–30 Sek. je Seite, 4- bis 6-mal pro Woche",
+   "phase": "In jeder Phase nach Anleitung",
+   "text": "Das Kind sitzt sicher auf einem Stuhl oder auf dem Boden und streckt ein Bein aus. Es neigt sich mit geradem Rücken leicht nach vorn.",
+   "vorsicht": "Nicht wippen und nicht am Bein drücken."
+  },
+  {
+   "name": "Aquajogging / Wassergehen",
+   "titel": "Gehen und spielen im warmen Wasser",
+   "dosis": "10–20 Min. mit Pausen, 1- bis 2-mal pro Woche",
+   "phase": "Nach ärztlicher Freigabe",
+   "text": "Das Kind geht, schwebt und spielt im brusthohen warmen Wasser. Der Auftrieb macht Bewegungen leichter.",
+   "vorsicht": "Eine erwachsene Person ist immer in Griffnähe im Wasser. Vor der Müdigkeit aufhören."
+  },
+  {
+   "name": "Atemübung (Zwerchfell)",
+   "titel": "Ruhig und tief atmen",
+   "dosis": "2 x 5 Atemzüge, täglich",
+   "phase": "Früh spielerisch beginnen",
+   "text": "Das Kind liegt auf dem Rücken und hat ein Kuscheltier auf dem Bauch. Beim Einatmen hebt es sich, beim Ausatmen sinkt es langsam.",
+   "vorsicht": "Bei Schwindel eine Pause machen. Die Übung ersetzt keine Atemhilfe."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** und sage immer, dass dein Kind Muskeldystrophie Duchenne hat und ob es Kortison nimmt:\n\n- Atemnot, schnelle Atmung, Herzrasen oder Verwirrtheit, **besonders nach Sturz oder Knochenbruch**. Es kann eine Fettembolie sein [4].\n- Erbrechen, starke Schwäche, Schläfrigkeit oder Kollaps, wenn Kortison ausgefallen ist oder das Kind krank ist. Nutzt den Notfallplan.\n- Brustschmerz oder Ohnmacht\n- blaue Lippen\n\n**Am selben Tag ärztlich untersuchen lassen** bei:\n\n- rotbraunem oder dunklem Urin\n- Schmerz nach einem Sturz, auch wenn er leicht war\n- plötzlichem Rückenschmerz, es kann ein Wirbelbruch sein\n- Fieber, schwachem Husten oder Schleim, der nicht hochkommt\n\nBald einen Termin machen bei Kopfschmerzen am Morgen, Müdigkeit am Tag oder Konzentrationsproblemen. Das kann auf zu schwache Atmung in der Nacht hinweisen [1].\n\n**Vor jeder Narkose** das Muskelzentrum informieren. Das Mittel Succinylcholin muss vermieden werden [5].",
+ "fach": "### Befund\n\n- Gelenkbeweglichkeit: Sprunggelenk, Knie, Hüfte, Tractus iliotibialis, später Ellenbogen, Handgelenk und Finger\n- Funktion mit standardisierten Tests, zum Beispiel North Star Ambulatory Assessment, und Zeittests wie Aufstehen vom Boden\n- Funktion, Kraft und Beweglichkeit mindestens halbjährlich untersuchen [4]\n- Wirbelsäule, Sitzposition, Hilfsmittel, Schmerz und Ermüdung\n- Atmung: Hustenkraft, Zeichen nächtlicher Hypoventilation\n\n### Schwerpunkte nach Phase\n\n- **Früh gehfähig:** Aktivität fördern, Eltern im Dehnen anleiten. Dehnung und Beweglichkeit stehen vor Kräftigung [4].\n- **Spät gehfähig:** Kontrakturprophylaxe, Nachtschienen, Sturzschutz, Hilfsmittel rechtzeitig planen\n- **Nicht gehfähig:** Sitzversorgung, Stehtraining, obere Extremität, Atemtherapie und Hustenhilfe\n\n### Kontraindiziert oder zu vermeiden\n\n- Exzentrische und stark fordernde Belastung [4]\n- Gewichtstraining und Aufprallbelastung [1]\n- Kraftvolle Dehnung bei Osteoporose unter Kortison, denn das Frakturrisiko ist erhöht\n- Lange Ruhigstellung nach Operation oder Fraktur [1][2]\n\n### Warnzeichen für Überlastung\n\nMuskelschmerz und Schwäche am Tag danach, rotbrauner Urin. Dann Belastung stoppen und ärztlich melden. Urin auf Myoglobin prüfen lassen [4].\n\n### Notfallwissen\n\n- Bei Knochenbruch vor jeder Entscheidung das neuromuskuläre Team informieren [4]\n- Fettembolie und Nebennierenkrise kennen, Notfallkarte griffbereit halten\n- Vor Operationen Herz- und Lungenspezialisten einbeziehen [4]\n\n### Gut zu wissen\n\nDie Quellen gewichten die frühe Physiotherapie verschieden: Die DGM hält sie am Anfang nicht für zwingend [1], der Familienratgeber empfiehlt früh einen Termin und Dehnübungen [4].",
+ "bilder": [
+  {
+   "alt": "Junge mit Duchenne spielt lachend im Therapiebecken",
+   "text": "Bewegung im warmen Wasser macht Spaß und schont die Muskeln.",
+   "prompt": "Un niño de unos 7 años con bañador tipo camiseta y pantalón juega sonriente con una pelota en una piscina de terapia de agua templada. Una fisioterapeuta con camiseta azul marino está en el agua a su lado, muy cerca. Ambiente alegre y seguro, luz natural, sin texto."
+  },
+  {
+   "alt": "Gesunder Muskel und Muskel bei Duchenne",
+   "text": "Links gesunde Muskelfasern, rechts ersetzen Fett und Bindegewebe einen Teil der Fasern.",
+   "prompt": "Ilustración médica comparativa de dos cortes de músculo de la pantorrilla. Izquierda: fibras musculares sanas, regulares y rojas. Derecha: fibras dañadas de distintos tamaños, separadas por tejido graso amarillo y tejido conectivo blanco. Encima, un esquema sencillo de una pierna infantil con la zona señalada. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Mutter dehnt nach Anleitung die Wade ihres Sohnes",
+   "text": "Dehnen gehört in den Alltag, sanft und ohne Schmerz.",
+   "prompt": "Una madre sentada en la alfombra del salón estira suavemente el tobillo de su hijo de unos 8 años, que está tumbado boca arriba con pantalón largo de chándal y lee un cómic. Una fisioterapeuta con polo azul marino observa y orienta. Ambiente familiar y tranquilo, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Deutsche Gesellschaft für Muskelkranke (DGM)",
+   "titel": "Physiotherapie bei Kindern mit Duchenne-Muskeldystrophie (PDF, 2025)",
+   "url": "https://www.dgm.org/sites/default/files/2025-10/Praxis-Info%20Physiotherapie%20bei%20Kindern%20mit%20DMD_10_2025.pdf"
+  },
+  {
+   "von": "Deutsche Gesellschaft für Muskelkranke (DGM)",
+   "titel": "Die Dystrophin-Erkrankungen: DMD und BMD (PDF, 2024)",
+   "url": "https://www.dgm.org/sites/default/files/2024-03/Wissenswertes_Die%20Dystrophin%20Erkrankungen_DMD%20und%20BMD_03_2024.jpg_.pdf"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Muskeldystrophie Typ Duchenne",
+   "url": "https://flexikon.doccheck.com/de/Muskeldystrophie_Typ_Duchenne"
+  },
+  {
+   "von": "Deutsche Gesellschaft für Muskelkranke (DGM)",
+   "titel": "Duchenne: Familienratgeber (PDF)",
+   "url": "https://www.dgm.org/sites/default/files/2022-11/Duchenne_Familienratgeber.pdf"
+  },
+  {
+   "von": "Deutsche Gesellschaft für Muskelkranke (DGM)",
+   "titel": "Anästhesie bei neuromuskulären Erkrankungen",
+   "url": "https://www.dgm.org/diagnose-therapie/anaesthesie"
+  }
+ ]
+}

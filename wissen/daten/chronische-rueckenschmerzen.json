@@ -1,0 +1,126 @@
+{
+ "slug": "chronische-rueckenschmerzen",
+ "titel": "Chronische Rückenschmerzen: Bewegung statt Schonung",
+ "kat": "schmerz",
+ "datum": "2027-01-02",
+ "geprueft": "",
+ "kurz": "Warum der Rücken trotz langer Schmerzen meist belastbar ist, was wirklich hilft und wie du wieder Vertrauen in Bewegung findest.",
+ "stichworte": [
+  "Kreuzschmerzen",
+  "unspezifische Rückenschmerzen",
+  "LWS",
+  "multimodale Schmerztherapie",
+  "Schmerzgedächtnis",
+  "Rückentraining"
+ ],
+ "intro": "Rückenschmerzen gelten als **chronisch**, wenn sie länger als 12 Wochen dauern oder immer wiederkehren [2]. Bei über 85 Prozent der Menschen mit Rückenschmerzen findet sich keine eindeutige Ursache [1]. Die Schmerzen sind trotzdem echt. Am besten hilft Bewegung [1].",
+ "abschnitte": [
+  {
+   "titel": "Warum bleiben Schmerzen?",
+   "bild": 2,
+   "text": "Bei chronischen Schmerzen verändert sich, wie das Nervensystem Schmerz verarbeitet [1]. Es reagiert empfindlicher, auch wenn kein neuer Schaden entsteht. Mehr Schmerz bedeutet dann nicht automatisch, dass etwas kaputtgeht.\n\nAuch wenig Bewegung, schwache Rumpfmuskeln, Stress und Überforderung können beitragen [1]. Wer aus Angst Bewegung meidet, kann in einen Kreislauf aus Angst und Rückzug geraten [3]."
+  },
+  {
+   "titel": "Brauchst du ein MRT?",
+   "text": "Meist reicht eine gründliche Untersuchung, um ernste Ursachen auszuschließen [1]. Routinemäßige Bilder werden nicht empfohlen [1].\n\nBilder zeigen oft Veränderungen, die gar nicht wehtun: Bei mehr als 80 Prozent der über 70-Jährigen **ohne Schmerzen** sieht man im MRT eine vorgewölbte Bandscheibe [1]. Sinnvoll sind Bilder bei Verdacht auf eine bestimmte Ursache oder wenn die Beschwerden mehrere Wochen anhalten [1]."
+  },
+  {
+   "titel": "Was hilft nachweislich?",
+   "text": "Über 200 Studien zeigen: Bewegung ist die wirksamste Behandlung [1]. Es gibt nicht die eine richtige Übung. Geeignet sind zum Beispiel Training für Rumpf und ganzen Körper, Pilates und Yoga [1]. Auch Spazierengehen hilft, möglichst 5-mal pro Woche 30 Minuten [1].\n\nTraining beugt auch Rückfällen vor. Innerhalb von 1 Jahr bekamen wieder Schmerzen [1]:\n\n- ohne Training etwa 50 von 100 Menschen\n- mit Training etwa 30 von 100 Menschen"
+  },
+  {
+   "titel": "Medikamente und passive Behandlungen",
+   "text": "- **Entzündungshemmende Schmerzmittel:** Mittel wie Ibuprofen können etwas lindern. Magen und Herz können darunter leiden, vor allem bei längerer Einnahme [2].\n- **Wärmepflaster mit Capsaicin:** Sie halfen 46 von 100 Menschen deutlich, ohne Wirkstoff waren es 25 von 100 [2].\n- **Paracetamol:** Es wird bei Rückenschmerzen nicht mehr empfohlen [2].\n- **Opioide:** Sie kommen nur selten und höchstens wenige Wochen infrage, denn sie können abhängig machen [2].\n- **Massage und manuelle Therapie:** Sie lindern allenfalls kurzfristig und sind nur eine Ergänzung zu aktivem Training [4].\n\nSetze Opioide nach längerer Einnahme nicht plötzlich ab, sonst drohen Entzugserscheinungen [2]."
+  },
+  {
+   "titel": "So findest du zurück in die Bewegung",
+   "bild": 3,
+   "text": "- Beginne mit einer Menge, die du auch an einem schlechten Tag schaffst.\n- Steigere nach Plan in kleinen Schritten, nicht nach Tagesform.\n- Ein leichter Anstieg der Schmerzen ist erlaubt, wenn er bis zum nächsten Tag wieder abklingt.\n- Wechsle oft die Haltung. Es gibt keine perfekte Sitzhaltung.\n- Bücken und Heben darfst du wieder üben, zuerst mit leichten Gewichten.\n- Achte auf Schlaf, Pausen und Entspannung."
+  },
+  {
+   "titel": "Wenn es allein nicht reicht",
+   "text": "Belasten die Schmerzen dein Leben stark, kann eine **multimodale Schmerztherapie** helfen. Medizin, Physiotherapie und Psychologie arbeiten dabei zusammen. Üblich sind 2 bis 4 Wochen in einer Klinik oder Tagesklinik [3].\n\nAuch eine kognitive Verhaltenstherapie kann lindern [3]. Das heißt nicht, dass du dir die Schmerzen einbildest."
+  }
+ ],
+ "uebungIntro": "Wähle 2 oder 3 Übungen und mach sie regelmäßig. Sie sollen sich machbar anfühlen. Breiten sich Schmerz, Taubheit oder Schwäche ins Bein aus, hör auf und lass das abklären.",
+ "uebungen": [
+  {
+   "name": "Beckenkippen",
+   "titel": "Becken sanft kippen",
+   "dosis": "2 x 10 Wdh.",
+   "phase": "Einstieg, auch an schlechten Tagen",
+   "text": "Leg dich auf den Rücken und stelle die Füße auf. Kippe das Becken langsam vor und zurück, sodass sich der untere Rücken bewegt.",
+   "vorsicht": "Klein beginnen und ruhig weiteratmen."
+  },
+  {
+   "name": "Brücke (Gluteus Bridge)",
+   "titel": "Brücke",
+   "dosis": "2–3 x 8–12 Wdh.",
+   "phase": "Aufbau",
+   "text": "Stelle die Füße hüftbreit auf. Spanne das Gesäß an, hebe das Becken langsam und senke es kontrolliert ab.",
+   "vorsicht": "Nur so hoch, wie es angenehm ist."
+  },
+  {
+   "name": "Bird Dog",
+   "titel": "Arm und Bein strecken",
+   "dosis": "2–3 x 6–8 Wdh. je Seite",
+   "phase": "Aufbau",
+   "text": "Geh in den Vierfüßlerstand. Strecke einen Arm nach vorn und das andere Bein nach hinten, halte kurz und wechsle.",
+   "vorsicht": "Zuerst nur das Bein strecken, wenn beides zusammen zu schwer ist."
+  },
+  {
+   "name": "Gehtraining",
+   "titel": "Regelmäßig gehen",
+   "dosis": "Ziel: 30 Min., 5-mal pro Woche",
+   "phase": "Von Anfang an",
+   "text": "Beginne mit einer Strecke, die gut klappt, zum Beispiel 10 Minuten. Verlängere jede Woche ein wenig.",
+   "vorsicht": "Mehrere kurze Runden am Tag sind genauso gut."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an oder fahre in die Notaufnahme** bei:\n\n- Taubheit im Genitalbereich oder an den Innenseiten der Oberschenkel\n- neuen Problemen beim Wasserlassen oder Stuhlgang\n- plötzlicher oder zunehmender Lähmung in den Beinen\n- plötzlichem, stärkstem Schmerz in Rücken oder Bauch mit Schwindel, Blässe oder Ohnmacht\n\n**Am selben Tag ärztlich untersuchen lassen** bei:\n\n- Fieber, Schüttelfrost oder starkem Krankheitsgefühl\n- starkem Schmerz nach Sturz oder Unfall, bei Osteoporose auch ohne Unfall\n- neuen Rückenschmerzen bei bekannter Krebserkrankung\n\nBald einen Termin machen:\n\n- ungewollter Gewichtsverlust oder Nachtschweiß\n- Schmerz, der in Ruhe oder nachts stärker wird\n- Morgensteifigkeit über 1 Stunde, vor allem bei Beginn vor dem 40. Lebensjahr",
+ "fach": "### Zuerst filtern [5]\n\n- **Red Flags:** neurologische Ausfälle, Blasen- oder Mastdarmstörung, Tumoranamnese, Fieber, Gewichtsverlust, Osteoporose, Langzeitsteroide, kürzliche Verletzung\n- **Spezifische Ursache:** zum Beispiel Radikulopathie, Spinalkanalstenose, Spondyloarthritis\n- **Yellow Flags:** psychosoziale Faktoren, die das Risiko für eine Chronifizierung erhöhen\n\n### Zeitliche Einteilung [5]\n\n- akut: unter 6 Wochen\n- subakut: 6 bis 12 Wochen\n- chronisch: über 12 Wochen\n\n### Befund\n\n- Schmerzverlauf, Schlaf, Arbeit, Stimmung, Angst vor Bewegung\n- Fragebögen, zum Beispiel STarT Back Tool, Örebro-Fragebogen oder Oswestry Disability Index\n- Neurologie, aktive Bewegungen und bedeutsame Alltagsaufgaben\n- Kraftausdauer von Rumpf und Hüfte\n\n### Schwerpunkte der Therapie\n\n- Schmerz verständlich erklären und die Belastbarkeit des Rückens zeigen\n- Gemeinsame, konkrete Alltagsziele statt nur Schmerzreduktion\n- Dosiert steigern nach Plan (Graded Activity), gefürchtete Bewegungen gezielt üben (Graded Exposure)\n- Training nach Vorliebe auswählen, denn nur regelmäßiges Üben wirkt\n- Passive Techniken nur kurz und als Türöffner\n\n### Sprache macht einen Unterschied\n\nWörter wie „verschlissen“ oder „instabil“ können Angst machen. Befunde aus Bildern können dazu führen, dass Menschen ihrem Rücken misstrauen und Bewegung vermeiden [1].\n\n### Gut zu wissen\n\nVon Elektrotherapie, Kinesiotape, Traktion, Laser und Ultraschall ist kein Nutzen nachgewiesen [4]. Bei Osteoporose oder Bandscheibenvorfall ist das Risiko von Manipulationen erhöht [4].",
+ "bilder": [
+  {
+   "alt": "Frau streckt sich am Schreibtisch und fasst sich an den unteren Rücken",
+   "text": "Rückenschmerzen sind häufig und meist nicht gefährlich.",
+   "prompt": "Una mujer de unos 50 años se levanta de su escritorio y se lleva una mano a la zona lumbar, que brilla en rojo anaranjado. Oficina en casa luminosa, gesto cansado pero sereno, pantalla sin texto legible."
+  },
+  {
+   "alt": "Nervensystem verarbeitet Schmerz aus dem Rücken",
+   "text": "Bei chronischen Schmerzen reagiert das Nervensystem empfindlicher.",
+   "prompt": "Ilustración médica de una persona esquemática de espaldas, piel semitransparente, con columna lumbar, médula espinal y cerebro visibles. Una señal luminosa rojo anaranjada sube desde la zona lumbar hasta el cerebro y se intensifica por el camino. Estilo limpio, fondo claro, sin texto."
+  },
+  {
+   "alt": "Mann hebt unter Anleitung eine leichte Kettlebell",
+   "text": "Heben lässt sich Schritt für Schritt wieder üben.",
+   "prompt": "Un hombre de unos 45 años levanta del suelo una pesa rusa ligera con seguridad y buena técnica. A su lado, una fisioterapeuta con polo azul marino le anima con una sonrisa. Sala de entrenamiento luminosa, ambiente positivo, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Rücken- und Kreuzschmerzen",
+   "url": "https://www.gesundheitsinformation.de/ruecken-und-kreuzschmerzen.html"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Medikamente bei chronischen Rückenschmerzen",
+   "url": "https://www.gesundheitsinformation.de/medikamente-bei-chronischen-rueckenschmerzen.html"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Multimodale Schmerztherapie und kognitive Verhaltenstherapie",
+   "url": "https://www.gesundheitsinformation.de/multimodale-schmerztherapie-und-kognitive-verhaltenstherapie.html"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Passive Behandlungen bei chronischen Rückenschmerzen",
+   "url": "https://www.gesundheitsinformation.de/passive-behandlungen-bei-chronischen-rueckenschmerzen-akupunktur-elektrotherapie-und-manuelle-therapien.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Rückenschmerzen",
+   "url": "https://flexikon.doccheck.com/de/R%C3%BCckenschmerzen"
+  }
+ ]
+}

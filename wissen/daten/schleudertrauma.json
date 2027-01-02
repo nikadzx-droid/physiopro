@@ -1,0 +1,121 @@
+{
+ "slug": "schleudertrauma",
+ "titel": "Schleudertrauma: Nackenschmerzen nach dem Unfall",
+ "kat": "ortho",
+ "datum": "2027-01-02",
+ "geprueft": "",
+ "kurz": "Was beim Auffahrunfall mit dem Nacken passiert, warum Bewegung besser ist als eine Halskrause und wann du sofort Hilfe brauchst.",
+ "stichworte": [
+  "HWS-Distorsion",
+  "Beschleunigungstrauma",
+  "Auffahrunfall",
+  "Nackenschmerzen",
+  "Halskrause",
+  "Peitschenschlagsyndrom"
+ ],
+ "intro": "Bei einem **Schleudertrauma** wird der Kopf ruckartig gebeugt und überstreckt, meist bei einem Auffahrunfall. Dabei werden Weichteile an der Halswirbelsäule verletzt [2]. Über 90 Prozent der Fälle verlaufen leicht [1]. Wichtig ist, ernste Verletzungen auszuschließen und dann früh wieder in Bewegung zu kommen.",
+ "abschnitte": [
+  {
+   "titel": "Was passiert im Nacken?",
+   "bild": 2,
+   "text": "Der Körper wird plötzlich beschleunigt, der Kopf folgt verzögert. Muskeln, Sehnen und Bänder werden überdehnt [1]. Meist kommt der Stoß von hinten, möglich ist er auch von vorn oder von der Seite [2]. Auch Stürze, Kampfsport, Skifahren oder Autoscooter können ein Schleudertrauma auslösen [1][2]."
+  },
+  {
+   "titel": "Welche Beschwerden sind typisch?",
+   "text": "Nacken- und Kopfschmerzen beginnen oft gleich nach dem Unfall. Einige Beschwerden zeigen sich erst bis zu 3 Tage später [1]. Typisch sind [1][2]:\n\n- Schmerzen und Steifheit im Nacken\n- Kopfschmerzen und Schwindel\n- Schlafprobleme, Konzentrations- und Gedächtnisstörungen\n- Ohrgeräusche, Seh- oder Schluckbeschwerden\n- Schmerzen, Kribbeln oder Taubheit in Schultern und Armen"
+  },
+  {
+   "titel": "Wie wird untersucht?",
+   "text": "Lass dich nach einem Unfall immer ärztlich untersuchen [1]. Gefragt wird nach dem Unfall und den Beschwerden, danach folgt die körperliche Untersuchung. Ob ein Bild der Halswirbelsäule nötig ist, hängt vom Unfall und von den Beschwerden ab [2].\n\nBis eine ernste Verletzung ausgeschlossen ist, solltest du keine Übungen machen und den Nacken nicht einrenken lassen."
+  },
+  {
+   "titel": "Was hilft?",
+   "text": "- **In Bewegung bleiben:** Schonende, aktive Übungen helfen. Langes Ruhigstellen verzögert die Genesung [1].\n- **Keine Halskrause auf Dauer:** Sie wird heute in den meisten Fällen nicht mehr empfohlen [1][2].\n- **Schmerzmittel:** Ibuprofen oder Paracetamol können helfen, wieder in Bewegung zu kommen [1]. Frage in der Praxis oder Apotheke, was für dich passt.\n- **Wärme oder Kälte:** Nimm, was dir guttut [1].\n- **Physiotherapie:** Am besten beginnt die Behandlung in den ersten 3 Wochen nach dem Unfall [1].\n\nHat deine Klinik dir eine Halskrause wegen eines Bruchs oder einer Instabilität verordnet, gilt das nicht. Nimm sie dann nie ohne Rücksprache ab."
+  },
+  {
+   "titel": "So kommst du zurück in den Alltag",
+   "bild": 3,
+   "text": "- Bewege den Kopf mehrmals täglich langsam in alle angenehmen Richtungen.\n- Gehe jeden Tag spazieren.\n- Stelle den Bildschirm auf Augenhöhe und wechsle oft die Haltung.\n- Fahre erst wieder Auto, wenn du den Kopf frei drehen kannst und keinen Schwindel hast.\n- Stelle die Kopfstütze richtig ein. Eine fehlende oder falsch eingestellte Kopfstütze erhöht das Risiko [1]."
+  },
+  {
+   "titel": "Wie lange dauert es?",
+   "text": "Ein leichtes bis mittelschweres Schleudertrauma heilt im Durchschnitt in 32 Tagen. Nach 1 Monat ist die Hälfte beschwerdefrei, nach rund 6 Monaten sind es über 80 Prozent [1].\n\nAngst, anhaltender Stress und Rechtsstreit können die Heilung verzögern. Eine positive Erwartung kann sie beschleunigen [1]. Sprich offen darüber, wenn dich der Unfall stark belastet."
+  }
+ ],
+ "uebungIntro": "Beginne erst, wenn ein Bruch oder eine Instabilität ärztlich ausgeschlossen ist. Leichtes Ziehen ist in Ordnung. Bei Schwindel, Kribbeln im Arm oder stechendem Schmerz aufhören.",
+ "uebungen": [
+  {
+   "name": "HWS Rotation aktiv",
+   "titel": "Kopf langsam drehen",
+   "dosis": "5–10 Wdh. je Seite, mehrmals täglich",
+   "phase": "Nach ärztlicher Freigabe",
+   "text": "Setz dich aufrecht hin. Drehe den Kopf langsam zu einer Seite, soweit es angenehm ist, und zurück. Dann zur anderen Seite.",
+   "vorsicht": "Nicht mit der Hand nachdrücken und nicht kreisen."
+  },
+  {
+   "name": "HWS Inklination / Retraktion",
+   "titel": "Kinn sanft zurückziehen",
+   "dosis": "2 x 8 Wdh.",
+   "phase": "Nach ärztlicher Freigabe",
+   "text": "Schau geradeaus. Schiebe das Kinn waagerecht nach hinten, als würdest du ein Doppelkinn machen. Halte kurz und löse.",
+   "vorsicht": "Kleine Bewegung mit wenig Kraft. Der Kopf kippt nicht nach hinten."
+  },
+  {
+   "name": "Schultergürtel Retraktion",
+   "titel": "Schulterblätter zurückziehen",
+   "dosis": "2–3 x 10 Wdh.",
+   "phase": "Früh möglich",
+   "text": "Setz dich aufrecht hin. Ziehe die Schulterblätter nach hinten und unten, halte kurz und löse.",
+   "vorsicht": "Die Schultern nicht zu den Ohren ziehen."
+  },
+  {
+   "name": "Nackenkräftigung (Isometrisch)",
+   "titel": "Nacken anspannen ohne Bewegung",
+   "dosis": "3 x 5–10 Sek. je Richtung",
+   "phase": "Aufbau, wenn der Schmerz deutlich nachlässt",
+   "text": "Lege die Hand an die Stirn und drücke den Kopf sanft dagegen, ohne dass er sich bewegt. Dann an der Seite und am Hinterkopf.",
+   "vorsicht": "Nur mit etwa einem Viertel deiner Kraft beginnen und ruhig weiteratmen."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an und bewege den Nacken nicht** bei:\n\n- Lähmung, Taubheit oder Kribbeln in Armen oder Beinen direkt nach dem Unfall\n- Bewusstlosigkeit, Verwirrtheit, Krampfanfall oder wiederholtem Erbrechen\n- starkem Schmerz mitten auf der Halswirbelsäule nach einem heftigen Unfall oder Sturz\n- plötzlich stärkstem Nacken- oder Kopfschmerz mit Sprachstörung, Sehstörung, hängendem Augenlid oder Gangunsicherheit\n\n**Am selben Tag ärztlich untersuchen lassen** bei:\n\n- neuer Schwäche oder Taubheit in Arm oder Hand\n- zunehmenden Kopfschmerzen oder starker Schläfrigkeit\n- Problemen beim Wasserlassen oder unsicherem Gang\n\nBald einen Termin machen, wenn es nach wenigen Wochen nicht besser wird.",
+ "fach": "### Zuerst Sicherheit klären\n\nDie Canadian C-Spine Rule hilft nach stumpfem Trauma bei der Frage nach Bildgebung. Hohes Risiko, also Bildgebung und Ruhigstellung, bei [3]:\n\n- Alter ab 65 Jahren\n- gefährlichem Unfallmechanismus, zum Beispiel Schlag auf den Kopf oder Sturz aus großer Höhe\n- Parästhesien in den Extremitäten\n\nOhne diese Zeichen und mit Niedrigrisiko-Kriterien wird geprüft, ob die aktive Rotation von 45 Grad möglich ist [3]. Ohne ärztliche Abklärung keine passiven Tests und keine Manipulation. Ein frisches Schleudertrauma gilt für Impulstechniken als relative Kontraindikation [4].\n\n### Schweregrade nach Quebec Task Force [2]\n\n- **Grad 0:** keine Beschwerden\n- **Grad 1:** Nackenbeschwerden, Steifheit\n- **Grad 2:** zusätzlich Muskelverspannung und eingeschränkte Beweglichkeit\n- **Grad 3:** zusätzlich neurologische Befunde\n- **Grad 4:** Fraktur oder Dislokation\n\n### Befund\n\n- Unfallhergang, Beginn der Beschwerden, Begleitsymptome wie Schwindel und Sehstörungen\n- Neurologie: Kraft, Sensibilität, Reflexe, Gang, Pyramidenbahnzeichen\n- Aktive Beweglichkeit, tiefe Halsbeuger, Schulterblattkontrolle, Kiefergelenk\n- Schmerzintensität, Angst vor Bewegung, Schlaf, Belastung durch den Unfall\n\n### Schwerpunkte der Therapie\n\n- **Früh:** Aufklärung über die meist günstige Prognose, aktive Bewegung, kurze Übungen oft am Tag\n- **Aufbau:** tiefe Halsbeuger, Schultergürtel, Gleichgewicht und Blicksteuerung bei Schwindel\n- **Verzögerter Verlauf:** multimodal arbeiten, psychologische Unterstützung früh einbeziehen [2]\n- Höchstens wenige Tage ruhigstellen, danach aktivieren [2]\n\n### Gut zu wissen\n\nEine gute Aufklärung wirkt Vermeidungsverhalten entgegen und kann verhindern, dass Schmerzen chronisch werden [2].",
+ "bilder": [
+  {
+   "alt": "Frau fasst sich nach einem Auffahrunfall an den Nacken",
+   "text": "Nackenschmerzen beginnen oft gleich nach dem Unfall, manchmal erst Tage später.",
+   "prompt": "Una mujer de unos 35 años de pie junto a su coche parado en el arcén, con un golpe leve en el parachoques trasero, se toca la nuca con una mano. La nuca brilla en rojo anaranjado. Chaleco reflectante, luz de día, sin heridas visibles, sin matrículas legibles, sin texto."
+  },
+  {
+   "alt": "Bewegung von Kopf und Halswirbelsäule beim Aufprall von hinten",
+   "text": "Der Kopf wird erst nach hinten und dann nach vorn geschleudert.",
+   "prompt": "Ilustración anatómica lateral en tres fases de una persona esquemática sentada en un asiento de coche: postura normal, cabeza en extensión hacia atrás y cabeza en flexión hacia delante. Piel semitransparente, columna cervical visible, músculos y ligamentos del cuello marcados en rojo anaranjado. Flechas suaves de movimiento, fondo claro, sin texto."
+  },
+  {
+   "alt": "Physiotherapeutin zeigt einer Patientin das langsame Drehen des Kopfes",
+   "text": "Sanfte, aktive Bewegung hilft mehr als langes Ruhigstellen.",
+   "prompt": "Una mujer de unos 35 años sentada erguida en una silla gira lentamente la cabeza hacia la derecha. Frente a ella, una fisioterapeuta con polo azul marino le muestra el mismo movimiento sin tocarla. Sala luminosa de fisioterapia, ambiente tranquilo, sin collarín, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "AOK Magazin",
+   "titel": "Schleudertrauma: Definition, Symptome und Behandlung",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/gehirn-nerven/schleudertrauma-definition-symptome-und-behandlung/"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Schleudertrauma",
+   "url": "https://flexikon.doccheck.com/de/Schleudertrauma"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Canadian C-Spine Rule",
+   "url": "https://flexikon.doccheck.com/de/Canadian-C-Spine-Rule"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "High-Velocity-Low-Amplitude-Technik",
+   "url": "https://flexikon.doccheck.com/de/High-Velocity-Low-Amplitude-Technik"
+  }
+ ]
+}

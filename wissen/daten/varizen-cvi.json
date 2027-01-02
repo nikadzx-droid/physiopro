@@ -1,0 +1,132 @@
+{
+ "slug": "varizen-cvi",
+ "titel": "Krampfadern und chronische Venenschwäche",
+ "kat": "kardio",
+ "datum": "2027-01-02",
+ "geprueft": "",
+ "kurz": "Woher schwere Beine kommen, wie die Wadenmuskeln den Venen helfen und wann du die Beine untersuchen lassen solltest.",
+ "stichworte": [
+  "Varizen",
+  "Venenschwäche",
+  "CVI",
+  "Kompressionsstrümpfe",
+  "schwere Beine",
+  "Muskelpumpe",
+  "Ulcus cruris"
+ ],
+ "intro": "Etwa 20 Prozent der Erwachsenen bekommen irgendwann **Krampfadern** [2]. Oft sind sie harmlos. Staut sich das Blut dauerhaft in den Beinen, spricht man von einer **chronischen venösen Insuffizienz**, kurz CVI. Bewegung hilft, weil die Wadenmuskeln das Blut nach oben pumpen.",
+ "abschnitte": [
+  {
+   "titel": "Was passiert in den Venen?",
+   "bild": 2,
+   "text": "Venen bringen das Blut zurück zum Herzen. Klappen verhindern, dass es nach unten zurückfließt. Bei Krampfadern sind Venenwände und Klappen schwach [2]. Das Blut staut sich, die Vene weitet sich und wird sichtbar.\n\nDie Wadenmuskeln drücken beim Gehen auf die tiefen Venen. Arbeitet diese **Muskelpumpe** zu wenig, steigt der Druck in den Beinvenen [1]."
+  },
+  {
+   "titel": "Wer ist gefährdet?",
+   "text": "Das Risiko steigt durch [1][2]:\n\n- höheres Alter und familiäre Veranlagung\n- starkes Übergewicht\n- langes Stehen im Beruf und wenig Bewegung\n- eine frühere tiefe Beinvenenthrombose\n\nIn der Schwangerschaft treten Krampfadern oft zum ersten Mal auf. Häufig bilden sie sich nach der Geburt zurück [2]."
+  },
+  {
+   "titel": "Welche Beschwerden sind typisch?",
+   "text": "- schwere Beine und Spannungsgefühl\n- geschwollene Knöchel, vor allem am Abend und bei Wärme [2]\n- Juckreiz und Kribbeln\n- nächtliche Wadenkrämpfe\n- später braune Flecken, Ekzeme oder verhärtete Haut am Unterschenkel [1]\n\nWie stark die Krampfadern sichtbar sind, sagt wenig über die Beschwerden aus [2]. Mit einem Ultraschall der Venen lässt sich prüfen, ob die Klappen schließen [2]."
+  },
+  {
+   "titel": "Wie wird behandelt?",
+   "text": "- **Bewegung und Hochlagern:** Basis im Alltag.\n- **Kompression:** Bei CVI gilt sie als wichtigster Teil der Behandlung [1]. Ob sie bei einfachen Krampfadern die Beschwerden lindert, ist noch nicht sicher belegt [2].\n- **Veröden, Verschließen oder Entfernen:** Heute werden Krampfadern oft mit Hitze verschlossen, weil das seltener zu Komplikationen führt [2].\n- **Cremes und Tabletten:** Eine Wirkung ist nicht belegt [2].\n\n**Kompression passt nicht für alle.** Bei fortgeschrittener Durchblutungsstörung der Arterien (pAVK) oder dekompensierter Herzschwäche darf sie nicht angewendet werden [4]. Lass die Durchblutung vorher ärztlich prüfen."
+  },
+  {
+   "titel": "Was du im Alltag tun kannst",
+   "bild": 3,
+   "text": "- Gehe viel zu Fuß und nimm die Treppe.\n- Unterbrich langes Stehen und Sitzen mit Fußbewegungen.\n- Lege die Beine zwischendurch hoch [2].\n- Meide lange Hitze, zum Beispiel heiße Bäder. Eine kühle Dusche kann angenehm sein [3].\n- Trage flache, bequeme Schuhe [3].\n- Pflege trockene Haut und achte auf kleine Wunden.\n\nAls Ausdauersport eignen sich Schwimmen, Radfahren und Nordic Walking [3]. Mit offenen Wunden solltest du nicht ins Schwimmbad gehen."
+  },
+  {
+   "titel": "Komplikationen früh erkennen",
+   "text": "Die häufigste Komplikation ist ein offenes Bein. Unbehandelt betrifft das etwa 3 bis 6 Prozent der Menschen mit Krampfadern [2]. Venenentzündung, Thrombose und Blutung sind seltener [2].\n\n**Blutet eine Krampfader**, leg dich hin, lagere das Bein hoch und drücke fest auf die Stelle. Hole sofort medizinische Hilfe [2]."
+  }
+ ],
+ "uebungIntro": "Übe lieber oft und kurz. Hast du Kompressionsstrümpfe verordnet bekommen, trage sie beim Üben. Beginne nicht mit dem Training, wenn ein Bein plötzlich dick ist oder schmerzt. Lass zuerst eine Thrombose ausschließen.",
+ "uebungen": [
+  {
+   "name": "Wadenheben (Calf Raises)",
+   "titel": "Fersen heben",
+   "dosis": "3 x 10–15 Wdh., mehrmals täglich",
+   "phase": "Haupttraining für die Muskelpumpe",
+   "text": "Halte dich an einer Arbeitsplatte fest. Hebe beide Fersen langsam an und senke sie wieder ganz ab.",
+   "vorsicht": "Bei unsicherem Stand im Sitzen üben."
+  },
+  {
+   "name": "OSG Kreisen",
+   "titel": "Füße kreisen",
+   "dosis": "10 Wdh. je Richtung, jede Stunde",
+   "phase": "Bei langem Sitzen",
+   "text": "Strecke ein Bein leicht nach vorn. Kreise den Fuß groß in beide Richtungen und ziehe die Zehen danach kräftig zu dir.",
+   "vorsicht": "Nicht die Beine überkreuzen."
+  },
+  {
+   "name": "Gehtraining",
+   "titel": "Zügig gehen",
+   "dosis": "20–30 Min. täglich",
+   "phase": "Grundlage",
+   "text": "Gehe in bequemen Schuhen und rolle den Fuß von der Ferse bis zu den Zehen ab.",
+   "vorsicht": "Schmerzt die Wade beim Gehen und lässt beim Stehenbleiben nach, lass die Arterien prüfen."
+  },
+  {
+   "name": "Treppensteigen",
+   "titel": "Treppe als Training",
+   "dosis": "2–3 x 2–5 Min.",
+   "phase": "Steigerung",
+   "text": "Steige ruhig und gleichmäßig. Drücke dich aktiv über den Vorfuß nach oben und nutze das Geländer.",
+   "vorsicht": "Bei Brustdruck, Atemnot oder Schwindel sofort aufhören."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- plötzlicher Atemnot, Brustschmerz oder Bluthusten, es kann eine Lungenembolie sein\n- starker Blutung aus einer Krampfader. Bis Hilfe kommt: hinlegen, Bein hoch, fest drücken.\n- plötzlich kaltem, blassem und sehr schmerzhaftem Bein\n\n**Am selben Tag ärztlich untersuchen lassen** bei:\n\n- plötzlicher Schwellung oder Schmerz in einem Bein, es kann eine Thrombose sein\n- geröteter, warmer und schmerzender Vene\n- schnell zunehmender Rötung der Haut mit Fieber\n\nBald einen Termin machen:\n\n- Wunde am Knöchel, die nicht durch eine Verletzung entstanden ist oder nach 2 Wochen nicht verheilt [2]\n- Hautausschlag über den Krampfadern oder neue braune Verfärbung",
+ "fach": "### Befund\n\n- Inspektion im Stehen: Varizen, Corona phlebectatica, Ödem, Pigmentierung, Atrophie blanche, Ulkus\n- Umfangsmessung, Ödem eindrückbar oder fest, Stemmer-Zeichen zur Abgrenzung vom Lymphödem\n- **Fußpulse tasten.** Bei Verdacht auf pAVK ärztlich Knöchel-Arm-Index bestimmen lassen\n- Beweglichkeit im oberen Sprunggelenk und Wadenkraft, weil beides die Muskelpumpe bestimmt\n- Zeichen einer Thrombose vor jeder Behandlung prüfen\n\n### Stadien nach Widmer [1]\n\n- **Stadium 1:** reversible Ödeme, Corona phlebectatica\n- **Stadium 2:** bleibende Ödeme, Hämosiderose, Dermatosklerose, Atrophie blanche\n- **Stadium 3:** Ulcus cruris\n\nHeute wird auch die CEAP-Klassifikation genutzt: Klinik, Ätiologie, Anatomie und Pathophysiologie [1].\n\n### Kontraindikationen für Kompression beachten [4]\n\n- fortgeschrittene pAVK\n- dekompensierte Herzinsuffizienz\n- septische Phlebitis, nässende Dermatosen\n- Neuropathie und Materialallergie\n\nBei kritischer Ischämie ist Kompression kontraindiziert [5]. Bei leichterer pAVK entscheidet die Ärztin oder der Arzt.\n\n### Schwerpunkte der Therapie\n\n- Sprunggelenk mobilisieren, Wadenkraft und Gehtechnik\n- Aktive Übungen in Kompression\n- Ausdauertraining, Gewicht, Selbstmanagement\n- Keine Massage direkt auf Varizen, über entzündeten Venen oder bei Verdacht auf Thrombose [6]\n- Beim Ulkus mit dem Wundteam abstimmen\n\n### Gut zu wissen\n\nEtwa 20 Prozent der Unterschenkelgeschwüre haben eine venöse und eine arterielle Ursache [5]. Deshalb gehört zu jedem Ulkus eine Abklärung beider Gefäßsysteme [5].",
+ "bilder": [
+  {
+   "alt": "Frau legt am Abend die müden Beine hoch",
+   "text": "Schwere Beine am Abend sind typisch.",
+   "prompt": "Una mujer de unos 55 años sentada en el sofá de su salón por la tarde con las piernas elevadas sobre un cojín. En las pantorrillas se ven varices discretas y un suave brillo rojo anaranjado. Gesto de alivio, luz cálida, sin texto."
+  },
+  {
+   "alt": "Gesunde Vene und Krampfader mit undichter Klappe",
+   "text": "Links schließt die Venenklappe, rechts fließt Blut zurück.",
+   "prompt": "Ilustración médica comparativa de dos venas de la pierna en corte longitudinal. Izquierda: vena sana con válvulas que cierran bien y flechas de sangre hacia arriba. Derecha: vena varicosa dilatada y sinuosa con válvulas que no cierran y flechas que vuelven hacia abajo. Al lado, músculo de la pantorrilla contraído que comprime una vena. Colores claros, sin texto."
+  },
+  {
+   "alt": "Mann hebt in der Küche die Fersen",
+   "text": "Fersenheben passt gut in den Alltag.",
+   "prompt": "Un hombre de unos 60 años en su cocina se apoya con las manos en la encimera y se pone de puntillas con ambos pies. Lleva medias de compresión color carne hasta la rodilla y pantalón corto. Las pantorrillas brillan suavemente en rojo anaranjado. Luz natural, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Chronisch-venöse Insuffizienz",
+   "url": "https://flexikon.doccheck.com/de/Chronisch-ven%C3%B6se_Insuffizienz"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Krampfadern",
+   "url": "https://www.gesundheitsinformation.de/krampfadern.html"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Krampfadern: Wann sie entfernt werden müssen",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/haut-und-allergie/krampfadern-wann-sie-entfernt-werden-muessen/"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Kompressionstherapie",
+   "url": "https://flexikon.doccheck.com/de/Kompressionstherapie"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Ulcus cruris",
+   "url": "https://flexikon.doccheck.com/de/Ulcus%20cruris"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Massage",
+   "url": "https://flexikon.doccheck.com/de/Massage"
+  }
+ ]
+}

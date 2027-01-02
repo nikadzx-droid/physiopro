@@ -1,0 +1,142 @@
+{
+ "slug": "lungenfibrose",
+ "titel": "Lungenfibrose: besser atmen und aktiv bleiben",
+ "kat": "innere",
+ "datum": "2027-01-02",
+ "geprueft": "",
+ "kurz": "Was die Vernarbung der Lunge bedeutet, wie Atemphysiotherapie und Training helfen und wann du schnell Hilfe brauchst.",
+ "stichworte": [
+  "Lungenfibrose",
+  "IPF",
+  "interstitielle Lungenerkrankung",
+  "Atemnot",
+  "Reizhusten",
+  "Atemphysiotherapie",
+  "Sauerstofftherapie"
+ ],
+ "intro": "Bei einer **Lungenfibrose** vernarbt das Gewebe der Lunge und wird steif. Dahinter können über 200 verschiedene Erkrankungen stecken [2]. Heilbar ist sie nicht. Medikamente können die Vernarbung aber verlangsamen [5]. Training und Atemphysiotherapie helfen, leistungsfähig zu bleiben [1].",
+ "abschnitte": [
+  {
+   "titel": "Was passiert in der Lunge?",
+   "bild": 2,
+   "text": "Das elastische Gewebe zwischen den Lungenbläschen wird durch steife Fasern ersetzt [2]. Die Lunge dehnt sich schlechter, und Sauerstoff gelangt schwerer ins Blut. Die Atmung wird mit der Zeit schneller und flacher [1]."
+  },
+  {
+   "titel": "Woher kommt sie?",
+   "text": "Oft lässt sich keine Ursache finden. Das nennt man **idiopathisch**. Bekannte Ursachen und Risiken sind [2]:\n\n- Rauchen, Alter über 50 Jahre und Fälle in der Familie\n- Asbest im Beruf\n- rheumatische und andere Autoimmunerkrankungen\n- bestimmte Medikamente und Bestrahlung im Brustbereich\n\nAuch eingeatmeter Staub von Heu, Vögeln oder Schimmel kann eine Form auslösen [3]."
+  },
+  {
+   "titel": "Welche Beschwerden sind typisch?",
+   "text": "- Atemnot, zuerst bei Belastung, später auch in Ruhe\n- trockener Reizhusten\n- starke Müdigkeit\n- weniger Appetit und Gewichtsverlust\n- verdickte Fingerenden, sogenannte Trommelschlägelfinger [2]\n\nDer Verlauf ist sehr verschieden. Manche bleiben jahrelang stabil, bei anderen wird es in wenigen Monaten schlechter [2]."
+  },
+  {
+   "titel": "Wie wird behandelt?",
+   "text": "- **Medikamente:** Pirfenidon und Nintedanib können die Vernarbung verlangsamen [2][5]. Die Leberwerte werden dabei regelmäßig kontrolliert [2].\n- **Sauerstoff:** Er wird verordnet, wenn bestimmte Blutwerte zu niedrig sind. Bei einer Langzeittherapie wird er mindestens 16 Stunden am Tag genutzt [5].\n- **Nicht rauchen:** Ein Rauchstopp ist unbedingt ratsam [2].\n- **Impfungen:** Besprich den Schutz gegen Grippe und Pneumokokken [2][6].\n- **Transplantation:** Sie kommt nur für sehr wenige Menschen infrage [2].\n\nStelle die Sauerstoffmenge nie selbst um. Mit Sauerstoff sind Rauchen und offenes Feuer wegen Brandgefahr tabu."
+  },
+  {
+   "titel": "Training und Atemphysiotherapie",
+   "bild": 3,
+   "text": "In einer Studie verbesserten sich Leistungsfähigkeit und Lebensqualität nach 8 Wochen deutlich. Geübt wurde 2-mal pro Woche unter Anleitung, mit Ausdauer und Kraft [4].\n\nIn der Atemphysiotherapie lernst du, sparsamer zu atmen und mit Atemnot umzugehen. Dazu kommen Dehnungen für den Brustkorb und Techniken gegen Verspannungen [1].\n\nEine Reha ist in allen Stadien möglich, in der Regel alle 4 Jahre, mit Begründung auch öfter [7]. Dabei wird die Sauerstoffsättigung in Ruhe und unter Belastung gemessen [7]."
+  },
+  {
+   "titel": "Den Alltag leichter machen",
+   "text": "- Plane anstrengende Dinge für deine beste Tageszeit und mach Pausen.\n- Setz dich beim Duschen, Anziehen und Kochen hin.\n- Atme bei Anstrengung aus und halte die Luft nicht an.\n- Meide Rauch, Staub, Dämpfe und Schimmel [6].\n- Wasche oft die Hände und halte Abstand zu Erkälteten [6].\n- Hole dir Hilfe, wenn Angst oder Traurigkeit dich belasten."
+  }
+ ],
+ "uebungIntro": "Lass dir vorher sagen, welcher Sättigungswert für dich gilt und ob du beim Üben Sauerstoff brauchst. Die Sättigung kann unter Belastung fallen, auch wenn sie in Ruhe gut ist. Du solltest beim Üben noch kurze Sätze sprechen können.",
+ "uebungen": [
+  {
+   "name": "Gehtraining",
+   "titel": "Gehen mit Pausen",
+   "dosis": "5–10 x 1–2 Min. mit Pausen",
+   "phase": "Einstieg, nach Freigabe",
+   "text": "Gehe langsam in der Ebene und mach eine Pause, bevor die Atemnot stark wird. Verlängere die Gehzeit Schritt für Schritt.",
+   "vorsicht": "Deinen Sauerstoff wie verordnet nutzen. Bei Schwindel, Brustdruck oder blauen Lippen sofort aufhören."
+  },
+  {
+   "name": "Atemübung (Zwerchfell)",
+   "titel": "Ruhig in den Bauch atmen",
+   "dosis": "2–3 x 5–8 Atemzüge",
+   "phase": "Täglich, zur Beruhigung",
+   "text": "Setz dich bequem hin und lege eine Hand auf den Bauch. Atme ruhig durch die Nase ein und langsam aus.",
+   "vorsicht": "Nicht besonders tief einatmen und nicht pressen. Löst die Übung Husten aus, atme flacher."
+  },
+  {
+   "name": "Thorakale Seitdehnung",
+   "titel": "Brustkorb dehnen",
+   "dosis": "2 x 15–20 Sek. je Seite",
+   "phase": "Täglich",
+   "text": "Setz dich auf einen Stuhl. Hebe einen Arm und neige dich leicht zur anderen Seite. Atme ruhig weiter.",
+   "vorsicht": "Nicht die Luft anhalten. Bei Schulterschmerz den Arm niedriger lassen."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kleine Kniebeuge mit Halt",
+   "dosis": "2 x 6–8 Wdh., 2-mal pro Woche",
+   "phase": "Kraft für die Beine",
+   "text": "Halte dich an einer festen Stuhllehne fest. Atme beim Aufrichten aus und mach nach jedem Durchgang eine Pause.",
+   "vorsicht": "Zwischen den Durchgängen warten, bis die Atmung wieder ruhig ist."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- plötzlicher oder sehr starker Atemnot, auch in Ruhe\n- blauen Lippen oder Fingern, Verwirrtheit oder Ohnmacht\n- plötzlichem Brustschmerz\n- Bluthusten\n\n**Am selben Tag ärztlich melden** bei:\n\n- Atemnot, die in Tagen oder wenigen Wochen deutlich zunimmt\n- Fieber, Schüttelfrost oder verändertem Auswurf\n- Sättigung, die unter deinem vereinbarten Wert bleibt\n- neuer Schwellung eines Beins\n\nBald einen Termin machen bei stärkerem Husten, neuer Müdigkeit, Gewichtsverlust oder Nebenwirkungen der Medikamente.",
+ "fach": "### Vor der ersten Behandlung klären\n\n- Form und Stadium, aktuelle Lungenfunktion, Sättigung in Ruhe und unter Belastung\n- Sauerstoffverordnung mit Flussrate für Ruhe und Belastung\n- Pulmonale Hypertonie, Herzerkrankung, Kortison, Osteoporose\n- Zielwert und Abbruchgrenze der Sättigung ärztlich festlegen lassen. Die hier genutzten Quellen nennen keinen allgemeinen Grenzwert.\n\n### Befund\n\n- Atemfrequenz, Atemmuster, Hilfsmuskulatur, Thoraxbeweglichkeit\n- 6-Minuten-Gehtest mit fortlaufender Pulsoxymetrie und Borg-Skala\n- Beinkraft, Aufstehtest, Gleichgewicht, Gewicht\n- Husten, Angst, Schlaf und Belastung im Alltag\n\n### Schwerpunkte der Therapie\n\n- Intervalltraining mit Pausen, moderates Krafttraining großer Muskelgruppen\n- Atemwahrnehmung, ökonomische Atmung, Atemnotstrategien und entlastende Positionen\n- Thoraxmobilisation, Dehnung und manuelle Techniken bei Verspannung [1]\n- Energie einteilen, Hilfsmittel, Hustenmanagement\n\n### Unterschied zur COPD\n\nDie Fibrose ist vor allem eine restriktive Störung: Die Lunge ist steif, die Atemwege sind meist nicht verengt. Übungen aus COPD-Programmen passen deshalb nicht automatisch. Typisch ist trockener Husten, Sekrettechniken stehen daher meist nicht im Vordergrund.\n\n### Sicherheit\n\n- Sättigung in Ruhe und unter Belastung überwachen [7]\n- Eine akute Exazerbation ist eine plötzliche, deutliche Verschlechterung [2]. Training stoppen und sofort ärztlich abklären lassen.\n- Vor Lungensport ist eine fachärztliche Einschätzung nötig [8]",
+ "bilder": [
+  {
+   "alt": "Älterer Mann geht mit tragbarem Sauerstoffgerät spazieren",
+   "text": "Auch mit Sauerstoff kannst du aktiv bleiben.",
+   "prompt": "Un hombre de unos 68 años pasea despacio por un parque llano con una cánula nasal y un pequeño equipo de oxígeno portátil en bandolera. Su esposa camina a su lado. Gesto sereno, luz suave de mañana, sin texto ni logotipos."
+  },
+  {
+   "alt": "Gesunde Lunge und Lunge mit vernarbtem Gewebe",
+   "text": "Links gesundes Lungengewebe, rechts vernarbtes und steifes Gewebe.",
+   "prompt": "Ilustración médica comparativa de dos pulmones vistos de frente. Izquierda: pulmón sano, rosado, con un círculo ampliado de alvéolos finos y elásticos. Derecha: pulmón con fibrosis, más pequeño, con zonas fibrosas marcadas en rojo anaranjado en la base y un círculo ampliado con paredes alveolares gruesas y rígidas. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Physiotherapeutin misst beim Training die Sauerstoffsättigung",
+   "text": "Beim Training wird die Sauerstoffsättigung kontrolliert.",
+   "prompt": "Una fisioterapeuta con polo azul marino observa el pulsioxímetro en el dedo de una mujer de unos 65 años que pedalea suavemente en una bicicleta estática con cánula nasal. Sala de rehabilitación luminosa, ambiente de confianza, pantalla sin texto legible."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Lungenfibrose e. V.",
+   "titel": "Atemphysiotherapie bei Lungenfibrose",
+   "url": "https://www.lungenfibrose.de/erkrankung/behandlungsmoeglichkeiten/atemphysiotherapie/"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Lungenfibrose: Ursachen, Symptome und Behandlungsmöglichkeiten",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/organe/lungenfibrose-ursachen-symptome-und-behandlungsmoeglichkeiten/"
+  },
+  {
+   "von": "Lungeninformationsdienst",
+   "titel": "Lungenfibrose: Symptome und Entstehung",
+   "url": "https://www.lungeninformationsdienst.de/krankheiten/lungenfibrose/grundlagen"
+  },
+  {
+   "von": "Lungenärzte im Netz",
+   "titel": "Auch Patienten mit Lungenfibrose profitieren von Lungensport",
+   "url": "https://www.lungenaerzte-im-netz.de/ratgeber-archiv/meldung/auch-patienten-mit-lungenfibrose-profitieren-von-lungensport/"
+  },
+  {
+   "von": "Lungenärzte im Netz",
+   "titel": "Lungenfibrose: Therapie",
+   "url": "https://www.lungenaerzte-im-netz.de/krankheiten/lungenfibrose/therapie/"
+  },
+  {
+   "von": "Lungenfibrose e. V.",
+   "titel": "Selbstfürsorge bei Lungenfibrose",
+   "url": "https://www.lungenfibrose.de/leben-mit-lungenfibrose/selbstfuersorge/"
+  },
+  {
+   "von": "Lungenfibrose e. V.",
+   "titel": "Rehabilitation bei Lungenfibrose",
+   "url": "https://www.lungenfibrose.de/erkrankung/rehabilitation/"
+  },
+  {
+   "von": "Lungeninformationsdienst",
+   "titel": "Lungensport",
+   "url": "https://www.lungeninformationsdienst.de/therapie/leben-mit-krankheit/lungensport/"
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "slug": "systemischer-lupus",
+ "titel": "Systemischer Lupus erythematodes: aktiv mit SLE",
+ "kat": "rheuma",
+ "datum": "2027-01-02",
+ "geprueft": "",
+ "kurz": "Was der Lupus im Körper macht, warum Sonnenschutz und Kontrollen wichtig sind und wie du dich in ruhigen Phasen gut bewegst.",
+ "stichworte": [
+  "Lupus",
+  "SLE",
+  "Schmetterlingsrötung",
+  "Autoimmunerkrankung",
+  "Hydroxychloroquin",
+  "Kollagenose",
+  "Fatigue"
+ ],
+ "intro": "Der **systemische Lupus erythematodes**, kurz SLE, ist eine Autoimmunerkrankung. Das Abwehrsystem greift eigenes Gewebe an, zum Beispiel Haut, Gelenke oder Nieren. 9 von 10 Betroffenen sind Frauen [1]. Die meisten haben heute eine normale Lebenserwartung [1]. Leichte Bewegung gehört zur Behandlung dazu.",
+ "abschnitte": [
+  {
+   "titel": "Was passiert im Körper?",
+   "bild": 2,
+   "text": "Das Immunsystem bildet Antikörper gegen körpereigene Bestandteile. Das führt zu Entzündungen in verschiedenen Organen. Die genaue Ursache ist nicht geklärt [1]. Sonnenlicht kann den Lupus aktivieren, und Infektionen lösen oft einen Schub aus [1]. Ansteckend ist er nicht [2]."
+  },
+  {
+   "titel": "Welche Beschwerden sind möglich?",
+   "text": "Lupus verläuft bei jedem Menschen anders. Häufig sind:\n\n- schmerzende oder geschwollene Gelenke, oft als erstes Zeichen [1]\n- Hautrötung im Gesicht, die wie ein Schmetterling aussieht, und Ausschlag nach Sonne [1]\n- starke Müdigkeit und Konzentrationsstörungen [1]\n- Fieber, bei etwa einem Drittel der Betroffenen [1]\n- weiße oder blaue Finger bei Kälte, das Raynaud-Syndrom [2]\n\nAuch Nieren, Rippenfell, Herzbeutel, Blut und Nerven können betroffen sein [1]. Anders als bei der rheumatoiden Arthritis werden die Gelenke meist nicht zerstört [4]."
+  },
+  {
+   "titel": "Warum Kontrollen so wichtig sind",
+   "text": "Die Nierenentzündung ist die häufigste gefährliche Organbeteiligung, und sie tut nicht weh [1]. Deshalb wird der Urin regelmäßig untersucht. Geschwollene Knöchel oder schäumender Urin können Hinweise sein [4].\n\nAußerdem verkalken die Gefäße bei Lupus früher [1]. Blutdruck, Blutfette und Nichtrauchen zählen deshalb besonders."
+  },
+  {
+   "titel": "Wie wird behandelt?",
+   "text": "- **Hydroxychloroquin:** Fast alle Betroffenen sollten es bekommen [1]. Bei längerer Einnahme sind Kontrollen beim Augenarzt nötig [4].\n- **Kortison:** Es hilft in aktiven Phasen. Wenn möglich, wird es wieder ganz abgesetzt [1].\n- **Weitere Mittel:** Je nach Organ kommen Medikamente infrage, die das Immunsystem bremsen, zum Beispiel Azathioprin, Belimumab oder Anifrolumab [1][4].\n\n**Setze Medikamente nie selbst ab, besonders nicht Kortison.** Planst du eine Schwangerschaft, sprich früh mit deiner rheumatologischen und gynäkologischen Praxis. Manche Medikamente sind in der Schwangerschaft nicht erlaubt [1]."
+  },
+  {
+   "titel": "Sonne, Haut und Infektionen",
+   "bild": 3,
+   "text": "- Nutze Sonnenschutz mit Lichtschutzfaktor 50, trage einen Hut und lange Kleidung [1].\n- Direkte Sonne und Solarien sind tabu [1].\n- Trainiere draußen am Morgen oder am Abend.\n- Lass deinen Impfschutz prüfen. Bei Lebendimpfungen ist Vorsicht nötig [1].\n- Rauche nicht [1].\n- Halte die Hände bei Raynaud-Syndrom warm."
+  },
+  {
+   "titel": "Bewegung bei Lupus",
+   "text": "Leichte sportliche Betätigung ist sehr sinnvoll, zumindest regelmäßige Spaziergänge [1]. Auch Krankengymnastik ist oft hilfreich [1].\n\n- **Ruhige Phase:** Ausdauer und leichtes Krafttraining, langsam steigern.\n- **Starke Müdigkeit:** kurze Einheiten, Pausen fest einplanen und nicht an guten Tagen alles nachholen.\n- **Schub mit Fieber, Brustschmerz oder Atemnot:** nicht trainieren, sondern ärztlich melden.\n- **Geschwollenes Gelenk:** sanft bewegen, nicht schwer belasten."
+  }
+ ],
+ "uebungIntro": "Diese Übungen passen für ruhige Phasen. Frage vorher nach, wenn Herz, Lunge oder Nieren betroffen sind. Bist du am nächsten Tag noch erschöpft, mach beim nächsten Mal weniger.",
+ "uebungen": [
+  {
+   "name": "Gehtraining",
+   "titel": "Spazieren gehen",
+   "dosis": "10–30 Min., an den meisten Tagen",
+   "phase": "Einstieg",
+   "text": "Gehe in angenehmem Tempo, am besten im Schatten oder am Abend. Steigere zuerst die Häufigkeit, dann die Dauer.",
+   "vorsicht": "Sonnenschutz und Hut nicht vergessen. Bei neuer Atemnot oder Brustschmerz aufhören und abklären lassen."
+  },
+  {
+   "name": "Fingerübungen (Greifkraft)",
+   "titel": "Hand sanft kräftigen",
+   "dosis": "1–2 x 10 Wdh.",
+   "phase": "Wenn die Finger nicht geschwollen sind",
+   "text": "Drücke einen weichen Ball langsam zusammen und öffne die Hand danach ganz.",
+   "vorsicht": "Bei geschwollenen Gelenken nur öffnen und schließen, ohne Ball. Hände warm halten."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kleine Kniebeuge mit Halt",
+   "dosis": "2 x 8–10 Wdh., 2-mal pro Woche",
+   "phase": "Aufbau",
+   "text": "Halte dich an einer festen Stuhllehne fest. Beuge die Knie leicht und richte dich langsam auf.",
+   "vorsicht": "Kortison kann Muskeln und Knochen schwächen. Langsam steigern. Neuen Leistenschmerz abklären lassen."
+  },
+  {
+   "name": "Rudern mit Theraband",
+   "titel": "Rudern mit leichtem Band",
+   "dosis": "2 x 10 Wdh., 2-mal pro Woche",
+   "phase": "Aufbau",
+   "text": "Setz dich aufrecht hin und ziehe die Ellenbogen nach hinten. Führe das Band langsam zurück.",
+   "vorsicht": "Ein leichtes Band mit Griffen schont die Finger."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an** bei:\n\n- Brustschmerz, starker Atemnot oder Bluthusten\n- Lähmung, Sprachstörung, Sehverlust oder Krampfanfall\n- Verwirrtheit oder Bewusstseinsstörung\n\n**Am selben Tag ärztlich melden** bei:\n\n- Fieber oder Zeichen einer Infektion, vor allem wenn du Kortison oder Immunsuppressiva nimmst\n- stechendem Schmerz beim Atmen\n- geschwollenen Knöcheln, schäumendem oder blutigem Urin oder stark erhöhtem Blutdruck\n- einem plötzlich dicken, schmerzenden Bein\n- Erbrechen, wenn du dein Kortison nicht einnehmen kannst\n\nBald einen Termin machen:\n\n- Zeichen eines Schubs: mehr Müdigkeit, Ausschlag, geschwollene Gelenke\n- neuer, bleibender Schmerz in Leiste oder Schulter unter Kortison",
+ "fach": "### Vor der ersten Behandlung klären\n\n- Aktuelle Krankheitsaktivität und Organbeteiligung: Niere, Herz, Lunge, Nervensystem, Blut\n- Antiphospholipid-Syndrom, Gerinnungshemmer, Thrombosen\n- Kortisondosis und Dauer, Osteoporose, niedrige Thrombozyten\n\n### Befund\n\n- Gelenke: Schwellung, Beweglichkeit, korrigierbare Fehlstellungen\n- Kraft: echte Schwäche von Schmerz und Erschöpfung unterscheiden\n- Ausdauer, Blutdruck, Puls, Sättigung bei Atemnot\n- Fatigue im Tagesverlauf, Schlaf, Stimmung\n- Haut und Raynaud-Syndrom\n\n### Klassifikation EULAR/ACR 2019 [3]\n\nEinstieg ist ein ANA-Titer von mindestens 1:80. Klinische und immunologische Kriterien werden gewichtet, ab 10 Punkten gilt die Klassifikation als erfüllt. Sie ersetzt nicht die klinische Diagnose.\n\n### Schwerpunkte der Therapie\n\n- Moderates Ausdauertraining und Krafttraining in stabilen Phasen\n- Belastung nach Reaktion am Folgetag steuern, Pacing\n- Gelenkschutz, Handfunktion, Atemtherapie bei Rippenfellbeteiligung nach ärztlicher Freigabe\n- Herz-Kreislauf-Risiko mitdenken\n\n### Vorsicht\n\n- Bei Herzmuskel- oder Herzbeutelentzündung ist körperliche Schonung wichtig [5]. Training erst nach ärztlicher Freigabe, ebenso bei Fieber oder akuter Organbeteiligung.\n- Bei Raynaud-Syndrom keine Kälteanwendungen. Für die Ganzkörper-Kältetherapie ist es eine Kontraindikation [6].\n- Keine UV-Anwendungen, denn UV-Licht kann den Lupus aktivieren [1]\n- Bei Gerinnungshemmung keine kräftige Massage [7]. Bei niedrigen Thrombozyten vorher ärztlich nachfragen.\n- Neuer belastungsabhängiger Leistenschmerz unter Kortison: an eine Osteonekrose denken, eine mögliche Nebenwirkung von Kortikoiden [8], und ärztlich abklären lassen\n\n### Gut zu wissen\n\nQuellen nennen unterschiedliche Häufigkeiten. Das Flexikon gibt 36 bis 50 Betroffene pro 100.000 Menschen an [3].",
+ "bilder": [
+  {
+   "alt": "Frau geht mit Hut und langer Kleidung im Schatten spazieren",
+   "text": "Bewegung im Schatten und mit Sonnenschutz tut gut.",
+   "prompt": "Una mujer de unos 32 años pasea por un camino arbolado en sombra con sombrero de ala ancha, camisa ligera de manga larga y gafas de sol. En las mejillas se aprecia una rojez suave en forma de mariposa. Gesto tranquilo, luz de tarde, sin texto."
+  },
+  {
+   "alt": "Organe, die bei Lupus betroffen sein können",
+   "text": "Lupus kann viele Organe betreffen, zum Beispiel Haut, Gelenke und Nieren.",
+   "prompt": "Ilustración anatómica de cuerpo entero de una mujer esquemática y neutra, vista de frente, piel semitransparente. Mejillas, articulaciones de manos y rodillas, pulmones, corazón y riñones están marcados en rojo anaranjado. Un círculo ampliado muestra anticuerpos en forma de Y uniéndose a una célula. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Frau trägt vor dem Spaziergang Sonnencreme auf",
+   "text": "Sonnenschutz gehört bei Lupus jeden Tag dazu.",
+   "prompt": "Una mujer de unos 35 años junto a la puerta de casa se aplica crema solar en la cara y el cuello antes de salir a caminar. Sombrero de ala ancha y camisa de manga larga preparados en una silla. Envase blanco sin marca ni texto, luz natural."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Deutsche Rheuma-Liga",
+   "titel": "Systemischer Lupus erythematodes",
+   "url": "https://www.rheuma-liga.de/rheuma/krankheitsbilder/systemischer-lupus-erythematodes"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Lupus erythematodes: Ursachen, Symptome, Behandlung",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/immunsystem/lupus-erythematodes-ursachen-symptome-behandlung/"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Systemischer Lupus erythematodes",
+   "url": "https://flexikon.doccheck.com/de/Systemischer_Lupus_erythematodes"
+  },
+  {
+   "von": "Deutsche Rheuma-Liga",
+   "titel": "Broschüre Kollagenosen (PDF, 2019)",
+   "url": "https://www.rheuma-liga.de/fileadmin/user_upload/Dokumente/Mediencenter/Publikationen/Broschueren/A31_Kollagenosen.pdf"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Inflammatorisches myoperikardiales Syndrom",
+   "url": "https://flexikon.doccheck.com/de/Inflammatorisches_myoperikardiales_Syndrom"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Ganzkörper-Kältetherapie",
+   "url": "https://flexikon.doccheck.com/de/Ganzk%C3%B6rper-K%C3%A4ltetherapie"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Massage",
+   "url": "https://flexikon.doccheck.com/de/Massage"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Betamethason",
+   "url": "https://flexikon.doccheck.com/de/Betamethason"
+  }
+ ]
+}

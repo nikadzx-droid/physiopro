@@ -1,0 +1,141 @@
+{
+ "slug": "epilepsie-sport",
+ "titel": "Epilepsie und Bewegung: sicher aktiv sein",
+ "kat": "neuro",
+ "datum": "2027-01-02",
+ "geprueft": "",
+ "kurz": "Warum Sport mit Epilepsie meist möglich ist, wo du vorsichtig sein musst und was bei einem Anfall zu tun ist.",
+ "stichworte": [
+  "Epilepsie",
+  "epileptischer Anfall",
+  "Sport bei Epilepsie",
+  "Erste Hilfe",
+  "Schwimmen",
+  "Anfallssuppressiva"
+ ],
+ "intro": "Rund 600.000 Menschen in Deutschland haben eine **Epilepsie** [3]. Viele bewegen sich aus Angst vor Anfällen weniger. Dabei löst Sport in aller Regel keine Anfälle aus [1]. Welche Sportart passt, hängt von deinen Anfällen ab. Besprich das mit deiner neurologischen Praxis.",
+ "abschnitte": [
+  {
+   "titel": "Was ist ein epileptischer Anfall?",
+   "bild": 2,
+   "text": "Bei einem Anfall sind Nervenzellen im Gehirn vorübergehend übermäßig aktiv. Anfälle sehen sehr verschieden aus [3]:\n\n- kurzes Zucken, veränderte Wahrnehmung oder Schwindel, mit oder ohne Bewusstseinsstörung\n- automatische Bewegungen wie Schmatzen oder Nesteln\n- großer Anfall mit Sturz, Versteifen und Zucken am ganzen Körper\n\nVon Epilepsie spricht man erst nach mindestens 2 spontanen Anfällen oder wenn das Risiko für einen weiteren Anfall sehr hoch ist [3]."
+  },
+  {
+   "titel": "Warum Bewegung guttut",
+   "text": "Bewegung verbessert die Fitness und das Wohlbefinden und bringt dich mit anderen zusammen. Manche Medikamente gegen Anfälle erhöhen das Risiko für Osteoporose. Regelmäßiger Sport wirkt dem entgegen [1].\n\nWenn du lange keinen Sport gemacht hast, steigere langsam. Höchstleistungen aus dem Stand sind nicht sinnvoll [1]."
+  },
+  {
+   "titel": "Welche Sportarten passen?",
+   "text": "- **Meist unproblematisch:** Ballsport, Tanzen, Judo, Joggen, Walken und Wandern. Gehe in einsamen Gegenden nicht allein [1].\n- **Nur nach ärztlicher Rücksprache:** Klettern, Geräteturnen und Training mit schweren Gewichten. Hier kommt es auf Sicherung und Anfallsart an.\n- **Wassersport und Motorsport:** in der Regel nur, wenn du lange genug anfallsfrei bist oder Anfälle seit langer Zeit nur im Schlaf hast [1].\n- **Tauchen:** erst nach mehreren Jahren ohne Anfälle [2].\n- **Radfahren:** immer mit Helm. Bei häufigen Anfällen mit Kontrollverlust besser darauf verzichten [6].\n\nEntscheidend ist, ob du bei Anfällen stürzt oder das Bewusstsein verlierst, wie oft sie auftreten und ob du sie rechtzeitig spürst [1]."
+  },
+  {
+   "titel": "Im Wasser gelten strenge Regeln",
+   "text": "Ein Anfall im Wasser kann tödlich sein, auch im Nichtschwimmerbecken oder im Whirlpool. Wenn du noch Anfälle hast, gilt [6]:\n\n- Schwimme, wenn überhaupt, nur an bewachten Badestellen.\n- Nimm eine Begleitperson mit, die dich aus dem Wasser ziehen kann.\n- Schwimmflügel schützen nicht.\n- Dusche lieber, statt zu baden. Beim Baden muss die ganze Zeit eine zweite Person im Bad sein."
+  },
+  {
+   "titel": "Erste Hilfe beim großen Anfall",
+   "bild": 3,
+   "text": "1. Bleib ruhig und schau auf die Uhr [4][5].\n2. Räume gefährliche Gegenstände weg und lege etwas Weiches unter den Kopf [4].\n3. Halte die Person nicht fest und schiebe nichts in den Mund [4][5].\n4. Lockere enge Kleidung am Hals [4].\n5. Kontrolliere nach dem Anfall die Atmung. Ist die Person schläfrig, bring sie in die stabile Seitenlage [4].\n6. Bleib da, bis sie wieder ganz orientiert ist [4].\n\nDie meisten Anfälle sind nach 2 bis 3 Minuten vorbei [5]. **Ab 5 Minuten sofort 112 anrufen** [5]."
+  },
+  {
+   "titel": "Auslöser kennen und vorbereitet sein",
+   "text": "Zu wenig Schlaf, Alkohol und bei manchen Menschen Flackerlicht können Anfälle begünstigen [7]. Auch unregelmäßig eingenommene Medikamente führen zu mehr Anfällen [6]. **Setze Medikamente nie selbst ab.**\n\n- Sag deiner Trainerin oder deinem Trainer, was bei einem Anfall zu tun ist. Besteht ein konkretes Risiko für dich oder andere, musst du darüber informieren [1].\n- Trage einen Notfallausweis bei dir.\n- Kläre vor dem Autofahren ärztlich ab, ob du fahren darfst. Oft ist dafür mindestens 1 Jahr ohne Anfälle nötig, manchmal länger [2]."
+  }
+ ],
+ "uebungIntro": "Diese Übungen kannst du ohne Geräte mit Sturzgefahr machen. Übe ausgeschlafen und mit freiem Platz um dich herum. Wenn du bei Anfällen stürzt, übe nicht allein und lieber am Boden oder im Sitzen.",
+ "uebungen": [
+  {
+   "name": "Gehtraining",
+   "titel": "Zügig gehen",
+   "dosis": "20–30 Min., 3- bis 5-mal pro Woche",
+   "phase": "Einstieg",
+   "text": "Gehe so, dass du noch sprechen kannst. Steigere zuerst die Dauer, dann das Tempo.",
+   "vorsicht": "Bei häufigen Anfällen in Begleitung gehen, nicht an stark befahrenen Straßen oder am Wasser."
+  },
+  {
+   "name": "Brücke (Gluteus Bridge)",
+   "titel": "Brücke",
+   "dosis": "2–3 x 10 Wdh.",
+   "phase": "Sichere Übung am Boden",
+   "text": "Lege dich auf den Rücken und stelle die Füße auf. Hebe das Becken langsam an und senke es wieder ab.",
+   "vorsicht": "Ruhig weiteratmen und nicht pressen."
+  },
+  {
+   "name": "Rudern mit Theraband",
+   "titel": "Rudern im Sitzen",
+   "dosis": "2–3 x 10–12 Wdh.",
+   "phase": "Kraft für Rücken und Schultern",
+   "text": "Setz dich auf einen stabilen Stuhl mit Lehne. Ziehe die Ellenbogen nach hinten und führe das Band langsam zurück.",
+   "vorsicht": "Das Band fest sichern und nicht um Hals oder Hände wickeln."
+  },
+  {
+   "name": "Kniebeugen an Stuhllehne",
+   "titel": "Kleine Kniebeuge mit Halt",
+   "dosis": "2–3 x 10 Wdh.",
+   "phase": "Wenn du sicher stehst",
+   "text": "Halte dich an einer festen Stuhllehne fest. Beuge die Knie leicht und richte dich langsam auf.",
+   "vorsicht": "Keine Ecken und Kanten in der Nähe. Bei Schwindel durch Medikamente im Sitzen üben."
+  }
+ ],
+ "warnzeichen": "**Rufe sofort 112 an**, wenn [4][5]:\n\n- ein Anfall 5 Minuten oder länger dauert\n- mehrere Anfälle hintereinander auftreten\n- die Person schlecht atmet oder nicht wieder zu sich kommt\n- sich die Person verletzt hat\n- es der erste Anfall ist oder du nicht weißt, ob eine Epilepsie bekannt ist\n- der Anfall im Wasser war\n\n**Am selben Tag ärztlich melden** bei:\n\n- deutlich mehr oder ganz anderen Anfällen als sonst\n- Erbrechen, wenn du deshalb deine Medikamente nicht behalten kannst\n- neuem Hautausschlag nach Beginn eines Medikaments\n- Gedanken, dir das Leben zu nehmen. Bei akuter Gefahr 112 anrufen.\n\nBald einen Termin machen bei starker Müdigkeit, Schwindel oder Gangunsicherheit durch Medikamente.",
+ "fach": "### Vor dem ersten Training klären\n\n- Anfallsart, Häufigkeit, letzter Anfall, tageszeitliches Muster\n- Sturz, Bewusstseinsverlust, zuverlässige Aura, Verhalten nach dem Anfall\n- Persönliche Auslöser, Medikamente, Notfallmedikament und Notfallplan\n- Ärztliche Einschätzung zu Wasser, Höhe und Geräten\n\n### Befund\n\n- Gleichgewicht, Gang und Koordination, weil Medikamente Schwindel und Müdigkeit machen können [1]\n- Kraft, Ausdauer, Sturz- und Frakturanamnese\n- Hinweise auf Osteoporose\n\n### Schwerpunkte der Therapie\n\n- Ausdauer und Kraft nach allgemeinen Regeln, langsam steigern\n- Knochen belasten: gehen, Treppe, Kraftübungen\n- Umgebung sichern: Matten, freie Fläche, Laufband nur mit Aufsicht und Sicherung\n- Keine Bewegungsbäder ohne ärztliche Freigabe und 1:1-Aufsicht im Wasser\n- Vertiefte, schnelle Atmung in Ruhe vermeiden. Hyperventilation kann Absencen auslösen und wird im EEG als Provokationstest genutzt [8].\n- Flackerlicht bei bekannter Fotosensibilität vermeiden\n\n### Im Anfall\n\nZeit messen, schützen, nicht festhalten, nichts in den Mund. Danach Atmung prüfen und Ablauf für die Praxis notieren. Eine vorübergehende Schwäche nach dem Anfall kommt vor, neue Lähmungen gehören aber immer sofort ärztlich abgeklärt.\n\n### Gut zu wissen\n\nRehasport kann verordnet werden [1]. Übervorsichtigkeit schwächt das Selbstwertgefühl, besonders bei Kindern [2].",
+ "bilder": [
+  {
+   "alt": "Zwei Freundinnen walken gemeinsam im Park",
+   "text": "Gemeinsam aktiv sein gibt Sicherheit und macht Spaß.",
+   "prompt": "Dos amigas de unos 30 años caminan a paso ligero por un parque verde, sonrientes y con ropa deportiva. Una de ellas lleva una pulsera médica discreta. Luz de mañana, camino ancho y seguro, sin texto."
+  },
+  {
+   "alt": "Gehirn mit übermäßig aktiven Nervenzellen",
+   "text": "Bei einem Anfall sind Nervenzellen vorübergehend zu stark aktiv.",
+   "prompt": "Ilustración anatómica de una cabeza humana esquemática de perfil con el cerebro visible en semitransparencia. Una zona del cerebro brilla en rojo anaranjado con ondas eléctricas suaves que se extienden. A un lado, un círculo ampliado con varias neuronas activas. Fondo claro, estilo limpio, sin texto."
+  },
+  {
+   "alt": "Ersthelferin schützt den Kopf einer Person am Boden",
+   "text": "Kopf schützen, Zeit messen, nicht festhalten.",
+   "prompt": "Ilustración educativa de primeros auxilios: una persona adulta tumbada de lado en el suelo de un gimnasio, tranquila, con una chaqueta doblada bajo la cabeza. Una mujer arrodillada a su lado mira su reloj y mantiene una mano abierta sin sujetarla. Los objetos peligrosos están apartados. Escena respetuosa y serena, sin texto."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Deutsche Epilepsievereinigung",
+   "titel": "Epilepsie und Sport (Faltblatt, 2026)",
+   "url": "https://www.epilepsie-vereinigung.de/wp-content/uploads/2026/11/Faltblatt-Sport-10-2026-fuer-Smartphone.pdf"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Epilepsie bei Kindern: Leben und Alltag",
+   "url": "https://www.gesundheitsinformation.de/epilepsie-bei-kindern-leben-und-alltag.html"
+  },
+  {
+   "von": "AOK Magazin",
+   "titel": "Epilepsie: Was tun bei einem epileptischen Anfall?",
+   "url": "https://www.aok.de/pk/magazin/koerper-psyche/gehirn-nerven/epilepsie-was-tun-bei-einem-epileptischen-anfall/"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Was tun, wenn jemand einen epileptischen Anfall hat?",
+   "url": "https://www.gesundheitsinformation.de/was-tun-wenn-jemand-einen-epileptischen-anfall-hat.html"
+  },
+  {
+   "von": "Deutsche Epilepsievereinigung",
+   "titel": "Erste Hilfe beim generalisierten Anfall (Plakat, 2024)",
+   "url": "https://www.epilepsie-vereinigung.de/wp-content/uploads/2024/11/Plakat-Erste-Hilfe-11-2024.pdf"
+  },
+  {
+   "von": "Deutsche Epilepsievereinigung",
+   "titel": "Epilepsie im Alltagsleben (PDF, 2019)",
+   "url": "https://www.epilepsie-vereinigung.de/wp-content/uploads/2019/12/Epi-Alltag-3-Auflage-FINAL-low.pdf"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Epilepsie",
+   "url": "https://www.gesundheitsinformation.de/epilepsie.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Absenceepilepsie",
+   "url": "https://flexikon.doccheck.com/de/Absenceepilepsie"
+  }
+ ]
+}

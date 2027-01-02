@@ -1,0 +1,121 @@
+{
+ "slug": "golferellenbogen",
+ "titel": "Golferellenbogen: Schmerz innen am Ellenbogen",
+ "kat": "sport",
+ "datum": "2027-01-02",
+ "geprueft": "",
+ "kurz": "Warum die Innenseite des Ellenbogens schmerzt, was wirklich hilft und wie du die Unterarmmuskeln Schritt für Schritt belastest.",
+ "stichworte": [
+  "Golferarm",
+  "Epicondylitis medialis",
+  "Ellenbogenschmerzen innen",
+  "Sehnenansatz",
+  "Handbeuger",
+  "exzentrisches Training"
+ ],
+ "intro": "Beim **Golferellenbogen** schmerzt die Innenseite des Ellenbogens, vor allem beim Beugen des Handgelenks, beim Faustschluss und beim Heben [2]. Er ist seltener als der Tennisellenbogen: Weniger als 1 Prozent der Bevölkerung ist betroffen [1]. Mit Golf hat er meist nichts zu tun.",
+ "abschnitte": [
+  {
+   "titel": "Was ist gereizt?",
+   "bild": 2,
+   "text": "Innen am Ellenbogen setzen mehrere Muskeln an, die das Handgelenk und die Finger beugen und den Unterarm drehen. Durch Überlastung entstehen dort kleine Schäden an den Sehnen. Es handelt sich vor allem um einen Umbau der Sehne, eine Entzündung kommt meist erst später dazu [2]."
+  },
+  {
+   "titel": "Wodurch entsteht er?",
+   "text": "Auslöser ist eine plötzliche ungewohnte Belastung oder eine einseitige Belastung über lange Zeit. Beispiele sind [1]:\n\n- Malern, Schreinern oder Holzhacken\n- schweres Heben und Krafttraining\n- Arbeit am Computer oder an der Kasse\n- Golf und Wurfsportarten\n\nDie Beschwerden beginnen meist zwischen dem 40. und 60. Lebensjahr. Frauen und Männer sind ähnlich oft betroffen [1]."
+  },
+  {
+   "titel": "Wie wird er festgestellt?",
+   "text": "Meist reichen ein Gespräch und eine Untersuchung. Du streckst den Arm mit der Handfläche nach unten aus und drückst die Hand gegen einen Widerstand nach unten. Schmerzt dabei der Ellenbogen innen, spricht das für einen Golferarm [1]. Röntgen, Ultraschall oder MRT sind nur nötig, wenn eine andere Ursache vermutet wird [1]."
+  },
+  {
+   "titel": "Was hilft und was eher nicht?",
+   "text": "Zum Golferarm gibt es fast keine eigenen Studien. Er wird ähnlich behandelt wie der Tennisarm [3].\n\n- **Entlasten:** Meide schmerzhafte Tätigkeiten für einige Tage oder Wochen [3].\n- **Üben:** Menschen, die regelmäßig üben, werden schneller schmerzfrei [3].\n- **Schmerzmittel:** Ibuprofen oder Diclofenac können am Anfang etwas lindern. Für längere Zeit sind sie nicht geeignet [3].\n- **Kortisonspritzen:** Sie lindern vorübergehend. Nach mehreren Spritzen waren die Schmerzen einige Monate später oft stärker [3].\n- **Stoßwelle, Laser und TENS:** In guten Studien zeigte sich keine lindernde Wirkung [3].\n- **Bandagen:** Ob sie helfen, ist unklar [3].\n\nEine Operation kommt frühestens nach 6 bis 12 Monaten ohne Erfolg infrage [2]. Ihr Nutzen ist kaum untersucht [1]."
+  },
+  {
+   "titel": "Den Arm im Alltag entlasten",
+   "bild": 3,
+   "text": "- Trage Taschen nah am Körper und verteile das Gewicht auf beide Arme.\n- Halte Werkzeug locker und nutze dicke, griffige Stiele.\n- Halte das Handgelenk beim Greifen gerade.\n- Wechsle oft zwischen verschiedenen Tätigkeiten.\n- Lege den Unterarm am Schreibtisch auf."
+  },
+  {
+   "titel": "Wie lange dauert es?",
+   "text": "Etwa 80 Prozent der Menschen mit Tennis- oder Golferarm sind innerhalb eines Jahres schmerzfrei [1]. Manchmal reichen wenige Wochen, oft dauert es einige Monate [1]. In Studien wurde etwa 1 bis 3 Monate lang geübt [3]."
+  }
+ ],
+ "uebungIntro": "Beginne, sobald die Schmerzen es zulassen. Leichte Schmerzen beim Üben sind in Ordnung, überlasten solltest du den Arm nicht [4]. Ist der Ellenbogen am nächsten Tag deutlich schlimmer, nimm weniger Gewicht.",
+ "uebungen": [
+  {
+   "name": "Handgelenk Flexion/Extension",
+   "titel": "Hand langsam absenken",
+   "dosis": "3 x 10–15 Wdh. mit leichter Hantel",
+   "phase": "Haupttraining",
+   "text": "Setz dich hin und lege den Unterarm auf den Oberschenkel, die Handfläche zeigt nach oben. Senke die Hantel langsam nach unten ab. Hilf mit der freien Hand zurück nach oben.",
+   "vorsicht": "Das Gewicht soll etwa 30 Prozent von dem betragen, was du maximal halten kannst [4]."
+  },
+  {
+   "name": "Fingerbeuger-Dehnung (Golferellenbogen)",
+   "titel": "Unterarm innen dehnen",
+   "dosis": "3 x 30–45 Sek., 2-mal täglich",
+   "phase": "Ergänzend",
+   "text": "Strecke den Arm nach vorn, die Handfläche zeigt nach oben. Ziehe die Finger mit der anderen Hand sanft nach unten und zu dir.",
+   "vorsicht": "Nur ein mildes Ziehen. Dass Dehnen wirkt, ist nicht erwiesen [4]. Bei Kribbeln in den Fingern aufhören."
+  },
+  {
+   "name": "Unterarm Pronation/Supination",
+   "titel": "Unterarm drehen",
+   "dosis": "2 x 10 Wdh.",
+   "phase": "Wenn die erste Übung gut klappt",
+   "text": "Beuge den Ellenbogen auf 90 Grad und halte ihn am Körper. Drehe die Handfläche langsam nach oben und nach unten, zuerst ohne Gewicht.",
+   "vorsicht": "Langsam drehen. Das Drehen nach unten kann innen am Ellenbogen ziehen, dann den Weg verkleinern."
+  },
+  {
+   "name": "Schultergürtel Retraktion",
+   "titel": "Schulterblätter zurückziehen",
+   "dosis": "2–3 x 10 Wdh.",
+   "phase": "Von Anfang an",
+   "text": "Setz dich aufrecht hin. Ziehe die Schulterblätter nach hinten und unten, halte kurz und löse wieder.",
+   "vorsicht": "Hände und Unterarme bleiben dabei ganz locker."
+  }
+ ],
+ "warnzeichen": "**Rufe 112 an**, wenn ein Armschmerz zusammen mit Druck in der Brust, Atemnot, plötzlicher Lähmung oder Sprachstörung auftritt.\n\n**Noch am selben Tag ärztlich untersuchen lassen** bei:\n\n- starkem Schmerz, Bluterguss oder Fehlstellung nach Sturz oder plötzlichem Ruck\n- heißem, rotem und geschwollenem Ellenbogen, vor allem mit Fieber\n- plötzlicher Schwäche in Hand oder Fingern\n\nBald abklären lassen:\n\n- Taubheit oder Kribbeln in Ringfinger und kleinem Finger\n- Nackenschmerzen, die in den Arm ziehen\n- keine Besserung nach mehreren Wochen Üben",
+ "fach": "### Befund\n\n- Druckschmerz am Epicondylus medialis [2]\n- Schmerz bei Handgelenksflexion gegen Widerstand, bei Pronation gegen Widerstand und beim Faustschluss [2]\n- Schmerzfreie Griffkraft im Seitenvergleich\n- Nervus ulnaris prüfen: Sensibilität an Ring- und Kleinfinger, Kraft der kleinen Handmuskeln\n- HWS und Schulter mit untersuchen\n\n### Beteiligte Sehnen [2]\n\nPronator teres, Flexor carpi radialis, Palmaris longus, Flexor digitorum superficialis und Flexor carpi ulnaris.\n\n### Abgrenzen\n\n- Kompression des Nervus ulnaris im Sulcus, auch als Begleitproblem [2]\n- Zervikalsyndrom, Bursitis, Arthrose, Tumor [2]\n- Dazu in der Praxis: Verletzung des ulnaren Seitenbands, vor allem bei Wurfsport\n\n### Schwerpunkte der Therapie\n\n- Belastung steuern statt ganz ruhigstellen\n- Exzentrisches Training: 10 bis 15 Wiederholungen, 3 Durchgänge, etwa 30 Prozent der maximalen Haltelast [4]\n- Bei starker Reizung mit isometrischem Halten beginnen\n- Griff, Technik, Schulterblatt und Arbeitsplatz einbeziehen\n- Bei Ulnarisreizung kein langes Halten in tiefer Ellenbogenbeugung und keine aggressive Dehnung\n\n### Gut zu wissen\n\nDie meisten Zahlen stammen aus Studien zum Tennisarm und werden auf den Golferarm übertragen [3]. Kortisonspritzen sollten wegen der gewebeabbauenden Wirkung zurückhaltend eingesetzt werden [2].",
+ "bilder": [
+  {
+   "alt": "Mann hält sich die schmerzende Innenseite des Ellenbogens",
+   "text": "Der Schmerz sitzt innen am Ellenbogen.",
+   "prompt": "Un hombre de unos 48 años en su taller de carpintería se sujeta la cara interna del codo derecho después de usar un destornillador. La zona interna del codo brilla en rojo anaranjado. Luz natural, gesto de molestia moderada, sin texto."
+  },
+  {
+   "alt": "Handbeuger mit gereiztem Sehnenansatz innen am Ellenbogen",
+   "text": "Die Beuger von Hand und Fingern setzen innen am Ellenbogen an.",
+   "prompt": "Ilustración anatómica del antebrazo derecho visto desde la cara interna y anterior, palma hacia arriba, piel semitransparente. Se ven los músculos flexores de la muñeca y los dedos y el pronador redondo, con su tendón común unido al epicóndilo medial del húmero. Ese punto brilla en rojo anaranjado. El nervio cubital pasa por detrás, en amarillo suave. Fondo claro, sin texto."
+  },
+  {
+   "alt": "Frau trägt zwei leichte Taschen nah am Körper",
+   "text": "Gewicht auf beide Arme verteilen und nah am Körper tragen.",
+   "prompt": "Una mujer de unos 45 años camina por la calle con dos bolsas de compra ligeras, una en cada mano, cerca del cuerpo, con las muñecas rectas y los hombros relajados. Luz de día, ropa cómoda, sin texto ni logotipos."
+  }
+ ],
+ "quellen": [
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Tennisarm und Golferarm",
+   "url": "https://www.gesundheitsinformation.de/tennisarm-und-golferarm.html"
+  },
+  {
+   "von": "DocCheck Flexikon",
+   "titel": "Epicondylitis humeri medialis",
+   "url": "https://flexikon.doccheck.com/de/Epicondylitis_humeri_medialis"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Wie werden Tennisarm und Golferarm behandelt?",
+   "url": "https://www.gesundheitsinformation.de/wie-wird-ein-golferarm-behandelt.html"
+  },
+  {
+   "von": "Gesundheitsinformation.de (IQWiG)",
+   "titel": "Golferarm: Kraft- und Dehnübungen",
+   "url": "https://www.gesundheitsinformation.de/golferarm-kraft-und-dehnuebungen.html"
+  }
+ ]
+}
